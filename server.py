@@ -20,6 +20,7 @@ STUDY_FILES = {
     for name in files
 }
 STUDY_FILES['/research/expansion_targets.json'] = ROOT / 'research' / 'expansion_targets.json'
+STUDY_FILES['/research/return5_sequence.json'] = ROOT / 'research' / 'return5_sequence.json'
 SESSIONS={}
 GUARD=threading.Lock()
 SEARCH=threading.Lock()

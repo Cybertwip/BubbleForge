@@ -190,12 +190,26 @@ async function init() {
     row.addEventListener('click',()=>choose(i));
   });
   study.delay_sweep.forEach((s,i)=>$('Delay').add(new Option(duration(s.hold_s),String(i))));
+  const trains=await (await fetch('/research/return5_sequence.json')).json();
+  trains.cases.forEach((c,i)=>$('Train').add(new Option(duration(c.hold_s),String(i))));
+  function pulse() {
+    const run=trains.cases[Number($('Train').value)], slider=$('Shot');
+    slider.max=String(run.events.length);
+    const e=run.events[Number(slider.value)-1];
+    $('Remaining').style.width=percent(e.remaining_j/run.initial_j);
+    set('ShotText',slider.value+' / '+slider.max+' · '+percent(e.fraction)+' net return');
+    set('Balance','C1 remaining '+energy(e.remaining_j)+' · Total loss '+energy(run.initial_j-e.remaining_j));
+    set('Stop','Return first falls to half or less on pulse '+run.first_missed_target+'. The series ends at nonpositive return.');
+  }
+  $('Train').addEventListener('change',()=>{$('Shot').value='1';pulse();});
+  $('Shot').addEventListener('input',pulse);
+  pulse();
   $('Status').hidden=true;
   $('Study').hidden=false;
   $('Case').disabled=false;
   $('Case').addEventListener('change',e=>choose(Number(e.target.value)));
   $('Delay').addEventListener('change',e=>delay(Number(e.target.value)));
-  $('Reset').addEventListener('click',()=>{choose(0);delay(0);});
+  $('Reset').addEventListener('click',()=>{choose(0);delay(0);$('Train').value='0';$('Shot').value='1';pulse();});
   $('Send').addEventListener('click',()=>jump(peak(1)));
   $('Hold').addEventListener('click',()=>jump(active.half_s + active.hold_s/2));
   $('Reclaim').addEventListener('click',()=>jump(peak(-1)));

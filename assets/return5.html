@@ -119,6 +119,20 @@
       </dl>
       <p id="return5DelayNote" class="hint"></p>
     </section>
+    <section class="card comparisons" style="grid-column:1/-1">
+      <h2>Repeated pulses after one precharge</h2>
+      <p class="hint">Reference circuit only. C1 starts at 5 V. Each pulse starts with the energy left after the previous 10 ms reset. The source stays disconnected.</p>
+      <div class="controls row">
+        <label for="return5Train">Hold</label><select id="return5Train"></select>
+        <label for="return5Shot">Pulse</label>
+        <input type="range" id="return5Shot" min="1" value="1" style="max-width:330px;flex:1 1 120px">
+        <output id="return5ShotText" for="return5Shot"></output>
+      </div>
+      <div class="bar"><div id="return5Remaining" style="height:100%;background:var(--blue)"></div></div>
+      <p id="return5Balance"></p>
+      <div class="hint" id="return5Stop"></div>
+      <a href="/research/return5_sequence.json" download>Sequence data ↓</a>
+    </section>
   </main>
   <footer>Analytical model only · Hardware unverified · Precharge and selector actuation excluded · No piezo, plasma or energy credit to the array</footer>
 </div>

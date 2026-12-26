@@ -40,7 +40,79 @@ impl Case {
 }
 
 #[derive(Deserialize)]
+struct Event {
+    remaining_j: f64,
+    fraction: f64,
+}
+
+#[derive(Deserialize)]
+struct Sequence {
+    hold_s: f64,
+    initial_j: f64,
+    first_missed_target: usize,
+    events: Vec<Event>,
+}
+
+#[derive(Deserialize)]
+struct Trains {
+    cases: Vec<Sequence>,
+    #[serde(skip)]
+    active: usize,
+    #[serde(skip)]
+    cursor: usize,
+}
+
+impl Default for Trains {
+    fn default() -> Self {
+        serde_json::from_str(include_str!("../../research/return5_sequence.json"))
+            .expect("embedded finite-reservoir sequences")
+    }
+}
+
+impl Trains {
+    fn show(&mut self, ui: &mut Ui) {
+        ui.colored_label(GRAY, "Reference circuit only. C1 starts at 5 V. Each pulse reuses the remaining charge after a 10 ms reset. No top-up.");
+        ui.horizontal_wrapped(|ui| {
+            label(ui, "HOLD");
+            for (i, case) in self.cases.iter().enumerate() {
+                if ui
+                    .selectable_value(&mut self.active, i, duration(case.hold_s))
+                    .changed()
+                {
+                    self.cursor = 0;
+                }
+            }
+        });
+        let run = &self.cases[self.active];
+        ui.horizontal(|ui| {
+            label(ui, "PULSE");
+            let mut shot = self.cursor + 1;
+            ui.add(Slider::new(&mut shot, 1..=run.events.len()));
+            self.cursor = shot - 1;
+            let point = &run.events[self.cursor];
+            ui.colored_label(
+                if point.fraction > 0.5 { MINT } else { PEACH },
+                format!("{:.2}% net return", point.fraction * 100.),
+            );
+        });
+        let left = run.events[self.cursor].remaining_j;
+        ui.add(
+            ProgressBar::new((left / run.initial_j) as f32)
+                .fill(BLUE.gamma_multiply(0.4))
+                .text(format!(
+                    "C1 remaining   {}     /     Total loss   {}",
+                    joules(left),
+                    joules(run.initial_j - left)
+                )),
+        );
+        ui.colored_label(GRAY,format!("Return first falls to half or less on pulse {}. The series ends at nonpositive return.", run.first_missed_target));
+    }
+}
+
+#[derive(Deserialize)]
 pub(super) struct Study {
+    #[serde(skip)]
+    trains: Trains,
     cases: Vec<Case>,
     #[serde(skip)]
     active: usize,
@@ -125,6 +197,11 @@ impl Study {
                             });
                         });
                     }
+                });
+                card(ui, |ui| {
+                    ui.collapsing("Repeated pulses after one precharge", |ui| {
+                        self.trains.show(ui)
+                    });
                 });
             });
         });
@@ -410,6 +487,24 @@ fn scope(ui: &mut Ui, cases: &[Case], active: &mut usize, cursor: &mut usize) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn depleted_tank_has_no_hidden_recharge() {
+        let trains = Trains::default();
+        assert_eq!(trains.cases[0].first_missed_target, 13);
+        for run in trains.cases {
+            assert!(
+                run.events
+                    .windows(2)
+                    .all(|e| e[0].remaining_j > e[1].remaining_j)
+            );
+            assert_eq!(
+                run.events.iter().position(|e| e.fraction <= 0.5).unwrap() + 1,
+                run.first_missed_target
+            );
+            assert!(run.events.last().unwrap().fraction <= 0.);
+        }
+    }
 
     #[test]
     fn charge_transfer_ledger_includes_hold_and_reset() {

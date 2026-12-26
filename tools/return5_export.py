@@ -38,6 +38,11 @@ def export():
         run('pcb export gerbers','','--no-protel-ext','--layers',
             'F.Cu,B.Cu,F.Mask,B.Mask,F.Paste,F.Silkscreen,B.Silkscreen,Edge.Cuts')
         run('pcb export drill','','--excellon-units','mm','--generate-map','--map-format','pdf')
+        run('pcb export step','Return5.step','--include-pads','--include-tracks',
+            '--include-silkscreen','--include-soldermask')
+        step = (temp/'Return5.step').read_text()
+        if not step.rstrip().endswith('END-ISO-10303-21;') or step.count('NEXT_ASSEMBLY_USAGE_OCCURRENCE(') < 12:
+            raise ValueError('Incomplete STEP assembly')
         run('pcb export pos','Return5-pos.csv','--format','csv','--units','mm','--side','both')
         with (temp/'Return5-pos.csv').open(newline='') as f:
             refs = [r[0] for r in list(csv.reader(f))[1:]]
@@ -53,6 +58,7 @@ def export():
                 z.write(HW/item, (HW/item).relative_to(ROOT))
             for item in ('docs/Return5.pdf','docs/Return5-3D.png','docs/Return5.md',
                          'docs/Return5.png','tools/return5_measure.py','tools/return5.py',
+                         'tools/return5_sequence.py','research/return5_sequence.json',
                          'tools/return5_board.py','tools/return5_export.py','circuits/Return5.cir',
                          'assets/return5.json','tests/test_return5.py'):
                 z.write(ROOT/item,item)

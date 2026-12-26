@@ -1,0 +1,655 @@
+{
+  "hardware_validated": false,
+  "cases": [
+    {
+      "hold_s": 5e-05,
+      "reset_s": 0.01,
+      "initial_j": 9.999999999999999e-05,
+      "final_j": 3.7117284602056853e-06,
+      "first_missed_target": 13,
+      "external_replenishment_j": 0.0,
+      "cumulative_losses_j": 9.628827153979438e-05,
+      "events": [
+        {
+          "shot": 1,
+          "initial_v": 5.0,
+          "initial_j": 9.999999999999999e-05,
+          "sent_j": 3.5430040578379854e-05,
+          "net_regained_j": 2.5745217502671206e-05,
+          "loss_j": 9.684823075708647e-06,
+          "remaining_j": 9.031517692429134e-05,
+          "recovered_more_than_lost": true,
+          "fraction": 0.726649393632969
+        },
+        {
+          "shot": 2,
+          "initial_v": 4.751714872661537,
+          "initial_j": 9.031517692429137e-05,
+          "sent_j": 3.1869077858396646e-05,
+          "net_regained_j": 2.2828065414727467e-05,
+          "loss_j": 9.04101244366918e-06,
+          "remaining_j": 8.127416448062219e-05,
+          "recovered_more_than_lost": true,
+          "fraction": 0.7163076859694227
+        },
+        {
+          "shot": 3,
+          "initial_v": 4.5076092466135025,
+          "initial_j": 8.127416448062219e-05,
+          "sent_j": 2.8551458161468262e-05,
+          "net_regained_j": 2.0127368574171846e-05,
+          "loss_j": 8.424089587296416e-06,
+          "remaining_j": 7.285007489332578e-05,
+          "recovered_more_than_lost": true,
+          "fraction": 0.7049506354577301
+        },
+        {
+          "shot": 4,
+          "initial_v": 4.2676127663286705,
+          "initial_j": 7.285007489332579e-05,
+          "sent_j": 2.54669626417636e-05,
+          "net_regained_j": 1.7633896563228985e-05,
+          "loss_j": 7.833066078534616e-06,
+          "remaining_j": 6.501700881479117e-05,
+          "recovered_more_than_lost": true,
+          "fraction": 0.6924224459461424
+        },
+        {
+          "shot": 5,
+          "initial_v": 4.031656260607766,
+          "initial_j": 6.501700881479119e-05,
+          "sent_j": 2.2605748864359884e-05,
+          "net_regained_j": 1.53387608489835e-05,
+          "loss_j": 7.266988015376383e-06,
+          "remaining_j": 5.7750020799414804e-05,
+          "recovered_more_than_lost": true,
+          "fraction": 0.6785336305830822
+        },
+        {
+          "shot": 6,
+          "initial_v": 3.7996717226431156,
+          "initial_j": 5.7750020799414804e-05,
+          "sent_j": 1.9958337645594448e-05,
+          "net_regained_j": 1.3233402802069646e-05,
+          "loss_j": 6.724934843524801e-06,
+          "remaining_j": 5.102508595589e-05,
+          "recovered_more_than_lost": true,
+          "fraction": 0.663051354128722
+        },
+        {
+          "shot": 7,
+          "initial_v": 3.5715922904178887,
+          "initial_j": 5.1025085955889996e-05,
+          "sent_j": 1.7515600342726748e-05,
+          "net_regained_j": 1.130958212490077e-05,
+          "loss_j": 6.206018217825978e-06,
+          "remaining_j": 4.481906773806402e-05,
+          "recovered_more_than_lost": true,
+          "fraction": 0.6456862399008212
+        },
+        {
+          "shot": 8,
+          "initial_v": 3.3473522274352914,
+          "initial_j": 4.4819067738064024e-05,
+          "sent_j": 1.5268746577742953e-05,
+          "net_regained_j": 9.55936567560618e-06,
+          "loss_j": 5.709380902136772e-06,
+          "remaining_j": 3.910968683592725e-05,
+          "recovered_more_than_lost": true,
+          "fraction": 0.6260740282074456
+        },
+        {
+          "shot": 9,
+          "initial_v": 3.1268869037721547,
+          "initial_j": 3.9109686835927245e-05,
+          "sent_j": 1.3209312380644343e-05,
+          "net_regained_j": 7.97511667430637e-06,
+          "loss_j": 5.234195706337974e-06,
+          "remaining_j": 3.387549112958927e-05,
+          "recovered_more_than_lost": true,
+          "fraction": 0.6037495703404168
+        },
+        {
+          "shot": 10,
+          "initial_v": 2.910132777451455,
+          "initial_j": 3.3875491129589285e-05,
+          "sent_j": 1.1329148738053035e-05,
+          "net_regained_j": 6.549484278807917e-06,
+          "loss_j": 4.779664459245119e-06,
+          "remaining_j": 2.9095826670344166e-05,
+          "recovered_more_than_lost": true,
+          "fraction": 0.5781091263114155
+        },
+        {
+          "shot": 11,
+          "initial_v": 2.6970273761284,
+          "initial_j": 2.9095826670344163e-05,
+          "sent_j": 9.620410533444156e-06,
+          "net_regained_j": 5.275393517231973e-06,
+          "loss_j": 4.345017016212183e-06,
+          "remaining_j": 2.475080965413198e-05,
+          "recovered_more_than_lost": true,
+          "fraction": 0.5483543034772503
+        },
+        {
+          "shot": 12,
+          "initial_v": 2.487509279084803,
+          "initial_j": 2.4750809654131986e-05,
+          "sent_j": 8.075545865773667e-06,
+          "net_regained_j": 4.146035565510732e-06,
+          "loss_j": 3.929510300262935e-06,
+          "remaining_j": 2.082129935386905e-05,
+          "recovered_more_than_lost": true,
+          "fraction": 0.5134062309128532
+        },
+        {
+          "shot": 13,
+          "initial_v": 2.281518099526555,
+          "initial_j": 2.0821299353869055e-05,
+          "sent_j": 6.6872857337146605e-06,
+          "net_regained_j": 3.1548583580906317e-06,
+          "loss_j": 3.532427375624029e-06,
+          "remaining_j": 1.7288871978245026e-05,
+          "recovered_more_than_lost": false,
+          "fraction": 0.4717696362494395
+        },
+        {
+          "shot": 14,
+          "initial_v": 2.078994467179087,
+          "initial_j": 1.7288871978245026e-05,
+          "sent_j": 5.448634073145154e-06,
+          "net_regained_j": 2.295557520573708e-06,
+          "loss_j": 3.1530765525714465e-06,
+          "remaining_j": 1.413579542567358e-05,
+          "recovered_more_than_lost": false,
+          "fraction": 0.42130880689673966
+        },
+        {
+          "shot": 15,
+          "initial_v": 1.8798800111758183,
+          "initial_j": 1.4135795425673578e-05,
+          "sent_j": 4.352858135945217e-06,
+          "net_regained_j": 1.5620676134065063e-06,
+          "loss_j": 2.790790522538711e-06,
+          "remaining_j": 1.1345004903134867e-05,
+          "recovered_more_than_lost": false,
+          "fraction": 0.35886021657981404
+        },
+        {
+          "shot": 16,
+          "initial_v": 1.6841173432346443,
+          "initial_j": 1.1345004903134867e-05,
+          "sent_j": 3.3934791985621833e-06,
+          "net_regained_j": 9.485536760922146e-07,
+          "loss_j": 2.4449255224699687e-06,
+          "remaining_j": 8.900079380664898e-06,
+          "recovered_more_than_lost": false,
+          "fraction": 0.27952246664547603
+        },
+        {
+          "shot": 17,
+          "initial_v": 1.491650041117629,
+          "initial_j": 8.900079380664896e-06,
+          "sent_j": 2.564263589190994e-06,
+          "net_regained_j": 4.494030617553682e-07,
+          "loss_j": 2.114860527435626e-06,
+          "remaining_j": 6.78521885322927e-06,
+          "recovered_more_than_lost": false,
+          "fraction": 0.17525618803375492
+        },
+        {
+          "shot": 18,
+          "initial_v": 1.3024226323691237,
+          "initial_j": 6.785218853229269e-06,
+          "sent_j": 1.859214022791013e-06,
+          "net_regained_j": 5.921755223029506e-08,
+          "loss_j": 1.7999964705607178e-06,
+          "remaining_j": 4.9852223826685515e-06,
+          "recovered_more_than_lost": false,
+          "fraction": 0.03185085283586605
+        },
+        {
+          "shot": 19,
+          "initial_v": 1.116380578327632,
+          "initial_j": 4.9852223826685515e-06,
+          "sent_j": 1.2725612335230977e-06,
+          "net_regained_j": -9.326889397685022e-10,
+          "loss_j": 1.2734939224628662e-06,
+          "remaining_j": 3.7117284602056853e-06,
+          "recovered_more_than_lost": false,
+          "fraction": -0.0007329226407332433
+        }
+      ]
+    },
+    {
+      "hold_s": 0.25,
+      "reset_s": 0.01,
+      "initial_j": 9.999999999999999e-05,
+      "final_j": 4.761451065178745e-06,
+      "first_missed_target": 10,
+      "external_replenishment_j": 0.0,
+      "cumulative_losses_j": 9.523854893482129e-05,
+      "events": [
+        {
+          "shot": 1,
+          "initial_v": 5.0,
+          "initial_j": 9.999999999999999e-05,
+          "sent_j": 3.5430040578379854e-05,
+          "net_regained_j": 2.3806805211819173e-05,
+          "loss_j": 1.162323536656068e-05,
+          "remaining_j": 8.837676463343931e-05,
+          "recovered_more_than_lost": true,
+          "fraction": 0.671938412239544
+        },
+        {
+          "shot": 2,
+          "initial_v": 4.700445846763882,
+          "initial_j": 8.837676463343931e-05,
+          "sent_j": 3.115719935125604e-05,
+          "net_regained_j": 2.054493056544661e-05,
+          "loss_j": 1.0612268785809432e-05,
+          "remaining_j": 7.776449584762988e-05,
+          "recovered_more_than_lost": true,
+          "fraction": 0.6593959339486776
+        },
+        {
+          "shot": 3,
+          "initial_v": 4.409208995036125,
+          "initial_j": 7.77644958476299e-05,
+          "sent_j": 2.7265533440560005e-05,
+          "net_regained_j": 1.7598472902400382e-05,
+          "loss_j": 9.667060538159623e-06,
+          "remaining_j": 6.809743530947028e-05,
+          "recovered_more_than_lost": true,
+          "fraction": 0.6454475919484863
+        },
+        {
+          "shot": 4,
+          "initial_v": 4.1260585099302185,
+          "initial_j": 6.809743530947031e-05,
+          "sent_j": 2.3730082668669793e-05,
+          "net_regained_j": 1.4946361683051478e-05,
+          "loss_j": 8.783720985618315e-06,
+          "remaining_j": 5.9313714323851995e-05,
+          "recovered_more_than_lost": true,
+          "fraction": 0.6298486984533251
+        },
+        {
+          "shot": 5,
+          "initial_v": 3.850769868605887,
+          "initial_j": 5.9313714323851995e-05,
+          "sent_j": 2.052736715975614e-05,
+          "net_regained_j": 1.2568785656163749e-05,
+          "loss_j": 7.95858150359239e-06,
+          "remaining_j": 5.1355132820259604e-05,
+          "recovered_more_than_lost": true,
+          "fraction": 0.6122940929709109
+        },
+        {
+          "shot": 6,
+          "initial_v": 3.5831247822347607,
+          "initial_j": 5.1355132820259604e-05,
+          "sent_j": 1.7635303127329935e-05,
+          "net_regained_j": 1.0447120971758384e-05,
+          "loss_j": 7.1881821555715505e-06,
+          "remaining_j": 4.4166950664688054e-05,
+          "recovered_more_than_lost": true,
+          "fraction": 0.5923981513857951
+        },
+        {
+          "shot": 7,
+          "initial_v": 3.322911022909283,
+          "initial_j": 4.416695066468806e-05,
+          "sent_j": 1.5033123360768344e-05,
+          "net_regained_j": 8.563863311839594e-06,
+          "loss_j": 6.4692600489287496e-06,
+          "remaining_j": 3.769769061575931e-05,
+          "recovered_more_than_lost": true,
+          "fraction": 0.5696662700306542
+        },
+        {
+          "shot": 8,
+          "initial_v": 3.0699222553575893,
+          "initial_j": 3.769769061575931e-05,
+          "sent_j": 1.2701302151073461e-05,
+          "net_regained_j": 6.902563816705166e-06,
+          "loss_j": 5.7987383343682954e-06,
+          "remaining_j": 3.1898952281391016e-05,
+          "recovered_more_than_lost": true,
+          "fraction": 0.5434532408255314
+        },
+        {
+          "shot": 9,
+          "initial_v": 2.8239578733309307,
+          "initial_j": 3.189895228139101e-05,
+          "sent_j": 1.0621484410407984e-05,
+          "net_regained_j": 5.447768596799833e-06,
+          "loss_j": 5.173715813608152e-06,
+          "remaining_j": 2.6725236467782857e-05,
+          "recovered_more_than_lost": true,
+          "fraction": 0.5129008701892523
+        },
+        {
+          "shot": 10,
+          "initial_v": 2.5848228405338953,
+          "initial_j": 2.6725236467782857e-05,
+          "sent_j": 8.776418753460061e-06,
+          "net_regained_j": 4.184961631632348e-06,
+          "loss_j": 4.591457121827713e-06,
+          "remaining_j": 2.2133779345955145e-05,
+          "recovered_more_than_lost": false,
+          "fraction": 0.4768416080855813
+        },
+        {
+          "shot": 11,
+          "initial_v": 2.3523275359712956,
+          "initial_j": 2.2133779345955148e-05,
+          "sent_j": 7.14989432145365e-06,
+          "net_regained_j": 3.100510868205226e-06,
+          "loss_j": 4.0493834532484235e-06,
+          "remaining_j": 1.8084395892706724e-05,
+          "recovered_more_than_lost": false,
+          "fraction": 0.4336442930215029
+        },
+        {
+          "shot": 12,
+          "initial_v": 2.126287603589101,
+          "initial_j": 1.8084395892706724e-05,
+          "sent_j": 5.7266811416863676e-06,
+          "net_regained_j": 2.1816173417338513e-06,
+          "loss_j": 3.5450637999525163e-06,
+          "remaining_j": 1.4539332092754208e-05,
+          "recovered_more_than_lost": false,
+          "fraction": 0.3809566636866075
+        },
+        {
+          "shot": 13,
+          "initial_v": 1.906523806090171,
+          "initial_j": 1.4539332092754208e-05,
+          "sent_j": 4.492473826878067e-06,
+          "net_regained_j": 1.4162671511928858e-06,
+          "loss_j": 3.076206675685181e-06,
+          "remaining_j": 1.1463125417069027e-05,
+          "recovered_more_than_lost": false,
+          "fraction": 0.3152532893390467
+        },
+        {
+          "shot": 14,
+          "initial_v": 1.692861882808889,
+          "initial_j": 1.1463125417069027e-05,
+          "sent_j": 3.4338384293898863e-06,
+          "net_regained_j": 7.931861314521471e-07,
+          "loss_j": 2.640652297937739e-06,
+          "remaining_j": 8.822473119131288e-06,
+          "recovered_more_than_lost": false,
+          "fraction": 0.23099110449208815
+        },
+        {
+          "shot": 15,
+          "initial_v": 1.4851324115319893,
+          "initial_j": 8.822473119131286e-06,
+          "sent_j": 2.538162275557801e-06,
+          "net_regained_j": 3.0179707248249684e-07,
+          "loss_j": 2.236365203075304e-06,
+          "remaining_j": 6.586107916055982e-06,
+          "recovered_more_than_lost": false,
+          "fraction": 0.11890377356434871
+        },
+        {
+          "shot": 16,
+          "initial_v": 1.2831706741560125,
+          "initial_j": 6.586107916055982e-06,
+          "sent_j": 1.7936066150096333e-06,
+          "net_regained_j": -3.1050235867603575e-08,
+          "loss_j": 1.824656850877237e-06,
+          "remaining_j": 4.761451065178745e-06,
+          "recovered_more_than_lost": false,
+          "fraction": -0.017311619843371734
+        }
+      ]
+    },
+    {
+      "hold_s": 1.0,
+      "reset_s": 0.01,
+      "initial_j": 9.999999999999999e-05,
+      "final_j": 4.834998181271294e-06,
+      "first_missed_target": 2,
+      "external_replenishment_j": 0.0,
+      "cumulative_losses_j": 9.516500181872874e-05,
+      "events": [
+        {
+          "shot": 1,
+          "initial_v": 5.0,
+          "initial_j": 9.999999999999999e-05,
+          "sent_j": 3.5430040578379854e-05,
+          "net_regained_j": 1.834299945472587e-05,
+          "loss_j": 1.7087041123653983e-05,
+          "remaining_j": 8.291295887634601e-05,
+          "recovered_more_than_lost": true,
+          "fraction": 0.5177244833842823
+        },
+        {
+          "shot": 2,
+          "initial_v": 4.552827661913693,
+          "initial_j": 8.291295887634602e-05,
+          "sent_j": 2.9152295470693527e-05,
+          "net_regained_j": 1.4537563434347836e-05,
+          "loss_j": 1.4614732036345691e-05,
+          "remaining_j": 6.829822684000033e-05,
+          "recovered_more_than_lost": false,
+          "fraction": 0.4986764575353006
+        },
+        {
+          "shot": 3,
+          "initial_v": 4.132137063312407,
+          "initial_j": 6.829822684000033e-05,
+          "sent_j": 2.3803410386885162e-05,
+          "net_regained_j": 1.1346726074903783e-05,
+          "loss_j": 1.245668431198138e-05,
+          "remaining_j": 5.584154252801895e-05,
+          "recovered_more_than_lost": false,
+          "fraction": 0.47668489054641633
+        },
+        {
+          "shot": 4,
+          "initial_v": 3.7363599441173676,
+          "initial_j": 5.584154252801895e-05,
+          "sent_j": 1.926434944730088e-05,
+          "net_regained_j": 8.689353847159816e-06,
+          "loss_j": 1.0574995600141064e-05,
+          "remaining_j": 4.526654692787789e-05,
+          "recovered_more_than_lost": false,
+          "fraction": 0.45105877418441853
+        },
+        {
+          "shot": 5,
+          "initial_v": 3.3640209172907163,
+          "initial_j": 4.526654692787788e-05,
+          "sent_j": 1.5430485154833984e-05,
+          "net_regained_j": 6.494259747321981e-06,
+          "loss_j": 8.936225407512002e-06,
+          "remaining_j": 3.633032152036588e-05,
+          "recovered_more_than_lost": false,
+          "fraction": 0.42087203883459834
+        },
+        {
+          "shot": 6,
+          "initial_v": 3.0137319688538113,
+          "initial_j": 3.633032152036588e-05,
+          "sent_j": 1.2209899323378484e-05,
+          "net_regained_j": 4.6990232971338045e-06,
+          "loss_j": 7.5108760262446795e-06,
+          "remaining_j": 2.88194454941212e-05,
+          "recovered_more_than_lost": false,
+          "fraction": 0.38485356616630834
+        },
+        {
+          "shot": 7,
+          "initial_v": 2.684187283616831,
+          "initial_j": 2.8819445494121207e-05,
+          "sent_j": 9.5218818371513e-06,
+          "net_regained_j": 3.2489483456321533e-06,
+          "loss_j": 6.2729334915191475e-06,
+          "remaining_j": 2.254651200260206e-05,
+          "recovered_more_than_lost": false,
+          "fraction": 0.3412086393422578
+        },
+        {
+          "shot": 8,
+          "initial_v": 2.3741583773309047,
+          "initial_j": 2.2546512002602056e-05,
+          "sent_j": 7.295604352409971e-06,
+          "net_regained_j": 2.09614270540521e-06,
+          "loss_j": 5.1994616470047614e-06,
+          "remaining_j": 1.7347050355597295e-05,
+          "recovered_more_than_lost": false,
+          "fraction": 0.28731584172499525
+        },
+        {
+          "shot": 9,
+          "initial_v": 2.0824895171163105,
+          "initial_j": 1.7347050355597295e-05,
+          "sent_j": 5.4689486926951865e-06,
+          "net_regained_j": 1.1987054990063856e-06,
+          "loss_j": 4.270243193688801e-06,
+          "remaining_j": 1.3076807161908494e-05,
+          "recovered_more_than_lost": false,
+          "fraction": 0.2191838992030558
+        },
+        {
+          "shot": 10,
+          "initial_v": 1.8080934130948887,
+          "initial_j": 1.3076807161908495e-05,
+          "sent_j": 3.987472024421177e-06,
+          "net_regained_j": 5.20009721735378e-07,
+          "loss_j": 3.4674623026857986e-06,
+          "remaining_j": 9.609344859222697e-06,
+          "recovered_more_than_lost": false,
+          "fraction": 0.13041087650285468
+        },
+        {
+          "shot": 11,
+          "initial_v": 1.5499471651658565,
+          "initial_j": 9.6093448592227e-06,
+          "sent_j": 2.8034929663820377e-06,
+          "net_regained_j": 2.806896972169852e-08,
+          "loss_j": 2.775423996660339e-06,
+          "remaining_j": 6.833920862562361e-06,
+          "recovered_more_than_lost": false,
+          "fraction": 0.010012142016508097
+        },
+        {
+          "shot": 12,
+          "initial_v": 1.3070884498153101,
+          "initial_j": 6.8339208625623625e-06,
+          "sent_j": 1.8752846154794912e-06,
+          "net_regained_j": -1.236380658115773e-07,
+          "loss_j": 1.9989226812910685e-06,
+          "remaining_j": 4.834998181271294e-06,
+          "recovered_more_than_lost": false,
+          "fraction": -0.0659302938823312
+        }
+      ]
+    },
+    {
+      "hold_s": 2.0,
+      "reset_s": 0.01,
+      "initial_j": 9.999999999999999e-05,
+      "final_j": 7.712556411812856e-06,
+      "first_missed_target": 1,
+      "external_replenishment_j": 0.0,
+      "cumulative_losses_j": 9.228744358818716e-05,
+      "events": [
+        {
+          "shot": 1,
+          "initial_v": 5.0,
+          "initial_j": 9.999999999999999e-05,
+          "sent_j": 3.5430040578379854e-05,
+          "net_regained_j": 1.1804018521740549e-05,
+          "loss_j": 2.3626022056639305e-05,
+          "remaining_j": 7.637397794336069e-05,
+          "recovered_more_than_lost": false,
+          "fraction": 0.3331641265165134
+        },
+        {
+          "shot": 2,
+          "initial_v": 4.369610335698159,
+          "initial_j": 7.63739779433607e-05,
+          "sent_j": 2.6756384091114016e-05,
+          "net_regained_j": 8.176827891083716e-06,
+          "loss_j": 1.85795562000303e-05,
+          "remaining_j": 5.77944217433304e-05,
+          "recovered_more_than_lost": false,
+          "fraction": 0.3056028745602922
+        },
+        {
+          "shot": 3,
+          "initial_v": 3.8011321255426784,
+          "initial_j": 5.77944217433304e-05,
+          "sent_j": 1.997449009801841e-05,
+          "net_regained_j": 5.436601648641369e-06,
+          "loss_j": 1.4537888449377042e-05,
+          "remaining_j": 4.325653329395336e-05,
+          "recovered_more_than_lost": false,
+          "fraction": 0.272177243171815
+        },
+        {
+          "shot": 4,
+          "initial_v": 3.2884849586836093,
+          "initial_j": 4.325653329395336e-05,
+          "sent_j": 1.4704334240942876e-05,
+          "net_regained_j": 3.3971009025548914e-06,
+          "loss_j": 1.1307233338387985e-05,
+          "remaining_j": 3.194929995556537e-05,
+          "recovered_more_than_lost": false,
+          "fraction": 0.23102718197849273
+        },
+        {
+          "shot": 5,
+          "initial_v": 2.8261855899589015,
+          "initial_j": 3.194929995556537e-05,
+          "sent_j": 1.0639492966969669e-05,
+          "net_regained_j": 1.908892570285958e-06,
+          "loss_j": 8.73060039668371e-06,
+          "remaining_j": 2.3218699558881662e-05,
+          "recovered_more_than_lost": false,
+          "fraction": 0.17941574624017512
+        },
+        {
+          "shot": 6,
+          "initial_v": 2.4092892914136352,
+          "initial_j": 2.3218699558881665e-05,
+          "sent_j": 7.533139167228259e-06,
+          "net_regained_j": 8.522764412623624e-07,
+          "loss_j": 6.680862725965896e-06,
+          "remaining_j": 1.653783683291577e-05,
+          "recovered_more_than_lost": false,
+          "fraction": 0.11313695689707386
+        },
+        {
+          "shot": 7,
+          "initial_v": 2.0333369637689036,
+          "initial_j": 1.6537836832915772e-05,
+          "sent_j": 5.186678792437253e-06,
+          "net_regained_j": 1.3155279358852686e-07,
+          "loss_j": 5.055125998848726e-06,
+          "remaining_j": 1.1482710834067046e-05,
+          "recovered_more_than_lost": false,
+          "fraction": 0.025363589852594164
+        },
+        {
+          "shot": 8,
+          "initial_v": 1.6943074421476056,
+          "initial_j": 1.1482710834067048e-05,
+          "sent_j": 3.440532687855012e-06,
+          "net_regained_j": -3.2962173439918e-07,
+          "loss_j": 3.770154422254192e-06,
+          "remaining_j": 7.712556411812856e-06,
+          "recovered_more_than_lost": false,
+          "fraction": -0.0958054360485328
+        }
+      ]
+    }
+  ],
+  "scope": "One precharge, no replenishment. The same joules can circulate repeatedly. Only remaining C1 energy and cumulative losses are additive. No actuator, selector or thermal load."
+}

@@ -14,7 +14,7 @@ A 224-cell compression and recovery simulator with a native desktop app, a local
 
 The 5 V board is a separate capacitor experiment. Both array boards are functional connectivity studies. No hardware has been physically validated. The simulations give the plasma array zero credit for the independent board.
 
-Open **Return 5** on desktop or [in the web app](http://127.0.0.1:8765/return5). Choose a resistance, diode or capacitance case and inspect the send and reclaim traces. **Expansion** compares the six larger chamber pulses. The [96-cell web wiring](http://127.0.0.1:8765/wiring?design=96#ref=CELL1) and [desktop wiring](docs/Wiring96.png) use the same KiCad pin maps.
+Open **Return 5** on desktop or [in the web app](http://127.0.0.1:8765/return5). Choose a resistance, diode or capacitance case and inspect the send and reclaim traces. Under **Repeated pulses after one precharge**, watch the reference case fall below 50% on pulse 13 as its tank drains. **Expansion** compares the six larger chamber pulses. The [96-cell web wiring](http://127.0.0.1:8765/wiring?design=96#ref=CELL1) and [desktop wiring](docs/Wiring96.png) use the same KiCad pin maps.
 
 ## Build the simulators
 
@@ -162,6 +162,7 @@ python3 -B tools/expansion_study.py
 python3 -B tools/build_hardware.py --expansion96
 python3 -B tools/expansion_diagram.py
 python3 -B tools/return5.py
+python3 -B tools/return5_sequence.py
 python3 -B -m unittest discover -s tests -v
 cargo test --release --locked
 cargo clippy --release --locked --all-targets -- -D warnings

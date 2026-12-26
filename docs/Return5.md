@@ -34,19 +34,33 @@ The 5 V starting point assumes C1 has 8 µF effective capacitance under bias, C2
 
 The [ngspice circuit](../circuits/Return5.cir) independently integrates capacitor and inductor dynamics with switched contacts, continuous leakage and illustrative exponential junctions. The reference run returns 26.29 µJ of 35.55 µJ, or 73.94%. The diode and switching models differ. Agreement cannot validate parts or assembly.
 
+## Can the same charge keep circulating?
+
+Use **Repeated pulses after one precharge** in either simulator. The [sequence study](../research/return5_sequence.json) starts C1 at 5 V once and never reconnects the supply. Each cycle starts at the previous final voltage, allowing another 10 ms of C1 leakage while J3 resets C2. The solver treats the tiny residual on C2 after ten time constants as dissipated. It stops when the net gain from reclaim, after leakage, is zero or negative.
+
+| Delay before reclaim | Last consecutive pulse above 50% | First pulse with nonpositive net return |
+| --- | ---: | ---: |
+| 50 µs | 12 | 19 |
+| 250 ms | 9 | 16 |
+| 1 s | 1 | 12 |
+| 2 s | None | 8 |
+
+For the 50 µs hold, C1 retains only 3.71 µJ of its initial 100 µJ at pulse 19. Adding the recovered amounts across repeated shots would count some of the same energy multiple times. The independent balance is remaining C1 energy plus accumulated losses, which equals the initial 100 µJ throughout the run.
+
 ## Verification and bench readings
 
 Run from the repository root with Python 3.10+, ngspice and KiCad 9 with standard libraries.
 
 ~~~sh
 python3 -B tools/return5.py
+python3 -B tools/return5_sequence.py
 ngspice -b circuits/Return5.cir
 python3 -B -m unittest discover -s tests -p test_return5.py -v
 python3 -B tools/return5_board.py --export
 python3 -B tools/return5_export.py
 ~~~
 
-The export checks ERC, DRC, schematic parity, netlist pins and placements. The resulting `dist/Return5-Prototype.zip` contains Gerbers, drill data, the position list, sources and reports for review. Rebuilding the board overwrites its generated files. The stock inductor model is approximate. Check the actual dimensions, part fit, switch behavior, pulse limits and probe loading before considering fabrication.
+The export checks ERC, DRC, schematic parity, netlist pins and placements. The resulting `dist/Return5-Prototype.zip` contains Gerbers, drill data, the STEP assembly, the position list, sources and reports for review. Rebuilding the board overwrites its generated files. The stock inductor model is approximate. Check the actual dimensions, part fit, switch behavior, pulse limits and probe loading before considering fabrication.
 
 To assess a measured cycle, prepare a CSV of differential capacitance with columns `voltage_v,differential_uf` from 0 V through the highest reading plus uncertainty. The tool integrates $V C_{diff}(V)$ with piecewise-linear interpolation. Use the three settled TP1 readings just before send, at end of send before the hold, and after reclaim and reset. Verify C2 starts and ends empty and J1 stays disconnected. Use a consistent timebase. Include measured or upper-bound external losses, excluding the replacement of the tank deficit itself, which is already counted.
 

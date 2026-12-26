@@ -349,8 +349,8 @@ for bank in range(1, BANKS + 1):
               [supply("OUT", power, 412), out("GOOD", good, 420)])
         block(f"SEQ{bank}", "Sequencer", f"Phase {bank} / 3", 106, 202,
               [out(f"Q{j+1}", f"FIRE{i}", 62-2*j) for j,i in reversed(list(enumerate(ids)))],
-              [inp("EN", enable, 132), rail(logic, 140, "VDD"), gnd(148),
-               inp("SYNC", "FRAME", 156), inp("GOOD", good, 164)])
+              [inp("EN", enable, 132), rail(logic, 140, "VDD"), gnd(172),
+               inp("SYNC", "FRAME", 180), inp("GOOD", good, 184)])
         block(f"COL{bank}", "Collector", "32-way sum", 650, 202,
               [supply("DC", raw, 612), gnd(618)],
               [rail(f"DC{i}", 678+2*j, f"IN{j+1}") for j,i in reversed(list(enumerate(ids)))])
@@ -366,16 +366,16 @@ for bank in range(1, BANKS + 1):
             y = FIRST+ROW*j
             ready, store = f"READY{i}", f"RES{i}"
             block(f"CHG{i}", "Precharge", "Charge + inhibit", 110, y+10,
-                  [rail(power, 78, "BANK"), gnd(84), inp("ARM", enable, 90)],
+                  [rail(power, 78, "BANK"), gnd(68), inp("ARM", enable, 90)],
                   [out("READY", ready, 142), supply("OUT", store, 150)])
             block(f"CP{i}", "PulseStore", f"{D['buffer_nominal_uf']:g} uF study", 196, y+16,
                   [rail(store, 150, "POS"), gnd(172)], [])
             block(f"DRV{i}", "Driver", f"{D['heating_s']*1e6:.3f} us shaped", 244, y,
-                  [inp("FIRE", f"FIRE{i}", 62-2*j), gnd(188),
+                  [inp("FIRE", f"FIRE{i}", 62-2*j), gnd(172),
                    inp("READY", ready, 142), rail(store, 150, "IN")],
                   [out("PREP", f"PREP{i}"), out("COS", f"WAVE{i}"), out("HEAT", f"HEAT{i}")])
             block(f"JH{i}", "Feedthrough", "Pod interface", 320, y,
-                  [inp("PREP", f"PREP{i}"), inp("COS", f"WAVE{i}"), inp("HEAT", f"HEAT{i}"), gnd(290)],
+                  [inp("PREP", f"PREP{i}"), inp("COS", f"WAVE{i}"), inp("HEAT", f"HEAT{i}"), gnd(300)],
                   [out("PA", f"PA{i}"), out("PB", f"PB{i}"), out("PLASMA", f"PLASMA{i}")])
             block(f"CELL{i}", "Chamber", f"Source {D['source_mm']:g} mm", 398, y,
                   [inp("PREP", f"PA{i}"), inp("COS", f"PB{i}"), inp("HEAT", f"PLASMA{i}"), gnd(338)],
@@ -559,6 +559,13 @@ def check_clearance(paths):
                         assert not (corner or end or vertical == (x == u)), (name, other, i, j)
                         continue
                     occupied[i, j] = name, x == u, end
+    if EXPANSION:
+        # KiCad accepts a wire running through the middle of a symbol. Keep
+        # the body and both lines of annotation clear in every repeated row.
+        for ref, (x, y, w, h) in layout.items():
+            for i in range(x-w-2, x+w+3):
+                for j in range(y-h-3, y+h+1):
+                    assert (i, j) not in occupied, (ref, i, j, occupied.get((i, j)))
 
 
 paths = {name: routing(name, pins) for name, pins in nets.items()}

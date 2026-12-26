@@ -78,3 +78,19 @@ class ReturnTest(unittest.TestCase):
         for curve in ([(0,3),(0,2)], [(0,8),(4,6)], [(1,4),(6,5)]):
             with self.assertRaises(ValueError):
                 assess(curve,5.,4.,4.8,.01,0)
+
+    def test_no_recharge(self):
+        from tools.return5_sequence import report as sequences
+        data = sequences()
+        self.assertEqual(data,json.loads((ROOT/'research/return5_sequence.json').read_text()))
+        self.assertEqual([s['first_missed_target'] for s in data['cases']],[13,10,2,1])
+        for run in data['cases']:
+            balance = run['initial_j']
+            for event in run['events']:
+                self.assertAlmostEqual(balance,event['initial_j'],15)
+                self.assertGreater(event['loss_j'],0.)
+                self.assertAlmostEqual(event['net_regained_j']+event['loss_j'], event['sent_j'],15)
+                balance -= event['loss_j']
+                self.assertAlmostEqual(balance,event['remaining_j'],15)
+            self.assertLessEqual(run['events'][-1]['net_regained_j'],0.)
+            self.assertEqual(run['external_replenishment_j'],0.)

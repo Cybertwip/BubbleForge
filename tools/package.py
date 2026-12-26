@@ -146,6 +146,8 @@ def kicad():
         "assets/return5.json",
         "circuits/Return5.cir",
         "tools/return5.py",
+        "tools/return5_sequence.py",
+        "research/return5_sequence.json",
         "tools/return5_board.py",
         "tools/return5_export.py",
         "tools/return5_measure.py",
