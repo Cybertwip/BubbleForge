@@ -1,12 +1,18 @@
 # Return 5 · charge recovery
 
-[KiCad project](../hardware/return5/Return5.kicad_pro) · [Schematic](Return5.pdf) · [Board view](Return5-3D.png) · [Wiring and assembly](../hardware/return5/README.md) · [BOM](../hardware/return5/BOM.csv) · [All 22 pins](../hardware/return5/connections.csv)
+[Rev B project](../hardware/return5b/Return5B.kicad_pro) · [Schematic](Return5B.pdf) · [Assembly](Return5B-3D.png) · [Wiring](Return5BWiring.png) · [BOM](../hardware/return5b/BOM.csv) · [All 56 pins](../hardware/return5b/connections.csv)
+
+## Rev B component simulation
+
+The default simulation follows two common-source AO3400A MOSFETs, a 100 µH inductor and the floating timer and supervisor on the Rev B board. It includes both precharges in the 115 µJ starting energy. C2 keeps residual charge after each pulse. The nominal first transfer returns 96.33% to C1. The total lost over 79 complete cycles is 21.303 µJ, including 9.828 µJ for control and gate drive. The next pulse would cross the control cutoff. The [circuit equations, component sources, timing, limits and verification](../hardware/return5b/README.md) explain how to reproduce these estimates.
+
+![Rev B transfer](Simulator.png)
+
+Only Rev B has a PCB layout. The following comparisons use different assumptions and omit controller consumption.
 
 ## Continuous operation
 
-The simulator opens on a **theoretical** timed switch in place of the diode selector. The switch closes for each resonant half-cycle and opens at zero current. Both capacitors are isolated during the 50 µs hold. Clearing C2 takes a modeled 10 ms between pulses, giving about 98.92 pulses per simulated second. J1 stays disconnected. The model includes no useful external load and no controller or gate drive cost.
-
-![Continuous switch model](Simulator.png)
+The **Theory** tab substitutes a theoretical timed switch for the diode selector. The switch closes for each resonant half-cycle and opens at zero current. Both capacitors are isolated during the 50 µs hold. Clearing C2 takes a modeled 10 ms between pulses, giving about 98.92 pulses per simulated second. J1 stays disconnected. The model includes no useful external load and no controller or gate drive cost.
 
 | Path | Sent on pulse 1 | Net return | Recovery | C1 energy after 200 pulses |
 | --- | ---: | ---: | ---: | ---: |
@@ -22,21 +28,21 @@ The ideal case removes resistance and leakage. Its two half-cycles undo one anot
 
 The four display phases use separate time scales for legibility. The controls and JSON distinguish the current sample from the settled pulse. In continuous exports, `pulse_count` and `cursor.total_duration_s` are null. The ideal model also has `cycle.leakage_ohm` set to null, meaning the branch is absent. Below 1 pJ sent per pulse the display reads **Idle**. The simulation continues advancing without adding energy.
 
-## Rev A diode board
+## Archived diode simulations
 
 **Does more of a pulse come back than is lost?** For this isolated capacitor test, the analytical model predicts yes. In the reference case, C1 starts with 100.00 µJ and sends 35.43 µJ. It regains 25.77 µJ, leaving 90.34 µJ on C1. The 9.66 µJ difference pays for resistance, the two diode drops, leakage and clearing C2. Another full-amplitude shot requires at least that much replenishment. No hardware has been tested.
 
 ![Desktop simulator for a single transfer](Return5RevA.png)
 
-[Inspect the 22 pins and selector sequence](Return5Wiring.png). The live storage display adds the energy in C1, C2 and L1. Pulse totals include the loss of clearing the residual C2 charge at the endpoint.
+The live storage display adds the energy in C1, C2 and L1. Pulse totals include the loss of clearing the residual C2 charge at the endpoint.
 
 The measurement boundary starts with C1 precharged, C2 empty, J1 disconnected and zero inductor current. It ends after reclaim with zero inductor current and the residual on C2 assigned to the reset resistor. C1's unused charge is excluded from recovery. Initial charging losses, selector drive, any control electronics and the energy required to operate instrumentation are outside this passive measurement. These costs matter for a powered product. The reference case has only **16.11 µJ** of margin between returned energy and losses before additional costs.
 
-The board tests one way to reclaim capacitive drive energy. [Robbins, IEEE TUFFC (2005)](https://doi.org/10.1109/TUFFC.2005.1509802) describes charge recovery from a piezoelectric actuator. Here C2 is a film capacitor and C1 is a finite, isolated reservoir. The board contains no transducer, bubble or plasma. Its recovery cannot be added to the array simulator.
+The diode model tests one way to reclaim capacitive drive energy. [Robbins, IEEE TUFFC (2005)](https://doi.org/10.1109/TUFFC.2005.1509802) describes charge recovery from a piezoelectric actuator. Here C2 is a film capacitor and C1 is a finite, isolated reservoir. The comparison contains no transducer, bubble or plasma. Its recovery cannot be added to the array simulator.
 
-## Circuit and model
+## Diode comparison model
 
-J2 selects D1 for send and D2 for reclaim. Each contact remains closed through the first current zero. The diodes prevent a reverse half-cycle on the selected path. J3 and R1 reset C2 after J2 opens. The detailed [connection sequence and component checks](../hardware/return5/README.md) cover both test points, the common return, contact bounce and the remaining charge on C1.
+The comparison assumes a selector for separate send and reclaim diodes. Each contact remains closed through the first current zero. A resistor clears C2 between pulses. The Rev B circuit instead uses the same transistor pair for both directions and has no reset shunt.
 
 For constant capacitances and a fixed forward drop, define $C_e=C_1C_2/(C_1+C_2)$, $a=R/(2L)$ and $b=\sqrt{1/(LC_e)-a^2}$. With $D=\max(V_{from}-V_{to}-V_f,0)$, the positive current and charge magnitude in each selected direction are
 
@@ -77,18 +83,14 @@ For the 50 µs hold, C1 retains only 3.71 µJ of its initial 100 µJ at pulse 19
 
 ## Verification and bench readings
 
-Run from the repository root with Python 3.10+, ngspice and KiCad 9 with standard libraries.
+For the active design use the [Rev B procedure](../hardware/return5b/README.md#accounting-and-verification). The following checks apply only to the historical comparison, which assumes C2 starts and finishes empty.
 
 ~~~sh
 python3 -B tools/return5.py
 python3 -B tools/return5_sequence.py
 ngspice -b circuits/Return5.cir
 python3 -B -m unittest discover -s tests -p test_return5.py -v
-python3 -B tools/return5_board.py --export
-python3 -B tools/return5_export.py
 ~~~
-
-The export checks ERC, DRC, schematic parity, netlist pins and placements. The resulting `dist/Return5-Prototype.zip` contains Gerbers, drill data, the STEP assembly, the position list, sources and reports for review. Rebuilding the board overwrites its generated files. The stock inductor model is approximate. Check the actual dimensions, part fit, switch behavior, pulse limits and probe loading before considering fabrication.
 
 To assess a measured cycle, prepare a CSV of differential capacitance with columns `voltage_v,differential_uf` from 0 V through the highest reading plus uncertainty. The tool integrates $V C_{diff}(V)$ with piecewise-linear interpolation. Use the three settled TP1 readings just before send, at end of send before the hold, and after reclaim and reset. Verify C2 starts and ends empty and J1 stays disconnected. Use a consistent timebase. Include measured or upper-bound external losses, excluding the replacement of the tank deficit itself, which is already counted.
 
