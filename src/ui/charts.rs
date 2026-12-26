@@ -99,14 +99,20 @@ fn path(p: &Painter, a: Pos2, b: Pos2, color: Color32, phase: f32) {
     p.circle_filled(at(phase.fract()), 3., color);
 }
 
-pub(super) fn chamber(ui: &mut Ui, op: &Profile, cell: u32, t: f64, height: f32) -> Option<&'static str> {
+pub(super) fn chamber(
+    ui: &mut Ui,
+    op: &Profile,
+    cell: u32,
+    t: f64,
+    height: f32,
+) -> Option<&'static str> {
     let (area, _) = ui.allocate_exact_size(vec2(ui.available_width(), height), Sense::hover());
     let p = ui.painter_at(area);
     p.rect_filled(area, 9, BACK);
     let c = area.center();
     let sample = sample(op, t);
-    let r = height/2.-22.;
-    let equilibrium = r*47./104.;
+    let r = height / 2. - 22.;
+    let equilibrium = r * 47. / 104.;
     let radius = equilibrium * (sample.radius_um / op.radius_um) as f32;
     let phase = (t / 13.) as f32;
     let width = (area.width() * 0.223).min(198.);

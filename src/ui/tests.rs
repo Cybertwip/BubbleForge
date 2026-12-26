@@ -172,6 +172,9 @@ fn previews() {
     std::fs::create_dir_all(&dest).unwrap();
     for (page, file, w, h) in [
         (Page::Cell, "Simulator", 1280, 880),
+        (Page::Cell, "Screenshot", 1492, 766),
+        (Page::Cell, "MainTrain", 1100, 655),
+        (Page::Cell, "MainRack", 1100, 655),
         (Page::Expansion, "Expansion", 1280, 880),
         (Page::Expansion, "ExpansionCapillary", 1280, 880),
         (Page::Expansion, "ExpansionCompact", 1100, 655),
@@ -190,6 +193,11 @@ fn previews() {
         let ctx = Context::default();
         let mut panel = test_panel(&ctx);
         panel.page = page;
+        panel.mode = match file {
+            "MainTrain" => dashboard::Mode::Train,
+            "MainRack" => dashboard::Mode::Rack,
+            _ => dashboard::Mode::Single,
+        };
         panel.show_design = file.starts_with("Expansion96");
         panel.inspect_expansion = file == "Wiring96";
         if file == "ExpansionCapillary" {

@@ -22,6 +22,7 @@ struct Case {
     diode_j: f64,
     hold_loss_j: f64,
     reset_j: f64,
+    final_j: f64,
     fraction: f64,
     peak_a: f64,
     trace: Vec<Sample>,
@@ -41,6 +42,9 @@ impl Case {
 
 #[derive(Deserialize)]
 struct Event {
+    sent_j: f64,
+    net_regained_j: f64,
+    loss_j: f64,
     remaining_j: f64,
     fraction: f64,
 }
@@ -55,6 +59,8 @@ struct Sequence {
 
 #[derive(Deserialize)]
 struct Trains {
+    #[serde(skip)]
+    next_at: Option<f64>,
     cases: Vec<Sequence>,
     #[serde(skip)]
     active: usize,
@@ -130,7 +136,148 @@ impl Default for Study {
 }
 
 impl Study {
-    pub(super) fn metrics(&self, ui: &mut Ui) {
+    pub(super) fn select_condition(&mut self, ui: &mut Ui, train: bool) {
+        if train {
+            let t = &mut self.trains;
+            let hold = |r: &Sequence| format!("Hold  {}", duration(r.hold_s));
+            ComboBox::from_id_salt("board-hold")
+                .width(164.)
+                .selected_text(hold(&t.cases[t.active]))
+                .show_ui(ui, |ui| {
+                    for (i, run) in t.cases.iter().enumerate() {
+                        if ui.selectable_value(&mut t.active, i, hold(run)).changed() {
+                            t.cursor = 0;
+                            t.next_at = None;
+                        }
+                    }
+                });
+        } else {
+            ComboBox::from_id_salt("board-case")
+                .width(164.)
+                .selected_text(&self.cases[self.active].name)
+                .show_ui(ui, |ui| {
+                    for (i, c) in self.cases.iter().enumerate() {
+                        if ui
+                            .selectable_value(&mut self.active, i, &c.name)
+                            .on_hover_text(format!(
+                                "{:.2} Ω series   ·   {:.2} V diode",
+                                c.resistance_ohm, c.diode_v
+                            ))
+                            .changed()
+                        {
+                            self.cursor = c.peak(true);
+                        }
+                    }
+                });
+        }
+    }
+
+    pub(super) fn pause_train(&mut self) {
+        self.trains.next_at = None;
+    }
+
+    pub(super) fn reset_train(&mut self) {
+        self.pause_train();
+        self.trains.cursor = 0;
+    }
+
+    pub(super) fn train_controls(&mut self, ui: &mut Ui) {
+        let train = &mut self.trains;
+        let run = &train.cases[train.active];
+        let last = run.events.len() - 1;
+        let now = ui.input(|i| i.time);
+        const PERIOD: f64 = 0.65;
+        if train.next_at.is_some_and(|due| now >= due) {
+            train.cursor = (train.cursor + 1).min(last);
+            train.next_at = (train.cursor < last).then_some(now + PERIOD);
+        }
+        ui.horizontal(|ui| {
+            let playing = train.next_at.is_some();
+            let action = if playing {
+                "Stop train"
+            } else if train.cursor == last {
+                "Replay train"
+            } else {
+                "Play train"
+            };
+            if ui.add_sized([106., 25.], Button::new(action)).clicked() {
+                if train.cursor == last {
+                    train.cursor = 0;
+                }
+                train.next_at = (!playing).then_some(now + PERIOD);
+            }
+            if ui
+                .add_enabled(train.cursor < last, Button::new("Next"))
+                .clicked()
+            {
+                train.cursor += 1;
+                train.next_at = None;
+            }
+            label(ui, "PULSE");
+            ui.spacing_mut().slider_width = (ui.available_width() - 300.).clamp(115., 290.);
+            let mut shot = train.cursor + 1;
+            if ui
+                .add(Slider::new(&mut shot, 1..=last + 1).show_value(false))
+                .changed()
+            {
+                train.cursor = shot - 1;
+                train.next_at = None;
+            }
+            ui.monospace(format!("{} / {}", train.cursor + 1, last + 1));
+            ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                label(ui, "REFERENCE   /   NO TOP-UP");
+            });
+        });
+        if let Some(next) = train.next_at {
+            ui.ctx()
+                .request_repaint_after(std::time::Duration::from_secs_f64((next - now).max(0.)));
+        }
+    }
+
+    pub(super) fn comparison(&self, train: bool) -> super::dashboard::Comparison {
+        let (sent, returned, lost, remaining, fraction) = if train {
+            let t = &self.trains;
+            let p = &t.cases[t.active].events[t.cursor];
+            (
+                p.sent_j,
+                p.net_regained_j,
+                p.loss_j,
+                p.remaining_j,
+                p.fraction,
+            )
+        } else {
+            let c = &self.cases[self.active];
+            (c.sent_j, c.returned_j, c.loss_j, c.final_j, c.fraction)
+        };
+        super::dashboard::Comparison {
+            fraction,
+            values: [
+                ("SENT", joules(sent), INK),
+                (
+                    "NET RETURN",
+                    if returned.abs() < 1e-8 {format!("{:.2} nJ",returned*1e9)} else {joules(returned)},
+                    if returned < 0. { PEACH } else { MINT },
+                ),
+                ("PULSE LOSS", joules(lost), PEACH),
+                ("C1 REMAINING", joules(remaining), BLUE),
+            ],
+        }
+    }
+
+    pub(super) fn metrics(&self, ui: &mut Ui, train_focus:bool) {
+        if train_focus {
+            let train=&self.trains;
+            let run=&train.cases[train.active];
+            let summary=self.comparison(true);
+            let [sent,returned,lost,tank] = summary.values;
+            Panel::metrics_row(ui,[
+                ("PULSE",format!("{} / {}",train.cursor+1,run.events.len()),INK),
+                sent,returned,
+                ("RETURN / SENT",format!("{:.2} %",100.*summary.fraction),if summary.fraction>0.5 {MINT} else {PEACH}),
+                lost,tank,
+            ]);
+            return;
+        }
         let c = &self.cases[self.active];
         Panel::metrics_row(
             ui,
@@ -145,7 +292,18 @@ impl Study {
         );
     }
 
-    pub(super) fn show(&mut self, ui: &mut Ui) {
+    pub(super) fn show(&mut self, ui: &mut Ui, train_focus: bool) {
+        if train_focus {
+            card(ui, |ui| {
+                heading(
+                    ui,
+                    "Repeated pulses after one precharge",
+                    "REFERENCE   /   SEPARATE FROM SINGLE PULSE",
+                );
+                self.trains.show(ui);
+            });
+            heading(ui,"Single pulse comparison","SEPARATE TEST   /   FRESH 5 V CHARGE");
+        }
         ui.horizontal_top(|ui| {
             let c = &self.cases[self.active];
             ui.vertical(|ui| {
@@ -198,11 +356,13 @@ impl Study {
                         });
                     }
                 });
-                card(ui, |ui| {
-                    ui.collapsing("Repeated pulses after one precharge", |ui| {
-                        self.trains.show(ui)
+                if !train_focus {
+                    card(ui, |ui| {
+                        ui.collapsing("Repeated pulses after one precharge", |ui| {
+                            self.trains.show(ui)
+                        });
                     });
-                });
+                }
             });
         });
     }
