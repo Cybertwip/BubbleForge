@@ -192,7 +192,7 @@ impl Panel {
             ("CONTRACTION", format!("{:.2} %", op.contraction_pct), BLUE),
             ("RECTIFIED", watts(op.wall_w + op.shell_w), BLUE),
             ("DELIVERED NOW", watts(state.delivery_w), MINT),
-            ("STEADY LOSS", format!("{:.5} %", op.loss_pct), PEACH),
+            ("STEADY LOSS", watts(op.deficit_w), PEACH),
         ];
         Frame::new()
             .fill(CARD)
@@ -264,8 +264,8 @@ impl Panel {
                         if p.rate_hz == self.sim.op().rate_hz {
                             ui.selectable_value(&mut selected, i, caption(p))
                                 .on_hover_text(format!(
-                                    "Wall impedance in Pa·s/m\n{} useful steady return",
-                                    watts(p.useful_w)
+                                    "{:.0} µm equilibrium · {:.2} µJ per pulse\nWall impedance in Pa·s/m\n{} return · {} loss",
+                                    p.radius_um, p.event_uj(), watts(p.useful_w), watts(p.deficit_w)
                                 ));
                         }
                     }
@@ -274,32 +274,26 @@ impl Panel {
                 self.sim.choose(selected);
                 self.cursor_us = 0.;
             }
-            let tuned = self.sim.op().tuned;
-            if ui
-                .add_enabled(
-                    !tuned,
-                    button(
-                        if tuned {
-                            "Optimized"
-                        } else {
-                            "Optimize recovery"
-                        },
-                        MINT,
-                        ui.available_width(),
-                    ),
-                )
-                .on_hover_text("Select the best screened return at fixed event energy and rate.")
-                .clicked()
-            {
-                self.sim.optimize();
-                self.cursor_us = 0.;
-            }
+            ui.columns(2, |cols| {
+                for (ui, low, name, help) in [
+                    (0, true, "Low loss", "Use smaller bubbles and lower pulse energy. Less is lost and charging is slower."),
+                    (1, false, "High return", "Maximize recovered watts at 1.65 µJ per shot. Charging is faster and total losses rise.")
+                ] {
+                    let ui = &mut cols[ui];
+                    let selected = if low { self.sim.op().low_loss } else { self.sim.op().tuned };
+                    let color = if selected { MINT } else { LINE };
+                    if ui.add(button(name, color, ui.available_width())).on_hover_text(help).clicked() && !selected {
+                        if low { self.sim.minimize_loss(); } else { self.sim.optimize(); }
+                        self.cursor_us = 0.;
+                    }
+                }
+            });
         });
     }
 
     fn storage(&mut self, ui: &mut Ui, state: &Snapshot) {
         card(ui, |ui| {
-            ui.spacing_mut().item_spacing.y = 11.;
+            ui.spacing_mut().item_spacing.y = 7.;
             heading(ui, "Storage", "C1    /    BT1");
             reading(ui, "Elapsed", format!("{:.2} s", state.elapsed_s), INK);
             reading(ui, "Buffer", format!("{:.3} V", state.buffer_v), BLUE);
@@ -320,7 +314,15 @@ impl Panel {
                     .text(format!("Battery    {:.5} %", state.soc_pct)),
             );
             reading(ui, "Recovered", joules(state.recovered_j), MINT);
-            reading(ui, "Net deficit", joules(state.deficit_j), PEACH);
+            reading(ui, "Deficit to date", joules(state.deficit_j), PEACH);
+            ui.colored_label(
+                GRAY,
+                format!(
+                    "Feed {}   +   array {}",
+                    joules(state.feed_loss_j),
+                    joules(state.array_loss_j)
+                ),
+            );
             ui.horizontal(|ui| {
                 let copied = self
                     .copied

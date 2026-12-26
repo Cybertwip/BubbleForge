@@ -29,6 +29,7 @@ struct Reference {
 pub struct Profile {
     pub rate_hz: u32,
     pub tuned: bool,
+    pub low_loss: bool,
     pub source_w: f64,
     pub main_load_w: f64,
     pub feed_loss_w: f64,
@@ -53,6 +54,12 @@ pub struct Profile {
     pub samples: Vec<Sample>,
     #[serde(skip_serializing)]
     checkpoints: Vec<Reference>,
+}
+
+impl Profile {
+    pub fn event_uj(&self) -> f64 {
+        self.pressure_uj + self.wave_uj + self.plasma_uj
+    }
 }
 
 #[derive(Deserialize)]
@@ -87,14 +94,20 @@ impl Model {
                 profiles.clone().filter(|p| p.tuned).count() == 1,
                 "Missing best profile"
             );
-            ensure!(profiles.any(|p| !p.tuned), "Missing initial profile");
+            ensure!(
+                profiles.clone().filter(|p| p.low_loss).count() == 1
+                    && profiles.next().is_some_and(|p| p.low_loss && !p.tuned),
+                "Missing low-loss default"
+            );
+            let low = self.profiles.iter().find(|p| p.rate_hz == hz).unwrap();
+            ensure!(
+                profiles.all(|p| p.deficit_w >= low.deficit_w),
+                "Low-loss profile is stale"
+            );
         }
         for p in &self.profiles {
             let raw = p.wall_w + p.shell_w;
-            let draw = (p.pressure_uj + p.wave_uj + p.plasma_uj)
-                * 1e-6
-                * self.cells as f64
-                * p.rate_hz as f64;
+            let draw = p.event_uj() * 1e-6 * self.cells as f64 * p.rate_hz as f64;
             let delivery =
                 (p.managed_w - self.threshold() * self.decay()) * self.charger_efficiency;
             ensure!(
@@ -133,6 +146,7 @@ struct Ledger {
     input: f64,
     load: f64,
     loss: f64,
+    feed: f64,
     buffer: f64,
     charged: f64,
     auxiliary: f64,
@@ -149,6 +163,8 @@ pub struct Snapshot {
     pub buffer_v: f64,
     pub soc_pct: f64,
     pub deficit_j: f64,
+    pub feed_loss_j: f64,
+    pub array_loss_j: f64,
     pub residual_j: f64,
     pub startup_remaining_s: f64,
     pub delivery_w: f64,
@@ -206,20 +222,24 @@ impl Sim {
         }
     }
     pub fn optimize(&mut self) -> bool {
-        let old = self.op();
-        let best = self
+        self.select_profile(|p| p.tuned)
+    }
+    pub fn minimize_loss(&mut self) -> bool {
+        self.select_profile(|p| p.low_loss)
+    }
+    pub fn baseline(&mut self) -> bool {
+        self.select_profile(|p| !p.low_loss && !p.tuned)
+    }
+    fn select_profile(&mut self, accept: impl Fn(&Profile) -> bool) -> bool {
+        let before = self.selected;
+        if let Some(index) = self
             .profiles()
             .iter()
-            .enumerate()
-            .filter(|(_, p)| {
-                p.rate_hz == old.rate_hz && p.loss_pct < old.loss_pct && p.useful_w > old.useful_w
-            })
-            .max_by(|(_, a), (_, b)| a.useful_w.total_cmp(&b.useful_w));
-        if let Some((index, _)) = best {
+            .position(|p| p.rate_hz == self.op().rate_hz && accept(p))
+        {
             self.choose(index);
-            return true;
         }
-        false
+        self.selected != before
     }
     /// Integrate a constant-rate interval. Split analytically at cold-start,
     /// buffer regulation and battery saturation, even across multi-day steps.
@@ -233,6 +253,7 @@ impl Sim {
         l.elapsed += dt;
         l.input += p.source_w * dt;
         l.load += p.main_load_w * dt;
+        l.feed += p.feed_loss_w * dt;
         let starting = dt.min((1. - l.started) * p.startup_s);
         l.started = (l.started + starting / p.startup_s).min(1.);
         let active = dt - starting;
@@ -288,6 +309,8 @@ impl Sim {
             buffer_v: (2. * l.buffer / m.cap_f).sqrt(),
             soc_pct: 100. * (m.initial_j + l.charged) / m.battery_j,
             deficit_j: deficit,
+            feed_loss_j: l.feed,
+            array_loss_j: l.loss - l.feed,
             residual_j: deficit - l.loss,
             startup_remaining_s: (1. - l.started) * p.startup_s,
             delivery_w,
@@ -301,6 +324,7 @@ impl Sim {
             .map(|&(t, i)| {
                 let p = &self.profiles()[i];
                 json!({"time_s":t,"index":i,"rate_hz":p.rate_hz,"plasma_uj":p.plasma_uj,
+                   "low_loss":p.low_loss,"radius_um":p.radius_um,"pulse_w":p.pulse_w,"deficit_w":p.deficit_w,
                    "width_us":p.width_us,"wall_impedance":p.wall_impedance,"useful_w":p.useful_w})
             })
             .collect();
@@ -354,6 +378,33 @@ mod tests {
     #[test]
     fn python_parity() {
         Sim::new().unwrap().verify().unwrap();
+    }
+    #[test]
+    fn lower_drive_reduces_real_loss_at_the_same_throughput() {
+        for rate in [8, 256] {
+            let mut s = Sim::new().unwrap();
+            s.set_rate(rate);
+            assert!(s.op().low_loss);
+            s.advance(640.81);
+            let low = s.snapshot();
+            assert!(s.baseline());
+            s.reset();
+            s.advance(640.81);
+            let old = s.snapshot();
+            assert_eq!(low.source_j, old.source_j);
+            assert_eq!(low.feed_loss_j, old.feed_loss_j);
+            assert!(low.deficit_j < old.deficit_j && low.array_loss_j < old.array_loss_j);
+            assert!(low.recovered_j > 0. && low.recovered_j < old.recovered_j);
+            if rate == 8 {
+                assert!((old.deficit_j - 4.13086).abs() < 1e-5);
+                assert!((low.deficit_j - 2.91168).abs() < 1e-5);
+            }
+            assert!(s.minimize_loss());
+            assert_eq!(s.snapshot().deficit_j, old.deficit_j);
+            s.advance(200.);
+            let mixed = s.snapshot();
+            assert!((mixed.feed_loss_j + mixed.array_loss_j - mixed.deficit_j).abs() < 1e-9);
+        }
     }
     #[test]
     fn same_rate_keeps_charge_and_time() {

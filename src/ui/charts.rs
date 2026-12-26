@@ -415,13 +415,21 @@ pub(super) fn ledger(ui: &mut Ui, op: &Profile, state: &Snapshot) {
         ui.colored_label(
             GRAY,
             format!(
-                "Full scale is {}. The main load draws power directly from the bus.",
-                watts(debit)
+                "Loss is {:.5}% of input. Even perfect pulse recovery leaves {} of feed and control losses.",
+                op.loss_pct, watts(op.feed_loss_w + op.controls_w)
             ),
         );
     });
     card(ui, |ui| {
-        heading(ui, "Recovery path", "224 CELLS    /    7 BANKS");
+        heading(
+            ui,
+            "Recovery path",
+            &format!(
+                "{:.0} µm RADIUS    /    {:.2} µJ PER EVENT",
+                op.radius_um,
+                op.event_uj()
+            ),
+        );
         let raw = op.wall_w + op.shell_w;
         ui.columns(2, |cols| {
             reading(&mut cols[0], "Wall", watts(op.wall_w), BLUE);

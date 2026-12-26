@@ -1,4 +1,10 @@
-# v0.30 conditional direct-feed study
+# Current design
+
+The [unified KiCad project](../hardware/BubbleForge.kicad_pro), [single-sheet PDF](../docs/BubbleForge.pdf), [3D board](../docs/BubbleForge-3D.png) and [pin map](../hardware/connections.csv) cover the current 224-cell array. The models and component interfaces are functional demonstrations. See [verification and limitations](../README.md#wiring-and-physical-limits).
+
+This directory retains older studies for comparison.
+
+# Historical v0.30 conditional direct-feed study
 
 The live simulation now screens an already-compatible 42.72 V DC source with an assumed total 1 mΩ distribution path, 0.5 mW protection/monitoring budget and 10% extra pulse-driver energy debit. No switching buck is used in this candidate. Existing buck files remain historical; the source, protection path and array have no validated schematic or measured losses. Source regulation and generation preceding the DC terminals must be accounted for separately. The 224-cell receiver remains at 8 Hz per cell.
 

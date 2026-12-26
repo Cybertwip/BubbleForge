@@ -64,8 +64,10 @@ dd {margin:0;color:#e7f0f7;font:500 14px/1.3 var(--digits)}
 .inline {margin-top:12px;display:inline-block}
 #speedValue {font:600 16px var(--digits)}
 input {width:100%;margin:15px 0 10px;accent-color:#61e7be;cursor:pointer}
-#optimize {width:100%;display:flex;justify-content:space-between;background:var(--mint);color:#0e151e;border-color:var(--mint);padding:11px 14px;font-weight:700;margin:4px 0 10px}
-#optimize:hover {background:#85f4d5}
+.modes {display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0 10px}
+.modes button {padding:10px 4px}
+.modes [aria-pressed=true] {background:var(--mint);color:#0e151e;border-color:var(--mint)}
+#cumulativeDeficit {color:#ffa17e}
 .ledger {grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:17px 22px}
 .ledger .eyebrow {margin-bottom:2px}
 .ledger strong {font-size:15px;white-space:nowrap}

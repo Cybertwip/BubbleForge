@@ -1,4 +1,4 @@
-"""Render the tuned array's energy ledger as a printable, self-contained SVG."""
+"""Render the four screened energy ledgers as printable, self-contained SVGs."""
 from math import isclose
 from pathlib import Path
 import sys
@@ -6,7 +6,7 @@ from xml.sax.saxutils import escape
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from expando import optimize_expando
+from expando import STUDY_RATES_HZ, low_loss_point, optimize_expando
 from live_runtime import LiveSession
 
 
@@ -52,7 +52,7 @@ def mw(power):
 
 
 def uw(power):
-    return f'{power * 1e6:,.3f} µW'
+    return f'{power * 1e3:.3f} mW' if power >= .001 else f'{power * 1e6:,.3f} µW'
 
 
 def render(op):
@@ -98,7 +98,8 @@ text {font-family:Arial,Helvetica,sans-serif;font-variant-numeric:tabular-nums}
 
     # Keep the through-load visibly separate from the bubble recovery path.
     box(36, 26, 1528, 112, '#322052')
-    text(62, 63, 'BUBBLE FORGE    /    TUNED PROFILE    /    SIMULATION', 18, '#d6c4ff', 700)
+    mode = 'LOW LOSS' if op.get('profile_mode') == 'low_loss' else 'HIGH RETURN'
+    text(62, 63, f"BUBBLE FORGE    /    {mode}    /    {a['repetition_hz_per_cell']:g} Hz    /    SIMULATION", 18, '#d6c4ff', 700)
     text(62, 112, 'Where the input power goes', 42, '#fff', 700)
     text(1535, 66, 'NET AT THE DC TERMINALS', 18, '#ecdeff', 700, 'end')
     text(1535, 111, '−' + mw(-s['current_net_balance_W']), 41, '#ffd3bc', 700, 'end')
@@ -176,6 +177,10 @@ text {font-family:Arial,Helvetica,sans-serif;font-variant-numeric:tabular-nums}
 
 
 if __name__ == '__main__':
-    path = ROOT / 'docs' / 'Energy.svg'
-    path.write_text(render(optimize_expando()['operating']), encoding='utf-8')
-    print(path)
+    for rate in STUDY_RATES_HZ:
+        stem = 'Energy' if rate == 8 else f'Energy{rate}'
+        for high in (False, True):
+            path = ROOT / 'docs' / (stem + ('High' if high else '') + '.svg')
+            op = optimize_expando(rate)['operating'] if high else low_loss_point(rate)
+            path.write_text(render(op), encoding='utf-8')
+            print(path)

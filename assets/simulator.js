@@ -242,31 +242,42 @@ function update(s) {
   $('useful').textContent=energy(s.cumulative_useful_recovery_J);
   $('battery').textContent=energy(s.battery_delta_J);
   $('cumulativeDeficit').textContent=energy(-s.cumulative_net_balance_J);
+  $('splitLoss').textContent='Feed '+energy(s.cumulative_converter_loss_energy_J)+' + array '+energy(s.cumulative_array_loss_J);
   $('startup').textContent=s.startup_status==='blocked'?'Startup blocked':s.startup_status==='charging'
     ?'Starting · '+fmt(s.startup_remaining_s,1)+' s':s.battery_full?'Auxiliary load'
     :s.current_storage_or_aux_delivery_W>0?'Battery charging':'Buffer filling';
   $('playPause').disabled=changingRun;
   $('playPause').textContent=s.running?'Pause':'Play';
   $('playPause').setAttribute('aria-pressed',String(!s.running));
-  $('dumpProfiles').disabled=false;$('optimize').disabled=optimizing;
+  $('dumpProfiles').disabled=false;
+  $('optimize').disabled=$('lowLoss').disabled=optimizing;
+  $('lowLoss').setAttribute('aria-pressed',String(s.profile_mode==='low_loss'));
+  $('optimize').setAttribute('aria-pressed',String(s.profile_mode==='high_return'));
+  const high=s.profile_mode==='high_return';
+  $('flow').hidden=s.profile_mode==='baseline';
+  $('flow').href='/docs/Energy'+(rate===256?'256':'')+(high?'High':'')+'.svg';
+  $('flow').textContent=rate+' Hz · '+(high?'High return':'Low loss')+' diagram ↗';
   inspect(selected);notice(s.running?'Simulating':'Paused');
 }
 async function api(path,data){const response=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});let json;try{json=await response.json()}catch{throw Error('Python backend returned invalid JSON')}if(!response.ok)throw Error(json.error||`HTTP ${response.status}`);return json;}
 async function tick(){if(!session||polling||changingRun)return;polling=true;try{const s=await api('/api/live/tick',{session,speed:Number($('speed').value)});update(s);}catch(e){notice('Model unavailable',false);$('optimizerNote').textContent=e.message;}finally{polling=false;}}
-async function init(){try{const s=await api('/api/live/init',{rate_hz:rate});session=s.session;update(s);setInterval(tick,350);}catch(e){notice('Start python3 server.py to run',false);$('optimizerNote').textContent=e.message;}}
+async function init(){try{const s=await api('/api/live/init',{rate_hz:rate,baseline:new URLSearchParams(location.search).get('baseline')==='1'});session=s.session;update(s);setInterval(tick,350);}catch(e){notice('Start python3 server.py to run',false);$('optimizerNote').textContent=e.message;}}
 $('speed').addEventListener('input',()=>{$('speedValue').textContent=fmt(Number($('speed').value),1)+'×';});
-$('optimize').addEventListener('click',async()=>{if(!session||optimizing)return;
- optimizing=true;const btn=$('optimize');btn.disabled=true;
- const before=state.current_steady_useful_recovery_W;
- $('optimizerNote').textContent='Solving 18 funded profiles. Playback and energy accounting continue during the search.';
+async function chooseMode(objective){
+ if(!session||optimizing)return;
+ const high=objective==='return';
+ if(state.profile_mode===(high?'high_return':'low_loss'))return;
+ optimizing=true;$('lowLoss').disabled=$('optimize').disabled=true;
+ $('optimizerNote').textContent=high?'Solving 18 profiles at 1.65 µJ per shot. The ledger keeps running.':'Solving the lower-drive profile…';
  try{
-  const res=await api('/api/live/optimize',{session});update(res.simulation);
-  const o=res.optimization;
-  $('optimizerNote').textContent=o.applied?
-   'Recovered '+micro(o.useful_recovery_W-before)+' more at the same input. '+fmt(o.compression_depth_pct)+'% contraction · '+o.wall_impedance_pa_s_m+' Pa·s/m wall impedance.':
-   o.message;
+  const res=await api('/api/live/optimize',{session,objective});update(res.simulation);
+  $('optimizerNote').textContent=energy(state.event_budget.input_J)+' per shot. '+(high?
+    'Faster charging increases system losses.':'Smaller pulses reduce system losses and slow charging.');
  }catch(e){$('optimizerNote').textContent='Optimization unavailable: '+e.message;}
- finally{optimizing=false;btn.disabled=false;}});
+ finally{optimizing=false;$('lowLoss').disabled=$('optimize').disabled=false;}
+}
+$('optimize').addEventListener('click',()=>chooseMode('return'));
+$('lowLoss').addEventListener('click',()=>chooseMode('loss'));
 $('playPause').addEventListener('click',async()=>{if(!session||changingRun)return;
  changingRun=true;const btn=$('playPause');btn.disabled=true;
  try{const s=await api('/api/live/run',{session,running:!state?.running});update(s);}

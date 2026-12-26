@@ -55,8 +55,11 @@ fn transport_and_controls() {
     click(&mut panel, "256 Hz");
     assert_eq!(panel.sim.op().rate_hz, 256);
     assert_eq!(panel.sim.snapshot().elapsed_s, 0.);
-    click(&mut panel, "Optimize recovery");
+    assert!(panel.sim.op().low_loss);
+    click(&mut panel, "High return");
     assert!(panel.sim.op().tuned);
+    click(&mut panel, "Low loss");
+    assert!(panel.sim.op().low_loss);
     let pos = locate(&mut panel, "PLAYBACK") + vec2(0., 47.);
     pump(&mut panel, vec![Event::PointerMoved(pos)]);
     let mouse = |pos, pressed| Event::PointerButton {

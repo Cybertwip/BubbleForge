@@ -7,7 +7,7 @@ from http.server import ThreadingHTTPServer,SimpleHTTPRequestHandler
 from pathlib import Path
 import json,threading,traceback,urllib.parse,time
 from live_runtime import LiveSession
-from expando import STUDY_RATES_HZ,design_expando_operating_point,optimize_expando
+from expando import STUDY_RATES_HZ,design_expando_operating_point,low_loss_point,optimize_expando
 
 ROOT=Path(__file__).resolve().parent
 SESSIONS={}
@@ -20,6 +20,18 @@ class Handler(SimpleHTTPRequestHandler):
         if urllib.parse.urlsplit(path).path in ('/wiring', '/wiring/'):
             return str(ROOT / 'assets' / 'wiring.html')
         return super().translate_path(path)
+    def send_head(self):
+        # Build tools can put links to external SDKs and filesystems in the
+        # checkout. Only serve the web UI and its design artifacts.
+        target = Path(self.translate_path(self.path)).resolve()
+        if (target not in (ROOT, ROOT / 'index.html') and
+                target.parent not in (ROOT / 'assets', ROOT / 'hardware', ROOT / 'docs')):
+            self.send_error(404)
+            return None
+        if target != ROOT and not target.is_file():
+            self.send_error(404)
+            return None
+        return super().send_head()
     def send_json(self,data,status=200):
         encoded=json.dumps(data,allow_nan=False,separators=(',',':')).encode('utf-8')
         self.send_response(status)
@@ -38,9 +50,12 @@ class Handler(SimpleHTTPRequestHandler):
             if not isinstance(req,dict):raise ValueError('JSON request must be an object')
             if path=='/api/live/init':
                 rate = req.get('rate_hz', STUDY_RATES_HZ[0])
-                if set(req)-{'rate_hz'} or type(rate) is not int or rate not in STUDY_RATES_HZ:
+                if set(req)-{'rate_hz','baseline'} or type(rate) is not int or rate not in STUDY_RATES_HZ:
                     raise ValueError('Expected 8 or 256 Hz per cell')
-                session=LiveSession(operating=design_expando_operating_point(rate))
+                if type(req.get('baseline',False)) is not bool:
+                    raise ValueError('Expected a boolean baseline flag')
+                op = design_expando_operating_point(rate) if req.get('baseline') else low_loss_point(rate)
+                session=LiveSession(operating=op)
                 with GUARD:
                     # Retain active sessions; retire only those without requests for 24h.
                     if len(SESSIONS)>150:
@@ -50,6 +65,8 @@ class Handler(SimpleHTTPRequestHandler):
                     SESSIONS[session.id]=session
                 return self.send_json(session.advance())
             allowed={'session','speed'} if path=='/api/live/tick' else ({'session','running'} if path=='/api/live/run' else {'session'})
+            if path == '/api/live/optimize':
+                allowed.add('objective')
             if set(req)-allowed:raise ValueError('Unsupported request controls')
             session_id=req.get('session')
             if not isinstance(session_id,str):raise ValueError('Session id required')
@@ -61,18 +78,20 @@ class Handler(SimpleHTTPRequestHandler):
                 return self.send_json(session.set_running(req.get('running')))
             if path=='/api/live/profiles':
                 return self.send_json(session.export_profiles())
+            objective = req.get('objective', 'return')
+            if objective not in ('loss', 'return'):
+                raise ValueError('Expected loss or return')
             # Avoid redundant simultaneous first sweeps from multiple clients.
             with SEARCH:
                 rate = session.operating['bubble_array']['repetition_hz_per_cell']
-                search=dict(optimize_expando(rate))
-            if search['found']:
-                applied,snapshot=session.apply_if_better(search.pop('operating'))
-                search['applied']=applied
-                search['message']=('Increased useful recovery at fixed input.' if applied else
-                                   'No screened candidate improved the current profile.')
-            else:
-                search['applied']=False
-                snapshot=session.advance()
+                if objective == 'loss':
+                    candidate = low_loss_point(rate)
+                    search = dict(found=True, useful_recovery_W=LiveSession._useful_recovery_rate(candidate))
+                else:
+                    search = dict(optimize_expando(rate))
+                    candidate = dict(search.pop('operating'), profile_mode='high_return')
+            applied,snapshot=session.apply_if_better(candidate, objective=objective)
+            search.update(applied=applied,objective=objective)
             return self.send_json({'optimization':search,'simulation':snapshot})
         except (ValueError,TypeError,OverflowError,ArithmeticError,KeyError) as exc:
             return self.send_json({'error':str(exc)},400)

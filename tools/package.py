@@ -134,6 +134,9 @@ def kicad():
         "docs/BubbleForge.pdf",
         "docs/BubbleForge-3D.png",
         "docs/Energy.svg",
+        "docs/EnergyHigh.svg",
+        "docs/Energy256.svg",
+        "docs/Energy256High.svg",
         "README.md",
         "tools/check_hardware.py",
         "tools/build_hardware.py",
@@ -141,7 +144,7 @@ def kicad():
         "tools/forge_models.py",
         "tools/render_hardware.sh",
     ]
-    for rel in ["docs/Simulator.png", "docs/Wiring.png", "research/array_v031.json"]:
+    for rel in ["docs/Simulator.png", "docs/Wiring.png", "docs/Energy.png", "research/array_v031.json", "README_v030.md"]:
         if (ROOT / rel).is_file():
             paths.append(rel)
     for p in sorted((ROOT / "hardware").rglob("*")):

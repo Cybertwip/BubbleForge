@@ -7,8 +7,9 @@ use std::{env, fs};
 const HELP: &str = "Bubble Forge SIM
   bubbleforge                                      Open the desktop simulator
   bubbleforge --check                              Check all embedded profiles and wiring
-  bubbleforge --run SECONDS [--rate 8|256] [--optimize] [--json FILE]
+  bubbleforge --run SECONDS [--rate 8|256] [--optimize|--baseline] [--json FILE]
                                                    Simulate an interval starting cold
+Low loss is the default. --optimize selects high return. --baseline uses the original 1.65 µJ setting.
 Without --json, the batch report is printed to stdout.";
 
 fn main() -> Result<()> {
@@ -22,6 +23,7 @@ fn main() -> Result<()> {
     let mut run = None;
     let mut rate = 8u32;
     let mut optimize = false;
+    let mut baseline = false;
     let mut json_file = None;
     while let Some(arg) = args.next() {
         let mut next = || {
@@ -46,6 +48,7 @@ fn main() -> Result<()> {
             }
             "--rate" => rate = next()?.parse()?,
             "--optimize" => optimize = true,
+            "--baseline" => baseline = true,
             "--json" => json_file = Some(next()?),
             "--run" => run = Some(next()?.parse::<f64>()?),
             _ => bail!("Unknown option {arg}\n{HELP}"),
@@ -62,7 +65,13 @@ fn main() -> Result<()> {
     );
     let mut sim = Sim::new()?;
     sim.set_rate(rate);
-    if optimize {
+    ensure!(
+        !(baseline && optimize),
+        "Select either --baseline or --optimize"
+    );
+    if baseline {
+        sim.baseline();
+    } else if optimize {
         sim.optimize();
     }
     sim.advance(seconds);

@@ -264,3 +264,77 @@ def optimize_expando(rate_hz=8):
             'repetition_hz_per_cell': best['compression']['repetition_hz'],
             'source_boundary': best['source_boundary'],
             'upstream_loss_budget_W': best['upstream_loss_budget_W']}
+
+
+# A smaller equilibrium bubble permits a lower drive at the same event rate.
+# Keep the DC path, transducer efficiencies, actuator overhead and all 224
+# chambers unchanged. Leave 10% margin above the average cold-start screen.
+STARTUP_MARGIN = 1.10
+
+
+def low_drive_case(rate_hz, radius_um, thermal_nj):
+    if rate_hz not in STUDY_RATES_HZ:
+        raise ValueError("Unsupported array event rate")
+    return replace(ARRAY_CASE, repetition_hz=rate_hz, radius_m=radius_um * 1e-6,
+                   pulse_energy_j=10e-9, active_wave_source_j=10e-9,
+                   plasma_source_j=thermal_nj * 1e-9, pulse_sigma_s=.8e-6,
+                   wall_impedance_pa_s_m=3000.)
+
+
+def low_drive_screen(op):
+    b, bank = op['bubble'], op['startup']
+    if (100 * (1 - b['minimum_radius_m'] / b['radius_m']) < MIN_REQUIRED_CONTRACTION_PCT
+            or b['maximum_radius_m'] > 1.75 * b['radius_m']):
+        return 'Excursion outside design margin'
+    if (not bank['screen_passed'] or
+            bank['input_after_esr_W_per_bank'] < STARTUP_MARGIN * bank['minimum_input_W_per_bank']):
+        return 'Insufficient startup margin'
+    if LiveSession._useful_recovery_rate(op) <= 0:
+        return 'No steady delivery'
+    return None
+
+
+@lru_cache(maxsize=2)
+def screen_low_drive(rate_hz):
+    """Minimize total DC deficit over a finite drive and gas fill study."""
+    trials, feasible = [], []
+    powers = (560, 580, 600, 610, 620, 640) if rate_hz == 8 else (280, 300, 320, 340, 360, 380)
+    for radius, thermal in product((52, 53, 54), powers):
+        case = low_drive_case(rate_hz, radius, thermal)
+        row = dict(radius_um=radius, thermal_nJ=thermal)
+        trials.append(row)
+        try:
+            op = direct_array(case)
+        except (ArithmeticError, ValueError) as exc:
+            row['rejected'] = str(exc)
+            continue
+        b = op['bubble']
+        useful = LiveSession._useful_recovery_rate(op)
+        row.update(contraction_pct=100 * (1 - b['minimum_radius_m'] / b['radius_m']),
+                   peak_radius_ratio=b['maximum_radius_m'] / b['radius_m'],
+                   bank_input_W=op['startup']['input_after_esr_W_per_bank'],
+                   useful_recovery_W=useful, deficit_W=op['input_W'] - op['main_load_W'] - useful)
+        reason = low_drive_screen(op)
+        if reason:
+            row['rejected'] = reason
+        else:
+            feasible.append(op)
+    if not feasible:
+        raise ValueError('No low-drive candidate met the start and motion screens')
+    return trials, min(feasible, key=LiveSession._loss_pct)
+
+
+@lru_cache(maxsize=2)
+def low_loss_point(rate_hz=8):
+    """Solve the selected case on startup without repeating all 18 trials.
+
+    tools/export_sim.py repeats the complete study at each rate and checks
+    that these live presets still match its minimum.
+    """
+    radius, thermal = (53, 610) if rate_hz == 8 else (52, 340)
+    op = direct_array(low_drive_case(rate_hz, radius, thermal))
+    reason = low_drive_screen(op)
+    if reason:
+        raise ValueError(reason)
+    op['profile_mode'] = 'low_loss'
+    return op

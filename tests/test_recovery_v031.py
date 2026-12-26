@@ -6,7 +6,8 @@ import unittest
 
 from electronics.microsystem import DEFAULT_MICROSYSTEM
 from expando import (ARRAY_CASE, EXPANDO_COMPRESSION, DirectFeed,
-                     design_expando_operating_point, direct_array, optimize_expando)
+                     design_expando_operating_point, direct_array, optimize_expando,
+                     low_loss_point, screen_low_drive, STARTUP_MARGIN)
 from live_runtime import LiveSession
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -83,7 +84,7 @@ class RecoveryTests(unittest.TestCase):
             self.assertEqual(result['target_0p01_recovery_met'], rate == 256)
             self.assertAlmostEqual(result['useful_recovery_W'],
                                    max(r['useful_recovery_W'] for r in result['trials'] if 'rejected' not in r))
-            library = [p for p in profiles if p['rate_hz']==rate]
+            library = [p for p in profiles if p['rate_hz']==rate and not p['low_loss']]
             self.assertEqual(len(library), sum('rejected' not in row for row in result['trials']))
             best, = [p for p in library if p['tuned']]
             self.assertAlmostEqual(best['useful_w']/result['useful_recovery_W'], 1., delta=.002)
@@ -92,6 +93,50 @@ class RecoveryTests(unittest.TestCase):
             self.assertAlmostEqual(best['checkpoints'][3]['recovered_j']/s['cumulative_useful_recovery_J'], 1., delta=.002)
             self.assertGreater(s['current_ideal_full_pulse_return_gap_W'], 0.)
             self.assertFalse(s['cumulative_achieved_break_even'])
+
+    def test_low_loss_matches_screened_minimum_and_original_run(self):
+        profiles = json.loads((ROOT/'assets/profiles.json').read_text())['profiles']
+        for rate in (8, 256):
+            trials, best = screen_low_drive(rate)
+            low = low_loss_point(rate)
+            self.assertEqual(low['compression'], best['compression'])
+            preset, = [p for p in profiles if p['rate_hz'] == rate and p['low_loss']]
+            self.assertAlmostEqual(preset['deficit_w'], min(
+                t['deficit_W'] for t in trials if 'rejected' not in t), delta=1e-8)
+            bank = low['startup']
+            self.assertGreaterEqual(bank['input_after_esr_W_per_bank'],
+                                    STARTUP_MARGIN * bank['minimum_input_W_per_bank'])
+            self.assertEqual(low['bubble_array']['total_event_rate_hz'], 224*rate)
+            s = run(low, [640.81])
+            before = run(design_expando_operating_point(rate), [640.81])
+            for key in ('source_energy_J','cumulative_converter_loss_energy_J'):
+                self.assertEqual(s[key], before[key])
+            self.assertGreater(s['cumulative_useful_recovery_J'], 0)
+            self.assertGreater(s['cumulative_net_balance_J'], before['cumulative_net_balance_J'])
+            self.assertAlmostEqual(-s['cumulative_net_balance_J'],
+                s['cumulative_converter_loss_energy_J'] + s['cumulative_array_loss_J'], delta=1e-9)
+            if rate == 8:
+                self.assertAlmostEqual(-before['cumulative_net_balance_J'], 4.13086, places=4)
+                self.assertAlmostEqual(-s['cumulative_net_balance_J'], 2.91168, places=4)
+
+    def test_switch_to_high_return_is_explicit_and_does_not_reset_loss(self):
+        clock = [0.]
+        low = low_loss_point()
+        high = optimize_expando()['operating']
+        sim = LiveSession(low, clock=lambda: clock[0])
+        clock[0] = 6.
+        cold = sim.advance()
+        self.assertFalse(sim.apply_if_better(high)[0])
+        applied, switched = sim.apply_if_better(high, objective='return')
+        self.assertTrue(applied)
+        self.assertEqual(cold['cumulative_startup_debit_J'], switched['cumulative_startup_debit_J'])
+        clock[0] = 60.
+        warm = sim.advance()
+        applied, back = sim.apply_if_better(low)
+        self.assertTrue(applied)
+        self.assertEqual(warm['cumulative_net_balance_J'], back['cumulative_net_balance_J'])
+        clock[0] = 600.
+        self.assertAlmostEqual(sim.advance()['energy_residual_J'], 0., delta=1e-8)
 
     def test_wave_budget_is_independent_of_ringdown_duration(self):
         longer = direct_array(replace(ARRAY_CASE, duration_s=500e-6))

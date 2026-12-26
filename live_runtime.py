@@ -225,19 +225,24 @@ class LiveSession:
             self.revision+=1
             return self._snapshot()
 
-    def apply_if_better(self,operating):
-        """Never replace a valid profile with higher or equal system loss."""
+    def apply_if_better(self,operating, *, objective='loss'):
+        """Minimize loss unless the user explicitly requests maximum return."""
+        if objective not in ('loss', 'return'):
+            raise ValueError('Unknown optimization objective')
         with self._lock:
             self._advance_to_now()
             before=self._loss_pct(self.operating)
             after=self._loss_pct(operating)
-            applied=bool(after<before-1e-10 and
+            improved = (after < before-1e-10 if objective == 'loss' else
+                        self._useful_recovery_rate(operating) > self._useful_recovery_rate(self.operating)+1e-12)
+            applied=bool(improved and
                          100*(1-operating['bubble']['minimum_radius_m']/operating['bubble']['radius_m'])>=MIN_REQUIRED_CONTRACTION_PCT)
             if applied:
                 self.operating=operating
                 self.revision+=1
                 self.profiles.append(self._profile('optimizer_improvement'))
             self.optimization_attempts.append({'simulation_time_s':self.sim_seconds,
+                   'objective':objective,
                    'previous_loss_pct':before,'candidate_loss_pct':after,
                    'candidate_recovery_pct':100*self._useful_recovery_rate(operating)/operating['input_W'],
                    'applied':applied})
@@ -422,6 +427,8 @@ class LiveSession:
                            'approaching' if break_even_eta_s is not None else
                            'unreachable_at_current_rates')
         return {'session':self.id,'revision':self.revision,'speed':self.speed,'running':self.running,'simulation_time_s':T,
+          'profile_mode':op.get('profile_mode', 'baseline'),
+          'cumulative_array_loss_J':audit-converter_waste,
           'event_budget':op.get('event_budget'),
           'startup':op.get('startup'),'startup_status':startup_status,
           'startup_remaining_s':startup_remaining_s,

@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from expando import (AUXILIARY_LOAD_DEMAND_W, DIRECT_BANKS, CELLS_PER_BANK,
                      EXPANDO_COMPRESSION, STUDY_RATES_HZ, direct_array,
-                     optimize_expando, screened_profiles)
+                     optimize_expando, screened_profiles, screen_low_drive, low_loss_point)
 from live_runtime import (LiveSession, BAT_CAP_J, BAT_INIT_J, CAP_F,
                           CAP_LEAK_OHM, CAP_LOAD_OHM, CHARGER_ETA)
 
@@ -29,11 +29,11 @@ def checkpoints(op):
                    delivery_w=s['current_storage_or_aux_delivery_W'], full=s['battery_full'])
 
 
-def profile(op, tuned):
+def profile(op, tuned, low_loss=False):
     b, c = op['bubble'], op['compression']
     useful = LiveSession._useful_recovery_rate(op)
     return dict(
-        rate_hz=int(c['repetition_hz']), tuned=tuned,
+        rate_hz=int(c['repetition_hz']), tuned=tuned, low_loss=low_loss,
         source_w=op['input_W'], main_load_w=op['main_load_W'],
         feed_loss_w=op['input_W']-op['converter_output_W'],
         pulse_w=op['pulse_drive_W'], controls_w=op['controller_bus_W'],
@@ -63,6 +63,10 @@ def generate():
                   replace(EXPANDO_COMPRESSION, repetition_hz=8))['startup'],
               'studies':[]}
     for rate in STUDY_RATES_HZ:
+        study, economy = screen_low_drive(rate)
+        # Fail regeneration if the live quick-start preset has gone stale.
+        assert low_loss_point(rate)['compression'] == economy['compression']
+        data['profiles'].append(profile(economy, False, low_loss=True))
         trials, accepted, best = screened_profiles(rate)
         assert accepted and best in accepted
         data['hold_v'] = best['startup']['buffer_hold_V']
@@ -75,6 +79,12 @@ def generate():
                       main_load_W=best['main_load_W'], input_W=best['input_W'],
                       pulse_W=best['pulse_drive_W'], controls_W=best['controller_bus_W'],
                       deficit_W=best['input_W']-best['main_load_W']-result['useful_recovery_W'])
+        result['low_loss'] = dict(trials=study, event=economy['event_budget'],
+                                  startup=economy['startup'], excitation=economy['compression'],
+                                  reference=list(checkpoints(economy)),
+                                  useful_recovery_W=LiveSession._useful_recovery_rate(economy),
+                                  deficit_W=economy['input_W']-economy['main_load_W']-
+                                  LiveSession._useful_recovery_rate(economy))
         report['studies'].append(result)
         print(f"{rate} Hz per cell. {len(accepted)}/{len(trials)} accepted, "
               f"best {result['useful_recovery_W']*1e6:.3f} µW")
