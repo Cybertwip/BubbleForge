@@ -213,6 +213,7 @@
               <div><dt>Plasma input</dt><dd id="rackSource">—</dd></div>
               <div><dt>Pulse window</dt><dd id="rackPulse">—</dd></div>
               <div><dt>Drive at 8 Hz</dt><dd id="rackPower">—</dd></div>
+              <div><dt>Recovery ceiling</dt><dd class="warning" id="rackCeiling">—</dd></div>
             </dl>
             <div class="hint">Drive excludes controls and feed losses. No recovery enters the live ledger.</div>
           </div>
@@ -221,11 +222,15 @@
             <a href="/docs/Expansion96.svg" target="_blank" rel="noopener">Rack diagram ↗</a>
             <a href="/docs/BubbleForge96.pdf" target="_blank" rel="noopener">Schematic ↗</a>
             <a href="/docs/BubbleForge96-3D.png" target="_blank" rel="noopener">3D board ↗</a>
+            <a href="/docs/Expansion96-Assembly.png" target="_blank" rel="noopener">Assembly ↗</a>
+            <a href="/hardware/expansion96/power.json" target="_blank" rel="noopener">Power · JSON ↗</a>
+            <a href="/hardware/expansion96/schedule.csv" download>Timing · CSV</a>
+            <a href="/hardware/expansion96/harness.csv" download>Harness · CSV</a>
           </nav>
         </div>
         <details id="chamberTrials" hidden>
           <summary>Compare six pulse windows at the same peak radius</summary>
-          <p class="hint">Select a window to inspect its first peak. The rack uses the minimum-input trial. All six cases assume the same unverified chamber.</p>
+          <p class="hint">Select a window to inspect its first peak. The rack uses the minimum-input trial. The ceiling assumes perfect capture of everything left after drive overhead, incomplete heating, cooling and viscosity. Recovery would need to exceed 50% to beat loss.</p>
           <table aria-label="Drive power at 8 Hz per cell in the larger chamber">
             <thead><tr><th>Window<br>µs</th><th>Input<br>mJ</th><th>Max wall<br>Mach</th><th>96 cells<br>W</th><th>224 cells<br>W</th></tr></thead>
             <tbody></tbody>

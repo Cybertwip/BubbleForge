@@ -11,11 +11,13 @@ from expando import (DEFAULT_BUS_W, STUDY_RATES_HZ, at_bus_load, design_expando_
                      low_loss_point, optimize_expando)
 
 ROOT=Path(__file__).resolve().parent
-# The expansion project also contains local KiCad files. Publish only the
-# maps consumed by the explorer and the precomputed chamber comparison.
+# Expose the individual project maps and the chamber study, keeping local
+# KiCad projects outside the static document routes.
 STUDY_FILES = {
-    '/hardware/expansion96/' + name: ROOT / 'hardware' / 'expansion96' / name
-    for name in ('connections.csv', 'tiles.csv', 'BOM.csv')
+    f'/hardware/{project}/{name}': ROOT / 'hardware' / project / name
+    for project, files in [('expansion96', ('connections.csv', 'tiles.csv', 'BOM.csv', 'power.json', 'harness.csv', 'schedule.csv')),
+                           ('return5', ('connections.csv', 'BOM.csv'))]
+    for name in files
 }
 STUDY_FILES['/research/expansion_targets.json'] = ROOT / 'research' / 'expansion_targets.json'
 SESSIONS={}
@@ -34,7 +36,7 @@ class Handler(SimpleHTTPRequestHandler):
         # checkout. Only serve the web UI and its design artifacts.
         target = Path(self.translate_path(self.path)).resolve()
         route = urllib.parse.unquote(urllib.parse.urlsplit(self.path).path)
-        if route.startswith(('/hardware/expansion96/', '/research/')):
+        if route.startswith(('/hardware/expansion96/', '/hardware/return5/', '/research/')):
             allowed = STUDY_FILES.get(route) == target
         else:
             allowed = (target in (ROOT, ROOT / 'index.html') or

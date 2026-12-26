@@ -495,11 +495,16 @@ expansionStudy().catch(()=>{
 // These trials solve a fixed first peak in the larger rack. Changing the
 // reference sweep above cannot alter the selected hardware design point.
 async function rackStudy() {
-  const response=await fetch('/research/expansion_targets.json');
-  if(!response.ok)throw Error('HTTP '+response.status);
-  const data=await response.json();
+  const [data,power]=await Promise.all(['/research/expansion_targets.json','/hardware/expansion96/power.json'].map(async path=>{
+    const response=await fetch(path);
+    if(!response.ok)throw Error('HTTP '+response.status);
+    return response.json();
+  }));
+  const bound=t=>power.receiver_bounds.find(b=>b.scale_m_s===t.scale_m_s);
+  const ceiling=t=>fmt(100*bound(t).receiver_fraction_max,2)+'%';
   const selected=data.trials.find(t=>t.scale_m_s===data.selected_scale_m_s);
   const peak=selected.first_peak;
+  $('rackCeiling').textContent=ceiling(selected);
   $('rackGeometry').textContent='Source at '+Number(fmt(data.source_distance_m*1000,3))+
     ' mm · Receiver at '+fmt(data.shell_radius_m*1000,3)+' mm';
   $('rackTarget').textContent='Shaped pulse · '+fmt(data.target_m*1000,3)+' mm peak at 1 g';
@@ -524,6 +529,7 @@ async function rackStudy() {
         other.querySelector('button').setAttribute('aria-pressed',String(active));
       }
       $('trialReading').textContent=[trial===selected?'Rack design':'Alternate pulse',
+        'Recovery ceiling '+ceiling(trial),
         'Injected heat '+fmt(point.heat_j*1000,3)+' mJ',
         'Peak at '+fmt(point.time_s*1e6,1)+' µs',
         'Cavity gain '+fmt(point.stored_j*1000,3)+' mJ',

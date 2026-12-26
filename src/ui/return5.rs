@@ -18,6 +18,10 @@ struct Case {
     sent_j: f64,
     returned_j: f64,
     loss_j: f64,
+    conduction_j: f64,
+    diode_j: f64,
+    hold_loss_j: f64,
+    reset_j: f64,
     fraction: f64,
     peak_a: f64,
     trace: Vec<Sample>,
@@ -79,7 +83,9 @@ impl Study {
             });
             ui.vertical(|ui| {
                 ui.set_width(ui.available_width());
-                card(ui, |ui| scope(ui, c, &mut self.cursor));
+                card(ui, |ui| {
+                    scope(ui, &self.cases, &mut self.active, &mut self.cursor)
+                });
                 card(ui, |ui| {
                     heading(ui, "Test conditions", "SELECT A CASE");
                     ui.spacing_mut().item_spacing.y = 4.;
@@ -141,7 +147,7 @@ fn duration(s: f64) -> String {
 
 fn circuit(ui: &mut Ui, c: &Case) {
     heading(ui, "Passive return", "5 V   /   PCB");
-    ui.colored_label(GRAY, "C1 starts charged and isolated. C2 is a film capacitor. The cycle uses no external input after isolation.");
+    ui.colored_label(GRAY, "J1 is disconnected after charging C1. C2 is a film load. Precharge and selector work are excluded.");
     let (area, _) = ui.allocate_exact_size(vec2(ui.available_width(), 112.), Sense::hover());
     let p = ui.painter_at(area);
     p.rect_filled(area, 8, BACK);
@@ -162,7 +168,7 @@ fn circuit(ui: &mut Ui, c: &Case) {
         p.text(
             center + vec2(0., 11.),
             Align2::CENTER_CENTER,
-            format!("{} µF", cap * 1e6),
+            format!("{:.1} µF", cap * 1e6),
             FontId::monospace(12.),
             INK,
         );
@@ -173,11 +179,13 @@ fn circuit(ui: &mut Ui, c: &Case) {
         ("SEND  ·  L1 + D1", 1., BLUE),
         ("RECLAIM  ·  L1 + D2", -1., MINT),
     ] {
-        p.arrow(
-            pos2(area.center().x - dir * w / 2., y - dir * 15.),
-            vec2(dir * w, 0.),
-            Stroke::new(1.7_f32, color),
-        );
+        let tip = pos2(area.center().x + dir * w / 2., y - dir * 15.);
+        p.line_segment([tip - vec2(dir * w, 0.), tip], Stroke::new(1.7_f32, color));
+        p.add(Shape::convex_polygon(
+            vec![tip, tip - vec2(dir * 9., 5.), tip - vec2(dir * 9., -5.)],
+            color,
+            Stroke::NONE,
+        ));
         p.text(
             pos2(area.center().x, y - dir * 33.),
             Align2::CENTER_CENTER,
@@ -218,6 +226,33 @@ fn ledger(ui: &mut Ui, c: &Case) {
     reading(ui, "After reclaim", joules(initial - c.loss_j), MINT);
     ui.separator();
     ui.colored_label(GRAY,"Return is the net increase in C1 energy from the end of send through reclaim. The loss includes the C2 reset.");
+    let (area, response) = ui.allocate_exact_size(vec2(ui.available_width(), 16.), Sense::hover());
+    let mut left = area.left();
+    for (loss, color) in [
+        (c.diode_j, PEACH),
+        (c.conduction_j, GOLD),
+        (c.reset_j, BLUE),
+        (c.hold_loss_j, MINT),
+    ] {
+        let size = vec2(area.width() * (loss / c.loss_j) as f32, area.height());
+        ui.painter()
+            .rect_filled(Rect::from_min_size(pos2(left, area.top()), size), 0, color);
+        left += size.x;
+    }
+    response.on_hover_ui(|ui| {
+        label(ui, "LOSS PER CYCLE");
+        ui.colored_label(PEACH, format!("Diode drops    {}", joules(c.diode_j)));
+        ui.colored_label(
+            GOLD,
+            format!("Series resistance    {}", joules(c.conduction_j)),
+        );
+        ui.colored_label(BLUE, format!("C2 reset    {}", joules(c.reset_j)));
+        ui.colored_label(
+            MINT,
+            format!("Hold leakage    {:.3} nJ", c.hold_loss_j * 1e9),
+        );
+    });
+    label(ui, "HOVER OVER THE BAR FOR LOSS DETAILS");
     ui.colored_label(
         PEACH,
         "Simulated only. No plasma drive or credit to the live array.",
@@ -233,10 +268,19 @@ fn phases(c: &Case) -> [(usize, usize); 2] {
     [(0, send_end), (reclaim_start, c.trace.len() - 1)]
 }
 
-fn scope(ui: &mut Ui, c: &Case, cursor: &mut usize) {
+fn scope(ui: &mut Ui, cases: &[Case], active: &mut usize, cursor: &mut usize) {
     ui.horizontal(|ui| {
         ui.label(RichText::new("Transfer traces").size(19.).strong());
-        ui.colored_label(GRAY, &c.name);
+        ComboBox::from_id_salt("return5-case")
+            .width(182.)
+            .selected_text(&cases[*active].name)
+            .show_ui(ui, |ui| {
+                for (i, case) in cases.iter().enumerate() {
+                    if ui.selectable_value(active, i, &case.name).changed() {
+                        *cursor = case.peak(true);
+                    }
+                }
+            });
         ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
             for (title, send) in [("Reclaim peak", false), ("Send peak", true)] {
                 if ui
@@ -244,11 +288,12 @@ fn scope(ui: &mut Ui, c: &Case, cursor: &mut usize) {
                     .on_hover_text("Locate the largest sampled current in this phase")
                     .clicked()
                 {
-                    *cursor = c.peak(send);
+                    *cursor = cases[*active].peak(send);
                 }
             }
         });
     });
+    let c = &cases[*active];
     let (area, response) =
         ui.allocate_exact_size(vec2(ui.available_width(), 276.), Sense::click_and_drag());
     let p = ui.painter_at(area);
@@ -257,7 +302,8 @@ fn scope(ui: &mut Ui, c: &Case, cursor: &mut usize) {
         p.text(at, align, text, FontId::monospace(11.5), color);
     };
     let graph = Rect::from_min_max(area.min + vec2(88., 36.), area.max - vec2(40., 30.));
-    let width = (graph.width() - 44.) / 2.;
+    let gap_width = 82.;
+    let width = (graph.width() - gap_width) / 2.;
     let max_v = c
         .trace
         .iter()
@@ -283,7 +329,7 @@ fn scope(ui: &mut Ui, c: &Case, cursor: &mut usize) {
         );
     }
     for (i, (start, end)) in phases(c).into_iter().enumerate() {
-        let left = graph.left() + i as f32 * (width + 44.);
+        let left = graph.left() + i as f32 * (width + gap_width);
         let title = if i == 0 {
             "SEND   /   D1"
         } else {
@@ -359,4 +405,27 @@ fn scope(ui: &mut Ui, c: &Case, cursor: &mut usize) {
             duration(c.hold_s)
         ),
     );
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn charge_transfer_ledger_includes_hold_and_reset() {
+        for c in Study::default().cases {
+            let [(_, send_end), (reclaim_start, last)] = phases(&c);
+            let e = |i: usize| 0.5 * c.tank_f * c.trace[i][1].powi(2);
+            assert!(c.peak(true) < send_end && c.peak(false) > reclaim_start);
+            assert!((c.trace[reclaim_start][0] - c.trace[send_end][0] - c.hold_s).abs() < 1e-15);
+            assert!((e(0) - e(send_end) - c.sent_j).abs() < 1e-15);
+            assert!((e(last) - e(send_end) - c.returned_j).abs() < 1e-15);
+            assert!((0.5 * c.load_f * c.trace[last][2].powi(2) - c.reset_j).abs() < 1e-15);
+            assert!(
+                (c.diode_j + c.conduction_j + c.hold_loss_j + c.reset_j - c.loss_j).abs() < 1e-15
+            );
+            assert!((c.sent_j - c.returned_j - c.loss_j).abs() < 1e-15);
+            assert!((c.returned_j / c.sent_j - c.fraction).abs() < 1e-12);
+        }
+    }
 }

@@ -33,8 +33,20 @@ struct Report {
     selected_scale_m_s: f64,
 }
 
+#[derive(Deserialize)]
+struct Power {
+    receiver_bounds: Vec<ReceiverBound>,
+}
+
+#[derive(Deserialize)]
+struct ReceiverBound {
+    scale_m_s: f64,
+    receiver_fraction_max: f64,
+}
+
 pub(super) struct Design {
     report: Report,
+    ceilings: Vec<f64>,
     active: usize,
     nominal: usize,
 }
@@ -44,6 +56,21 @@ impl Default for Design {
         let report: Report =
             serde_json::from_str(include_str!("../../research/expansion_targets.json"))
                 .expect("expanded chamber report");
+        let power: Power =
+            serde_json::from_str(include_str!("../../hardware/expansion96/power.json"))
+                .expect("expanded chamber power budget");
+        let ceilings = report
+            .trials
+            .iter()
+            .map(|t| {
+                power
+                    .receiver_bounds
+                    .iter()
+                    .find(|b| b.scale_m_s == t.scale_m_s)
+                    .expect("recovery bound for this pulse")
+                    .receiver_fraction_max
+            })
+            .collect();
         let nominal = report
             .trials
             .iter()
@@ -51,6 +78,7 @@ impl Default for Design {
             .expect("selected expansion design");
         Self {
             report,
+            ceilings,
             active: nominal,
             nominal,
         }
@@ -99,6 +127,11 @@ impl Design {
                     reading(ui, "Bond number", format!("{:.4}", peak.bond), INK);
                     reading(ui, "Center rise", format!("{:.2} nm", peak.rise_m * 1e9), INK);
                     reading(ui, "Max wall Mach", format!("{:.4}", peak.mach), INK);
+                    ui.scope(|ui| {
+                        reading(ui, "Recovery ceiling", format!("{:.2} %", self.ceilings[self.active] * 100.), PEACH);
+                    }).response.on_hover_text(
+                        "Upper bound on the fraction of drive energy returned. Driver overhead, incomplete coupling, cooling and viscosity are losses. The ceiling assumes all remaining energy is recoverable."
+                    );
                     ui.separator();
                     ui.colored_label(PEACH, "Unvalidated chamber. The study ends before collapse and credits no electrical recovery.");
                 });
@@ -257,6 +290,8 @@ mod tests {
         let design = Design::default();
         let report = &design.report;
         let chosen = &report.trials[design.active];
+        assert_eq!(design.ceilings.len(), report.trials.len());
+        assert!(design.ceilings.iter().all(|f| (0.0..=1.0).contains(f)));
         assert!(chosen.drive_w_96 < f64::from(DEFAULT_BUS_W));
         assert!(chosen.drive_w_224 > f64::from(DEFAULT_BUS_W));
         assert!(report.shell_radius_m > report.source_distance_m);

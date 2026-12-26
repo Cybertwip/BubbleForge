@@ -67,6 +67,17 @@ fn transport_and_controls() {
     assert_eq!(panel.sim.op().distribution.bus_w, 24);
     assert!(panel.sim.op().deficit_w < 1e-3);
     let before_study = panel.sim.json();
+    click(&mut panel, "Return 5");
+    assert!(panel.page == Page::Return5);
+    locate(&mut panel, "72.73 %");
+    click(&mut panel, "Reclaim peak");
+    click(&mut panel, "Higher diode drop");
+    locate(&mut panel, "0.600 V");
+    click(&mut panel, "Higher resistance");
+    locate(&mut panel, "1.500 Ω");
+    click(&mut panel, "Loss dominates");
+    locate(&mut panel, "3.000 Ω");
+    assert_eq!(panel.sim.json(), before_study);
     click(&mut panel, "Expansion");
     assert!(panel.page == Page::Expansion);
     locate(&mut panel, "First peak");
@@ -87,8 +98,10 @@ fn transport_and_controls() {
     assert!(panel.show_design);
     locate(&mut panel, "33.033 mm");
     locate(&mut panel, "18.244 W");
+    locate(&mut panel, "39.97 %");
     click(&mut panel, "69.077 µs");
     locate(&mut panel, "Alternate pulse  ·  wiring unchanged");
+    locate(&mut panel, "21.60 %");
     click(&mut panel, "Design point");
     locate(&mut panel, "Design point  ·  shaped plasma pulse");
     click(&mut panel, "Inspect 96-cell wiring");
