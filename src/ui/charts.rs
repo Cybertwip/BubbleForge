@@ -99,14 +99,15 @@ fn path(p: &Painter, a: Pos2, b: Pos2, color: Color32, phase: f32) {
     p.circle_filled(at(phase.fract()), 3., color);
 }
 
-pub(super) fn chamber(ui: &mut Ui, op: &Profile, cell: u32, t: f64) -> Option<&'static str> {
-    let (area, _) = ui.allocate_exact_size(vec2(ui.available_width(), 252.), Sense::hover());
+pub(super) fn chamber(ui: &mut Ui, op: &Profile, cell: u32, t: f64, height: f32) -> Option<&'static str> {
+    let (area, _) = ui.allocate_exact_size(vec2(ui.available_width(), height), Sense::hover());
     let p = ui.painter_at(area);
     p.rect_filled(area, 9, BACK);
     let c = area.center();
     let sample = sample(op, t);
-    let radius = 47. * (sample.radius_um / op.radius_um) as f32;
-    let r = 104.;
+    let r = height/2.-22.;
+    let equilibrium = r*47./104.;
+    let radius = equilibrium * (sample.radius_um / op.radius_um) as f32;
     let phase = (t / 13.) as f32;
     let width = (area.width() * 0.223).min(198.);
     let mut selected = None;
@@ -153,6 +154,7 @@ pub(super) fn chamber(ui: &mut Ui, op: &Profile, cell: u32, t: f64) -> Option<&'
     .enumerate()
     {
         let input = i < 3;
+        let y = y * height / 252.;
         let left = if input {
             area.left() + 16.
         } else {
@@ -198,7 +200,7 @@ pub(super) fn chamber(ui: &mut Ui, op: &Profile, cell: u32, t: f64) -> Option<&'
         );
     }
     shell(&p, c, r);
-    p.circle_stroke(c, 47., Stroke::new(1_f32, LINE));
+    p.circle_stroke(c, equilibrium, Stroke::new(1_f32, LINE));
     bubble(&p, c, radius, sample.pressure_pa);
     let chamber = ui
         .interact(
@@ -241,9 +243,9 @@ pub(super) fn chamber(ui: &mut Ui, op: &Profile, cell: u32, t: f64) -> Option<&'
     selected
 }
 
-pub(super) fn scope(ui: &mut Ui, op: &Profile, span: f64, cursor: f64) -> Option<f64> {
+pub(super) fn scope(ui: &mut Ui, op: &Profile, span: f64, cursor: f64, height: f32) -> Option<f64> {
     let (area, response) =
-        ui.allocate_exact_size(vec2(ui.available_width(), 221.), Sense::click_and_drag());
+        ui.allocate_exact_size(vec2(ui.available_width(), height), Sense::click_and_drag());
     let p = ui.painter_at(area);
     p.rect_filled(area, 9, BACK);
     let graph = Rect::from_min_max(area.min + vec2(54., 12.), area.max - vec2(98., 28.));

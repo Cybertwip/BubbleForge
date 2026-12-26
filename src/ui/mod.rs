@@ -1,5 +1,6 @@
 //! Native Bubble Forge SIM instrument panel, using Vision's desktop controls.
 mod charts;
+mod dashboard;
 mod expansion;
 mod expansion96;
 mod field_view;
@@ -48,6 +49,7 @@ struct Panel {
     expansion_wiring: Wiring,
     inspect_expansion: bool,
     page: Page,
+    mode: dashboard::Mode,
     running: bool,
     last_frame: Instant,
     speed: f64,
@@ -93,6 +95,14 @@ fn reading(ui: &mut Ui, name: &str, value: String, color: Color32) {
     });
 }
 
+fn side_card(ui: &mut Ui, compact: bool, body: impl FnOnce(&mut Ui)) {
+    if compact {
+        dashboard::compact_card(ui, body);
+    } else {
+        card(ui, body);
+    }
+}
+
 impl Panel {
     fn new(ctx: &Context, sim: Sim, wiring: Wiring, expansion_wiring: Wiring) -> Self {
         configure(ctx);
@@ -112,6 +122,7 @@ impl Panel {
             expansion_wiring,
             inspect_expansion: false,
             page: Page::Cell,
+            mode: dashboard::Mode::default(),
             running: true,
             last_frame: Instant::now(),
             speed: 1.,
@@ -131,6 +142,7 @@ impl Panel {
 
     fn reset(&mut self) {
         self.sim.reset();
+        self.return5.reset_train();
         self.cursor_us = 0.;
     }
 
@@ -228,6 +240,7 @@ impl Panel {
                     )
                     .clicked()
                 {
+                    self.return5.pause_train();
                     self.page = page;
                 }
             }
@@ -313,7 +326,8 @@ impl Panel {
     }
 
     fn controls(&mut self, ui: &mut Ui) {
-        card(ui, |ui| {
+        let cell = self.page==Page::Cell;
+        side_card(ui, cell, |ui| {
             heading(ui, "Operating point", "7 × 32 CELLS");
             ui.columns(2, |cols| {
                 knob::show(
@@ -413,9 +427,9 @@ impl Panel {
     }
 
     fn storage(&mut self, ui: &mut Ui, state: &Snapshot) {
-        card(ui, |ui| {
+        side_card(ui, self.page==Page::Cell, |ui| {
             ui.spacing_mut().item_spacing.y = 4.;
-            heading(ui, "Storage", "C1    /    BT1");
+            heading(ui, "Storage", "ARRAY   /   C1 + BT1");
             reading(ui, "Elapsed", format!("{:.2} s", state.elapsed_s), INK);
             reading(ui, "Buffer", format!("{:.3} V", state.buffer_v), BLUE);
             let status = if state.startup_remaining_s > 0. {
@@ -466,7 +480,10 @@ impl Panel {
     }
 
     fn model(&mut self, ui: &mut Ui) {
-        card(ui, |ui| {
+        self.comparison(ui);
+        let extra = if self.mode == dashboard::Mode::Train { 30. } else { 0. };
+        let room = (ui.ctx().screen_rect().height() - 766. - extra).clamp(0.,150.);
+        dashboard::compact_card(ui, |ui| {
             ui.horizontal(|ui| {
                 ui.label(RichText::new("Chamber").size(20.).strong());
                 label(ui, &format!("BANK {:02}", (self.cell - 1) / 32 + 1));
@@ -477,7 +494,7 @@ impl Panel {
                     ui.add(DragValue::new(&mut self.cell).range(1..=224).prefix("CELL"));
                 });
             });
-            if let Some(part) = charts::chamber(ui, self.sim.op(), self.cell, self.cursor_us) {
+            if let Some(part) = charts::chamber(ui, self.sim.op(), self.cell, self.cursor_us, 184.+room*0.46) {
                 self.probe(part);
             }
             ui.horizontal(|ui| {
@@ -494,13 +511,13 @@ impl Panel {
                 });
             });
         });
-        card(ui, |ui| {
+        dashboard::compact_card(ui, |ui| {
             heading(
                 ui,
                 "Event scope",
                 &format!("SLOW REPLAY    /    {:.2} µs", self.cursor_us),
             );
-            if let Some(t) = charts::scope(ui, self.sim.op(), self.window_us, self.cursor_us) {
+            if let Some(t) = charts::scope(ui, self.sim.op(), self.window_us, self.cursor_us, 166.+room*0.43) {
                 self.cursor_us = t;
                 self.running = false;
             }
@@ -532,6 +549,9 @@ impl Panel {
             .frame(Frame::new().fill(BACK).inner_margin(18))
             .show(ctx, |ui| {
                 self.header(ui);
+                if self.page != Page::Cell {
+                    self.return5.pause_train();
+                }
                 if self.page == Page::Return5 {
                     self.return5.metrics(ui);
                 } else {
@@ -547,7 +567,7 @@ impl Panel {
                         } else if self.page == Page::Expansion {
                             self.expansion(ui);
                         } else if self.page == Page::Return5 {
-                            self.return5.show(ui);
+                            self.return5.show(ui, self.mode==dashboard::Mode::Train);
                         } else {
                             ui.horizontal_top(|ui| {
                                 ui.vertical(|ui| {

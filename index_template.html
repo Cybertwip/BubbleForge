@@ -14,7 +14,7 @@
   <header class="topbar">
     <div class="brand">
       <img class="mark" src="/assets/bubbleforge.svg" width="46" height="46" alt="">
-      <div><div class="eyebrow">Bubble Forge <i>/</i> v0.35.0</div><h1>Microbubble array</h1></div>
+      <div><div class="eyebrow">Bubble Forge <i>/</i> v0.35.1</div><h1>Microbubble array</h1></div>
     </div>
     <div class="health" id="health" role="status"><span class="health-dot"></span><span id="healthText">Connecting to solver</span></div>
     <div class="links">
@@ -34,6 +34,54 @@
       </div>
       <span class="hint">Each selection starts a new run. Lower power cuts feed loss and delivers less power to the main load.</span>
     </nav>
+    <section class="card" id="pulseStudy" aria-labelledby="studyTitle">
+      <div class="study-head">
+        <h2 id="studyTitle">Return 5</h2>
+        <div class="field-window" role="group" aria-label="Independent energy study">
+          <button type="button" id="studySingle" aria-pressed="true" disabled>Single pulse</button>
+          <button type="button" id="studyTrain" aria-pressed="false" disabled>Pulse train</button>
+          <button type="button" id="studyRack" aria-pressed="false" disabled>Expansion 96</button>
+        </div>
+        <div class="study-choice">
+          <label for="studyCase" id="studyLabel">Test case</label>
+          <select id="studyCase" disabled></select>
+          <select id="studyHold" hidden></select>
+          <select id="studyWindow" hidden></select>
+        </div>
+        <a id="studyMore" href="/return5" target="_blank" rel="noopener">Full simulator ↗</a>
+      </div>
+      <div class="study-body">
+        <div class="study-gauge">
+          <div><span id="studyMetric">Return / sent</span><strong id="studyFraction">—</strong></div>
+          <div class="study-scale">
+            <div class="study-track" aria-hidden="true"><div id="studyFill"></div></div>
+            <span>50% · return = loss</span>
+          </div>
+        </div>
+        <dl id="studyTransfer">
+          <div><dt>Sent</dt><dd id="studySent">—</dd></div>
+          <div><dt id="studyReturnLabel">Returned</dt><dd id="studyReturned">—</dd></div>
+          <div><dt>Lost</dt><dd id="studyLost">—</dd></div>
+          <div><dt>C1 remaining</dt><dd id="studyTank">—</dd></div>
+        </dl>
+        <dl id="studyBounds" hidden>
+          <div><dt>Plasma per shot</dt><dd id="studyPlasma">—</dd></div>
+          <div><dt>96-cell drive</dt><dd id="studyDrive">—</dd></div>
+          <div><dt>Return ceiling</dt><dd id="studyCeiling">—</dd></div>
+          <div><dt>Loss floor</dt><dd id="studyFloor">—</dd></div>
+        </dl>
+      </div>
+      <div id="studyPlayback" hidden>
+        <label for="studyShot">Pulse <output id="studyNumber" for="studyShot"></output></label>
+        <input type="range" id="studyShot" min="1" max="1" step="1" value="1">
+        <button type="button" id="studyStep">Step</button>
+        <button type="button" id="studyPlay" aria-pressed="false">Start</button>
+      </div>
+      <div class="study-foot hint">
+        <span id="studyNote" role="status">Loading isolated 5 V circuit…</span>
+        <span>Separate from the 224-cell ledger</span>
+      </div>
+    </section>
     <section class="viewport card" aria-label="Array model">
       <div class="row scene-heading">
         <div class="eyebrow">Cell 01 <i>/</i> Bank 01</div>
