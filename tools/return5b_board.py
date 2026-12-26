@@ -943,23 +943,47 @@ def project_file():
     }
 
 
-def validate(sch, pcb):
-    CHECK.mkdir(exist_ok=True, parents=True)
-    cli("sch", "erc", "--exit-code-violations", "-o", CHECK / "erc.rpt", sch)
+def validate(sch, pcb, reports=CHECK):
+    reports.mkdir(exist_ok=True, parents=True)
+    cli("sch", "erc", "--severity-all", "--exit-code-violations", "-o", reports / "erc.rpt", sch)
     cli(
         "pcb",
         "drc",
         "--schematic-parity",
+        "--severity-all",
         "--exit-code-violations",
         "-o",
-        CHECK / "drc.rpt",
+        reports / "drc.rpt",
         pcb,
     )
-    xml = CHECK / "Return5B.xml"
+    xml = reports / "Return5B.xml"
     cli("sch", "export", "netlist", "--format", "kicadxml", "-o", xml, sch)
+    netlist = ET.parse(xml)
+    components = {c.get("ref"): c for c in netlist.findall("components/comp")}
+    with (OUT / "BOM.csv").open(newline="") as f:
+        rows = list(csv.DictReader(f))
+    references = Counter()
+    for row in rows:
+        refs = row["References"].split()
+        references.update(refs)
+        if len(refs) != int(row["Qty"]):
+            raise ValueError(f"Incorrect quantity for {row['MPN']}")
+        values = []
+        for ref in refs:
+            item = components[ref]
+            if (
+                item.findtext("footprint") != row["Footprint"]
+                or item.findtext("fields/field[@name='MPN']") != row["MPN"]
+            ):
+                raise ValueError(f"{ref} package or MPN differs from the BOM")
+            values.append(item.findtext("value"))
+        if " / ".join(dict.fromkeys(values)) != row["Value"]:
+            raise ValueError(f"BOM value mismatch for {refs}")
+    if references != Counter(components.keys()) or len(components) != 27:
+        raise ValueError("BOM references differ from the schematic")
     pins = Counter(
         (n.get("ref"), n.get("pin"), net.get("name").removeprefix("/"))
-        for net in ET.parse(xml).findall("nets/net")
+        for net in netlist.findall("nets/net")
         for n in net.findall("node")
     )
     with (OUT / "connections.csv").open(newline="") as f:
@@ -968,6 +992,7 @@ def validate(sch, pcb):
         )
     if pins != expected or len(pins) != 56:
         raise ValueError((pins - expected, expected - pins))
+    return set(components)
 
 
 def cli(*args):
@@ -976,17 +1001,22 @@ def cli(*args):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument(
+    action = parser.add_mutually_exclusive_group()
+    action.add_argument(
         "--export",
         action="store_true",
-        help="Validate and export schematic PDF and PCB render.",
+        help="Rebuild, validate and export schematic PDF and PCB render.",
     )
-    parser.add_argument(
+    action.add_argument(
         "--check",
         action="store_true",
-        help="Validate netlist, ERC, DRC and schematic parity.",
+        help="Check existing BOM, netlist, ERC, DRC and parity without regenerating files.",
     )
     args = parser.parse_args()
+    sch, pcb = OUT / "Return5B.kicad_sch", OUT / "Return5B.kicad_pcb"
+    if args.check:
+        validate(sch, pcb)
+        return
     OUT.mkdir(parents=True, exist_ok=True)
     project = OUT / "Return5B.kicad_pro"
     if not project.exists():
@@ -994,10 +1024,8 @@ def main():
     schematic()
     csv_files()
     board()
-    sch, pcb = OUT / "Return5B.kicad_sch", OUT / "Return5B.kicad_pcb"
-    if args.check or args.export:
-        validate(sch, pcb)
     if args.export:
+        validate(sch, pcb)
         DOCS.mkdir(exist_ok=True)
         cli("sch", "export", "pdf", "-o", DOCS / "Return5B.pdf", sch)
         cli(

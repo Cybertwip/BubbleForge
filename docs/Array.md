@@ -52,7 +52,7 @@ The 0.5 mΩ figure is an aggressive, unmeasured allowance for the complete share
 
 The array draws 317.35 µW and returns 13.37 µW. That leaves less than 696.01 µW for all distribution and monitoring losses combined. The installed feeder alone loses 1,957.46 µW. With its current copper geometry, a 72 W result below 1 mW would require less than about 56 µΩ in the entire common path, including the fuse. No verified assembly meeting that budget was identified.
 
-A separate short-bar study reduces each bar from 100 mm to 50 mm and doubles the cross-section to 16 mm². With an additional assumption of 100 µΩ total common resistance, the calculation gives **0.9923 mW**, just 7.7 µW below the target. This is a conditional limit study. The shipped board, wiring schedule and live ledger retain the reference geometry and protection.
+A separate short-bar study reduces each bar from 100 mm to 50 mm and doubles the cross-section to 16 mm². With an additional assumption of 100 µΩ total common resistance, the calculation gives **0.9923 mW**, just 7.7 µW below the target. This is a conditional limit study. The archived wiring schedule and array simulator retain the reference geometry and protection.
 
 ### Mode comparison at 72 W
 
@@ -90,10 +90,10 @@ The [default feeder diagram](Feed.svg) follows J1, one common fuse, MON1 and the
 
 ## Wiring and physical limits
 
-This section covers the 224-cell reference. See [Expansion 96](Expansion96.md) for its separate wiring, bank limits, chamber locations and timing. The [Return 5 board](../hardware/return5/README.md) has its own isolated test sequence.
+This section covers the 224-cell reference. See [Expansion 96](Expansion96.md) for its separate wiring, bank limits, chamber locations and timing. The [Return 5 Rev B board](../hardware/return5b/README.md) is a separate circuit.
 
-The [single sheet](../hardware/BubbleForge.kicad_sch) and [routed carrier](../hardware/BubbleForge.kicad_pcb) contain **1,187 functional components, 2,086 nets and 5,612 pins**. All seven 32-cell banks share J1 and the protected bus. The [pin map](../hardware/connections.csv), [grouped BOM](../hardware/BOM.csv), [placements](../hardware/parts.csv) and [32,256 tile connections](../hardware/tiles.csv) describe this installation. Each RX is a 144-channel module. Its internal tiles share the shell terminals. The old buck-converter studies and `circuits/BOM.csv` are historical.
+The [archived schematic](../hardware/BubbleForge.kicad_sch) contains **1,187 functional components, 2,086 nets and 5,612 pins**. All seven 32-cell banks share J1 and the protected bus. The [pin map](../hardware/connections.csv), [grouped BOM](../hardware/BOM.csv), [reference list](../hardware/parts.csv) and [32,256 tile connections](../hardware/tiles.csv) describe this installation. Each RX is a 144-channel module. Its internal tiles share the shell terminals. The old buck-converter studies and `circuits/BOM.csv` are historical.
 
-The 448 mechanical paths appear on User.1 and in the 3D overlay. The corresponding isolated copper traces let KiCad check the endpoints. They carry no mechanical energy. Open the board in PCB Editor and choose **View → 3D Viewer**.
+Follow the 448 mechanical paths using the `M_WALL` and `M_SHELL` nets in the schematic or the [wiring explorer](http://127.0.0.1:8765/wiring). Each net represents coupling between a chamber and a receiver.
 
-**This is a connectivity demonstrator. Do not fabricate or energize it as a qualified power design.** Symbols describe custom interfaces, including the supervisory and charger functions. The simulated 0.56235 mΩ path requires external distribution. The board traces demonstrate connectivity only. For scale, the 20 mm J1 to F1 demonstration trace alone is about 35 mΩ using 0.28 mm width, 35 µm copper and [standard annealed copper resistivity at 20 °C](https://nvlpubs.nist.gov/nistpubs/Legacy/circ/nbscircular31e2.pdf#page=13). No thermal, transient, isolation, power integrity or transducer performance is verified by the layout.
+**The array PCB layout has been retired.** The symbols describe functional interfaces, including the supervisory and charger functions. The simulated 0.56235 mΩ path requires external distribution. Thermal, transient, isolation, power integrity and transducer performance remain unverified.

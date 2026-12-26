@@ -1,8 +1,8 @@
 # Current design
 
-The [unified KiCad project](../hardware/BubbleForge.kicad_pro), [single-sheet PDF](../docs/BubbleForge.pdf), [3D board](../docs/BubbleForge-3D.png) and [pin map](../hardware/connections.csv) cover the current 224-cell array. The models and component interfaces are functional demonstrations. See [verification and limitations](../README.md#wiring-and-physical-limits).
+[Return 5 Rev B](../hardware/return5b/Return5B.kicad_pro) is the active PCB. See its [schematic](../docs/Return5B.pdf), [board render](../docs/Return5B-3D.png), [pin map](../hardware/return5b/connections.csv) and [model assumptions](../hardware/return5b/README.md).
 
-This directory retains older studies for comparison.
+The [224-cell](../docs/Array.md) and [96-cell](../docs/Expansion96.md) array studies retain schematic and simulation archives. Their PCB layouts have been retired. This directory retains earlier schematic studies for comparison.
 
 # Historical v0.30 conditional direct-feed study
 

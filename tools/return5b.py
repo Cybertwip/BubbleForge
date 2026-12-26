@@ -1,7 +1,7 @@
 """Finite, unpowered Return 5 Rev B run. SI units throughout.
 
-The state is defined when OE is released, after precharging and oscillator
-startup. No source terms after that instant. See hardware/return5b/README.md
+The state is defined at the first enabled edge, after precharging and
+oscillator startup. No source terms after that instant. See hardware/return5b/README.md
 for device limits, approximations and the end-of-validity criterion.
 """
 import csv
