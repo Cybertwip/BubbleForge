@@ -2,10 +2,27 @@
 'use strict';
 const $ = id => document.getElementById(id);
 const canvas = $('scene'), ctx = canvas.getContext('2d');
-const rate = new URLSearchParams(location.search).get('rate')==='256' ? 256 : 8;
+const query = new URLSearchParams(location.search);
+const rate = query.get('rate')==='256' ? 256 : 8;
+const requestedW = Number(query.get('load'));
+const loadW = [4,24,72].includes(requestedW) ? requestedW : 72;
+const baseline = query.get('baseline')==='1';
+function runUrl(watts,hz) {
+  const params = new URLSearchParams();
+  if(watts!==72)params.set('load',watts);
+  if(hz!==8)params.set('rate',hz);
+  if(baseline)params.set('baseline','1');
+  const search=params.toString();
+  return search?'/?'+search:'/';
+}
+for(const link of $('loads').querySelectorAll('a')) {
+  const watts=Number(link.dataset.load);
+  link.href=runUrl(watts,rate);
+  if(watts===loadW)link.setAttribute('aria-current','page');
+}
 $('rate').textContent=rate+' Hz per cell';
 $('compare').textContent='Compare '+(rate===8?256:8)+' Hz ↗';
-$('compare').href=rate===8?'/?rate=256':'/';
+$('compare').href=runUrl(loadW,rate===8?256:8);
 const palette = {bubble:'#279bff',arrow:'#ff897f',gain:'#61e9c4',loss:'#ffa868',energy:'#ffe08c'};
 const fmt = (v,n=2) => Number.isFinite(v) ? v.toFixed(n) : '—';
 function energy(j) {
@@ -34,16 +51,18 @@ const nodes=[
     ? s.distribution.pairs+' copper pairs · '+fmt(s.distribution.lane_A,4)+' A each · '+micro(s.distribution.parallel_W)+' total copper loss'
     : 'Source junction for the parallel feed'],
   ['HUB1','Load star · HUB1','HUB1',[-.85,-1.9,1],'gain',s=>s.distribution
-    ? fmt(s.distribution.output_V,5)+' V at the bus · '+s.reference_circuit.load_W+' W shared by load and array'
+    ? fmt(s.distribution.output_V,5)+' V at the bus · '+s.converter_output_W+' W shared by load and array'
     : 'Load junction for the parallel feed'],
   ['LOAD1','Main load','LOAD',[.92,-1.9,1],'gain',s=>fmt(s.main_load_W,6)+' W delivered directly'],
-  ['MCU1','Supervisor','MCU',[-5,1.55,-1],'loss',s=>micro(s.microcomponent_power_budget.per_bank_budget.controller_bus_W)+' for each control rail'],
+  ['MCU1','Supervisor','MCU',[-5,1.55,-1],'loss',s=>s.microcomponent_power_budget.bank_count+' independent controllers · '+s.microcomponent_power_budget.cells_per_bank+' cells each'],
   ['DRV1','Pulse driver','DRIVE',[-2.75,1.55,-1],'loss',s=>energy(s.event_budget.input_J)+' per event · '+energy(s.bubble.plasma_source_j)+' thermal source input'],
   ['CELL1','Bubble chamber','CELL',[0,1.55,-1],'bubble',s=>fmt(s.bubble.equilibrium_radius_um,1)+' µm equilibrium · '+fmt(s.compression_depth_pct)+'% contraction · '+fmt(s.bubble.wall_mach_max,4)+' peak Mach'],
   ['WALL1','Wall pickup','WALL',[2.7,2.35,-1],'gain',s=>energy(s.bubble.wall_receiver_j_per_event)+' rectified from '+energy(s.bubble.wall_work_extracted_j_per_event)+' of mechanical work'],
   ['RX1','Acoustic shell','SHELL',[2.7,.65,-1],'gain',s=>s.receiver_tile_count+' tiles · '+energy(s.bubble.acoustic_receiver_j_per_event)+' rectified per cell event'],
-  ['BR1','Dual rectifier','RECT',[5,1.55,-1],'gain',s=>energy(s.bubble.receiver_j_per_event)+' per event · '+micro(s.receiver_raw_W)+' across all cells'],
-  ['PM1','Harvest PMIC','PMIC',[5,-.35,0],'gain',s=>micro(s.startup.input_after_esr_W_per_bank)+' available per bank · '+micro(s.startup.minimum_input_W_per_bank)+' startup screen'],
+  ['BR1','Dual rectifier','RECT',[5,2.5,-1],'gain',s=>energy(s.bubble.receiver_j_per_event)+' per event · '+micro(s.receiver_raw_W)+' across all cells'],
+  ['COL1','Bank collector','COLLECT',[5,.97,-1],'gain',s=>micro(s.receiver_raw_W/s.microcomponent_power_budget.bank_count)+' from '+s.microcomponent_power_budget.cells_per_bank+' rectifiers in bank 1'],
+  ['OR1','Combiner','POOL',[2.7,-.64,0],'gain',s=>s.microcomponent_power_budget.bank_count+' collectors · '+micro(s.receiver_raw_W)+' rectified before input losses'],
+  ['PM1','Shared PMIC','PMIC',[5,-.43,0],'gain',s=>micro(s.startup.input_after_esr_W_pooled)+' pooled after ESR · '+micro(s.startup.minimum_input_W_pooled)+' startup minimum'],
   ['PATH1','Storage path','PATH',[5,-1.9,1],'gain',s=>fmt(s.buffer_voltage_V,3)+' V buffer · '+micro(s.current_storage_or_aux_delivery_W)+' to storage or auxiliary load'],
   ['BT1','Battery','STORE',[2.7,-1.9,1],'gain',s=>energy(s.battery_delta_J)+' added · '+fmt(s.battery_soc_pct,5)+'% charged']
 ].map(([id,name,label,pos,type,describe])=>({id,name,label,pos,type,describe}));
@@ -52,7 +71,8 @@ const wires=[
   ['J1','MON1'],['MON1','FAN1'],['FAN1','HUB1','pairs'],
   ['HUB1','LOAD1'],['HUB1','DRV1'],['HUB1','MCU1'],
   ['MCU1','DRV1','signal'],['DRV1','CELL1'],['CELL1','WALL1','mechanical'],
-  ['CELL1','RX1','mechanical'],['WALL1','BR1'],['RX1','BR1'],['BR1','PM1'],
+  ['CELL1','RX1','mechanical'],['WALL1','BR1'],['RX1','BR1'],['BR1','COL1'],
+  ['COL1','OR1'],['OR1','PM1'],
   ['PM1','PATH1'],['PATH1','BT1']
 ];
 for (const n of nodes) $('probeTitle').add(new Option(n.name,n.id));
@@ -103,8 +123,9 @@ function module(n,p) {
     ctx.beginPath();ctx.roundRect(-width/2,-height/2+offset,width,height,5*size);
     ctx.fill();ctx.stroke();
   }
-  text(n.label,0,3,'#fff',Math.min(11,width/(n.label.length*.8)));
-  if (!compact && n.label!==n.id) text(n.id,0,n.id==='PM1'||n.id==='PATH1'||n.id==='MON1'?height/2+19:-height/2-8,color,10);
+  const showId=!compact && n.label!==n.id && height>=29;
+  text(n.label,0,showId?-2:3,'#fff',Math.min(11,width/(n.label.length*.8)));
+  if(showId)text(n.id,0,11,color,10);
   ctx.restore();
   return {...p,id:n.id,r:width*.53};
 }
@@ -152,7 +173,12 @@ function drawBubble(p,t){
  const micros=eventMicros();
  let radius=equil,pressure=0,plasmaPressure=0;
  if(tr.length){const tt=micros*1e-6;let lo=0,hi=tr.length-1;while(lo<hi){const mid=(lo+hi)>>1;if(tr[mid].time_s<tt)lo=mid+1;else hi=mid;}const b=tr[lo],a=tr[Math.max(0,lo-1)],alpha=b.time_s>a.time_s?(tt-a.time_s)/(b.time_s-a.time_s):0;radius=a.radius_um+(b.radius_um-a.radius_um)*alpha;pressure=a.pressure_pa+(b.pressure_pa-a.pressure_pa)*alpha;plasmaPressure=(a.plasma_pressure_pa||0)+((b.plasma_pressure_pa||0)-(a.plasma_pressure_pa||0))*alpha;}
- phase=micros<1.5?'Thermal injection':micros<12?'Expansion':micros<18?'Forced compression':'Damped oscillation';
+ if(state) {
+   const bubble=state.bubble;
+   phase=micros<1.5 && bubble.plasma_source_j>0?'Thermal injection'
+     :micros<bubble.maximum_radius_time_s*1e6?'Expansion'
+     :micros<bubble.minimum_radius_time_s*1e6?'Compression':'Damped oscillation';
+ }
  $('phase').textContent=state?phase:'Preparing event';
  const r=22*size*radius/equil;
  ctx.save();ctx.fillStyle='#14355d';ctx.strokeStyle=selected==='CELL1'?'#91d2ff':palette.bubble;ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(p.x,p.y,r,r*.90,angle*.16,0,Math.PI*2);ctx.fill();ctx.stroke();
@@ -228,9 +254,11 @@ function trace() {
   if(!state)return;
   const c=$('trace'),g=c.getContext('2d'),{w,h}=fit(c);
   g.clearRect(0,0,w,h);
-  const right=w-18, bottom=h-23, X=t=>28+(right-28)*t/80, Y=r=>bottom-(r-40)/100*(bottom-9);
+  const lower=Math.floor((state.bubble.min_radius_um-2)/10)*10;
+  const upper=Math.ceil((state.bubble.max_radius_um+2)/10)*10;
+  const right=w-18, bottom=h-23, X=t=>28+(right-28)*t/80, Y=r=>bottom-(r-lower)/(upper-lower)*(bottom-9);
   g.font='10px ui-monospace,monospace';g.fillStyle='#a1b4c7';g.textAlign='right';
-  for(const level of [50,100,140]) {
+  for(const level of [lower,(lower+upper)/2,upper]) {
     g.fillText(level,22,Y(level)+3);g.strokeStyle='#304051';
     g.beginPath();g.moveTo(28,Y(level));g.lineTo(right,Y(level));g.stroke();
   }
@@ -286,13 +314,13 @@ function updateStudy() {
   const feed=state?.distribution;
   if(!feed)return;
   const common=Number($('commonR').value);
-  const circuit=state.reference_circuit;
-  const loss=feederLoss(circuit.vbus_V,circuit.load_W,common/1000,feed.parallel_ohm,feed.bias_W);
+  const loss=feederLoss(state.reference_circuit.vbus_V,state.converter_output_W,common/1000,feed.parallel_ohm,feed.bias_W);
   const deficit=loss-state.array_net_W;
   const label=fmt(common,2)+' mΩ';
   $('commonValue').textContent=label;
   $('commonR').setAttribute('aria-valuetext',label);
   $('feedDeficit').textContent=Number.isFinite(deficit)?milli(deficit):'Out of range';
+  $('sweepNote').textContent='Steady loss at '+state.converter_output_W+' W with the selected pulse. This study leaves the ledger unchanged.';
 }
 function updateFeed(feed) {
   const panel=$('feedStudy');
@@ -332,6 +360,10 @@ function updateFeed(feed) {
   updateStudy();
 }
 $('commonR').addEventListener('input',updateStudy);
+$('fuseExample').addEventListener('click',()=>{
+  $('commonR').value=23.2;
+  updateStudy();
+});
 $('resetFeed').addEventListener('click',()=>{
   $('commonR').value=state.distribution.common_ohm*1000;
   updateStudy();
@@ -351,7 +383,10 @@ function update(s) {
   updateFeed(s.distribution);
   $('draw').textContent=milli(s.array_draw_W);
   $('piezo').textContent=micro(s.receiver_raw_W);
-  $('net').textContent=milli(-s.current_net_balance_W);
+  const deficit=-s.current_net_balance_W;
+  $('net').textContent=milli(deficit);
+  $('lossTarget').textContent=milli(Math.abs(deficit-.001))+(deficit<.001?' below':' above')+' the 1 mW target';
+  $('lossTarget').classList.toggle('met',deficit<.001);
   $('breakEven').textContent=fmt(s.instantaneous_loss_pct,5)+'% of DC input lost. Even perfect pulse recovery leaves a '+milli(s.current_ideal_full_pulse_return_gap_W)+' gap.';
   $('clock').textContent=elapsed(s.simulation_time_s);
   $('useful').textContent=energy(s.cumulative_useful_recovery_J);
@@ -369,14 +404,17 @@ function update(s) {
   $('lowLoss').setAttribute('aria-pressed',String(s.profile_mode==='low_loss'));
   $('optimize').setAttribute('aria-pressed',String(s.profile_mode==='high_return'));
   const high=s.profile_mode==='high_return';
+  $('pulse').textContent=fmt(s.event_budget.input_J*1e6,3)+' µJ per shot';
+  const reference=s.converter_output_W===72?'':' · 72 W reference';
   $('flow').hidden=s.profile_mode==='baseline';
   $('flow').href='/docs/Energy'+(rate===256?'256':'')+(high?'High':'')+'.svg';
-  $('flow').textContent=rate+' Hz · '+(high?'High return':'Low loss')+' diagram ↗';
+  $('flow').textContent=rate+' Hz · '+(high?'High return':'Low loss')+' diagram'+reference+' ↗';
+  $('feedDiagram').textContent='Feed diagram'+reference+' ↗';
   inspect(selected);notice(s.running?'Simulating':'Paused');
 }
 async function api(path,data){const response=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});let json;try{json=await response.json()}catch{throw Error('Python backend returned invalid JSON')}if(!response.ok)throw Error(json.error||`HTTP ${response.status}`);return json;}
 async function tick(){if(!session||polling||changingRun)return;polling=true;try{const s=await api('/api/live/tick',{session,speed:Number($('speed').value)});update(s);}catch(e){notice('Model unavailable',false);$('optimizerNote').textContent=e.message;}finally{polling=false;}}
-async function init(){try{const s=await api('/api/live/init',{rate_hz:rate,baseline:new URLSearchParams(location.search).get('baseline')==='1'});session=s.session;update(s);setInterval(tick,350);}catch(e){notice('Start python3 server.py to run',false);$('optimizerNote').textContent=e.message;}}
+async function init(){try{const s=await api('/api/live/init',{rate_hz:rate,load_w:loadW,baseline});session=s.session;update(s);setInterval(tick,350);}catch(e){notice('Start python3 server.py to run',false);$('optimizerNote').textContent=e.message;}}
 $('speed').addEventListener('input',()=>{$('speedValue').textContent=fmt(Number($('speed').value),1)+'×';});
 async function chooseMode(objective){
  if(!session||optimizing)return;
@@ -386,8 +424,8 @@ async function chooseMode(objective){
  $('optimizerNote').textContent=high?'Solving the high-return profile at 1.65 µJ per shot…':'Solving the lower-drive profile…';
  try{
   const res=await api('/api/live/optimize',{session,objective});update(res.simulation);
-  $('optimizerNote').textContent=energy(state.event_budget.input_J)+' per shot. '+(high?
-    'Faster charging increases system losses.':'Smaller pulses reduce system losses and slow charging.');
+  $('optimizerNote').textContent=high?
+    'Faster charging increases system losses.':'Smaller pulses reduce system losses and slow charging.';
  }catch(e){$('optimizerNote').textContent='Optimization unavailable: '+e.message;}
  finally{optimizing=false;$('lowLoss').disabled=$('optimize').disabled=false;}
 }

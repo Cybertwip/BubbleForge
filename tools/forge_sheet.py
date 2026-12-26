@@ -144,14 +144,14 @@ origin = 0
 taps = {}
 # Horizontal trunks serve multiple widely separated routing columns. Other
 # nets use a single tap column or connect directly to the next device.
-trunks = {"BUS": 114, "GND": 120, "SRC_RET": 90, "BUFFER": 84}
+trunks = {"BUS": 114, "GND": 120, "SRC_RET": 90, "POOL": 78, "BUFFER": 84}
 
 note(34, 26, "BUBBLE FORGE     /     DIRECT DC     +     ACOUSTIC RECOVERY", 4.4)
 note(800, 26, "224   CHAMBERS     /     7   RECEIVER BANKS     /     32 256   SHELL TILES", 3.8)
 note(1850, 26, "FUNCTIONAL MODEL     /     UNQUALIFIED FOR FABRICATION", 3.2)
 line(32, 32, RIGHT - 32, 32)
 note(34, 38, "01     /     SOURCE    +    DISTRIBUTION", 2.6)
-note(920, 38, "02     /     BUFFER    +    REGULATED TRANSFER", 2.6)
+note(920, 38, "02     /     SHARED HARVESTER    +    REGULATED TRANSFER", 2.6)
 note(1810, 38, "03     /     READING THE SHEET", 2.6)
 note(
     1810,
@@ -180,8 +180,8 @@ note(
 note(392, 38, "EXTERNAL FEEDER    /    EIGHT SUPPLY AND EIGHT RETURN BARS", 2.6)
 note(392, 45, "100 x 4 x 2 mm Cu each at 60 deg C. Star junctions inside FAN1 and HUB1.", 1.85)
 note(440, 88, "Pin direction identifies the source end. Return current flows back to FAN1.", 1.7)
-note(778, 50, "BUS     /     72 W SHARED BUDGET", 2.6)
-note(778, 63, "LOAD1 receives the balance after all drive and control debits.", 2.0)
+note(778, 50, "BUS     /     UP TO 72 W", 2.6)
+note(778, 63, "LOAD1 receives the selected through-load after all array debits.", 2.0)
 note(778, 73, "Upstream generation is outside the DC terminal boundary.", 2.0)
 
 block("J1", "Feed", "42.72 V DC", 60, 52, [], [supply("DC", "VIN"), supply("RETURN", "SRC_RET", 88)])
@@ -216,31 +216,48 @@ block(
     [rail(net) for net in FEEDER_NETS],
     [supply("BUS", "BUS", 668), supply("GND", "GND", 674)],
 )
-block("LOAD1", "MainLoad", "Main load", 734, 52, [rail("BUS", 694), gnd(700)], [])
+block("LOAD1", "MainLoad", "Selectable load", 734, 52, [rail("BUS", 694), gnd(700)], [])
 
+# All seven collectors feed one reverse-blocking combiner before startup.
+# The local STORE1 reserve charges before PM1 releases its gated output.
 block(
     "OR1",
     "Combiner",
     "Reverse blocking",
     1060,
     50,
-    [rail(f"STORE{b}", 976 + 8 * b, f"IN{b}") for b in range(1, BANKS + 1)] + [gnd(1040)],
-    [supply("OUT", "BUFFER", 1090)],
+    [rail(f"RAW{b}", 976 + 8 * b, f"IN{b}") for b in range(1, BANKS + 1)] + [gnd(1040)],
+    [supply("OUT", "POOL", 1092)],
 )
-block("C1", "Buffer", "10 uF", 1160, 52, [rail("BUFFER", 1132), gnd(1136)], [])
-block("R1", "SenseLoad", "1 M ohm", 1240, 52, [rail("BUFFER", 1212), gnd(1216)], [])
-block("R2", "Leakage", "50 M ohm", 1320, 52, [rail("BUFFER", 1292), gnd(1296)], [])
+block("CIN1", "InputCap", "4.7 uF", 1132, 68, [rail("POOL", 1108, "IN"), gnd(1112)], [])
+block("L1", "BoostCoil", "22 uH study", 1202, 50, [rail("POOL", 1162, "IN")], [supply("SW", "BOOST1")])
+block(
+    "PM1",
+    "Harvester",
+    "Shared PMIC",
+    1288,
+    50,
+    [rail("BOOST1", pin="SW"), rail("POOL", 1242, "IN"), gnd(1256)],
+    [supply("VSTOR", "STORE1"), supply("GATED", "BUFFER", 1322)],
+)
+block("COUT1", "OutputCap", "4.7 uF", 1370, 50, [rail("STORE1", pin="OUT"), gnd(1350)], [])
+block("C1", "Buffer", "10 uF", 1430, 52, [rail("BUFFER", 1402), gnd(1410)], [])
+block("R1", "SenseLoad", "1 M ohm", 1490, 52, [rail("BUFFER", 1462), gnd(1466)], [])
+block("R2", "Leakage", "50 M ohm", 1550, 52, [rail("BUFFER", 1522), gnd(1526)], [])
 block(
     "PATH1",
     "Charger",
     "2.1 V threshold",
-    1420,
+    1630,
     52,
-    [rail("BUFFER", 1392), rail("BUS", 1396), gnd(1400)],
-    [supply("BAT", "CHARGE"), supply("AUX", "AUX", 1460)],
+    [rail("BUFFER", 1602), rail("BUS", 1606), gnd(1610)],
+    [supply("BAT", "CHARGE"), supply("AUX", "AUX", 1662)],
 )
-block("BT1", "Storage", "20 mAh / 3.7 V", 1510, 52, [rail("CHARGE"), gnd(1480)], [])
-block("AUX1", "Auxiliary", "10 mW limit", 1510, 72, [rail("AUX", 1460), gnd(1480)], [])
+block("BT1", "Storage", "20 mAh / 3.7 V", 1710, 52, [rail("CHARGE"), gnd(1684)], [])
+block("AUX1", "Auxiliary", "10 mW limit", 1710, 72, [rail("AUX", 1662), gnd(1684)], [])
+note(1104, 38, "POOL   /   1 V ASSUMED", 2.1)
+note(1280, 38, "STORE1   /   STARTUP RESERVE", 2.1)
+note(1420, 38, "BUFFER   /   GATED AFTER STARTUP", 2.1)
 
 for bank in range(1, BANKS + 1):
     origin = START + STRIDE * (bank - 1)
@@ -250,8 +267,8 @@ for bank in range(1, BANKS + 1):
     line(origin + 88, 142, origin + 122, 142)
     logic, low = f"LOGIC{bank}", f"LV{bank}"
     lock, permit, enable = f"INTERLOCK{bank}", f"PERMIT{bank}", f"ENABLE{bank}"
-    raw, boost, store = f"RAW{bank}", f"BOOST{bank}", f"STORE{bank}"
-    trunks[store] = 92 + 2 * bank
+    raw = f"RAW{bank}"
+    trunks[raw] = 92 + 2 * bank
     trunks[logic] = 174
     trunks[enable] = 182
     block(
@@ -319,26 +336,10 @@ for bank in range(1, BANKS + 1):
         [supply("DC", raw, 216), gnd(210)],
         [rail(f"DC{i}", 268 + j * 2, f"IN{j+1}") for j, i in reversed(list(enumerate(ids)))],
     )
-    block(
-        f"L{bank}",
-        "BoostCoil",
-        "22 uH study",
-        166,
-        202,
-        [],
-        [rail(raw, 216, "IN"), supply("SW", boost, 194)],
-    )
-    block(
-        f"PM{bank}",
-        "Harvester",
-        "Harvest PMIC",
-        166,
-        226,
-        [supply("OUT", store, 132)],
-        [rail(raw, 216, "IN"), rail(boost, 194, "SW"), gnd(204)],
-    )
-    block(f"CIN{bank}", "InputCap", "4.7 uF", 166, 250, [], [rail(raw, 216, "IN"), gnd(204)])
-    block(f"COUT{bank}", "OutputCap", "4.7 uF", 166, 274, [rail(store, 132, "OUT"), gnd(126)], [])
+    note(origin + 144, 214, f"RAW{bank}   /   TO   OR1", 2.35)
+    note(origin + 144, 228, "32 rectified inputs", 1.9)
+    note(origin + 144, 239, "Shared PM1 startup", 1.9)
+    note(origin + 144, 250, "Local supervision", 1.9)
     note(origin + 84, 292, "DRIVE", 1.9)
     note(origin + 133, 292, "CAVITY", 1.9)
     note(origin + 181, 292, "PICKUPS", 1.9)
@@ -592,8 +593,8 @@ notes = {
     "Distribution": "Unqualified TPS37 adjustable dual window 0.8 V, assumed 0.31 mW incl divider. Common 0.5 mOhm loop includes fuse, contacts and both stars",
     "SourceStar": "Eight supply and eight return Cu bars, each 100 x 4 x 2 mm at 60 deg C, see feeders.csv",
     "LoadStar": "Separate supply and return collector joints feed BUS and GND, equal sharing assumed",
-    "MainLoad": "Useful through-load after controller and pulse debits",
-    "Combiner": "Seven isolated charge inputs, ideal reverse blocking",
+    "MainLoad": "Selectable through-load on a bus rated up to 72 W including control and pulse debits",
+    "Combiner": "Seven isolated collectors pooled at assumed 1 V before PM1, reverse blocking unqualified",
     "Buffer": "Shared finite recovery reservoir",
     "SenseLoad": "Sense dissipation across buffer",
     "Leakage": "Equivalent leakage across buffer",
@@ -608,9 +609,9 @@ notes = {
     "Sequencer": "Independent analogue event timing on 32 outputs",
     "Collector": "32 isolated DC inputs, lumped aggregation loss",
     "BoostCoil": "Boost series inductance, direction indicates power flow",
-    "Harvester": "BQ25570 screening budget, includes internal matching and output interface",
-    "InputCap": "Rectified input decoupling, value unqualified",
-    "OutputCap": "PMIC rail decoupling, value unqualified",
+    "Harvester": "One pooled BQ25570 study module, startup reserve on STORE1 and internal transfer gate to BUFFER",
+    "InputCap": "One common 1 V reservoir after OR1, value unqualified",
+    "OutputCap": "Local PM1 startup reserve, isolated from C1 during startup",
     "Driver": "Funded event reservoir, pressure, cosine wave and thermal excitation",
     "Chamber": "One isolated spherical cell, M_ ports are physical coupling proxies",
     "Wall": "Passive reciprocal wall impedance transducer",

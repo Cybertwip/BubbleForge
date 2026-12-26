@@ -451,12 +451,6 @@ CELL222,Bubble chamber,BubbleForge:Chamber
 CELL223,Bubble chamber,BubbleForge:Chamber
 CELL224,Bubble chamber,BubbleForge:Chamber
 CIN1,4.7 uF,BubbleForge:InputCap
-CIN2,4.7 uF,BubbleForge:InputCap
-CIN3,4.7 uF,BubbleForge:InputCap
-CIN4,4.7 uF,BubbleForge:InputCap
-CIN5,4.7 uF,BubbleForge:InputCap
-CIN6,4.7 uF,BubbleForge:InputCap
-CIN7,4.7 uF,BubbleForge:InputCap
 CMP1,Comparator,BubbleForge:Comparator
 CMP2,Comparator,BubbleForge:Comparator
 CMP3,Comparator,BubbleForge:Comparator
@@ -472,12 +466,6 @@ COL5,32-way sum,BubbleForge:Collector
 COL6,32-way sum,BubbleForge:Collector
 COL7,32-way sum,BubbleForge:Collector
 COUT1,4.7 uF,BubbleForge:OutputCap
-COUT2,4.7 uF,BubbleForge:OutputCap
-COUT3,4.7 uF,BubbleForge:OutputCap
-COUT4,4.7 uF,BubbleForge:OutputCap
-COUT5,4.7 uF,BubbleForge:OutputCap
-COUT6,4.7 uF,BubbleForge:OutputCap
-COUT7,4.7 uF,BubbleForge:OutputCap
 DRV1,Pulse reservoir,BubbleForge:Driver
 DRV2,Pulse reservoir,BubbleForge:Driver
 DRV3,Pulse reservoir,BubbleForge:Driver
@@ -714,13 +702,7 @@ HALL7,Hall interlock,BubbleForge:Hall
 HUB1,Load star,BubbleForge:LoadStar
 J1,42.72 V DC,BubbleForge:Feed
 L1,22 uH study,BubbleForge:BoostCoil
-L2,22 uH study,BubbleForge:BoostCoil
-L3,22 uH study,BubbleForge:BoostCoil
-L4,22 uH study,BubbleForge:BoostCoil
-L5,22 uH study,BubbleForge:BoostCoil
-L6,22 uH study,BubbleForge:BoostCoil
-L7,22 uH study,BubbleForge:BoostCoil
-LOAD1,Main load,BubbleForge:MainLoad
+LOAD1,Selectable load,BubbleForge:MainLoad
 MCU1,Supervisor,BubbleForge:Supervisor
 MCU2,Supervisor,BubbleForge:Supervisor
 MCU3,Supervisor,BubbleForge:Supervisor
@@ -731,13 +713,7 @@ MCU7,Supervisor,BubbleForge:Supervisor
 MON1,TPS37 study,BubbleForge:Distribution
 OR1,Reverse blocking,BubbleForge:Combiner
 PATH1,2.1 V threshold,BubbleForge:Charger
-PM1,Harvest PMIC,BubbleForge:Harvester
-PM2,Harvest PMIC,BubbleForge:Harvester
-PM3,Harvest PMIC,BubbleForge:Harvester
-PM4,Harvest PMIC,BubbleForge:Harvester
-PM5,Harvest PMIC,BubbleForge:Harvester
-PM6,Harvest PMIC,BubbleForge:Harvester
-PM7,Harvest PMIC,BubbleForge:Harvester
+PM1,Shared PMIC,BubbleForge:Harvester
 PR1,3.7 V buffer,BubbleForge:Preregulator
 PR2,3.7 V buffer,BubbleForge:Preregulator
 PR3,3.7 V buffer,BubbleForge:Preregulator

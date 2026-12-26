@@ -2245,20 +2245,8 @@ CELL99,Chamber,Bubble chamber,3,HEAT,input,HEAT99
 CELL99,Chamber,Bubble chamber,4,GND,power_in,GND
 CELL99,Chamber,Bubble chamber,5,WALL,output,M_WALL99
 CELL99,Chamber,Bubble chamber,6,SOUND,output,M_SHELL99
-CIN1,InputCap,4.7 uF,1,IN,power_in,RAW1
+CIN1,InputCap,4.7 uF,1,IN,power_in,POOL
 CIN1,InputCap,4.7 uF,2,GND,power_in,GND
-CIN2,InputCap,4.7 uF,1,IN,power_in,RAW2
-CIN2,InputCap,4.7 uF,2,GND,power_in,GND
-CIN3,InputCap,4.7 uF,1,IN,power_in,RAW3
-CIN3,InputCap,4.7 uF,2,GND,power_in,GND
-CIN4,InputCap,4.7 uF,1,IN,power_in,RAW4
-CIN4,InputCap,4.7 uF,2,GND,power_in,GND
-CIN5,InputCap,4.7 uF,1,IN,power_in,RAW5
-CIN5,InputCap,4.7 uF,2,GND,power_in,GND
-CIN6,InputCap,4.7 uF,1,IN,power_in,RAW6
-CIN6,InputCap,4.7 uF,2,GND,power_in,GND
-CIN7,InputCap,4.7 uF,1,IN,power_in,RAW7
-CIN7,InputCap,4.7 uF,2,GND,power_in,GND
 CMP1,Comparator,Comparator,1,IN,input,INTERLOCK1
 CMP1,Comparator,Comparator,2,VDD,power_in,LOGIC1
 CMP1,Comparator,Comparator,3,GND,power_in,GND
@@ -2527,18 +2515,6 @@ COL7,Collector,32-way sum,33,IN2,power_in,DC194
 COL7,Collector,32-way sum,34,IN1,power_in,DC193
 COUT1,OutputCap,4.7 uF,1,OUT,power_in,STORE1
 COUT1,OutputCap,4.7 uF,2,GND,power_in,GND
-COUT2,OutputCap,4.7 uF,1,OUT,power_in,STORE2
-COUT2,OutputCap,4.7 uF,2,GND,power_in,GND
-COUT3,OutputCap,4.7 uF,1,OUT,power_in,STORE3
-COUT3,OutputCap,4.7 uF,2,GND,power_in,GND
-COUT4,OutputCap,4.7 uF,1,OUT,power_in,STORE4
-COUT4,OutputCap,4.7 uF,2,GND,power_in,GND
-COUT5,OutputCap,4.7 uF,1,OUT,power_in,STORE5
-COUT5,OutputCap,4.7 uF,2,GND,power_in,GND
-COUT6,OutputCap,4.7 uF,1,OUT,power_in,STORE6
-COUT6,OutputCap,4.7 uF,2,GND,power_in,GND
-COUT7,OutputCap,4.7 uF,1,OUT,power_in,STORE7
-COUT7,OutputCap,4.7 uF,2,GND,power_in,GND
 DRV1,Driver,Pulse reservoir,1,FIRE,input,FIRE1
 DRV1,Driver,Pulse reservoir,2,BUS,power_in,BUS
 DRV1,Driver,Pulse reservoir,3,GND,power_in,GND
@@ -3944,22 +3920,10 @@ HUB1,LoadStar,Load star,17,BUS,power_out,BUS
 HUB1,LoadStar,Load star,18,GND,power_out,GND
 J1,Feed,42.72 V DC,1,DC,power_out,VIN
 J1,Feed,42.72 V DC,2,RETURN,power_out,SRC_RET
-L1,BoostCoil,22 uH study,1,IN,power_in,RAW1
+L1,BoostCoil,22 uH study,1,IN,power_in,POOL
 L1,BoostCoil,22 uH study,2,SW,power_out,BOOST1
-L2,BoostCoil,22 uH study,1,IN,power_in,RAW2
-L2,BoostCoil,22 uH study,2,SW,power_out,BOOST2
-L3,BoostCoil,22 uH study,1,IN,power_in,RAW3
-L3,BoostCoil,22 uH study,2,SW,power_out,BOOST3
-L4,BoostCoil,22 uH study,1,IN,power_in,RAW4
-L4,BoostCoil,22 uH study,2,SW,power_out,BOOST4
-L5,BoostCoil,22 uH study,1,IN,power_in,RAW5
-L5,BoostCoil,22 uH study,2,SW,power_out,BOOST5
-L6,BoostCoil,22 uH study,1,IN,power_in,RAW6
-L6,BoostCoil,22 uH study,2,SW,power_out,BOOST6
-L7,BoostCoil,22 uH study,1,IN,power_in,RAW7
-L7,BoostCoil,22 uH study,2,SW,power_out,BOOST7
-LOAD1,MainLoad,Main load,1,BUS,power_in,BUS
-LOAD1,MainLoad,Main load,2,GND,power_in,GND
+LOAD1,MainLoad,Selectable load,1,BUS,power_in,BUS
+LOAD1,MainLoad,Selectable load,2,GND,power_in,GND
 MCU1,Supervisor,Supervisor,1,OK,input,PERMIT1
 MCU1,Supervisor,Supervisor,2,VDD,power_in,LOGIC1
 MCU1,Supervisor,Supervisor,3,GND,power_in,GND
@@ -3991,48 +3955,25 @@ MCU7,Supervisor,Supervisor,4,EN,output,ENABLE7
 MON1,Distribution,TPS37 study,1,FUSED,power_in,FUSED
 MON1,Distribution,TPS37 study,2,SRC_RET,power_in,SRC_RET
 MON1,Distribution,TPS37 study,3,OUT,power_out,HOT
-OR1,Combiner,Reverse blocking,1,IN1,power_in,STORE1
-OR1,Combiner,Reverse blocking,2,IN2,power_in,STORE2
-OR1,Combiner,Reverse blocking,3,IN3,power_in,STORE3
-OR1,Combiner,Reverse blocking,4,IN4,power_in,STORE4
-OR1,Combiner,Reverse blocking,5,IN5,power_in,STORE5
-OR1,Combiner,Reverse blocking,6,IN6,power_in,STORE6
-OR1,Combiner,Reverse blocking,7,IN7,power_in,STORE7
+OR1,Combiner,Reverse blocking,1,IN1,power_in,RAW1
+OR1,Combiner,Reverse blocking,2,IN2,power_in,RAW2
+OR1,Combiner,Reverse blocking,3,IN3,power_in,RAW3
+OR1,Combiner,Reverse blocking,4,IN4,power_in,RAW4
+OR1,Combiner,Reverse blocking,5,IN5,power_in,RAW5
+OR1,Combiner,Reverse blocking,6,IN6,power_in,RAW6
+OR1,Combiner,Reverse blocking,7,IN7,power_in,RAW7
 OR1,Combiner,Reverse blocking,8,GND,power_in,GND
-OR1,Combiner,Reverse blocking,9,OUT,power_out,BUFFER
+OR1,Combiner,Reverse blocking,9,OUT,power_out,POOL
 PATH1,Charger,2.1 V threshold,1,BUFFER,power_in,BUFFER
 PATH1,Charger,2.1 V threshold,2,BUS,power_in,BUS
 PATH1,Charger,2.1 V threshold,3,GND,power_in,GND
 PATH1,Charger,2.1 V threshold,4,BAT,power_out,CHARGE
 PATH1,Charger,2.1 V threshold,5,AUX,power_out,AUX
-PM1,Harvester,Harvest PMIC,1,OUT,power_out,STORE1
-PM1,Harvester,Harvest PMIC,2,IN,power_in,RAW1
-PM1,Harvester,Harvest PMIC,3,SW,power_in,BOOST1
-PM1,Harvester,Harvest PMIC,4,GND,power_in,GND
-PM2,Harvester,Harvest PMIC,1,OUT,power_out,STORE2
-PM2,Harvester,Harvest PMIC,2,IN,power_in,RAW2
-PM2,Harvester,Harvest PMIC,3,SW,power_in,BOOST2
-PM2,Harvester,Harvest PMIC,4,GND,power_in,GND
-PM3,Harvester,Harvest PMIC,1,OUT,power_out,STORE3
-PM3,Harvester,Harvest PMIC,2,IN,power_in,RAW3
-PM3,Harvester,Harvest PMIC,3,SW,power_in,BOOST3
-PM3,Harvester,Harvest PMIC,4,GND,power_in,GND
-PM4,Harvester,Harvest PMIC,1,OUT,power_out,STORE4
-PM4,Harvester,Harvest PMIC,2,IN,power_in,RAW4
-PM4,Harvester,Harvest PMIC,3,SW,power_in,BOOST4
-PM4,Harvester,Harvest PMIC,4,GND,power_in,GND
-PM5,Harvester,Harvest PMIC,1,OUT,power_out,STORE5
-PM5,Harvester,Harvest PMIC,2,IN,power_in,RAW5
-PM5,Harvester,Harvest PMIC,3,SW,power_in,BOOST5
-PM5,Harvester,Harvest PMIC,4,GND,power_in,GND
-PM6,Harvester,Harvest PMIC,1,OUT,power_out,STORE6
-PM6,Harvester,Harvest PMIC,2,IN,power_in,RAW6
-PM6,Harvester,Harvest PMIC,3,SW,power_in,BOOST6
-PM6,Harvester,Harvest PMIC,4,GND,power_in,GND
-PM7,Harvester,Harvest PMIC,1,OUT,power_out,STORE7
-PM7,Harvester,Harvest PMIC,2,IN,power_in,RAW7
-PM7,Harvester,Harvest PMIC,3,SW,power_in,BOOST7
-PM7,Harvester,Harvest PMIC,4,GND,power_in,GND
+PM1,Harvester,Shared PMIC,1,SW,power_in,BOOST1
+PM1,Harvester,Shared PMIC,2,IN,power_in,POOL
+PM1,Harvester,Shared PMIC,3,GND,power_in,GND
+PM1,Harvester,Shared PMIC,4,VSTOR,power_out,STORE1
+PM1,Harvester,Shared PMIC,5,GATED,power_out,BUFFER
 PR1,Preregulator,3.7 V buffer,1,BUS,power_in,BUS
 PR1,Preregulator,3.7 V buffer,2,GND,power_in,GND
 PR1,Preregulator,3.7 V buffer,3,LV,power_out,LV1

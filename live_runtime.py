@@ -202,7 +202,7 @@ class LiveSession:
         remaining = max(0., cfg['total_reserve_J'] - self.startup_debit_j)
         if remaining <= 1e-16:
             return 'ready', 0.
-        power = cfg['input_after_esr_W_per_bank'] * self.operating['bubble_array']['bank_count']
+        power = cfg['input_after_esr_W_pooled']
         return 'charging', remaining / power
 
     @staticmethod
@@ -495,6 +495,8 @@ class LiveSession:
           'break_even_status':break_even_status,
           'break_even_eta_simulation_s':break_even_eta_s,
           'current_net_balance_W':-operating_deficit_power,
+          'converter_output_W':op['converter_output_W'],
+          'steady_below_1mW':0 <= operating_deficit_power < .001,
           'current_converter_loss_W':converter_loss_power,
           'current_control_electronics_loss_W':op['controller_bus_W'],
           'current_converter_plus_control_loss_W':converter_loss_power+op['controller_bus_W'],

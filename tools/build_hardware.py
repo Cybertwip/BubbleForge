@@ -68,8 +68,11 @@ board = ["""(kicad_pcb (version 20241229) (generator "pcbnew") (general (thickne
 (net 0 "")"""]
 # Preserve the existing array net IDs when the harness is added or resized.
 external = {"HOT", "SRC_RET", *FEEDER_NETS}
-ordered = sorted(nets.keys() - external) + sorted(external)
-codes = {net: i + 1 for i, net in enumerate(ordered)}
+# Retain the old per-bank allocation slots to avoid renumbering every route
+# when moving to one PMIC. Vacant slots are never emitted into the board.
+reserved = {f"{prefix}{bank}" for prefix in ("BOOST", "STORE") for bank in range(1, BANKS + 1)}
+ordered = sorted((nets.keys() | reserved) - external - {"POOL"}) + sorted(external) + ["POOL"]
+codes = {net: i + 1 for i, net in enumerate(ordered) if net in nets}
 contacts = defaultdict(list)
 # Keep the common rails first in both placement and route serialization.
 route_order = dict.fromkeys(["VIN", "GND", *nets])
@@ -200,7 +203,7 @@ for i, (x, y) in enumerate(corners):
 
 silk(240, 26, "B U B B L E   /   F O R G E", 4.8)
 silk(700, 26, "224    +    DIRECT DC    /    ACOUSTIC RECOVERY", 2.8)
-silk(1250, 26, "HARVEST     >     BUFFER     >     STORAGE   /   AUX", 2.7)
+silk(1250, 26, "OR1    >    PM1    >    BUFFER    >    STORAGE   /   AUX", 2.7)
 silk(2020, 26, "CONNECTIVITY DEMONSTRATOR      /      NOT FOR FABRICATION", 2.6)
 silk(1980, 64, "M_WALL     +     M_SHELL       /       ISOLATED CONTINUITY TRACES", 1.7)
 silk(842, 58, "42.72 V     /     TERMINAL MODEL", 1.8)
@@ -213,6 +216,8 @@ for bank in range(BANKS):
         f"BANK    {bank+1:02}      /      CELLS    {bank*COUNT+1:03}   -   {(bank+1)*COUNT:03}",
         2.3,
     )
+    silk(x + 166, 227, f"RAW{bank+1}    /    OR1", 1.7)
+    silk(x + 166, 242, "32   >   POOL", 1.2)
     for xc, text in [(96, "DRIVE"), (144, "CAVITY"), (192, "PICKUP"), (240, "RECTIFY")]:
         silk(x + xc, 290, text)
     for row in range(COUNT):

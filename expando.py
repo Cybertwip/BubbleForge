@@ -92,6 +92,7 @@ class PairedFeed(DirectFeed):
 
 
 DIRECT_FEED = PairedFeed()
+BUS_LOADS_W = (72, 24, 4)
 DIRECT_BANKS = 7
 MIN_SCREENED_RATE_HZ = 8.
 STUDY_RATES_HZ = (8, 256)
@@ -115,12 +116,13 @@ def _cell(case, feed):
     return validate_operating_point(feed, case, _electrical=feed.electrical())
 
 
-def direct_array(case, *, microsystem=DEFAULT_MICROSYSTEM, feed=DIRECT_FEED):
+def direct_array(case, *, microsystem=DEFAULT_MICROSYSTEM, feed=DIRECT_FEED, pooled=True):
     base = _cell(case, feed)
-    op = scale_operating_point(base, DIRECT_BANKS, microsystem=microsystem)
+    op = scale_operating_point(base, DIRECT_BANKS, microsystem=microsystem, pooled=pooled)
     op['event_budget'] = event_budget(op['bubble'])
-    op['startup'] = bank_startup(op['microsystem']['per_bank_budget'])
-    op['startup']['total_reserve_J'] = op['startup']['reserve_J_per_bank'] * DIRECT_BANKS
+    micro = op['microsystem']
+    op['startup'] = bank_startup(micro if pooled else micro['per_bank_budget'],
+                                 managers=micro['pmic_count'])
     # The common 1 MΩ sense path is an instrumentation loss. Its dissipation
     # is never counted as delivered power on this installation.
     op['sense_is_loss'] = True
@@ -149,7 +151,31 @@ def direct_array(case, *, microsystem=DEFAULT_MICROSYSTEM, feed=DIRECT_FEED):
     return op
 
 
-def scale_operating_point(base, banks, *, microsystem=DEFAULT_MICROSYSTEM):
+def at_bus_load(op, load_w):
+    """Re-solve the protected feed. Event rate and all array debits stay fixed."""
+    if type(load_w) is not int or load_w not in BUS_LOADS_W:
+        raise ValueError('Expected 72, 24 or 4 W at HUB1')
+    if load_w == op['converter_output_W']:
+        return op
+    if not op.get('distribution') or op['microsystem']['pmic_count'] != 1:
+        raise ValueError('Load selection requires the paired feed and shared harvester')
+    feed = replace(DIRECT_FEED, power_target_W=load_w)
+    e = feed.electrical()
+    new = dict(op, circuit=asdict(feed), electrical=e, distribution=e['distribution'],
+               converter_loss_breakdown_W=e['energy']['loss_stages_J'],
+               input_W=e['energy']['source_W'], converter_loss_pct=e['energy']['net_loss_pct'],
+               converter_output_W=load_w, main_load_W=load_w-op['pulse_drive_W']-op['controller_bus_W'])
+    if new['main_load_W'] < 0:
+        raise ValueError('Insufficient bus power')
+    new['ideal_pulse_return_net_bound_pct'] = 100*(load_w-new['input_W']-new['controller_bus_W'])/new['input_W']
+    useful = new['main_load_W'] + LiveSession._useful_recovery_rate(new)
+    budget = max(0., useful/(1-NET_LOSS_TARGET_PCT/100)-new['input_W'])
+    new['upstream_loss_budget_W'] = budget
+    new['minimum_upstream_efficiency_pct'] = 100*new['input_W']/(new['input_W']+budget)
+    return new
+
+
+def scale_operating_point(base, banks, *, microsystem=DEFAULT_MICROSYSTEM, pooled=False):
     """Replicate a solved, isolated cell and explicitly debit every bank."""
     if type(banks) is not int or not 1 <= banks <= MAX_BANKS:
         raise ValueError('Bank count outside array screening limits')
@@ -161,10 +187,24 @@ def scale_operating_point(base, banks, *, microsystem=DEFAULT_MICROSYSTEM):
                                      rate * CELLS_PER_BANK)
     micro = {key: value * banks if key.endswith('_W') and isinstance(value, (int, float)) else value
              for key, value in bank_budget.items()}
+    # The seven supervisory rails remain powered. Only the post-rectifier
+    # path is common. Recompute ESR at the FULL pooled current, as well as
+    # the bias of one PMIC and trigger cost at the full array event rate.
+    if pooled:
+        common = microsystem.budget(base['receiver_raw_W'] * cells, rate * cells)
+        for key in ('receiver_rectified_W', 'frontend_esr_loss_W', 'pmic_conversion_loss_W',
+                    'pmic_quiescent_consumed_W', 'trigger_consumed_W', 'receiver_to_storage_loss_W',
+                    'storage_available_W', 'cold_start_possible_if_assumed_voltage'):
+            if key in common:
+                micro[key] = common[key]
+        bank_budget = {k: bank_budget[k] for k in ('controller_bus_W', 'controller_electronics_W',
+                                                   'receiver_rectified_W')}
+    micro['pmic_count'] = 1 if pooled else banks
     micro['bank_count'] = banks
     micro['cells_per_bank'] = CELLS_PER_BANK
     micro['per_bank_budget'] = bank_budget
-    micro['supervisor_mode'] = 'One independent supervisor and harvest PMIC per 32 isolated cells'
+    micro['supervisor_mode'] = ('One supervisor per bank, one shared post-rectifier harvester'
+                                if pooled else 'One independent supervisor and harvest PMIC per bank')
     op = dict(base)
     for key in ('pulse_drive_W', 'active_wave_drive_W', 'plasma_drive_W',
                 'electronics_raw_recovery_W', 'acoustic_radiation_W', 'legacy_receiver_W',
@@ -328,7 +368,7 @@ def low_drive_screen(op):
             or b['maximum_radius_m'] > 1.75 * b['radius_m']):
         return 'Excursion outside design margin'
     if (not bank['screen_passed'] or
-            bank['input_after_esr_W_per_bank'] < STARTUP_MARGIN * bank['minimum_input_W_per_bank']):
+            bank['input_after_esr_W_pooled'] < STARTUP_MARGIN * bank['minimum_input_W_pooled']):
         return 'Insufficient startup margin'
     if LiveSession._useful_recovery_rate(op) <= 0:
         return 'No steady delivery'
@@ -339,10 +379,17 @@ def low_drive_screen(op):
 def screen_low_drive(rate_hz):
     """Minimize total DC deficit over a finite drive and gas fill study."""
     trials, feasible = [], []
-    powers = (560, 580, 600, 610, 620, 640) if rate_hz == 8 else (280, 300, 320, 340, 360, 380)
-    for radius, thermal in product((52, 53, 54), powers):
+    # At 8 Hz hold the new 140 nJ pulse fixed and match wall loading.
+    # At 256 Hz keep the larger 10 nJ acoustic inputs and vary thermal energy.
+    if rate_hz == 8:
+        candidates = ((r, 138, z) for r,z in product((32,33,34,35), (1800,2200,2600,3000)))
+    else:
+        candidates = ((r, q, 3000) for r,q in product((52,53,54), (280,300,320,340,360,380)))
+    for radius, thermal, z in candidates:
         case = low_drive_case(rate_hz, radius, thermal)
-        row = dict(radius_um=radius, thermal_nJ=thermal)
+        if rate_hz == 8:
+            case = replace(case, pulse_sigma_s=.45e-6, wall_impedance_pa_s_m=float(z))
+        row = dict(radius_um=radius, thermal_nJ=thermal, impedance_pa_s_m=z)
         trials.append(row)
         try:
             op = direct_array(case)
@@ -353,7 +400,7 @@ def screen_low_drive(rate_hz):
         useful = LiveSession._useful_recovery_rate(op)
         row.update(contraction_pct=100 * (1 - b['minimum_radius_m'] / b['radius_m']),
                    peak_radius_ratio=b['maximum_radius_m'] / b['radius_m'],
-                   bank_input_W=op['startup']['input_after_esr_W_per_bank'],
+                   pooled_input_W=op['startup']['input_after_esr_W_pooled'],
                    useful_recovery_W=useful, deficit_W=op['input_W'] - op['main_load_W'] - useful)
         reason = low_drive_screen(op)
         if reason:
@@ -367,13 +414,16 @@ def screen_low_drive(rate_hz):
 
 @lru_cache(maxsize=2)
 def low_loss_point(rate_hz=8):
-    """Solve the selected case on startup without repeating all 18 trials.
+    """Solve the selected case on startup without repeating the full sweep.
 
     tools/export_sim.py repeats the complete study at each rate and checks
     that these live presets still match its minimum.
     """
-    radius, thermal = (53, 610) if rate_hz == 8 else (52, 340)
-    op = direct_array(low_drive_case(rate_hz, radius, thermal))
+    if rate_hz == 8:
+        case = replace(low_drive_case(8, 33, 138), pulse_sigma_s=.45e-6, wall_impedance_pa_s_m=2200.)
+    else:
+        case = low_drive_case(rate_hz, 52, 340)
+    op = direct_array(case)
     reason = low_drive_screen(op)
     if reason:
         raise ValueError(reason)

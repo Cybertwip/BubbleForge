@@ -1,4 +1,4 @@
-"""Post-rectifier budgets for the seven simultaneously starting banks.
+"""Post-rectifier budgets for the pooled rectifier or legacy separate banks.
 
 The average-power cold-start screen follows TI SLUSBH2G, sections 6.5,
 7.4.2 and 8.1.1. It does not establish the clamped current waveform,
@@ -13,10 +13,10 @@ START_W = 15e-6     # screening point under datasheet test conditions
 START_EFF = .05     # conservative estimate in TI's startup calculation
 
 
-def bank_startup(bank):
-    """Charge CIN and local STORE from harvested energy before enabling OR1.
+def bank_startup(bank, *, managers=1):
+    """Charge each CIN and local STORE before enabling its buffer output.
 
-    Assume a constant DC equivalent at RAW, isolated outputs, and no idle
+    Assume a constant DC equivalent at the PMIC input, isolated outputs, and no idle
     droop while startup proceeds. Reserve the entire input cost, including
     the energy trapped in bank capacitors. None is useful output at C1.
     """
@@ -32,11 +32,13 @@ def bank_startup(bank):
     return {
         'screen_passed': eligible,
         'hardware_verified': False,
-        'input_after_esr_W_per_bank': available,
-        'minimum_input_W_per_bank': START_W,
+        'pmic_count': managers,
+        'input_after_esr_W_pooled': available*managers,
+        'minimum_input_W_pooled': START_W*managers,
         'minimum_voltage_V': START_V,
         'input_voltage_V_assumed': vin,
-        'reserve_J_per_bank': reserve,
+        'reserve_J_per_pmic': reserve,
+        'total_reserve_J': reserve * managers,
         'input_cap_F': CIN_F,
         'storage_cap_F': COUT_F,
         'startup_efficiency_assumed': START_EFF,

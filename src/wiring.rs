@@ -471,7 +471,7 @@ mod tests {
     #[test]
     fn embedded_sheet_and_terminal_navigation() -> Result<()> {
         let mut view = Wiring::load()?;
-        assert_eq!(view.counts(), (1211, 2097, 5671, 32256));
+        assert_eq!(view.counts(), (1187, 2086, 5612, 32256));
         view.select("cell33");
         assert_eq!(view.active.reference, "CELL33");
         view.select("=fire33");
@@ -492,6 +492,23 @@ mod tests {
         view.select("=GND");
         assert_eq!(view.active.reference, "HUB1");
         assert!(view.results.len() > 1000);
+        for bank in 1..=7 {
+            view.select(&format!("=RAW{bank}"));
+            assert_eq!(view.active.reference, format!("COL{bank}"));
+            assert_eq!(view.results.len(), 2);
+            assert_eq!(view.results[1].reference, "OR1");
+            assert_eq!(view.results[1].function, format!("IN{bank}"));
+        }
+        view.select("=POOL");
+        assert_eq!(view.active.reference, "OR1");
+        assert_eq!(view.results.len(), 4);
+        assert!(view.results.iter().any(|p| p.reference == "PM1"));
+        view.select("=STORE1");
+        assert_eq!(view.active.function, "VSTOR");
+        assert_eq!(view.results[1].reference, "COUT1");
+        view.select("=BUFFER");
+        assert_eq!(view.active.reference, "PM1");
+        assert_eq!(view.active.function, "GATED");
         view.select("T145");
         assert_eq!(view.active.reference, "RX2");
         assert_eq!(view.active.net, "M_SHELL2");

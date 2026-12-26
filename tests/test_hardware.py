@@ -6,7 +6,7 @@ from collections import defaultdict
 from pathlib import Path
 
 from electronics.distribution import FEEDER
-from expando import design_expando_operating_point
+from expando import BUS_LOADS_W, at_bus_load, design_expando_operating_point
 from live_runtime import BAT_CAP_J, CAP_F, CAP_LEAK_OHM, CAP_LOAD_OHM
 
 HW = Path(__file__).resolve().parents[1] / 'hardware'
@@ -61,9 +61,9 @@ class HardwareTests(unittest.TestCase):
         self.assertEqual(values['AUX1'], f"{self.array['auxiliary_load_demand_W'] * 1e3:g} mW limit")
         charge, voltage = values['BT1'].split(' mAh / ')
         self.assertAlmostEqual(float(charge) * 3.6 * float(voltage.removesuffix(' V')), BAT_CAP_J)
+        self.assertEqual(values['CIN1'], f"{start['input_cap_F'] * 1e6:g} uF")
+        self.assertEqual(values['COUT1'], f"{start['storage_cap_F'] * 1e6:g} uF")
         for b in range(1, self.array['bank_count'] + 1):
-            self.assertEqual(values[f'CIN{b}'], f"{start['input_cap_F'] * 1e6:g} uF")
-            self.assertEqual(values[f'COUT{b}'], f"{start['storage_cap_F'] * 1e6:g} uF")
             self.assertEqual(values[f'PR{b}'], f"{rails['low_voltage_buffer_v']:g} V buffer")
             self.assertEqual(values[f'REG{b}'], f"{rails['logic_v']:g} V logic")
 
@@ -93,8 +93,7 @@ class HardwareTests(unittest.TestCase):
         self.check_net('BUS', 'HUB1', 'LOAD1', 'PATH1', *drivers, *(f'PR{b}' for b in banks))
         # The local ground must join the source return only through the harness.
         source = {'J1', 'F1', 'TVS1', 'MON1', 'FAN1'}
-        floating = {f'L{b}' for b in banks}
-        self.check_net('GND', 'HUB1', *(self.parts.keys() - source - floating - {'HUB1'}))
+        self.check_net('GND', 'HUB1', *(self.parts.keys() - source - {'L1', 'HUB1'}))
 
     def test_external_feeder(self):
         wires = list(records('feeders.csv'))
@@ -158,12 +157,35 @@ class HardwareTests(unittest.TestCase):
             self.check_net(f'INTERLOCK{b}', f'HALL{b}', f'CMP{b}')
             self.check_net(f'PERMIT{b}', f'CMP{b}', f'MCU{b}')
             self.check_net(f'ENABLE{b}', f'MCU{b}', f'SEQ{b}')
-            self.check_net(f'RAW{b}', f'COL{b}', f'PM{b}', f'CIN{b}', f'L{b}')
-            self.check_net(f'BOOST{b}', f'L{b}', f'PM{b}')
-            self.check_net(f'STORE{b}', f'PM{b}', 'OR1', f'COUT{b}')
-        self.check_net('BUFFER', 'OR1', 'C1', 'R1', 'R2', 'PATH1')
+            self.check_net(f'RAW{b}', f'COL{b}', 'OR1')
+            self.assertCountEqual([p['function'] for p in self.nets[f'RAW{b}']], ['DC', f'IN{b}'])
+
+    def test_pooled_harvester_and_gated_buffer(self):
+        for model, ref in [('Combiner', 'OR1'), ('Harvester', 'PM1'), ('InputCap', 'CIN1'),
+                           ('OutputCap', 'COUT1'), ('BoostCoil', 'L1')]:
+            self.assertEqual([r for r, pins in self.parts.items() if pins[0]['model'] == model], [ref])
+        self.check_net('POOL', 'OR1', 'CIN1', 'L1', 'PM1')
+        self.check_net('BOOST1', 'L1', 'PM1')
+        self.check_net('STORE1', 'PM1', 'COUT1')
+        self.check_net('BUFFER', 'PM1', 'C1', 'R1', 'R2', 'PATH1')
+        pm_outputs = {p['function']: p['net'] for p in self.parts['PM1'] if p['type'] == 'power_out'}
+        self.assertEqual(pm_outputs, {'VSTOR': 'STORE1', 'GATED': 'BUFFER'})
         self.check_net('CHARGE', 'PATH1', 'BT1')
         self.check_net('AUX', 'PATH1', 'AUX1')
+
+    def test_one_startup_reserve_for_all_installed_load_settings(self):
+        self.assertEqual(max(BUS_LOADS_W), 72)
+        for load in BUS_LOADS_W:
+            op = at_bus_load(self.op, load)
+            start, micro = op['startup'], op['microsystem']
+            self.assertEqual(micro['bank_count'], len(self.parts['OR1']) - 2)
+            self.assertEqual(start['pmic_count'], 1)
+            self.assertEqual(micro['pmic_count'], 1)
+            self.assertEqual(start['input_voltage_V_assumed'], 1.)
+            self.assertAlmostEqual(start['total_reserve_J'], start['reserve_J_per_pmic'])
+            self.assertAlmostEqual(start['input_after_esr_W_pooled'],
+                                   op['receiver_raw_W'] - micro['frontend_esr_loss_W'])
+            self.assertAlmostEqual(load, op['main_load_W'] + op['controller_bus_W'] + op['pulse_drive_W'])
 
     def test_every_tile_connected_to_its_own_shell(self):
         count = self.array['receiver_tiles_per_cell']

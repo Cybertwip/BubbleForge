@@ -212,7 +212,7 @@ def main():
         parts, nets = verify_sheet(scratch)
         verify_board(scratch, parts, nets)
         pdf = scratch / "BubbleForge.pdf"
-        # Over 1,200 symbols otherwise generate over 10,000 popups, beyond
+        # Over 1,100 symbols otherwise generate over 10,000 popups, beyond
         # the page annotation limit in some PDF readers.
         run(SHEET, pdf, "sch", "export", "pdf", "--exclude-pdf-property-popups")
         shutil.copyfile(pdf, ROOT / "docs" / pdf.name)
