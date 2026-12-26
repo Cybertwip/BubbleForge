@@ -115,7 +115,16 @@ def emit_models(folder, scale, layout, parts, contacts, paths):
                 m.box(xp - side * 0.26, yp, 0.02, 0.87, 0.33, 0.15, NICKEL)
                 m.box(xp - side * 0.63, yp, 0.12, 0.18, 0.33, 0.59, NICKEL)
                 m.box(xp - side * 0.98, yp, 0.56, 0.8, 0.33, 0.16, NICKEL)
-        if kind == "Chamber":
+        if kind in ("SourceStar", "LoadStar"):
+            # The integral joints are represented by a molded housing.
+            # A separate overlay places the external bars in its sockets.
+            m.box(0, 0, 1.69, width + 2.4, height + 0.8, 14.3, PLASTIC, 0.36)
+            m.box(0, 0, 15.99, width, height - 0.4, 0.4, TOP, 0.18)
+            for x, color in [(-2.1, GOLD), (2.1, BLUE)]:
+                m.box(x, 0, 16.39, 2.1, height - 2.0, 0.36, color, 0.12)
+                for y in (-4.5, 4.5):
+                    m.tube((x, y, 16.75), (x, y, 17.16), 0.69, NICKEL)
+        elif kind == "Chamber":
             # Concentric boss, seal, and a faceted raised blue window.
             m.box(0, 0, 1.69, 5.8, 3.3, 0.37, NICKEL, 0.12)
             m.tube((0, 0, 2.06), (0, 0, 2.32), 1.52, GOLD)
@@ -196,3 +205,21 @@ def emit_models(folder, scale, layout, parts, contacts, paths):
                 z.append(2.0)
             m.tube(pos(point, min(z) - 0.1), pos(point, max(z) + 0.1), 0.18, color)
     m.save(folder / "MechanicalOverlay.wrl")
+
+
+def emit_feeder(folder, scale, layout, paths, conductors, length, width, thickness):
+    """Model the external harness above the PCB's copper continuity traces.
+
+    Bars stand on their narrow edge. Staggering three heights allows 2 mm
+    bars on a 0.8 mm projected pin pitch, at 2.4 mm pitch within each tier.
+    """
+    m = Model()
+    cx, cy, _, _ = layout["FAN1"]
+    for index, net in enumerate(conductors):
+        ((a, b),) = paths[net].segments
+        assert a[1] == b[1] and (b[0] - a[0]) * scale == length
+        x = ((a[0] + b[0]) / 2 - cx) * scale
+        y = (cy - a[1]) * scale
+        z = 2.4 + (index % 3) * (width + 0.6)
+        m.box(x, y, z, length, thickness, width, GOLD if net.startswith("SUP") else BLUE)
+    m.save(folder / "FeederOverlay.wrl")

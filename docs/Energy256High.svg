@@ -13,16 +13,16 @@ text {font-family:Arial,Helvetica,sans-serif;font-variant-numeric:tabular-nums}
 <text x="62" y="63" font-size="18" fill="#d6c4ff" font-weight="700" text-anchor="start">BUBBLE FORGE    /    HIGH RETURN    /    256 Hz    /    SIMULATION</text>
 <text x="62" y="112" font-size="42" fill="#fff" font-weight="700" text-anchor="start">Where the input power goes</text>
 <text x="1535" y="66" font-size="18" fill="#ecdeff" font-weight="700" text-anchor="end">NET AT THE DC TERMINALS</text>
-<text x="1535" y="111" font-size="41" fill="#ffd3bc" font-weight="700" text-anchor="end">−100.05631 mW</text>
+<text x="1535" y="111" font-size="41" fill="#ffd3bc" font-weight="700" text-anchor="end">−98.67300 mW</text>
 <rect x="48" y="164" width="412" height="144" rx="16" fill="#fff" stroke="#cdc0e6" stroke-width="2"/>
 <text x="69" y="194" font-size="18" fill="#6543aa" font-weight="700" text-anchor="start">J1   /   External DC input</text>
-<text x="69" y="234" font-size="32" fill="#271944" font-weight="700" text-anchor="start">72.00334077 W</text>
+<text x="69" y="234" font-size="32" fill="#271944" font-weight="700" text-anchor="start">72.00195746 W</text>
 <text x="69" y="265" font-size="19" fill="#574e6d" font-weight="400" text-anchor="start">42.72 V at the source terminals</text>
 <text x="69" y="289" font-size="19" fill="#574e6d" font-weight="400" text-anchor="start">Upstream conversion excluded</text>
 <rect x="591" y="164" width="418" height="144" rx="16" fill="#fff" stroke="#cdc0e6" stroke-width="2"/>
-<text x="612" y="194" font-size="18" fill="#6543aa" font-weight="700" text-anchor="start">MON1   /   DC bus</text>
+<text x="612" y="194" font-size="18" fill="#6543aa" font-weight="700" text-anchor="start">HUB1   /   DC bus</text>
 <text x="612" y="234" font-size="32" fill="#271944" font-weight="700" text-anchor="start">72.00000000 W</text>
-<text x="612" y="265" font-size="19" fill="#574e6d" font-weight="400" text-anchor="start">After distribution and monitoring</text>
+<text x="612" y="265" font-size="19" fill="#574e6d" font-weight="400" text-anchor="start">After MON1 and eight copper pairs</text>
 <text x="612" y="289" font-size="19" fill="#574e6d" font-weight="400" text-anchor="start">Feeds the load and the array</text>
 <rect x="1140" y="164" width="412" height="144" rx="16" fill="#fff" stroke="#cdc0e6" stroke-width="2"/>
 <text x="1161" y="194" font-size="18" fill="#6543aa" font-weight="700" text-anchor="start">LOAD1   /   Main through-load</text>
@@ -33,9 +33,9 @@ text {font-family:Arial,Helvetica,sans-serif;font-variant-numeric:tabular-nums}
 <path d="M1009 236 H1136" fill="none" stroke="#6543aa" stroke-width="3" stroke-linejoin="round" marker-end="url(#arrow6543aa)"/>
 <rect x="48" y="360" width="412" height="144" rx="16" fill="#fff5ef" stroke="#e6b196" stroke-width="2"/>
 <text x="69" y="390" font-size="18" fill="#ae4229" font-weight="700" text-anchor="start">Distribution loss</text>
-<text x="69" y="430" font-size="32" fill="#271944" font-weight="700" text-anchor="start">3.34077 mW</text>
-<text x="69" y="461" font-size="19" fill="#574e6d" font-weight="400" text-anchor="start">Conduction and monitoring</text>
-<text x="69" y="485" font-size="19" fill="#574e6d" font-weight="400" text-anchor="start">1 mΩ total series path assumed</text>
+<text x="69" y="430" font-size="32" fill="#271944" font-weight="700" text-anchor="start">1.95746 mW</text>
+<text x="69" y="461" font-size="19" fill="#574e6d" font-weight="400" text-anchor="start">Conduction, monitoring and leakage</text>
+<text x="69" y="485" font-size="19" fill="#574e6d" font-weight="400" text-anchor="start">0.56235 mΩ total path assumed</text>
 <rect x="591" y="360" width="418" height="144" rx="16" fill="#fff" stroke="#cdc0e6" stroke-width="2"/>
 <text x="612" y="390" font-size="18" fill="#6543aa" font-weight="700" text-anchor="start">Array draw</text>
 <text x="612" y="430" font-size="32" fill="#271944" font-weight="700" text-anchor="start">104.12075 mW</text>
@@ -53,7 +53,7 @@ text {font-family:Arial,Helvetica,sans-serif;font-variant-numeric:tabular-nums}
 <rect x="48" y="568" width="334" height="144" rx="16" fill="#fff" stroke="#cdc0e6" stroke-width="2"/>
 <text x="69" y="598" font-size="18" fill="#6543aa" font-weight="700" text-anchor="start">DRV   /   Pulse input</text>
 <text x="69" y="638" font-size="32" fill="#271944" font-weight="700" text-anchor="start">94.61760 mW</text>
-<text x="69" y="669" font-size="19" fill="#574e6d" font-weight="400" text-anchor="start">1.65 µJ per cell event</text>
+<text x="69" y="669" font-size="19" fill="#574e6d" font-weight="400" text-anchor="start">1.650 µJ per cell event</text>
 <text x="69" y="693" font-size="19" fill="#574e6d" font-weight="400" text-anchor="start">Pressure, wave and plasma</text>
 <rect x="438" y="546" width="282" height="86" rx="16" fill="#f0ecff" stroke="#c5b3ed" stroke-width="2"/>
 <text x="458" y="576" font-size="18" fill="#6543aa" font-weight="700" text-anchor="start">WALL   /   Rectified wall</text>
@@ -106,6 +106,6 @@ text {font-family:Arial,Helvetica,sans-serif;font-variant-numeric:tabular-nums}
 <text x="70" y="1056" font-size="19" fill="#574e6d" font-weight="400" text-anchor="start">Steady rates assume isolated cells, receiver coupling and electronic efficiencies that have yet to be measured.</text>
 <text x="70" y="1083" font-size="19" fill="#574e6d" font-weight="400" text-anchor="start">The initial battery charge contributes no power. Displayed values are rounded.</text>
 <text x="1526" y="998" font-size="17" fill="#087065" font-weight="700" text-anchor="end">USEFUL RETURN / DC INPUT</text>
-<text x="1526" y="1041" font-size="34" fill="#087065" font-weight="700" text-anchor="end">0.0102845%</text>
-<text x="1526" y="1078" font-size="21" fill="#ae4229" font-weight="700" text-anchor="end">0.1389607% net loss</text>
+<text x="1526" y="1041" font-size="34" fill="#087065" font-weight="700" text-anchor="end">0.0102847%</text>
+<text x="1526" y="1078" font-size="21" fill="#ae4229" font-weight="700" text-anchor="end">0.1370421% net loss</text>
 </svg>

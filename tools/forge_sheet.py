@@ -135,13 +135,16 @@ def block(ref, kind, value, x, y, left, right, width=11):
 
 
 BANKS, COUNT, TILES = 7, 32, 144
+FEEDER_LANES = 8
+FEEDER_NETS = [f"{prefix}{i}" for i in range(1, FEEDER_LANES + 1) for prefix in ("SUP", "RET")]
+LENGTH_MM, WIDTH_MM, THICKNESS_MM = 100, 4, 2
 START, STRIDE, FIRST, ROW = 30, 334, 308, 32
 RIGHT, BOTTOM = START * 2 + BANKS * STRIDE, FIRST + ROW * COUNT + 32
 origin = 0
 taps = {}
 # Horizontal trunks serve multiple widely separated routing columns. Other
 # nets use a single tap column or connect directly to the next device.
-trunks = {"BUS": 114, "GND": 120, "BUFFER": 84}
+trunks = {"BUS": 114, "GND": 120, "SRC_RET": 90, "BUFFER": 84}
 
 note(34, 26, "BUBBLE FORGE     /     DIRECT DC     +     ACOUSTIC RECOVERY", 4.4)
 note(800, 26, "224   CHAMBERS     /     7   RECEIVER BANKS     /     32 256   SHELL TILES", 3.8)
@@ -174,23 +177,46 @@ note(
     "Controller and PMIC pins describe functional ports. Vendor packages and board losses remain unqualified.",
     2.0,
 )
-note(480, 50, "BUS     /     72 W SHARED BUDGET", 2.6)
-note(480, 63, "LOAD1 receives the balance after all drive and control debits.", 2.0)
-note(480, 73, "Upstream generation is outside the DC terminal boundary.", 2.0)
+note(392, 38, "EXTERNAL FEEDER    /    EIGHT SUPPLY AND EIGHT RETURN BARS", 2.6)
+note(392, 45, "100 x 4 x 2 mm Cu each at 60 deg C. Star junctions inside FAN1 and HUB1.", 1.85)
+note(440, 88, "Pin direction identifies the source end. Return current flows back to FAN1.", 1.7)
+note(778, 50, "BUS     /     72 W SHARED BUDGET", 2.6)
+note(778, 63, "LOAD1 receives the balance after all drive and control debits.", 2.0)
+note(778, 73, "Upstream generation is outside the DC terminal boundary.", 2.0)
 
-block("J1", "Feed", "42.72 V DC", 60, 52, [], [supply("DC", "VIN"), supply("GND", "GND", 88)])
+block("J1", "Feed", "42.72 V DC", 60, 52, [], [supply("DC", "VIN"), supply("RETURN", "SRC_RET", 88)])
 block("F1", "Fuse", "Fuse", 138, 52, [rail("VIN")], [supply("OUT", "FUSED", 182)])
-block("TVS1", "Clamp", "Transient clamp", 230, 72, [rail("FUSED", 182), gnd(202)], [])
+block("TVS1", "Clamp", "Transient clamp", 230, 72, [rail("FUSED", 182), rail("SRC_RET", 202)], [])
 block(
     "MON1",
     "Distribution",
-    "Path + monitor",
+    "TPS37 study",
     282,
     52,
-    [rail("FUSED", 182), gnd(254)],
-    [supply("OUT", "BUS", 322)],
+    [rail("FUSED", 182), rail("SRC_RET", 254)],
+    [supply("OUT", "HOT")],
 )
-block("LOAD1", "MainLoad", "Main load", 400, 52, [rail("BUS", 368), gnd(372)], [])
+# Each path has its own two terminals. Keep the ideal star junctions inside
+# the functional interfaces so that KiCad can trace every parallel conductor.
+block(
+    "FAN1",
+    "SourceStar",
+    "Source star",
+    354,
+    52,
+    [rail("HOT"), rail("SRC_RET", 322)],
+    [supply(net, net) for net in FEEDER_NETS],
+)
+block(
+    "HUB1",
+    "LoadStar",
+    "Load star",
+    632,
+    52,
+    [rail(net) for net in FEEDER_NETS],
+    [supply("BUS", "BUS", 668), supply("GND", "GND", 674)],
+)
+block("LOAD1", "MainLoad", "Main load", 734, 52, [rail("BUS", 694), gnd(700)], [])
 
 block(
     "OR1",
@@ -517,11 +543,55 @@ with (ROOT / "tiles.csv").open("w", newline="") as f:
                 [f"T{(cell-1)*TILES+t}", f"RX{cell}", t, f"M_SHELL{cell}", f"AC_S{cell}", "GND"]
             )
 
+# Pin order and model geometry match the mounted bundles. The contacts,
+# fuse, monitor path and both hubs share one lumped series resistance.
+with (ROOT / "feeders.csv").open("w", newline="") as f:
+    writer = csv.writer(f, lineterminator="\n")
+    writer.writerow(
+        [
+            "pair",
+            "role",
+            "net",
+            "source_end",
+            "load_end",
+            "length_mm",
+            "width_mm",
+            "thickness_mm",
+            "temperature_C",
+            "rho20_ohm_m",
+            "alpha_per_C",
+            "resistance_ohm",
+        ]
+    )
+    rho20, alpha, temperature = 1.7241e-8, 0.00393, 60
+    resistance = rho20 * (1 + alpha * (temperature - 20)) * LENGTH_MM * 1000 / (WIDTH_MM * THICKNESS_MM)
+    for net in FEEDER_NETS:
+        fan, hub = nets[net]
+        assert fan[0] == "FAN1" and hub[0] == "HUB1"
+        writer.writerow(
+            [
+                net[3:],
+                "supply" if net.startswith("SUP") else "return",
+                net,
+                f"{fan[0]}.{fan[1]}",
+                f"{hub[0]}.{hub[1]}",
+                LENGTH_MM,
+                WIDTH_MM,
+                THICKNESS_MM,
+                temperature,
+                rho20,
+                alpha,
+                f"{resistance:.12g}",
+            ]
+        )
+
 notes = {
     "Feed": "Compatible source at study terminals, upstream production excluded",
     "Fuse": "DC protection placeholder, selection and interrupt rating unqualified",
-    "Clamp": "Surge budget only, no transient waveform model",
-    "Distribution": "Includes assumed 1 mOhm total path and protection/monitor debit",
+    "Clamp": "Unqualified transient clamp, assumed 0.05 mW leakage",
+    "Distribution": "Unqualified TPS37 adjustable dual window 0.8 V, assumed 0.31 mW incl divider. Common 0.5 mOhm loop includes fuse, contacts and both stars",
+    "SourceStar": "Eight supply and eight return Cu bars, each 100 x 4 x 2 mm at 60 deg C, see feeders.csv",
+    "LoadStar": "Separate supply and return collector joints feed BUS and GND, equal sharing assumed",
     "MainLoad": "Useful through-load after controller and pulse debits",
     "Combiner": "Seven isolated charge inputs, ideal reverse blocking",
     "Buffer": "Shared finite recovery reservoir",

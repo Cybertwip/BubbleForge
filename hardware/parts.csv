@@ -703,6 +703,7 @@ DRV222,Pulse reservoir,BubbleForge:Driver
 DRV223,Pulse reservoir,BubbleForge:Driver
 DRV224,Pulse reservoir,BubbleForge:Driver
 F1,Fuse,BubbleForge:Fuse
+FAN1,Source star,BubbleForge:SourceStar
 HALL1,Hall interlock,BubbleForge:Hall
 HALL2,Hall interlock,BubbleForge:Hall
 HALL3,Hall interlock,BubbleForge:Hall
@@ -710,6 +711,7 @@ HALL4,Hall interlock,BubbleForge:Hall
 HALL5,Hall interlock,BubbleForge:Hall
 HALL6,Hall interlock,BubbleForge:Hall
 HALL7,Hall interlock,BubbleForge:Hall
+HUB1,Load star,BubbleForge:LoadStar
 J1,42.72 V DC,BubbleForge:Feed
 L1,22 uH study,BubbleForge:BoostCoil
 L2,22 uH study,BubbleForge:BoostCoil
@@ -726,7 +728,7 @@ MCU4,Supervisor,BubbleForge:Supervisor
 MCU5,Supervisor,BubbleForge:Supervisor
 MCU6,Supervisor,BubbleForge:Supervisor
 MCU7,Supervisor,BubbleForge:Supervisor
-MON1,Path + monitor,BubbleForge:Distribution
+MON1,TPS37 study,BubbleForge:Distribution
 OR1,Reverse blocking,BubbleForge:Combiner
 PATH1,2.1 V threshold,BubbleForge:Charger
 PM1,Harvest PMIC,BubbleForge:Harvester

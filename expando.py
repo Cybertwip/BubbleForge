@@ -11,6 +11,7 @@ from math import isfinite, sqrt
 from itertools import product
 
 from electronics.recovery import bank_startup, event_budget
+from electronics.distribution import FEEDER, PREVIOUS_PATH_OHM, PREVIOUS_MONITOR_W
 
 from electronics.microsystem import DEFAULT_MICROSYSTEM
 from live_runtime import (DESIGN_CIRCUIT, DESIGN_COMPRESSION, LiveSession,
@@ -38,8 +39,8 @@ class DirectFeed:
     vin_V: float = 42.72
     power_target_W: float = 72.
     frequency_Hz: float = 0.
-    path_resistance_ohm: float = .001
-    protection_monitor_W: float = .0005
+    path_resistance_ohm: float = PREVIOUS_PATH_OHM
+    protection_monitor_W: float = PREVIOUS_MONITOR_W
 
     def electrical(self):
         if (any(not isfinite(x) or x < 0 for x in asdict(self).values())
@@ -66,7 +67,31 @@ class DirectFeed:
                 'output_V': self.vin_V-current*self.path_resistance_ohm,
                 'hardware_validated': False}
 
-DIRECT_FEED = DirectFeed()
+PREVIOUS_FEED = DirectFeed()
+
+
+@dataclass(frozen=True)
+class PairedFeed(DirectFeed):
+    """Use the geometry and shared bias budget of the installed harness."""
+    path_resistance_ohm: float = FEEDER.solve()['path_ohm']
+    protection_monitor_W: float = FEEDER.solve()['bias_W']
+
+    def electrical(self):
+        feed = FEEDER.solve(self.vin_V, self.power_target_W)
+        if (self.path_resistance_ohm != feed['path_ohm'] or
+                self.protection_monitor_W != feed['bias_W']):
+            raise ValueError('Feeder parameters do not match installed geometry')
+        result = super().electrical()
+        result.update(distribution=feed, output_V=feed['output_V'])
+        result['part_numbers'].update(inductor='FAN1 to HUB1, eight copper pairs',
+                                      controller='TPS37 window monitor study plus TVS allowance')
+        result['energy'].update(source_W=feed['source_W'], net_loss_pct=100*feed['loss_W']/feed['source_W'],
+            loss_stages_J={'path_conduction_J':feed['common_W']+feed['parallel_W'],
+                           'protection_monitor_J':feed['bias_W']})
+        return result
+
+
+DIRECT_FEED = PairedFeed()
 DIRECT_BANKS = 7
 MIN_SCREENED_RATE_HZ = 8.
 STUDY_RATES_HZ = (8, 256)
@@ -84,14 +109,14 @@ ARRAY_CASE = replace(EXPANDO_COMPRESSION, radius_m=74e-6, repetition_hz=MIN_SCRE
 
 
 @lru_cache(maxsize=24)
-def _cell(case):
+def _cell(case, feed):
     # The scaled copy below only replaces top-level fields. Never mutate
     # the cached event or its nested waveform data.
-    return validate_operating_point(DIRECT_FEED, case, _electrical=DIRECT_FEED.electrical())
+    return validate_operating_point(feed, case, _electrical=feed.electrical())
 
 
-def direct_array(case, *, microsystem=DEFAULT_MICROSYSTEM):
-    base = _cell(case)
+def direct_array(case, *, microsystem=DEFAULT_MICROSYSTEM, feed=DIRECT_FEED):
+    base = _cell(case, feed)
     op = scale_operating_point(base, DIRECT_BANKS, microsystem=microsystem)
     op['event_budget'] = event_budget(op['bubble'])
     op['startup'] = bank_startup(op['microsystem']['per_bank_budget'])
@@ -117,8 +142,9 @@ def direct_array(case, *, microsystem=DEFAULT_MICROSYSTEM):
     upstream_budget = max(0., useful/(1-NET_LOSS_TARGET_PCT/100)-op['input_W'])
     op['upstream_loss_budget_W'] = upstream_budget
     op['minimum_upstream_efficiency_pct'] = 100*op['input_W']/(op['input_W']+upstream_budget)
-    op['validity'] += ('; conditional native-voltage DC feed; 1 mΩ total distribution, '
-                       '0.5 mW protection/monitor and 10% extra driver loss assumed; '
+    op['distribution'] = op['electrical'].get('distribution')
+    op['validity'] += (f'; conditional native-voltage DC feed; {feed.path_resistance_ohm*1e3:.5f} mΩ distribution, '
+                       f'{feed.protection_monitor_W*1e3:.3f} mW protection/monitor and 10% extra driver loss assumed; '
                        'upstream source regulation is excluded and unverified')
     return op
 
@@ -209,6 +235,23 @@ def design_expando_operating_point(rate_hz=8):
     return direct_array(replace(ARRAY_CASE, repetition_hz=rate_hz))
 
 
+def _return_case(rate_hz, thermal_uj, sigma_us, impedance):
+    # Maintain 0.05 µJ for the active train, partition the other 1.60 µJ.
+    return replace(ARRAY_CASE, repetition_hz=rate_hz, plasma_source_j=thermal_uj*1e-6,
+                   pulse_energy_j=(1.6-thermal_uj)*1e-6,
+                   pulse_sigma_s=sigma_us*1e-6, wall_impedance_pa_s_m=impedance)
+
+
+@lru_cache(maxsize=2)
+def high_return_point(rate_hz=8):
+    """Solve just the validated fixed-energy winner for an interactive switch."""
+    if rate_hz not in STUDY_RATES_HZ:
+        raise ValueError("Unsupported array event rate")
+    op = direct_array(_return_case(rate_hz, 1.55, 1.1, 3000.))
+    op['profile_mode'] = 'high_return'
+    return op
+
+
 @lru_cache(maxsize=2)
 def screened_profiles(rate_hz=8):
     """Maximize returned watts without slowing, diluting, or raising input."""
@@ -216,10 +259,7 @@ def screened_profiles(rate_hz=8):
     trials = []
     feasible = []
     for plasma, sigma, z in product((1.40, 1.50, 1.55), (1.1, 1.25, 1.4), (2400., 3000.)):
-        # Maintain 0.05 µJ for the active train, partition the other 1.60 µJ.
-        case = replace(ARRAY_CASE, repetition_hz=rate_hz, plasma_source_j=plasma*1e-6,
-                       pulse_energy_j=(1.6-plasma)*1e-6,
-                       pulse_sigma_s=sigma*1e-6, wall_impedance_pa_s_m=z)
+        case = _return_case(rate_hz, plasma, sigma, z)
         record = dict(plasma_uJ=plasma, width_us=sigma, impedance_pa_s_m=z)
         trials.append(record)
         try:
@@ -275,8 +315,9 @@ STARTUP_MARGIN = 1.10
 def low_drive_case(rate_hz, radius_um, thermal_nj):
     if rate_hz not in STUDY_RATES_HZ:
         raise ValueError("Unsupported array event rate")
+    drive = 1e-9 if rate_hz == 8 else 10e-9
     return replace(ARRAY_CASE, repetition_hz=rate_hz, radius_m=radius_um * 1e-6,
-                   pulse_energy_j=10e-9, active_wave_source_j=10e-9,
+                   pulse_energy_j=drive, active_wave_source_j=drive,
                    plasma_source_j=thermal_nj * 1e-9, pulse_sigma_s=.8e-6,
                    wall_impedance_pa_s_m=3000.)
 

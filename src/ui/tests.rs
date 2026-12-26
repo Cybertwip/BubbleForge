@@ -77,6 +77,10 @@ fn transport_and_controls() {
     assert!(panel.page == Page::Wiring);
     click(&mut panel, "Energy");
     assert!(panel.page == Page::Energy);
+    click(&mut panel, "DC feed");
+    assert!(panel.page == Page::Feed);
+    click(&mut panel, "Probe HUB1");
+    assert!(panel.page == Page::Wiring);
     click(&mut panel, "Cell model");
     assert!(panel.page == Page::Cell);
 }
@@ -93,6 +97,7 @@ fn previews() {
     for (page, file, w, h) in [
         (Page::Cell, "Simulator", 1280, 880),
         (Page::Energy, "Energy", 1280, 880),
+        (Page::Feed, "Feed", 1280, 880),
         (Page::Wiring, "Wiring", 1280, 880),
         (Page::Cell, "Compact", 1100, 655),
     ] {

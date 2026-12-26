@@ -26,9 +26,17 @@ let hit=[], selected='CELL1', phase='', size=1;
 // Representative interfaces on bank 1. All links open the actual pin map.
 // The full fanout, controls, returns and decouplers are in the wiring explorer.
 const nodes=[
-  ['J1','DC source','42.72 V',[-5,-1.9,1],'gain',s=>fmt(s.source_W,6)+' W at the DC terminals'],
-  ['MON1','Distribution','BUS',[-2.75,-1.9,1],'loss',s=>milli(s.current_converter_loss_W)+' lost in distribution and monitoring'],
-  ['LOAD1','Main load','LOAD',[0,-1.9,1],'gain',s=>fmt(s.main_load_W,6)+' W delivered directly'],
+  ['J1','DC source','42.72 V',[-5.24,-.15,0],'gain',s=>fmt(s.source_W,6)+' W at the DC terminals'],
+  ['MON1','Feed monitor','MON',[-5.24,-1.9,1],'loss',s=>s.distribution
+    ? micro(s.distribution.bias_W)+' monitor and TVS bias · '+milli(s.distribution.common_W)+' shared path loss'
+    : milli(s.current_converter_loss_W)+' lost in distribution and monitoring'],
+  ['FAN1','Source star · FAN1','FAN1',[-3.3,-1.9,1],'loss',s=>s.distribution
+    ? s.distribution.pairs+' copper pairs · '+fmt(s.distribution.lane_A,4)+' A each · '+micro(s.distribution.parallel_W)+' total copper loss'
+    : 'Source junction for the parallel feed'],
+  ['HUB1','Load star · HUB1','HUB1',[-.85,-1.9,1],'gain',s=>s.distribution
+    ? fmt(s.distribution.output_V,5)+' V at the bus · '+s.reference_circuit.load_W+' W shared by load and array'
+    : 'Load junction for the parallel feed'],
+  ['LOAD1','Main load','LOAD',[.92,-1.9,1],'gain',s=>fmt(s.main_load_W,6)+' W delivered directly'],
   ['MCU1','Supervisor','MCU',[-5,1.55,-1],'loss',s=>micro(s.microcomponent_power_budget.per_bank_budget.controller_bus_W)+' for each control rail'],
   ['DRV1','Pulse driver','DRIVE',[-2.75,1.55,-1],'loss',s=>energy(s.event_budget.input_J)+' per event · '+energy(s.bubble.plasma_source_j)+' thermal source input'],
   ['CELL1','Bubble chamber','CELL',[0,1.55,-1],'bubble',s=>fmt(s.bubble.equilibrium_radius_um,1)+' µm equilibrium · '+fmt(s.compression_depth_pct)+'% contraction · '+fmt(s.bubble.wall_mach_max,4)+' peak Mach'],
@@ -41,7 +49,8 @@ const nodes=[
 ].map(([id,name,label,pos,type,describe])=>({id,name,label,pos,type,describe}));
 const nMap=Object.fromEntries(nodes.map(n=>[n.id,n]));
 const wires=[
-  ['J1','MON1'],['MON1','LOAD1'],['MON1','DRV1'],['MON1','MCU1'],
+  ['J1','MON1'],['MON1','FAN1'],['FAN1','HUB1','pairs'],
+  ['HUB1','LOAD1'],['HUB1','DRV1'],['HUB1','MCU1'],
   ['MCU1','DRV1','signal'],['DRV1','CELL1'],['CELL1','WALL1','mechanical'],
   ['CELL1','RX1','mechanical'],['WALL1','BR1'],['RX1','BR1'],['BR1','PM1'],
   ['PM1','PATH1'],['PATH1','BT1']
@@ -95,7 +104,7 @@ function module(n,p) {
     ctx.fill();ctx.stroke();
   }
   text(n.label,0,3,'#fff',Math.min(11,width/(n.label.length*.8)));
-  if (!compact) text(n.id,0,n.id==='PM1'||n.id==='PATH1'||n.id==='MON1'?height/2+19:-height/2-8,color,10);
+  if (!compact && n.label!==n.id) text(n.id,0,n.id==='PM1'||n.id==='PATH1'||n.id==='MON1'?height/2+19:-height/2-8,color,10);
   ctx.restore();
   return {...p,id:n.id,r:width*.53};
 }
@@ -164,9 +173,45 @@ function drawBubble(p,t){
  }
  ctx.restore();if(box.w>520)text('CELL1',p.x,p.y-48*size,'#8dcaff',10);return {x:p.x,y:p.y,r:r+14,id:'CELL1'};
 }
+function drawPairs(start,end) {
+  const count=state?.distribution?.pairs ?? 8;
+  const dx=end.x-start.x, dy=end.y-start.y;
+  const pitch=Math.min(1.6,start.scale*.029);
+  ctx.save();
+  ctx.translate(start.x,start.y);
+  ctx.rotate(Math.atan2(dy,dx));
+  const length=Math.hypot(dx,dy);
+  // Return current travels back to FAN1. Both directions share the same
+  // through current and are part of a single power feed.
+  for(const dir of [1,-1]) {
+    const color=dir===1?'#ffc579':'#87c1ff';
+    ctx.strokeStyle=color;
+    ctx.lineWidth=pitch*.62;
+    ctx.beginPath();
+    for(let i=1;i<=count;i++) {
+      const y=-dir*pitch*(i+.25);
+      ctx.moveTo(0,y);ctx.lineTo(length,y);
+    }
+    ctx.stroke();
+    if(state) {
+      const u=visualClockMs/2100%1;
+      const x=(dir===1?u:1-u)*length;
+      const y=-dir*pitch*(count+1)/2;
+      ctx.strokeStyle='#fff';ctx.lineWidth=1.5*size;
+      ctx.beginPath();ctx.moveTo(x-dir*4*size,y-3*size);ctx.lineTo(x,y);
+      ctx.lineTo(x-dir*4*size,y+3*size);ctx.stroke();
+    }
+  }
+  ctx.restore();
+  if (box.w>525 && Math.abs(dx)>100) text(count+' pairs',(start.x+end.x)/2,(start.y+end.y)/2+pitch*count+17,'#c6d5e5',10);
+}
 function transfers() {
   for(const [a,b,kind] of wires) {
     const start=proj(nMap[a].pos),end=proj(nMap[b].pos),x=end.x-start.x,y=end.y-start.y;
+    if(kind==='pairs') {
+      drawPairs(start,end);
+      continue;
+    }
     const flowing=state && (a!=='PM1'||state.current_managed_recovery_W>0)
       && (a!=='PATH1'||(!state.battery_full&&state.current_storage_or_aux_delivery_W>0));
     const c=kind==='signal'?'#ba9cf1':kind==='mechanical'?'#80bcff':nMap[b].type==='gain'?'#61e9c4':'#ffc579';
@@ -222,6 +267,75 @@ function render(t) {
   trace();
   requestAnimationFrame(render);
 }
+// Local sensitivity study only. Mirror Feeder.solve's high-voltage root
+// for the constant-power bus. The monitor draws bias before the copper pairs.
+function feederLoss(volts,watts,common,parallel,bias) {
+  let fused=volts;
+  for(let i=0;i<50;i++) {
+    const headroom=fused*fused-4*parallel*watts;
+    if(fused<=0 || headroom<=0)return NaN;
+    const load=2*watts/(fused+Math.sqrt(headroom));
+    const source=load+bias/fused;
+    const next=volts-common*source;
+    if(Math.abs(next-fused)<1e-13)return common*source**2+parallel*load**2+bias;
+    fused=next;
+  }
+  return NaN;
+}
+function updateStudy() {
+  const feed=state?.distribution;
+  if(!feed)return;
+  const common=Number($('commonR').value);
+  const circuit=state.reference_circuit;
+  const loss=feederLoss(circuit.vbus_V,circuit.load_W,common/1000,feed.parallel_ohm,feed.bias_W);
+  const deficit=loss-state.array_net_W;
+  const label=fmt(common,2)+' mΩ';
+  $('commonValue').textContent=label;
+  $('commonR').setAttribute('aria-valuetext',label);
+  $('feedDeficit').textContent=Number.isFinite(deficit)?milli(deficit):'Out of range';
+}
+function updateFeed(feed) {
+  const panel=$('feedStudy');
+  panel.hidden=!feed;
+  if(!feed)return;
+  const map=$('pairMap');
+  if(map.childElementCount!==2*(feed.pairs+1)) {
+    $('commonR').value=feed.common_ohm*1000;
+    $('pairCount').textContent=feed.pairs+' pairs';
+    map.replaceChildren();
+    map.style.gridTemplateColumns='auto repeat('+feed.pairs+',minmax(0,1fr))';
+    for(const [prefix,direction] of [['SUP','→'],['RET','←']]) {
+      const name=document.createElement('span');
+      name.textContent=prefix+' '+direction;
+      map.append(name);
+      for(let i=1;i<=feed.pairs;i++) {
+        const link=document.createElement('a');
+        const net=prefix+i;
+        link.href='/wiring#net='+net;
+        link.target='_blank';
+        link.rel='noopener';
+        link.className=prefix==='SUP'?'supply':'return';
+        link.title=net+' · '+(prefix==='SUP'?'FAN1 to HUB1':'HUB1 to FAN1');
+        link.setAttribute('aria-label','Inspect '+net);
+        link.textContent=i;
+        map.append(link);
+      }
+    }
+  }
+  $('sharedR').textContent=fmt(feed.common_ohm*1000,3)+' mΩ';
+  $('copperR').textContent=fmt(feed.parallel_ohm*1000,3)+' mΩ';
+  $('sharedLoss').textContent=milli(feed.common_W);
+  $('copperLoss').textContent=milli(feed.parallel_W);
+  $('biasLoss').textContent=milli(feed.bias_W);
+  $('laneCurrent').textContent=fmt(feed.lane_A,4)+' A per pair';
+  $('barGeometry').textContent=feed.length_mm+' mm × '+feed.area_mm2+' mm² per bar at '+feed.copper_degC+' °C';
+  updateStudy();
+}
+$('commonR').addEventListener('input',updateStudy);
+$('resetFeed').addEventListener('click',()=>{
+  $('commonR').value=state.distribution.common_ohm*1000;
+  updateStudy();
+});
 function update(s) {
   if(!s?.model_valid)throw Error('Invalid computed model');
   if(state && (s.revision<state.revision || s.simulation_time_s<state.simulation_time_s))return;
@@ -234,6 +348,7 @@ function update(s) {
   $('source').textContent=fmt(s.source_W,6)+' W';
   $('mainLoad').textContent=fmt(s.main_load_W,6)+' W';
   $('feedLoss').textContent=milli(s.current_converter_loss_W);
+  updateFeed(s.distribution);
   $('draw').textContent=milli(s.array_draw_W);
   $('piezo').textContent=micro(s.receiver_raw_W);
   $('net').textContent=milli(-s.current_net_balance_W);
@@ -268,7 +383,7 @@ async function chooseMode(objective){
  const high=objective==='return';
  if(state.profile_mode===(high?'high_return':'low_loss'))return;
  optimizing=true;$('lowLoss').disabled=$('optimize').disabled=true;
- $('optimizerNote').textContent=high?'Solving 18 profiles at 1.65 µJ per shot. The ledger keeps running.':'Solving the lower-drive profile…';
+ $('optimizerNote').textContent=high?'Solving the high-return profile at 1.65 µJ per shot…':'Solving the lower-drive profile…';
  try{
   const res=await api('/api/live/optimize',{session,objective});update(res.simulation);
   $('optimizerNote').textContent=energy(state.event_budget.input_J)+' per shot. '+(high?

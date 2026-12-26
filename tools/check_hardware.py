@@ -161,6 +161,8 @@ def verify_board(scratch, parts, nets):
         model = parts[ref][0]
         require((HW / "BubbleForge.pretty" / (model + ".kicad_mod")).is_file(), f"Missing footprint {model}")
         expected = [model] + (["MechanicalOverlay"] if ref == "J1" else [])
+        if ref == "FAN1":
+            expected.append("FeederOverlay")
         models = re.findall(r'\(model\s+"\$\{KIPRJMOD\}/BubbleForge.3dshapes/([^"]+)\.wrl"', block)
         require(sorted(models) == sorted(expected), f"Wrong 3D model on {ref}")
         for name in models:
@@ -210,7 +212,7 @@ def main():
         parts, nets = verify_sheet(scratch)
         verify_board(scratch, parts, nets)
         pdf = scratch / "BubbleForge.pdf"
-        # The 1,209 symbols otherwise generate over 10,000 popups, beyond
+        # Over 1,200 symbols otherwise generate over 10,000 popups, beyond
         # the page annotation limit in some PDF readers.
         run(SHEET, pdf, "sch", "export", "pdf", "--exclude-pdf-property-popups")
         shutil.copyfile(pdf, ROOT / "docs" / pdf.name)

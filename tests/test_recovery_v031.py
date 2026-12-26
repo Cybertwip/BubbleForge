@@ -7,7 +7,7 @@ import unittest
 from electronics.microsystem import DEFAULT_MICROSYSTEM
 from expando import (ARRAY_CASE, EXPANDO_COMPRESSION, DirectFeed,
                      design_expando_operating_point, direct_array, optimize_expando,
-                     low_loss_point, screen_low_drive, STARTUP_MARGIN)
+                     low_loss_point, high_return_point, screen_low_drive, STARTUP_MARGIN)
 from live_runtime import LiveSession
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -73,6 +73,7 @@ class RecoveryTests(unittest.TestCase):
         for rate in (8, 256):
             result = optimize_expando(rate)
             op = result['operating']
+            self.assertEqual(high_return_point(rate)['compression'], op['compression'])
             initial = design_expando_operating_point(rate)
             self.assertAlmostEqual(op['input_W'], initial['input_W'])
             self.assertAlmostEqual(op['pulse_drive_W'], initial['pulse_drive_W'])
@@ -116,8 +117,8 @@ class RecoveryTests(unittest.TestCase):
             self.assertAlmostEqual(-s['cumulative_net_balance_J'],
                 s['cumulative_converter_loss_energy_J'] + s['cumulative_array_loss_J'], delta=1e-9)
             if rate == 8:
-                self.assertAlmostEqual(-before['cumulative_net_balance_J'], 4.13086, places=4)
-                self.assertAlmostEqual(-s['cumulative_net_balance_J'], 2.91168, places=4)
+                self.assertAlmostEqual(-before['cumulative_net_balance_J'], 3.24442, places=4)
+                self.assertAlmostEqual(-s['cumulative_net_balance_J'], 2.00245, places=4)
 
     def test_switch_to_high_return_is_explicit_and_does_not_reset_loss(self):
         clock = [0.]

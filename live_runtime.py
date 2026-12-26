@@ -155,6 +155,7 @@ class LiveSession:
             'instantaneous_loss_pct':self._loss_pct(op),
             'compression_depth_pct':100*(1-op['bubble']['minimum_radius_m']/op['bubble']['radius_m']),
             'input_W':op['input_W'],'main_load_W':op['main_load_W'],
+            'distribution':op.get('distribution'),
             'startup':op.get('startup'), 'event_budget':op.get('event_budget'),
             'steady_useful_recovery_W':self._useful_recovery_rate(op),
             'pulse_drive_W':op['pulse_drive_W'],'receiver_storage_W':op['storage_available_W'],
@@ -428,6 +429,7 @@ class LiveSession:
                            'unreachable_at_current_rates')
         return {'session':self.id,'revision':self.revision,'speed':self.speed,'running':self.running,'simulation_time_s':T,
           'profile_mode':op.get('profile_mode', 'baseline'),
+          'distribution':op.get('distribution'),
           'cumulative_array_loss_J':audit-converter_waste,
           'event_budget':op.get('event_budget'),
           'startup':op.get('startup'),'startup_status':startup_status,

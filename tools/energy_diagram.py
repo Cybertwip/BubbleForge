@@ -6,7 +6,7 @@ from xml.sax.saxutils import escape
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from expando import STUDY_RATES_HZ, low_loss_point, optimize_expando
+from expando import STUDY_RATES_HZ, low_loss_point, high_return_point
 from live_runtime import LiveSession
 
 
@@ -107,16 +107,16 @@ text {font-family:Arial,Helvetica,sans-serif;font-variant-numeric:tabular-nums}
     card(48, 164, 412, 'J1   /   External DC input', f"{s['source_W']:.8f} W",
          f"{op['circuit']['vin_V']:.2f} V at the source terminals",
          'Upstream conversion excluded')
-    card(591, 164, 418, 'MON1   /   DC bus', f"{op['converter_output_W']:.8f} W",
-         'After distribution and monitoring', 'Feeds the load and the array')
+    card(591, 164, 418, 'HUB1   /   DC bus', f"{op['converter_output_W']:.8f} W",
+         'After MON1 and eight copper pairs', 'Feeds the load and the array')
     card(1140, 164, 412, 'LOAD1   /   Main through-load', f"{s['main_load_W']:.8f} W",
          'Direct delivery from the bus', 'Counted separately from recovery')
     arrow('M460 236 H587')
     arrow('M1009 236 H1136')
 
     card(48, 360, 412, 'Distribution loss', mw(s['current_converter_loss_W']),
-         'Conduction and monitoring',
-         f"{op['circuit']['path_resistance_ohm'] * 1e3:g} mΩ total series path assumed", color=RUST)
+         'Conduction, monitoring and leakage',
+         f"{op['circuit']['path_resistance_ohm'] * 1e3:.5f} mΩ total path assumed", color=RUST)
     card(591, 360, 418, 'Array draw', mw(s['array_draw_W']),
          f"{a['bank_count']} banks × {a['cells_per_bank']} cells × {a['repetition_hz_per_cell']:g} Hz",
          f"{a['total_event_rate_hz']:,.0f} events per second")
@@ -130,7 +130,7 @@ text {font-family:Arial,Helvetica,sans-serif;font-variant-numeric:tabular-nums}
     # Fold the return path back on the page. This is a graph of rates, not a
     # Sankey diagram. The wall and shell labels refer to rectified outputs.
     card(48, 568, 334, 'DRV   /   Pulse input', mw(pulse),
-         f"{op['event_budget']['input_J'] * 1e6:.2f} µJ per cell event",
+         f"{op['event_budget']['input_J'] * 1e6:.3f} µJ per cell event",
          'Pressure, wave and plasma')
     for y, title, key in [(546, 'WALL   /   Rectified wall', 'wall_receiver_raw_W'),
                           (648, 'RX   /   Rectified sound', 'acoustic_receiver_raw_W')]:
@@ -181,6 +181,6 @@ if __name__ == '__main__':
         stem = 'Energy' if rate == 8 else f'Energy{rate}'
         for high in (False, True):
             path = ROOT / 'docs' / (stem + ('High' if high else '') + '.svg')
-            op = optimize_expando(rate)['operating'] if high else low_loss_point(rate)
+            op = high_return_point(rate) if high else low_loss_point(rate)
             path.write_text(render(op), encoding='utf-8')
             print(path)

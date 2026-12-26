@@ -17,6 +17,10 @@ from forge_sheet import (
     COUNT,
     BOTTOM,
     RIGHT,
+    FEEDER_NETS,
+    LENGTH_MM,
+    WIDTH_MM,
+    THICKNESS_MM,
 )
 
 LIB = ROOT / "BubbleForge.pretty"
@@ -62,11 +66,16 @@ board = ["""(kicad_pcb (version 20241229) (generator "pcbnew") (general (thickne
 (layer "B.Paste" (type "Bottom Solder Paste"))
 (layer "B.SilkS" (type "Bottom Silk Screen"))))
 (net 0 "")"""]
-codes = {net: i + 1 for i, net in enumerate(sorted(nets))}
+# Preserve the existing array net IDs when the harness is added or resized.
+external = {"HOT", "SRC_RET", *FEEDER_NETS}
+ordered = sorted(nets.keys() - external) + sorted(external)
+codes = {net: i + 1 for i, net in enumerate(ordered)}
 contacts = defaultdict(list)
-for net, ends in nets.items():
+# Keep the common rails first in both placement and route serialization.
+route_order = dict.fromkeys(["VIN", "GND", *nets])
+for net in route_order:
     board.append(f'(net {codes[net]} "/{net}")')
-    for ref, pin, signal, kind, side, pos in ends:
+    for ref, pin, signal, kind, side, pos in nets[net]:
         contacts[ref].append((pin, signal, kind, side, pos, net))
 
 
@@ -127,6 +136,10 @@ def footprint(ref, local):
         fp.append(
             '(model "${KIPRJMOD}/BubbleForge.3dshapes/MechanicalOverlay.wrl" (offset (xyz 0 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0)))'
         )
+    if ref == "FAN1":
+        fp.append(
+            '(model "${KIPRJMOD}/BubbleForge.3dshapes/FeederOverlay.wrl" (offset (xyz 0 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0)))'
+        )
     fp.append(")")
     return "\n".join(fp)
 
@@ -141,7 +154,8 @@ for ref, (kind, _) in parts.items():
 
 vias = 0
 tracks = 0
-for net, path in paths.items():
+for net in route_order:
+    path = paths[net]
     layers = defaultdict(set)
     for a, b in path.segments:
         if mechanical(net):
@@ -151,7 +165,7 @@ for net, path in paths.items():
         layer = "F.Cu" if a[1] == b[1] else "B.Cu"
         layers[a].add(layer)
         layers[b].add(layer)
-        width = 0.28 if net in ("GND", "VIN", "FUSED", "BUS") else 0.16
+        width = 0.28 if net in ("GND", "VIN", "FUSED", "BUS", "HOT", "SRC_RET", *FEEDER_NETS) else 0.16
         board.append(
             f'(segment (start {xy(a)}) (end {xy(b)}) (width {width}) (layer "{layer}") (net {codes[net]}) {ident((net,a,b))})'
         )
@@ -189,7 +203,8 @@ silk(700, 26, "224    +    DIRECT DC    /    ACOUSTIC RECOVERY", 2.8)
 silk(1250, 26, "HARVEST     >     BUFFER     >     STORAGE   /   AUX", 2.7)
 silk(2020, 26, "CONNECTIVITY DEMONSTRATOR      /      NOT FOR FABRICATION", 2.6)
 silk(1980, 64, "M_WALL     +     M_SHELL       /       ISOLATED CONTINUITY TRACES", 1.7)
-silk(614, 68, "42.72 V     /     TERMINAL MODEL", 1.8)
+silk(842, 58, "42.72 V     /     TERMINAL MODEL", 1.8)
+silk(842, 72, "8 PAIRS    /    EXTERNAL Cu    /    PCB TRACES FOR CONTINUITY", 1.2)
 for bank in range(BANKS):
     x = START + STRIDE * bank
     silk(
@@ -213,6 +228,7 @@ board.append(")")
 (ROOT / "BubbleForge.kicad_pcb").write_text("\n".join(board) + "\n")
 print(f"{tracks} copper segments, {vias} vias, {sum(map(mechanical,nets))} mechanical routes")
 
-from forge_models import emit_models
+from forge_models import emit_models, emit_feeder
 
 emit_models(MODELS, S, layout, parts, contacts, paths)
+emit_feeder(MODELS, S, layout, paths, FEEDER_NETS, LENGTH_MM, WIDTH_MM, THICKNESS_MM)

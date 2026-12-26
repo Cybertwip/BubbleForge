@@ -137,6 +137,8 @@ def kicad():
         "docs/EnergyHigh.svg",
         "docs/Energy256.svg",
         "docs/Energy256High.svg",
+        "docs/Feed.svg",
+        "docs/Feed.png",
         "README.md",
         "tools/check_hardware.py",
         "tools/build_hardware.py",

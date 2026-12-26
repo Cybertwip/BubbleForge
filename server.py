@@ -7,7 +7,8 @@ from http.server import ThreadingHTTPServer,SimpleHTTPRequestHandler
 from pathlib import Path
 import json,threading,traceback,urllib.parse,time
 from live_runtime import LiveSession
-from expando import STUDY_RATES_HZ,design_expando_operating_point,low_loss_point,optimize_expando
+from expando import (STUDY_RATES_HZ, design_expando_operating_point, high_return_point,
+                     low_loss_point, optimize_expando)
 
 ROOT=Path(__file__).resolve().parent
 SESSIONS={}
@@ -81,11 +82,12 @@ class Handler(SimpleHTTPRequestHandler):
             objective = req.get('objective', 'return')
             if objective not in ('loss', 'return'):
                 raise ValueError('Expected loss or return')
-            # Avoid redundant simultaneous first sweeps from multiple clients.
+            # Interactive buttons use the verified winners. The original API
+            # without a selected objective still runs a full fixed-energy sweep.
             with SEARCH:
                 rate = session.operating['bubble_array']['repetition_hz_per_cell']
-                if objective == 'loss':
-                    candidate = low_loss_point(rate)
+                if 'objective' in req:
+                    candidate = low_loss_point(rate) if objective == 'loss' else high_return_point(rate)
                     search = dict(found=True, useful_recovery_W=LiveSession._useful_recovery_rate(candidate))
                 else:
                     search = dict(optimize_expando(rate))

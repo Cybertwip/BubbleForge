@@ -3885,6 +3885,24 @@ DRV99,Driver,Pulse reservoir,5,COS,output,WAVE99
 DRV99,Driver,Pulse reservoir,6,HEAT,output,HEAT99
 F1,Fuse,Fuse,1,VIN,power_in,VIN
 F1,Fuse,Fuse,2,OUT,power_out,FUSED
+FAN1,SourceStar,Source star,1,HOT,power_in,HOT
+FAN1,SourceStar,Source star,2,SRC_RET,power_in,SRC_RET
+FAN1,SourceStar,Source star,3,SUP1,power_out,SUP1
+FAN1,SourceStar,Source star,4,RET1,power_out,RET1
+FAN1,SourceStar,Source star,5,SUP2,power_out,SUP2
+FAN1,SourceStar,Source star,6,RET2,power_out,RET2
+FAN1,SourceStar,Source star,7,SUP3,power_out,SUP3
+FAN1,SourceStar,Source star,8,RET3,power_out,RET3
+FAN1,SourceStar,Source star,9,SUP4,power_out,SUP4
+FAN1,SourceStar,Source star,10,RET4,power_out,RET4
+FAN1,SourceStar,Source star,11,SUP5,power_out,SUP5
+FAN1,SourceStar,Source star,12,RET5,power_out,RET5
+FAN1,SourceStar,Source star,13,SUP6,power_out,SUP6
+FAN1,SourceStar,Source star,14,RET6,power_out,RET6
+FAN1,SourceStar,Source star,15,SUP7,power_out,SUP7
+FAN1,SourceStar,Source star,16,RET7,power_out,RET7
+FAN1,SourceStar,Source star,17,SUP8,power_out,SUP8
+FAN1,SourceStar,Source star,18,RET8,power_out,RET8
 HALL1,Hall,Hall interlock,1,VDD,power_in,LOGIC1
 HALL1,Hall,Hall interlock,2,GND,power_in,GND
 HALL1,Hall,Hall interlock,3,SAFE,output,INTERLOCK1
@@ -3906,8 +3924,26 @@ HALL6,Hall,Hall interlock,3,SAFE,output,INTERLOCK6
 HALL7,Hall,Hall interlock,1,VDD,power_in,LOGIC7
 HALL7,Hall,Hall interlock,2,GND,power_in,GND
 HALL7,Hall,Hall interlock,3,SAFE,output,INTERLOCK7
+HUB1,LoadStar,Load star,1,SUP1,power_in,SUP1
+HUB1,LoadStar,Load star,2,RET1,power_in,RET1
+HUB1,LoadStar,Load star,3,SUP2,power_in,SUP2
+HUB1,LoadStar,Load star,4,RET2,power_in,RET2
+HUB1,LoadStar,Load star,5,SUP3,power_in,SUP3
+HUB1,LoadStar,Load star,6,RET3,power_in,RET3
+HUB1,LoadStar,Load star,7,SUP4,power_in,SUP4
+HUB1,LoadStar,Load star,8,RET4,power_in,RET4
+HUB1,LoadStar,Load star,9,SUP5,power_in,SUP5
+HUB1,LoadStar,Load star,10,RET5,power_in,RET5
+HUB1,LoadStar,Load star,11,SUP6,power_in,SUP6
+HUB1,LoadStar,Load star,12,RET6,power_in,RET6
+HUB1,LoadStar,Load star,13,SUP7,power_in,SUP7
+HUB1,LoadStar,Load star,14,RET7,power_in,RET7
+HUB1,LoadStar,Load star,15,SUP8,power_in,SUP8
+HUB1,LoadStar,Load star,16,RET8,power_in,RET8
+HUB1,LoadStar,Load star,17,BUS,power_out,BUS
+HUB1,LoadStar,Load star,18,GND,power_out,GND
 J1,Feed,42.72 V DC,1,DC,power_out,VIN
-J1,Feed,42.72 V DC,2,GND,power_out,GND
+J1,Feed,42.72 V DC,2,RETURN,power_out,SRC_RET
 L1,BoostCoil,22 uH study,1,IN,power_in,RAW1
 L1,BoostCoil,22 uH study,2,SW,power_out,BOOST1
 L2,BoostCoil,22 uH study,1,IN,power_in,RAW2
@@ -3952,9 +3988,9 @@ MCU7,Supervisor,Supervisor,1,OK,input,PERMIT7
 MCU7,Supervisor,Supervisor,2,VDD,power_in,LOGIC7
 MCU7,Supervisor,Supervisor,3,GND,power_in,GND
 MCU7,Supervisor,Supervisor,4,EN,output,ENABLE7
-MON1,Distribution,Path + monitor,1,FUSED,power_in,FUSED
-MON1,Distribution,Path + monitor,2,GND,power_in,GND
-MON1,Distribution,Path + monitor,3,OUT,power_out,BUS
+MON1,Distribution,TPS37 study,1,FUSED,power_in,FUSED
+MON1,Distribution,TPS37 study,2,SRC_RET,power_in,SRC_RET
+MON1,Distribution,TPS37 study,3,OUT,power_out,HOT
 OR1,Combiner,Reverse blocking,1,IN1,power_in,STORE1
 OR1,Combiner,Reverse blocking,2,IN2,power_in,STORE2
 OR1,Combiner,Reverse blocking,3,IN3,power_in,STORE3
@@ -4961,7 +4997,7 @@ SEQ7,Sequencer,32-way timing,33,EN,input,ENABLE7
 SEQ7,Sequencer,32-way timing,34,VDD,power_in,LOGIC7
 SEQ7,Sequencer,32-way timing,35,GND,power_in,GND
 TVS1,Clamp,Transient clamp,1,FUSED,power_in,FUSED
-TVS1,Clamp,Transient clamp,2,GND,power_in,GND
+TVS1,Clamp,Transient clamp,2,SRC_RET,power_in,SRC_RET
 WALL1,Wall,Wall pickup,1,MOTION,input,M_WALL1
 WALL1,Wall,Wall pickup,2,AC,output,AC_W1
 WALL1,Wall,Wall pickup,3,GND,power_in,GND

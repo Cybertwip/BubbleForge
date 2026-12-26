@@ -29,7 +29,7 @@
         <div class="eyebrow">Cell 01 <i>/</i> Bank 01</div>
         <span class="state" id="phase">Preparing expansion</span>
       </div>
-      <div class="stage"><canvas id="scene" aria-label="Representative cell with funded driver, wall and acoustic pickups, power manager and storage. Select a component or use the selector below."></canvas></div>
+      <div class="stage"><canvas id="scene" aria-label="Paired DC feed from FAN1 to HUB1, representative cell with funded driver, wall and acoustic pickups, power manager and storage. Select a component or use the selector below."></canvas></div>
       <div class="scene-foot"><span>Drag to orbit · Scroll to zoom</span><span>One cell in slow motion · Schematic scale</span></div>
       <div class="probe">
         <div><label class="eyebrow" for="probeTitle">Inspect</label><select id="probeTitle"></select></div>
@@ -59,6 +59,31 @@
         </dl>
         <div id="breakEven" class="hint"></div>
         <a class="inline" id="flow" href="/docs/Energy.svg" target="_blank" rel="noopener">8 Hz · Low loss diagram ↗</a>
+        <details id="feedStudy" hidden>
+          <summary>DC feed study <span id="pairCount"></span></summary>
+          <dl>
+            <div><dt>Shared path <span id="sharedR"></span></dt><dd id="sharedLoss"></dd></div>
+            <div><dt>Copper <span id="copperR"></span></dt><dd id="copperLoss"></dd></div>
+            <div><dt>Monitor + TVS bias</dt><dd id="biasLoss"></dd></div>
+          </dl>
+          <div class="row">
+            <a href="/wiring#ref=FAN1" target="_blank" rel="noopener">FAN1 ↗</a>
+            <span class="hint" id="laneCurrent"></span>
+            <a href="/wiring#ref=HUB1" target="_blank" rel="noopener">HUB1 ↗</a>
+          </div>
+          <nav id="pairMap" aria-label="Supply and return nets by pair"></nav>
+          <div class="hint" id="barGeometry"></div>
+          <div class="sweep">
+            <div class="row"><label for="commonR">Shared resistance</label><output id="commonValue" for="commonR"></output></div>
+            <input id="commonR" type="range" min="0.5" max="10" value="0.5" step="0.05" aria-describedby="sweepNote">
+            <div class="row"><span>What-if deficit</span><output id="feedDeficit" for="commonR"></output></div>
+            <div class="hint" id="sweepNote">Steady state at 72 W with the selected pulse. The ledger stays unchanged.</div>
+          </div>
+          <div class="row">
+            <a href="/docs/Feed.svg" target="_blank" rel="noopener">Feed diagram ↗</a>
+            <button type="button" id="resetFeed">Reset study</button>
+          </div>
+        </details>
       </section>
       <section class="card actions" aria-label="Simulation controls">
         <div class="row"><label class="eyebrow" for="speed">Simulation speed</label><strong id="speedValue">1.0×</strong></div>

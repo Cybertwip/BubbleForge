@@ -11,7 +11,8 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from expando import (AUXILIARY_LOAD_DEMAND_W, DIRECT_BANKS, CELLS_PER_BANK,
                      EXPANDO_COMPRESSION, STUDY_RATES_HZ, direct_array,
-                     optimize_expando, screened_profiles, screen_low_drive, low_loss_point)
+                     optimize_expando, screened_profiles, screen_low_drive, low_loss_point,
+                     high_return_point)
 from live_runtime import (LiveSession, BAT_CAP_J, BAT_INIT_J, CAP_F,
                           CAP_LEAK_OHM, CAP_LOAD_OHM, CHARGER_ETA)
 
@@ -34,6 +35,7 @@ def profile(op, tuned, low_loss=False):
     useful = LiveSession._useful_recovery_rate(op)
     return dict(
         rate_hz=int(c['repetition_hz']), tuned=tuned, low_loss=low_loss,
+        distribution=op['distribution'],
         source_w=op['input_W'], main_load_w=op['main_load_W'],
         feed_loss_w=op['input_W']-op['converter_output_W'],
         pulse_w=op['pulse_drive_W'], controls_w=op['controller_bus_W'],
@@ -66,9 +68,11 @@ def generate():
         study, economy = screen_low_drive(rate)
         # Fail regeneration if the live quick-start preset has gone stale.
         assert low_loss_point(rate)['compression'] == economy['compression']
+        report['distribution'] = economy['distribution']
         data['profiles'].append(profile(economy, False, low_loss=True))
         trials, accepted, best = screened_profiles(rate)
         assert accepted and best in accepted
+        assert high_return_point(rate)['compression'] == best['compression']
         data['hold_v'] = best['startup']['buffer_hold_V']
         for op in accepted:
             assert op['startup']['screen_passed'] and op['startup']['buffer_hold_V'] == data['hold_v']

@@ -425,7 +425,7 @@ pub(super) fn ledger(ui: &mut Ui, op: &Profile, state: &Snapshot) {
             ui,
             "Recovery path",
             &format!(
-                "{:.0} µm RADIUS    /    {:.2} µJ PER EVENT",
+                "{:.0} µm RADIUS    /    {:.3} µJ PER EVENT",
                 op.radius_um,
                 op.event_uj()
             ),
@@ -474,4 +474,127 @@ pub(super) fn ledger(ui: &mut Ui, op: &Profile, state: &Snapshot) {
             "The simulation excludes upstream generation and the initial battery charge.",
         );
     });
+}
+
+/// Vary contact resistance independently of the running simulation.
+pub(super) fn feed(ui: &mut Ui, op: &Profile, study_milliohm: &mut f64) -> Option<&'static str> {
+    let f = &op.distribution;
+    let mut probe = None;
+    ui.spacing_mut().interact_size.y = 23.;
+    ui.spacing_mut().item_spacing.y = 6.;
+    card(ui, |ui| {
+        heading(
+            ui,
+            "External copper feed",
+            "J1    /    F1    /    MON1    /    FAN1    /    HUB1",
+        );
+        ui.horizontal(|ui| {
+            if ui.button("Probe FAN1").clicked() {
+                probe = Some("FAN1");
+            }
+            ui.label(
+                RichText::new(format!(
+                    "{} pairs     {:.0} mm × {:.0} mm² per bar     {:.0} °C",
+                    f.pairs, f.length_mm, f.area_mm2, f.copper_c
+                ))
+                .color(GRAY),
+            );
+            ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                if ui.button("Probe HUB1").clicked() {
+                    probe = Some("HUB1");
+                }
+            });
+        });
+        let (area, _) = ui.allocate_exact_size(vec2(ui.available_width(), 186.), Sense::hover());
+        let p = ui.painter_at(area);
+        p.rect_filled(area, 9, BACK);
+        let l = area.left() + 91.;
+        let r = area.right() - 91.;
+        for i in 0..f.pairs {
+            let y = area.top() + 16. + (area.height() - 32.) * i as f32 / (f.pairs - 1) as f32;
+            for (forward, color, base, offset) in
+                [(true, MINT, "SUP", -3.), (false, BLUE, "RET", 3.)]
+            {
+                let y = y + offset;
+                let (start, end, dir) = if forward { (l, r, 1.) } else { (r, l, -1.) };
+                p.line_segment(
+                    [pos2(start, y), pos2(end, y)],
+                    Stroke::new(1.2_f32, color.gamma_multiply(0.7)),
+                );
+                let middle = area.center().x + dir * 34.;
+                p.arrow(
+                    pos2(middle - dir * 23., y),
+                    vec2(dir * 23., 0.),
+                    Stroke::new(1.6_f32, color),
+                );
+                for x in [start, end] {
+                    p.circle_filled(pos2(x, y), 2.1, color);
+                }
+                text(
+                    &p,
+                    pos2(start - dir * 40., y - offset),
+                    Align2::CENTER_CENTER,
+                    format!("{base}{}", i + 1),
+                    color,
+                    12.,
+                );
+            }
+        }
+        ui.horizontal(|ui| {
+            ui.colored_label(MINT, "Supply");
+            ui.colored_label(BLUE, "Return");
+            ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                label(
+                    ui,
+                    &format!(
+                        "{:.2} mA PER PAIR    /    {:.2} µΩ PER BAR",
+                        f.lane_a * 1e3,
+                        f.single_bar_ohm * 1e6
+                    ),
+                );
+            });
+        });
+    });
+    card(ui, |ui| {
+        heading(
+            ui,
+            "Feed loss",
+            &format!("MODEL    /    {:.5} mΩ TOTAL", f.path_ohm * 1e3),
+        );
+        bar(ui, "Shared path", f.common_w, op.feed_loss_w, PEACH);
+        bar(ui, "Copper pairs", f.parallel_w, op.feed_loss_w, BLUE);
+        bar(ui, "Monitor + leakage", f.bias_w, op.feed_loss_w, GOLD);
+        reading(ui, "Total feed loss", watts(op.feed_loss_w), PEACH);
+    });
+    card(ui, |ui| {
+        heading(ui, "Shared resistance", "WHAT IF    /    LEDGER UNCHANGED");
+        ui.colored_label(GRAY, "All eight pairs share the fuse, contacts and junctions. The assumed 0.50 mΩ needs measurement.");
+        ui.horizontal(|ui| {
+            ui.spacing_mut().slider_width = ui.available_width() - 210.;
+            ui.add(
+                Slider::new(study_milliohm, 0.5..=10.)
+                    .step_by(0.01)
+                    .fixed_decimals(2)
+                    .suffix(" mΩ"),
+            );
+            if ui.button("Use model").clicked() {
+                *study_milliohm = f.common_ohm * 1e3;
+            }
+        });
+        let loss = f.study_loss_w(*study_milliohm);
+        let total = loss + op.deficit_w - op.feed_loss_w;
+        ui.separator();
+        ui.columns(2, |cols| {
+            reading(&mut cols[0], "Feed loss", watts(loss), GOLD);
+            reading(&mut cols[1], "System deficit", watts(total), PEACH);
+        });
+        ui.colored_label(
+            GRAY,
+            format!(
+                "The bus still supplies 72 W. Useful recovery stays at {}.",
+                watts(op.useful_w)
+            ),
+        );
+    });
+    probe
 }

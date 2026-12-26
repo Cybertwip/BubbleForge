@@ -127,16 +127,20 @@ class LongRunningModel(unittest.TestCase):
         self.assertLessEqual(res['pulse_energy_j'],1e-6)
 
 class MinimalUiContract(unittest.TestCase):
-    def test_speed_two_operating_modes_and_two_footer_controls(self):
+    def test_feed_study_speed_operating_modes_and_footer_controls(self):
         html=(ROOT/'index.html').read_text()
-        self.assertEqual(html.count('<input '),1)
-        self.assertEqual(html.count('<button '),4)
+        self.assertEqual(html.count('<input '),2)
+        self.assertEqual(html.count('<button '),5)
+        self.assertIn('id="commonR"',html)
+        self.assertIn('id="resetFeed"',html)
+        self.assertIn('id="feedDeficit"',html)
         self.assertIn('id="speed"',html)
         self.assertIn('id="lowLoss"',html)
         self.assertIn('id="optimize"',html)
         self.assertIn('id="dumpProfiles"',html)
         self.assertIn('id="playPause"',html)
-        self.assertNotIn('<nav',html)
+        self.assertEqual(html.count('<nav'),1)
+        self.assertIn('<nav id="pairMap"',html)
     def test_purple_not_pulsing_graphic(self):
         js=(ROOT/'assets/simulator.js').read_text()
         css=(ROOT/'assets/simulator.css').read_text()

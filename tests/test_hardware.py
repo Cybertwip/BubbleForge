@@ -5,6 +5,7 @@ import unittest
 from collections import defaultdict
 from pathlib import Path
 
+from electronics.distribution import FEEDER
 from expando import design_expando_operating_point
 from live_runtime import BAT_CAP_J, CAP_F, CAP_LEAK_OHM, CAP_LOAD_OHM
 
@@ -85,12 +86,50 @@ class HardwareTests(unittest.TestCase):
     def test_common_feed_and_return(self):
         self.check_net('VIN', 'J1', 'F1')
         self.check_net('FUSED', 'F1', 'TVS1', 'MON1')
+        self.check_net('HOT', 'MON1', 'FAN1')
+        self.check_net('SRC_RET', 'J1', 'TVS1', 'MON1', 'FAN1')
         banks = range(1, self.array['bank_count'] + 1)
         drivers = [f'DRV{i}' for i in range(1, self.array['cell_count'] + 1)]
-        self.check_net('BUS', 'MON1', 'LOAD1', 'PATH1', *drivers, *(f'PR{b}' for b in banks))
-        # The series fuse and boost inductors have no ground terminal.
-        floating = {'F1'} | {f'L{b}' for b in banks}
-        self.check_net('GND', 'J1', *(self.parts.keys() - floating - {'J1'}))
+        self.check_net('BUS', 'HUB1', 'LOAD1', 'PATH1', *drivers, *(f'PR{b}' for b in banks))
+        # The local ground must join the source return only through the harness.
+        source = {'J1', 'F1', 'TVS1', 'MON1', 'FAN1'}
+        floating = {f'L{b}' for b in banks}
+        self.check_net('GND', 'HUB1', *(self.parts.keys() - source - floating - {'HUB1'}))
+
+    def test_external_feeder(self):
+        wires = list(records('feeders.csv'))
+        feed = FEEDER.solve()
+        self.assertEqual(len(wires), feed['pairs'] * 2)
+        self.assertEqual(feed['pairs'], 8)
+        conductance = defaultdict(float)
+        copper_w = 0.
+        for index, wire in enumerate(wires):
+            lane, polarity = divmod(index, 2)
+            name = ('SUP', 'RET')[polarity] + str(lane + 1)
+            self.assertEqual(wire['net'], name)
+            self.assertEqual(wire['role'], ('supply', 'return')[polarity])
+            self.assertEqual(int(wire['pair']), lane+1)
+            self.check_net(name, 'FAN1', 'HUB1')
+            for ref, end in (('FAN1', 'source_end'), ('HUB1', 'load_end')):
+                pin = next(p for p in self.nets[name] if p['reference'] == ref)
+                self.assertEqual(wire[end], f"{ref}.{pin['pin']}")
+                self.assertEqual(pin['function'], name)
+            length = float(wire['length_mm']) * 1e-3
+            area = float(wire['width_mm']) * float(wire['thickness_mm']) * 1e-6
+            self.assertEqual(length, feed['length_mm'] * 1e-3)
+            self.assertEqual(area, feed['area_mm2'] * 1e-6)
+            self.assertEqual(float(wire['temperature_C']), feed['copper_degC'])
+            rho = float(wire['rho20_ohm_m'])
+            rho *= 1 + float(wire['alpha_per_C']) * (float(wire['temperature_C']) - 20)
+            resistance = rho * length / area
+            self.assertAlmostEqual(resistance, float(wire['resistance_ohm']), delta=1e-14)
+            self.assertAlmostEqual(resistance, feed['single_bar_ohm'], delta=1e-14)
+            conductance[wire['role']] += 1/resistance
+            copper_w += feed['lane_A']**2 * resistance
+        loop = 1/conductance['supply'] + 1/conductance['return']
+        self.assertAlmostEqual(loop, feed['parallel_ohm'], delta=1e-14)
+        self.assertAlmostEqual(copper_w, feed['parallel_W'], delta=1e-14)
+        self.assertAlmostEqual(loop + 0.5e-3, feed['path_ohm'], delta=1e-14)
 
     def test_independent_cell_drives_and_dual_receivers(self):
         cells = self.array['cell_count']

@@ -30,6 +30,7 @@ const MIN_SIZE: [f32; 2] = [1100., 655.];
 enum Page {
     Cell,
     Energy,
+    Feed,
     Wiring,
 }
 
@@ -44,6 +45,7 @@ struct Panel {
     cell: u32,
     window_us: f64,
     cursor_us: f64,
+    study_milliohm: f64,
     copied: Option<Instant>,
 }
 
@@ -87,6 +89,7 @@ impl Panel {
             ),
             TextureOptions::LINEAR.with_mipmap_mode(Some(TextureFilter::Linear)),
         );
+        let study_milliohm = sim.op().distribution.common_ohm * 1e3;
         Self {
             logo,
             sim,
@@ -98,6 +101,7 @@ impl Panel {
             cell: 1,
             window_us: 80.,
             cursor_us: 0.,
+            study_milliohm,
             copied: None,
         }
     }
@@ -127,6 +131,7 @@ impl Panel {
             for (page, title) in [
                 (Page::Cell, "Cell model"),
                 (Page::Energy, "Energy"),
+                (Page::Feed, "DC feed"),
                 (Page::Wiring, "Wiring"),
             ] {
                 let selected = self.page == page;
@@ -264,7 +269,7 @@ impl Panel {
                         if p.rate_hz == self.sim.op().rate_hz {
                             ui.selectable_value(&mut selected, i, caption(p))
                                 .on_hover_text(format!(
-                                    "{:.0} µm equilibrium · {:.2} µJ per pulse\nWall impedance in Pa·s/m\n{} return · {} loss",
+                                    "{:.0} µm equilibrium · {:.3} µJ per pulse\nWall impedance in Pa·s/m\n{} return · {} loss",
                                     p.radius_um, p.event_uj(), watts(p.useful_w), watts(p.deficit_w)
                                 ));
                         }
@@ -427,6 +432,15 @@ impl Panel {
                                     ui.set_width(ui.available_width());
                                     if self.page == Page::Cell {
                                         self.model(ui);
+                                    } else if self.page == Page::Feed {
+                                        if let Some(part) = charts::feed(
+                                            ui,
+                                            self.sim.op(),
+                                            &mut self.study_milliohm,
+                                        ) {
+                                            self.wiring.select(part);
+                                            self.page = Page::Wiring;
+                                        }
                                     } else {
                                         charts::ledger(ui, self.sim.op(), &self.sim.snapshot());
                                     }

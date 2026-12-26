@@ -64,6 +64,25 @@ dd {margin:0;color:#e7f0f7;font:500 14px/1.3 var(--digits)}
 .inline {margin-top:12px;display:inline-block}
 #speedValue {font:600 16px var(--digits)}
 input {width:100%;margin:15px 0 10px;accent-color:#61e7be;cursor:pointer}
+#feedStudy {border-top:1px solid var(--line);margin-top:13px;padding-top:12px;font-size:13px}
+#feedStudy summary {color:var(--blue);font-weight:600;cursor:pointer}
+#feedStudy summary:hover {color:white}
+#pairCount {float:right;color:var(--dim);font-weight:500}
+#feedStudy dl {margin:9px 0 13px}
+#feedStudy dl>div {padding:3px 0}
+#feedStudy dt span {font-size:11px}
+#feedStudy dd,#feedStudy output {font:500 13px/1.4 var(--digits)}
+#pairMap {display:grid;gap:4px 3px;align-items:center;margin:7px 0}
+#pairMap span {font:600 12px var(--digits);padding-right:3px;color:var(--dim)}
+#pairMap a {background:#223448;border-radius:4px;text-align:center;padding:4px 0;font:600 12px/1.35 var(--digits)}
+#pairMap .supply {color:#ffc579}
+#pairMap a:hover {background:#33506b;color:white}
+.sweep {margin:12px 0;padding:12px;background:#101924;border:1px solid var(--line);border-radius:9px}
+#commonR {margin:11px 0;display:block;accent-color:var(--blue)}
+#commonValue {color:var(--blue)}
+#feedDeficit {color:#ffa17e}
+#sweepNote {margin-top:6px;font-size:11px}
+#resetFeed {padding:4px 9px;font-size:12px}
 .modes {display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0 10px}
 .modes button {padding:10px 4px}
 .modes [aria-pressed=true] {background:var(--mint);color:#0e151e;border-color:var(--mint)}

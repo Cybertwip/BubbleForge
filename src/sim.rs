@@ -26,10 +26,51 @@ struct Reference {
 }
 
 #[derive(Deserialize, Serialize)]
+pub struct Distribution {
+    pub pairs: usize,
+    pub length_mm: f64,
+    pub area_mm2: f64,
+    #[serde(rename = "copper_degC")]
+    pub copper_c: f64,
+    pub common_ohm: f64,
+    pub single_bar_ohm: f64,
+    pub parallel_ohm: f64,
+    pub path_ohm: f64,
+    #[serde(rename = "common_W")]
+    pub common_w: f64,
+    #[serde(rename = "parallel_W")]
+    pub parallel_w: f64,
+    #[serde(rename = "bias_W")]
+    pub bias_w: f64,
+    #[serde(rename = "lane_A")]
+    pub lane_a: f64,
+    #[serde(flatten)]
+    details: serde_json::Map<String, serde_json::Value>,
+}
+
+impl Distribution {
+    /// Solve the hypothetical common drop ahead of the monitor while the
+    /// protected bus still supplies 72 W. This never alters the live ledger.
+    pub fn study_loss_w(&self, shared_milliohm: f64) -> f64 {
+        let common = shared_milliohm * 1e-3;
+        let mut fused: f64 = 42.72;
+        let mut loss = self.bias_w;
+        for _ in 0..12 {
+            let i = 144. / (fused + (fused * fused - 288. * self.parallel_ohm).sqrt());
+            let supplied = i + self.bias_w / fused;
+            loss = common * supplied.powi(2) + self.parallel_ohm * i.powi(2) + self.bias_w;
+            fused = 42.72 - common * supplied;
+        }
+        loss
+    }
+}
+
+#[derive(Deserialize, Serialize)]
 pub struct Profile {
     pub rate_hz: u32,
     pub tuned: bool,
     pub low_loss: bool,
+    pub distribution: Distribution,
     pub source_w: f64,
     pub main_load_w: f64,
     pub feed_loss_w: f64,
@@ -106,6 +147,19 @@ impl Model {
             );
         }
         for p in &self.profiles {
+            let feed = &p.distribution;
+            ensure!(
+                feed.pairs == 8
+                    && feed.common_ohm > 0.
+                    && feed.parallel_ohm > 0.
+                    && feed.bias_w > 0.
+                    && (2. * feed.single_bar_ohm / feed.pairs as f64 - feed.parallel_ohm).abs()
+                        < 1e-13
+                    && (p.feed_loss_w - feed.parallel_w - feed.common_w - feed.bias_w).abs()
+                        < 1e-11
+                    && (p.feed_loss_w - feed.study_loss_w(feed.common_ohm * 1e3)).abs() < 1e-11,
+                "Feed geometry and power budget disagree"
+            );
             let raw = p.wall_w + p.shell_w;
             let draw = p.event_uj() * 1e-6 * self.cells as f64 * p.rate_hz as f64;
             let delivery =
@@ -396,8 +450,8 @@ mod tests {
             assert!(low.deficit_j < old.deficit_j && low.array_loss_j < old.array_loss_j);
             assert!(low.recovered_j > 0. && low.recovered_j < old.recovered_j);
             if rate == 8 {
-                assert!((old.deficit_j - 4.13086).abs() < 1e-5);
-                assert!((low.deficit_j - 2.91168).abs() < 1e-5);
+                assert!((old.deficit_j - 3.24442).abs() < 1e-5);
+                assert!((low.deficit_j - 2.00245).abs() < 1e-5);
             }
             assert!(s.minimize_loss());
             assert_eq!(s.snapshot().deficit_j, old.deficit_j);
@@ -405,6 +459,18 @@ mod tests {
             let mixed = s.snapshot();
             assert!((mixed.feed_loss_j + mixed.array_loss_j - mixed.deficit_j).abs() < 1e-9);
         }
+    }
+    #[test]
+    fn shared_resistance_study_preserves_ledger() {
+        let mut sim = Sim::new().unwrap();
+        sim.advance(361.65);
+        let before = sim.snapshot();
+        let f = &sim.op().distribution;
+        assert!((before.deficit_j - 1.13056).abs() < 1e-5);
+        assert!((before.recovered_j - 0.02860913).abs() < 1e-8);
+        assert!(f.study_loss_w(1.) > f.study_loss_w(0.5));
+        assert!(f.study_loss_w(10.) > 0.028);
+        assert_eq!(before.deficit_j, sim.snapshot().deficit_j);
     }
     #[test]
     fn same_rate_keeps_charge_and_time() {

@@ -471,14 +471,26 @@ mod tests {
     #[test]
     fn embedded_sheet_and_terminal_navigation() -> Result<()> {
         let mut view = Wiring::load()?;
-        assert_eq!(view.counts(), (1209, 2079, 5635, 32256));
+        assert_eq!(view.counts(), (1211, 2097, 5671, 32256));
         view.select("cell33");
         assert_eq!(view.active.reference, "CELL33");
         view.select("=fire33");
         assert_eq!(view.active.reference, "SEQ2");
         assert_eq!(view.results[1].reference, "DRV33");
-        view.select("=GND");
+        view.select("=SRC_RET");
         assert_eq!(view.active.reference, "J1");
+        for prefix in ["SUP", "RET"] {
+            for lane in 1..=8 {
+                let name = format!("{prefix}{lane}");
+                view.select(&format!("={name}"));
+                assert_eq!(view.results.len(), 2);
+                assert_eq!(view.active.reference, "FAN1");
+                assert_eq!(view.results[1].reference, "HUB1");
+                assert!(view.results.iter().all(|p| p.function == name));
+            }
+        }
+        view.select("=GND");
+        assert_eq!(view.active.reference, "HUB1");
         assert!(view.results.len() > 1000);
         view.select("T145");
         assert_eq!(view.active.reference, "RX2");
