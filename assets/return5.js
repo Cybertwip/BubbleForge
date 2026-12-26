@@ -261,7 +261,8 @@ function seek(x) {
   set('Tank',v1.toFixed(3)+' V');
   set('Load',v2.toFixed(3)+' V');
   set('Current',(Math.abs(a)<1e-8?0:a*1000).toFixed(1)+' mA');
-  ring('Tank',tank/settled.initial_j); ring('Load',load/settled.initial_j);
+  const fullRing=board ? run.events[0].cycle.initial_j : settled.initial_j;
+  ring('Tank',tank/fullRing); ring('Load',load/fullRing);
   for (const [id,j] of [['TankJ',tank],['LoadJ',load],['FieldJ',magnetic],
     ['Cumulative',Math.max(0,settled.initial_j-remaining)]]) set(id,energy(j));
   set('Remaining',percent(remaining/settled.initial_j));
@@ -288,7 +289,7 @@ function showSummary() {
     'Target 100%');
   fill('Bar',idle?0:ratio);
   for (const [id,j] of [['Sent',c.sent_j],['Returned',returned],['Loss',loss],
-    ['End',board ? c.final_j : left],['Start',initial],['Total',loss]]) set(id,energy(j));
+    ['End',left],['Start',initial],['Total',loss]]) set(id,energy(j));
   set('C1','C1 · '+micro(c.tank_f)+' µF');
   set('C2','C2 · '+micro(c.load_f)+' µF');
   set('L1','L1 · '+micro(c.inductance_h)+' µH');
@@ -392,6 +393,8 @@ function selectMode(next,n=1) {
   for (const id of ['ControlJ','Clamp','Switching','ControlLoss']) $(id).parentElement.hidden=!board;
   $('Driver').hidden=!board;
   $('TrainControls').hidden=!train && !board;
+  set('EndLabel',board?'Total after pulse':'C1 after pulse');
+  for (const id of ['TankShare','LoadShare']) $(id).title='Percentage of initial C1 energy';
   set('Switch',board?'Q1 + Q2':'Timed switch');
   set('Disconnected',board?'J1 + J2 disconnected':'J1 disconnected');
   $('Replay').hidden=Boolean(loop);
