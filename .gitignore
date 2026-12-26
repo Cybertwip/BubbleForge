@@ -9,3 +9,4 @@ hardware/fp-info-cache
 /dist/*.app/
 /dist/*.exe
 /dist/BubbleForge-Linux/
+/dist/**/*

@@ -127,11 +127,12 @@ class LongRunningModel(unittest.TestCase):
         self.assertLessEqual(res['pulse_energy_j'],1e-6)
 
 class MinimalUiContract(unittest.TestCase):
-    def test_only_speed_optimizer_and_two_footer_controls(self):
+    def test_speed_two_operating_modes_and_two_footer_controls(self):
         html=(ROOT/'index.html').read_text()
         self.assertEqual(html.count('<input '),1)
-        self.assertEqual(html.count('<button '),3)
+        self.assertEqual(html.count('<button '),4)
         self.assertIn('id="speed"',html)
+        self.assertIn('id="lowLoss"',html)
         self.assertIn('id="optimize"',html)
         self.assertIn('id="dumpProfiles"',html)
         self.assertIn('id="playPause"',html)
