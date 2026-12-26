@@ -52,6 +52,10 @@ fn transport_and_controls() {
     click(&mut panel, "Step");
     assert_eq!(panel.sim.snapshot().elapsed_s, 0.1);
     assert_eq!(panel.cursor_us, 1.);
+    click(&mut panel, "24 W");
+    assert_eq!(panel.sim.op().distribution.bus_w, 24);
+    assert!(panel.sim.op().deficit_w < 1e-3);
+    click(&mut panel, "72 W");
     click(&mut panel, "256 Hz");
     assert_eq!(panel.sim.op().rate_hz, 256);
     assert_eq!(panel.sim.snapshot().elapsed_s, 0.);
@@ -79,6 +83,8 @@ fn transport_and_controls() {
     assert!(panel.page == Page::Energy);
     click(&mut panel, "DC feed");
     assert!(panel.page == Page::Feed);
+    click(&mut panel, "Fuse study");
+    assert_eq!(panel.study_milliohm, 23.2);
     click(&mut panel, "Probe HUB1");
     assert!(panel.page == Page::Wiring);
     click(&mut panel, "Cell model");

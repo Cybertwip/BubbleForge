@@ -63,6 +63,9 @@ def recycling(op):
                 example_gross_saving_ceiling_W=saving,
                 example_break_even_extra_electronics_W=saving,
                 existing_drive_overhead_W=op['microsystem']['additional_drive_electronics_W'],
+                illustrative_extra_overhead_sweep=[
+                    dict(added_W=extra, net_saving_ceiling_W=saving-extra)
+                    for extra in (0., .5e-6, 1e-6, 2e-6)],
                 assumptions=[
                     'Only residual capacitive energy is recyclable. The ceiling treats all wave drive and transport loss as eligible.',
                     'The 56% sensitivity uses a low-field bimorph result. Pulse duration, load and coupling differ here.',
@@ -91,7 +94,8 @@ def study():
             return path.solve(volts=voltage, watts=bus)['loss_W'] + array_loss < TARGET_W
 
         limits[name] = dict(geometry=asdict(feeder),
-                            through_load_W=limit(lambda load: passes(load + draw), 1e-6))
+                            through_load_W=limit(lambda load: passes(load + draw), 1e-6),
+                            bus_W=limit(lambda bus: passes(max(draw, bus)), 1e-6))
         for bus in ([72.] if name == 'Short bars' else [72., 24., 4.]):
             f = feeder.solve(volts=voltage, watts=bus)
             total = f['loss_W'] + array_loss
@@ -156,7 +160,7 @@ def render(data):
     text(1535, 111, mw(cases[0]['deficit_W']), 41, '#ffd3bc', 700, 'end')
 
     for x, heading, amount, note in [
-        (48, 'Array draw', a['draw_W'], f"{a['cells']} cells × {a['rate_hz']:g} Hz including controls"),
+        (48, 'Array draw', a['draw_W'], f"{a['cells']} cells × {a['rate_hz']:g} Hz × {a['event_J'] * 1e9:g} nJ plus controls"),
         (554, 'Array loss after recovery', a['deficit_W'], f"{a['useful_W'] * 1e6:.3f} µW delivered to storage"),
         (1060, 'Feeder must lose less than', data['exclusive_feeder_budget_W'],
          f"Includes {cases[0]['bias_W'] * 1e6:g} µW monitoring and leakage")]:
@@ -203,7 +207,7 @@ def render(data):
     text(836, 949, 'The 56% example comes from a different actuator. Validate under load.', 18)
 
     box(48, 998, 1504, 106, '#f0ebfc', 'none')
-    text(72, 1031, 'Only the 72 W model is the reference. All other rows change the load, the feeder or both.', 20, PURPLE, 700)
+    text(72, 1031, f"At 72 W the short bars leave only {cases[-1]['margin_W'] * 1e6:.3f} µW of margin. All figures assume steady charging at the DC terminals.", 20, PURPLE, 700)
     text(72, 1061, 'Cold fuse adds the Littelfuse 451/453 3 A example at 22.7 mΩ to 0.5 mΩ of contacts and hubs. Measure the protected path at temperature.')
     text(72, 1088, 'Short bars require an unverified 0.1 mΩ shared path. Startup and upstream conversion are outside this steady DC comparison.')
     return '\n'.join(out) + '\n</svg>\n'

@@ -12,7 +12,7 @@ sys.path.insert(0, str(ROOT))
 from expando import (AUXILIARY_LOAD_DEMAND_W, DIRECT_BANKS, CELLS_PER_BANK,
                      EXPANDO_COMPRESSION, STUDY_RATES_HZ, direct_array,
                      optimize_expando, screened_profiles, screen_low_drive, low_loss_point,
-                     high_return_point)
+                     high_return_point, BUS_LOADS_W, at_bus_load)
 from live_runtime import (LiveSession, BAT_CAP_J, BAT_INIT_J, CAP_F,
                           CAP_LEAK_OHM, CAP_LOAD_OHM, CHARGER_ETA)
 
@@ -35,7 +35,9 @@ def profile(op, tuned, low_loss=False):
     useful = LiveSession._useful_recovery_rate(op)
     return dict(
         rate_hz=int(c['repetition_hz']), tuned=tuned, low_loss=low_loss,
-        distribution=op['distribution'],
+        distribution={**op['distribution'], 'bus_w':op['converter_output_W']},
+        pmic_count=op['microsystem']['pmic_count'],
+        pooled_input_w=op['startup']['input_after_esr_W_pooled'],
         source_w=op['input_W'], main_load_w=op['main_load_W'],
         feed_loss_w=op['input_W']-op['converter_output_W'],
         pulse_w=op['pulse_drive_W'], controls_w=op['controller_bus_W'],
@@ -62,8 +64,12 @@ def generate():
     report = {'hardware_validated':False, 'source_boundary':'J1 compatible DC terminals',
               'historical_v030_published_steady_return_uW':55.87,
               'v030_excitation_under_new_startup_screen': direct_array(
-                  replace(EXPANDO_COMPRESSION, repetition_hz=8))['startup'],
+                  replace(EXPANDO_COMPRESSION, repetition_hz=8),pooled=False)['startup'],
               'studies':[]}
+    data['loads'] = []
+    for bus in BUS_LOADS_W:
+        point = at_bus_load(low_loss_point(), bus)
+        data['loads'].append(dict(**point['distribution'], bus_w=bus))
     for rate in STUDY_RATES_HZ:
         study, economy = screen_low_drive(rate)
         # Fail regeneration if the live quick-start preset has gone stale.
@@ -89,6 +95,8 @@ def generate():
                                   useful_recovery_W=LiveSession._useful_recovery_rate(economy),
                                   deficit_W=economy['input_W']-economy['main_load_W']-
                                   LiveSession._useful_recovery_rate(economy))
+        result['load_cases'] = [dict(bus_W=bus, checkpoints=list(checkpoints(at_bus_load(economy,bus))))
+                                for bus in BUS_LOADS_W]
         report['studies'].append(result)
         print(f"{rate} Hz per cell. {len(accepted)}/{len(trials)} accepted, "
               f"best {result['useful_recovery_W']*1e6:.3f} µW")
@@ -98,4 +106,4 @@ def generate():
 if __name__ == '__main__':
     library, summary = generate()
     (ROOT/'assets'/'profiles.json').write_text(json.dumps(library, allow_nan=False, separators=(',', ':'))+'\n')
-    (ROOT/'research'/'array_v031.json').write_text(json.dumps(summary, allow_nan=False, indent=2)+'\n')
+    (ROOT/'research'/'array_v032.json').write_text(json.dumps(summary, allow_nan=False, indent=2)+'\n')

@@ -197,7 +197,15 @@ impl Panel {
             ("CONTRACTION", format!("{:.2} %", op.contraction_pct), BLUE),
             ("RECTIFIED", watts(op.wall_w + op.shell_w), BLUE),
             ("DELIVERED NOW", watts(state.delivery_w), MINT),
-            ("STEADY LOSS", watts(op.deficit_w), PEACH),
+            (
+                if op.deficit_w < 0.001 {
+                    "LOSS < 1 mW"
+                } else {
+                    "LOSS > 1 mW"
+                },
+                watts(op.deficit_w),
+                if op.deficit_w < 0.001 { MINT } else { PEACH },
+            ),
         ];
         Frame::new()
             .fill(CARD)
@@ -252,11 +260,23 @@ impl Panel {
                     }
                 }
             });
+            ui.horizontal(|ui|{
+                label(ui,"DC BUS");
+                for bus in [72,24,4] {
+                    let selected = self.sim.op().distribution.bus_w == bus;
+                    if ui.selectable_label(selected, format!("{bus} W"))
+                        .on_hover_text("Start a fresh run with this total bus power. Reducing bus power reduces main load service.")
+                        .clicked() && !selected {
+                        self.sim.set_load(bus).expect("validated load");
+                        self.cursor_us = 0.;
+                    }
+                }
+            });
             let current = self.sim.index();
             let mut selected = current;
             let caption = |p: &Profile| {
                 format!(
-                    "{:.2} µJ    {:.2} µs    {:.0}",
+                    "{:.3} µJ    {:.2} µs    {:.0}",
                     p.plasma_uj, p.width_us, p.wall_impedance
                 )
             };
@@ -298,7 +318,7 @@ impl Panel {
 
     fn storage(&mut self, ui: &mut Ui, state: &Snapshot) {
         card(ui, |ui| {
-            ui.spacing_mut().item_spacing.y = 7.;
+            ui.spacing_mut().item_spacing.y = 4.;
             heading(ui, "Storage", "C1    /    BT1");
             reading(ui, "Elapsed", format!("{:.2} s", state.elapsed_s), INK);
             reading(ui, "Buffer", format!("{:.3} V", state.buffer_v), BLUE);

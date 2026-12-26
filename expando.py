@@ -194,9 +194,8 @@ def scale_operating_point(base, banks, *, microsystem=DEFAULT_MICROSYSTEM, poole
         common = microsystem.budget(base['receiver_raw_W'] * cells, rate * cells)
         for key in ('receiver_rectified_W', 'frontend_esr_loss_W', 'pmic_conversion_loss_W',
                     'pmic_quiescent_consumed_W', 'trigger_consumed_W', 'receiver_to_storage_loss_W',
-                    'storage_available_W', 'cold_start_possible_if_assumed_voltage'):
-            if key in common:
-                micro[key] = common[key]
+                    'storage_available_W'):
+            micro[key] = common[key]
         bank_budget = {k: bank_budget[k] for k in ('controller_bus_W', 'controller_electronics_W',
                                                    'receiver_rectified_W')}
     micro['pmic_count'] = 1 if pooled else banks

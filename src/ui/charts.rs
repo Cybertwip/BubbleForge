@@ -436,7 +436,7 @@ pub(super) fn ledger(ui: &mut Ui, op: &Profile, state: &Snapshot) {
             reading(&mut cols[1], "Shell", watts(op.shell_w), BLUE);
         });
         bar(ui, "Rectified", raw, raw, BLUE);
-        bar(ui, "After PMIC", op.managed_w, raw, MINT);
+        bar(ui, "Shared PM1", op.managed_w, raw, MINT);
         bar(ui, "Steady return", op.useful_w, raw, MINT);
         reading(
             ui,
@@ -570,13 +570,16 @@ pub(super) fn feed(ui: &mut Ui, op: &Profile, study_milliohm: &mut f64) -> Optio
         heading(ui, "Shared resistance", "WHAT IF    /    LEDGER UNCHANGED");
         ui.colored_label(GRAY, "All eight pairs share the fuse, contacts and junctions. The assumed 0.50 mΩ needs measurement.");
         ui.horizontal(|ui| {
-            ui.spacing_mut().slider_width = ui.available_width() - 210.;
+            ui.spacing_mut().slider_width = ui.available_width() - 322.;
             ui.add(
-                Slider::new(study_milliohm, 0.5..=10.)
+                Slider::new(study_milliohm, 0.5..=30.)
                     .step_by(0.01)
                     .fixed_decimals(2)
                     .suffix(" mΩ"),
             );
+            if ui.button("Fuse study").on_hover_text("Add a published 22.7 mΩ cold fuse to a 0.5 mΩ contact budget. This is a sensitivity example.").clicked(){
+                *study_milliohm = 23.2;
+            }
             if ui.button("Use model").clicked() {
                 *study_milliohm = f.common_ohm * 1e3;
             }
@@ -591,7 +594,8 @@ pub(super) fn feed(ui: &mut Ui, op: &Profile, study_milliohm: &mut f64) -> Optio
         ui.colored_label(
             GRAY,
             format!(
-                "The bus still supplies 72 W. Useful recovery stays at {}.",
+                "The bus still supplies {} W. Useful recovery stays at {}.",
+                f.bus_w,
                 watts(op.useful_w)
             ),
         );

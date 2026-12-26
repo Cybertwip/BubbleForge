@@ -1,0 +1,119 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1130" role="img" aria-labelledby="title desc">
+<title id="title">Bubble Forge · The 1 mW loss limit</title>
+<desc id="desc">Seven DC feed scenarios at fixed array activity. The table compares each steady deficit with a strict one milliwatt limit. A separate sensitivity bounds the potential savings from recycling unused capacitive drive energy.</desc>
+<style>text {font-family:Arial,Helvetica,sans-serif;font-variant-numeric:tabular-nums}
+@media print {svg {width:100%}}</style>
+<rect width="1600" height="1130" fill="#fbfaff"/>
+<rect x="36" y="26" width="1528" height="112" rx="16" fill="#322052" stroke="none" stroke-width="2"/>
+<text x="62" y="63" font-size="18" fill="#d6c4ff" font-weight="700" text-anchor="start">BUBBLE FORGE    /    8 Hz    /    STEADY CHARGING    /    SIMULATION</text>
+<text x="62" y="112" font-size="42" fill="#fff" font-weight="700" text-anchor="start">Which feeds stay below 1 mW?</text>
+<text x="1535" y="66" font-size="18" fill="#ecdeff" font-weight="700" text-anchor="end">72 W REFERENCE   /   DC DEFICIT</text>
+<text x="1535" y="111" font-size="41" fill="#ffd3bc" font-weight="700" text-anchor="end">2.26145 mW</text>
+<rect x="48" y="160" width="492" height="125" rx="16" fill="#fff" stroke="#cdc0e6" stroke-width="2"/>
+<text x="68" y="192" font-size="19" fill="#6543aa" font-weight="700" text-anchor="start">Array draw</text>
+<text x="68" y="232" font-size="32" fill="#271944" font-weight="700" text-anchor="start">0.31735 mW</text>
+<text x="68" y="264" font-size="19" fill="#574e6d" font-weight="400" text-anchor="start">224 cells × 8 Hz × 140 nJ plus controls</text>
+<rect x="554" y="160" width="492" height="125" rx="16" fill="#fff" stroke="#cdc0e6" stroke-width="2"/>
+<text x="574" y="192" font-size="19" fill="#6543aa" font-weight="700" text-anchor="start">Array loss after recovery</text>
+<text x="574" y="232" font-size="32" fill="#271944" font-weight="700" text-anchor="start">0.30399 mW</text>
+<text x="574" y="264" font-size="19" fill="#574e6d" font-weight="400" text-anchor="start">13.365 µW delivered to storage</text>
+<rect x="1060" y="160" width="492" height="125" rx="16" fill="#fff" stroke="#cdc0e6" stroke-width="2"/>
+<text x="1080" y="192" font-size="19" fill="#6543aa" font-weight="700" text-anchor="start">Feeder must lose less than</text>
+<text x="1080" y="232" font-size="32" fill="#271944" font-weight="700" text-anchor="start">0.69601 mW</text>
+<text x="1080" y="264" font-size="19" fill="#574e6d" font-weight="400" text-anchor="start">Includes 360 µW monitoring and leakage</text>
+<rect x="48" y="307" width="1504" height="412" rx="16" fill="#fff" stroke="#cdc0e6" stroke-width="2"/>
+<text x="72" y="347" font-size="25" fill="#271944" font-weight="700" text-anchor="start">DC input at 42.72 V</text>
+<text x="1528" y="345" font-size="20" fill="#6543aa" font-weight="700" text-anchor="end">Deficit = input − main load − useful recovery</text>
+<text x="72" y="385" font-size="18" fill="#574e6d" font-weight="700" text-anchor="start">Feed</text>
+<text x="360" y="385" font-size="18" fill="#574e6d" font-weight="700" text-anchor="end">Bus</text>
+<text x="550" y="385" font-size="18" fill="#574e6d" font-weight="700" text-anchor="end">Main load</text>
+<text x="729" y="385" font-size="18" fill="#574e6d" font-weight="700" text-anchor="end">Shared R</text>
+<text x="918" y="385" font-size="18" fill="#574e6d" font-weight="700" text-anchor="end">R limit¹</text>
+<text x="1114" y="385" font-size="18" fill="#574e6d" font-weight="700" text-anchor="end">Feed loss</text>
+<text x="1324" y="385" font-size="18" fill="#574e6d" font-weight="700" text-anchor="end">Deficit</text>
+<text x="1526" y="385" font-size="18" fill="#574e6d" font-weight="700" text-anchor="end">Below 1 mW</text>
+<rect x="62" y="397" width="1476" height="37" rx="6" fill="#f7f4fc" stroke="none" stroke-width="2"/>
+<text x="72" y="423" font-size="19" fill="#271944" font-weight="700" text-anchor="start">Model</text>
+<text x="360" y="423" font-size="19" fill="#271944" font-weight="400" text-anchor="end">72 W</text>
+<text x="550" y="423" font-size="19" fill="#271944" font-weight="400" text-anchor="end">71.999683 W</text>
+<text x="729" y="423" font-size="19" fill="#271944" font-weight="400" text-anchor="end">0.500 mΩ</text>
+<text x="918" y="423" font-size="19" fill="#271944" font-weight="400" text-anchor="end">0.055 mΩ</text>
+<text x="1114" y="423" font-size="19" fill="#271944" font-weight="400" text-anchor="end">1.95746 mW</text>
+<text x="1324" y="423" font-size="19" fill="#ae4229" font-weight="700" text-anchor="end">2.26145 mW</text>
+<text x="1526" y="423" font-size="19" fill="#ae4229" font-weight="700" text-anchor="end">No</text>
+<text x="72" y="462" font-size="19" fill="#271944" font-weight="700" text-anchor="start">Model</text>
+<text x="360" y="462" font-size="19" fill="#271944" font-weight="400" text-anchor="end">24 W</text>
+<text x="550" y="462" font-size="19" fill="#271944" font-weight="400" text-anchor="end">23.999683 W</text>
+<text x="729" y="462" font-size="19" fill="#271944" font-weight="400" text-anchor="end">0.500 mΩ</text>
+<text x="918" y="462" font-size="19" fill="#271944" font-weight="400" text-anchor="end">1.002 mΩ</text>
+<text x="1114" y="462" font-size="19" fill="#271944" font-weight="400" text-anchor="end">0.53749 mW</text>
+<text x="1324" y="462" font-size="19" fill="#087065" font-weight="700" text-anchor="end">0.84148 mW</text>
+<text x="1526" y="462" font-size="19" fill="#087065" font-weight="700" text-anchor="end">Yes</text>
+<rect x="62" y="475" width="1476" height="37" rx="6" fill="#f7f4fc" stroke="none" stroke-width="2"/>
+<text x="72" y="501" font-size="19" fill="#271944" font-weight="700" text-anchor="start">Model</text>
+<text x="360" y="501" font-size="19" fill="#271944" font-weight="400" text-anchor="end">4 W</text>
+<text x="550" y="501" font-size="19" fill="#271944" font-weight="400" text-anchor="end">3.999683 W</text>
+<text x="729" y="501" font-size="19" fill="#271944" font-weight="400" text-anchor="end">0.500 mΩ</text>
+<text x="918" y="501" font-size="19" fill="#271944" font-weight="400" text-anchor="end">38.250 mΩ</text>
+<text x="1114" y="501" font-size="19" fill="#271944" font-weight="400" text-anchor="end">0.36493 mW</text>
+<text x="1324" y="501" font-size="19" fill="#087065" font-weight="700" text-anchor="end">0.66892 mW</text>
+<text x="1526" y="501" font-size="19" fill="#087065" font-weight="700" text-anchor="end">Yes</text>
+<text x="72" y="540" font-size="19" fill="#271944" font-weight="700" text-anchor="start">Cold fuse</text>
+<text x="360" y="540" font-size="19" fill="#271944" font-weight="400" text-anchor="end">72 W</text>
+<text x="550" y="540" font-size="19" fill="#271944" font-weight="400" text-anchor="end">71.999683 W</text>
+<text x="729" y="540" font-size="19" fill="#271944" font-weight="400" text-anchor="end">23.200 mΩ</text>
+<text x="918" y="540" font-size="19" fill="#271944" font-weight="400" text-anchor="end">0.055 mΩ</text>
+<text x="1114" y="540" font-size="19" fill="#271944" font-weight="400" text-anchor="end">66.56010 mW</text>
+<text x="1324" y="540" font-size="19" fill="#ae4229" font-weight="700" text-anchor="end">66.86409 mW</text>
+<text x="1526" y="540" font-size="19" fill="#ae4229" font-weight="700" text-anchor="end">No</text>
+<rect x="62" y="553" width="1476" height="37" rx="6" fill="#f7f4fc" stroke="none" stroke-width="2"/>
+<text x="72" y="579" font-size="19" fill="#271944" font-weight="700" text-anchor="start">Cold fuse</text>
+<text x="360" y="579" font-size="19" fill="#271944" font-weight="400" text-anchor="end">24 W</text>
+<text x="550" y="579" font-size="19" fill="#271944" font-weight="400" text-anchor="end">23.999683 W</text>
+<text x="729" y="579" font-size="19" fill="#271944" font-weight="400" text-anchor="end">23.200 mΩ</text>
+<text x="918" y="579" font-size="19" fill="#271944" font-weight="400" text-anchor="end">1.002 mΩ</text>
+<text x="1114" y="579" font-size="19" fill="#271944" font-weight="400" text-anchor="end">7.70670 mW</text>
+<text x="1324" y="579" font-size="19" fill="#ae4229" font-weight="700" text-anchor="end">8.01069 mW</text>
+<text x="1526" y="579" font-size="19" fill="#ae4229" font-weight="700" text-anchor="end">No</text>
+<text x="72" y="618" font-size="19" fill="#271944" font-weight="700" text-anchor="start">Cold fuse</text>
+<text x="360" y="618" font-size="19" fill="#271944" font-weight="400" text-anchor="end">4 W</text>
+<text x="550" y="618" font-size="19" fill="#271944" font-weight="400" text-anchor="end">3.999683 W</text>
+<text x="729" y="618" font-size="19" fill="#271944" font-weight="400" text-anchor="end">23.200 mΩ</text>
+<text x="918" y="618" font-size="19" fill="#271944" font-weight="400" text-anchor="end">38.250 mΩ</text>
+<text x="1114" y="618" font-size="19" fill="#271944" font-weight="400" text-anchor="end">0.56400 mW</text>
+<text x="1324" y="618" font-size="19" fill="#087065" font-weight="700" text-anchor="end">0.86799 mW</text>
+<text x="1526" y="618" font-size="19" fill="#087065" font-weight="700" text-anchor="end">Yes</text>
+<rect x="62" y="631" width="1476" height="37" rx="6" fill="#f7f4fc" stroke="none" stroke-width="2"/>
+<text x="72" y="657" font-size="19" fill="#271944" font-weight="700" text-anchor="start">Short bars</text>
+<text x="360" y="657" font-size="19" fill="#271944" font-weight="400" text-anchor="end">72 W</text>
+<text x="550" y="657" font-size="19" fill="#271944" font-weight="400" text-anchor="end">71.999683 W</text>
+<text x="729" y="657" font-size="19" fill="#271944" font-weight="400" text-anchor="end">0.100 mΩ</text>
+<text x="918" y="657" font-size="19" fill="#271944" font-weight="400" text-anchor="end">0.102 mΩ</text>
+<text x="1114" y="657" font-size="19" fill="#271944" font-weight="400" text-anchor="end">0.68834 mW</text>
+<text x="1324" y="657" font-size="19" fill="#087065" font-weight="700" text-anchor="end">0.99233 mW</text>
+<text x="1526" y="657" font-size="19" fill="#087065" font-weight="700" text-anchor="end">Yes</text>
+<text x="72" y="698" font-size="18" fill="#574e6d" font-weight="400" text-anchor="start">¹ Largest passing shared resistance, rounded down to 0.001 mΩ. Bus power includes the main load and the array.</text>
+<rect x="48" y="741" width="740" height="235" rx="16" fill="#fff" stroke="#cdc0e6" stroke-width="2"/>
+<text x="72" y="782" font-size="25" fill="#271944" font-weight="700" text-anchor="start">Maximum main load by feed</text>
+<text x="72" y="824" font-size="19" fill="#6543aa" font-weight="700" text-anchor="start">Model</text>
+<text x="216" y="824" font-size="19" fill="#574e6d" font-weight="400" text-anchor="start">100 mm × 8 mm²   /   0.5 mΩ</text>
+<text x="764" y="824" font-size="21" fill="#271944" font-weight="700" text-anchor="end">33.021 W</text>
+<text x="72" y="863" font-size="19" fill="#6543aa" font-weight="700" text-anchor="start">Cold fuse</text>
+<text x="216" y="863" font-size="19" fill="#574e6d" font-weight="400" text-anchor="start">100 mm × 8 mm²   /   23.2 mΩ</text>
+<text x="764" y="863" font-size="21" fill="#271944" font-weight="700" text-anchor="end">5.133 W</text>
+<text x="72" y="902" font-size="19" fill="#6543aa" font-weight="700" text-anchor="start">Short bars</text>
+<text x="216" y="902" font-size="19" fill="#574e6d" font-weight="400" text-anchor="start">50 mm × 16 mm²   /   0.1 mΩ</text>
+<text x="764" y="902" font-size="21" fill="#271944" font-weight="700" text-anchor="end">72.836 W</text>
+<text x="72" y="949" font-size="18" fill="#574e6d" font-weight="400" text-anchor="start">Rounded down to 0.001 W. Eight pairs share current equally at 60 °C.</text>
+<rect x="812" y="741" width="740" height="235" rx="16" fill="#fff" stroke="#cdc0e6" stroke-width="2"/>
+<text x="836" y="782" font-size="25" fill="#271944" font-weight="700" text-anchor="start">Piezo driver recycling</text>
+<text x="1528" y="780" font-size="17" fill="#6543aa" font-weight="700" text-anchor="end">ZERO CREDIT IN TABLE</text>
+<text x="836" y="824" font-size="19" fill="#574e6d" font-weight="400" text-anchor="start">Two wave sources supply 2 nJ per event. The field takes 0.100 nJ.</text>
+<text x="836" y="863" font-size="21" fill="#271944" font-weight="700" text-anchor="start">Perfect recycling saves at most 3.405 µW.</text>
+<text x="836" y="902" font-size="19" fill="#574e6d" font-weight="400" text-anchor="start">At 56%, the ceiling is 1.907 µW before extra circuit losses.</text>
+<text x="836" y="949" font-size="18" fill="#574e6d" font-weight="400" text-anchor="start">The 56% example comes from a different actuator. Validate under load.</text>
+<rect x="48" y="998" width="1504" height="106" rx="16" fill="#f0ebfc" stroke="none" stroke-width="2"/>
+<text x="72" y="1031" font-size="20" fill="#6543aa" font-weight="700" text-anchor="start">At 72 W the short bars leave only 7.674 µW of margin. All figures assume steady charging at the DC terminals.</text>
+<text x="72" y="1061" font-size="19" fill="#574e6d" font-weight="400" text-anchor="start">Cold fuse adds the Littelfuse 451/453 3 A example at 22.7 mΩ to 0.5 mΩ of contacts and hubs. Measure the protected path at temperature.</text>
+<text x="72" y="1088" font-size="19" fill="#574e6d" font-weight="400" text-anchor="start">Short bars require an unverified 0.1 mΩ shared path. Startup and upstream conversion are outside this steady DC comparison.</text>
+</svg>

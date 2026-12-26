@@ -1,4 +1,4 @@
-"""BubbleForge v0.31: continuous simulator and wiring explorer.
+"""BubbleForge v0.32: continuous simulator and wiring explorer.
 
 No legacy study endpoints, flat-efficiency predictions, browser-generated
 energy data, or historical tabbed UI. Binds localhost only.
@@ -7,7 +7,7 @@ from http.server import ThreadingHTTPServer,SimpleHTTPRequestHandler
 from pathlib import Path
 import json,threading,traceback,urllib.parse,time
 from live_runtime import LiveSession
-from expando import (STUDY_RATES_HZ, design_expando_operating_point, high_return_point,
+from expando import (STUDY_RATES_HZ, at_bus_load, design_expando_operating_point, high_return_point,
                      low_loss_point, optimize_expando)
 
 ROOT=Path(__file__).resolve().parent
@@ -51,12 +51,12 @@ class Handler(SimpleHTTPRequestHandler):
             if not isinstance(req,dict):raise ValueError('JSON request must be an object')
             if path=='/api/live/init':
                 rate = req.get('rate_hz', STUDY_RATES_HZ[0])
-                if set(req)-{'rate_hz','baseline'} or type(rate) is not int or rate not in STUDY_RATES_HZ:
+                if set(req)-{'rate_hz','baseline','load_w'} or type(rate) is not int or rate not in STUDY_RATES_HZ:
                     raise ValueError('Expected 8 or 256 Hz per cell')
                 if type(req.get('baseline',False)) is not bool:
                     raise ValueError('Expected a boolean baseline flag')
                 op = design_expando_operating_point(rate) if req.get('baseline') else low_loss_point(rate)
-                session=LiveSession(operating=op)
+                session=LiveSession(operating=at_bus_load(op, req.get('load_w',72)))
                 with GUARD:
                     # Retain active sessions; retire only those without requests for 24h.
                     if len(SESSIONS)>150:
@@ -92,6 +92,12 @@ class Handler(SimpleHTTPRequestHandler):
                 else:
                     search = dict(optimize_expando(rate))
                     candidate = dict(search.pop('operating'), profile_mode='high_return')
+            load = int(session.operating['converter_output_W'])
+            candidate = at_bus_load(candidate, load)
+            if load != 72 and 'objective' not in req:
+                # Absolute watts at the selected load replace the 72 W sweep percentages.
+                search = dict(found=True, useful_recovery_W=LiveSession._useful_recovery_rate(candidate),
+                              tested=search['tested'], bus_W=load)
             applied,snapshot=session.apply_if_better(candidate, objective=objective)
             search.update(applied=applied,objective=objective)
             return self.send_json({'optimization':search,'simulation':snapshot})
@@ -105,5 +111,5 @@ if __name__=='__main__':
     parser=argparse.ArgumentParser()
     parser.add_argument('--port',type=int,default=8765)
     port=parser.parse_args().port
-    print(f'BubbleForge v0.31 | http://127.0.0.1:{port}',flush=True)
+    print(f'BubbleForge v0.32 | http://127.0.0.1:{port}',flush=True)
     ThreadingHTTPServer(('127.0.0.1',port),Handler).serve_forever()

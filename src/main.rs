@@ -7,9 +7,9 @@ use std::{env, fs};
 const HELP: &str = "Bubble Forge SIM
   bubbleforge                                      Open the desktop simulator
   bubbleforge --check                              Check all embedded profiles and wiring
-  bubbleforge --run SECONDS [--rate 8|256] [--optimize|--baseline] [--json FILE]
+  bubbleforge --run SECONDS [--rate 8|256] [--load 72|24|4] [--optimize|--baseline] [--json FILE]
                                                    Simulate an interval starting cold
-Low loss is the default. --optimize selects high return. --baseline uses the original 1.65 µJ setting.
+The default is Low loss at 72 W total bus power. --optimize selects high return. --baseline uses the original 1.65 µJ setting.
 Without --json, the batch report is printed to stdout.";
 
 fn main() -> Result<()> {
@@ -22,6 +22,7 @@ fn main() -> Result<()> {
     }
     let mut run = None;
     let mut rate = 8u32;
+    let mut load = 72u32;
     let mut optimize = false;
     let mut baseline = false;
     let mut json_file = None;
@@ -46,6 +47,7 @@ fn main() -> Result<()> {
                 println!("{HELP}");
                 return Ok(());
             }
+            "--load" => load = next()?.parse()?,
             "--rate" => rate = next()?.parse()?,
             "--optimize" => optimize = true,
             "--baseline" => baseline = true,
@@ -65,6 +67,7 @@ fn main() -> Result<()> {
     );
     let mut sim = Sim::new()?;
     sim.set_rate(rate);
+    sim.set_load(load)?;
     ensure!(
         !(baseline && optimize),
         "Select either --baseline or --optimize"

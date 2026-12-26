@@ -1,0 +1,266 @@
+{
+  "basis": "Steady charging at the J1 DC boundary. Startup and upstream conversion excluded.",
+  "hardware_validated": false,
+  "strict_limit_W": 0.001,
+  "input_V": 42.72,
+  "definition": "Deficit = J1 input minus LOAD1 and useful recovery. HUB1 output includes array draw.",
+  "assumptions": [
+    "Only the 72 W Model row is the reference installation. Other rows are sensitivities.",
+    "The array remains at its 8 Hz point across the bus sweep. All eight pairs share current equally.",
+    "The shared path includes fuse, hubs and contacts once. Model and short-bar resistances are unmeasured targets.",
+    "Cold fuse adds 22.7 mΩ nominal cold resistance to 0.5 mΩ of other contacts and hubs. Engineering illustration only.",
+    "Short bars change both copper geometry and shared resistance. No protection or component rating is qualified.",
+    "Limits bracket the strict threshold in 1 µW through-load or 1 nΩ total shared resistance steps. Null means zero already fails.",
+    "Measure the complete protected circuit at temperature. Any unbudgeted load consumes the quoted margin."
+  ],
+  "array": {
+    "cells": 224,
+    "rate_hz": 8,
+    "event_J": 1.4e-07,
+    "plasma_J": 1.3800000000000002e-07,
+    "pulse_W": 0.00025088000000000004,
+    "controls_W": 6.647452940340909e-05,
+    "draw_W": 0.00031735452940340913,
+    "useful_W": 1.3365031459601444e-05,
+    "deficit_W": 0.00030398949794380767
+  },
+  "exclusive_feeder_budget_W": 0.0006960105020561924,
+  "scenarios": [
+    {
+      "profile": "Model",
+      "bus_W": 72.0,
+      "through_load_W": 71.9996826454706,
+      "source_W": 72.00195746227814,
+      "source_A": 1.6854390791731775,
+      "shared_ohm": 0.0005,
+      "copper_ohm": 6.234776625e-05,
+      "shared_W": 0.0014203524448020643,
+      "copper_W": 0.00017710983334386576,
+      "bias_W": 0.00036,
+      "feeder_loss_W": 0.001957462278141975,
+      "deficit_W": 0.0022614517760857827,
+      "margin_W": -0.0012614517760857827,
+      "below_limit": false,
+      "shared_resistance_limit_ohm": {
+        "last_pass": 5.5941000000000005e-05,
+        "first_fail": 5.5942e-05
+      }
+    },
+    {
+      "profile": "Model",
+      "bus_W": 24.0,
+      "through_load_W": 23.999682645470596,
+      "source_W": 24.00053749371425,
+      "source_A": 0.5618103345906894,
+      "shared_ohm": 0.0005,
+      "copper_ohm": 6.234776625e-05,
+      "shared_W": 0.00015781542602645118,
+      "copper_W": 1.967828823249215e-05,
+      "bias_W": 0.00036,
+      "feeder_loss_W": 0.0005374937142512692,
+      "deficit_W": 0.0008414832121950769,
+      "margin_W": 0.00015851678780492312,
+      "below_limit": true,
+      "shared_resistance_limit_ohm": {
+        "last_pass": 0.001002208,
+        "first_fail": 0.001002209
+      }
+    },
+    {
+      "profile": "Model",
+      "bus_W": 4.0,
+      "through_load_W": 3.9996826454705965,
+      "source_W": 4.000364930977753,
+      "source_A": 0.09364150119329946,
+      "shared_ohm": 0.0005,
+      "copper_ohm": 6.234776625e-05,
+      "shared_W": 4.384365372867352e-06,
+      "copper_W": 5.466123802017055e-07,
+      "bias_W": 0.00036,
+      "feeder_loss_W": 0.0003649309777529197,
+      "deficit_W": 0.0006689204756967274,
+      "margin_W": 0.00033107952430327264,
+      "below_limit": true,
+      "shared_resistance_limit_ohm": {
+        "last_pass": 0.038250493,
+        "first_fail": 0.038250494
+      }
+    },
+    {
+      "profile": "Cold fuse",
+      "bus_W": 72.0,
+      "through_load_W": 71.9996826454706,
+      "source_W": 72.06656009759783,
+      "source_A": 1.6869513131460165,
+      "shared_ohm": 0.023200000000000002,
+      "copper_ohm": 6.234776625e-05,
+      "shared_W": 0.06602266980386162,
+      "copper_W": 0.0001774277940035525,
+      "bias_W": 0.00036,
+      "feeder_loss_W": 0.06656009759782933,
+      "deficit_W": 0.06686408709577313,
+      "margin_W": -0.06586408709577313,
+      "below_limit": false,
+      "shared_resistance_limit_ohm": {
+        "last_pass": 5.5941000000000005e-05,
+        "first_fail": 5.5942e-05
+      }
+    },
+    {
+      "profile": "Cold fuse",
+      "bus_W": 24.0,
+      "through_load_W": 23.999682645470596,
+      "source_W": 24.00770670116048,
+      "source_A": 0.5619781531170525,
+      "shared_ohm": 0.023200000000000002,
+      "copper_ohm": 6.234776625e-05,
+      "shared_W": 0.007327011114275796,
+      "copper_W": 1.9690046202600166e-05,
+      "bias_W": 0.00036,
+      "feeder_loss_W": 0.007706701160479668,
+      "deficit_W": 0.008010690658423475,
+      "margin_W": -0.007010690658423475,
+      "below_limit": false,
+      "shared_resistance_limit_ohm": {
+        "last_pass": 0.001002208,
+        "first_fail": 0.001002209
+      }
+    },
+    {
+      "profile": "Cold fuse",
+      "bus_W": 4.0,
+      "through_load_W": 3.9996826454705965,
+      "source_W": 4.00056400146765,
+      "source_A": 0.09364616108304424,
+      "shared_ohm": 0.023200000000000002,
+      "copper_ohm": 6.234776625e-05,
+      "shared_W": 0.00020345480086572212,
+      "copper_W": 5.466667837892085e-07,
+      "bias_W": 0.00036,
+      "feeder_loss_W": 0.0005640014676497884,
+      "deficit_W": 0.0008679909655935961,
+      "margin_W": 0.00013200903440640393,
+      "below_limit": true,
+      "shared_resistance_limit_ohm": {
+        "last_pass": 0.038250493,
+        "first_fail": 0.038250494
+      }
+    },
+    {
+      "profile": "Short bars",
+      "bus_W": 72.0,
+      "through_load_W": 71.9996826454706,
+      "source_W": 72.00068833637229,
+      "source_A": 1.6854093711697635,
+      "shared_ohm": 0.0001,
+      "copper_ohm": 1.55869415625e-05,
+      "shared_W": 0.0002840604748426858,
+      "copper_W": 4.427589745608027e-05,
+      "bias_W": 0.00036,
+      "feeder_loss_W": 0.0006883363722920421,
+      "deficit_W": 0.0009923258702358498,
+      "margin_W": 7.674129764150212e-06,
+      "below_limit": true,
+      "shared_resistance_limit_ohm": {
+        "last_pass": 0.000102701,
+        "first_fail": 0.00010270200000000001
+      }
+    }
+  ],
+  "limits": {
+    "Model": {
+      "geometry": {
+        "pairs": 8,
+        "length_mm": 100.0,
+        "area_mm2": 8.0,
+        "copper_degC": 60.0,
+        "common_ohm": 0.0005
+      },
+      "through_load_W": {
+        "last_pass": 33.021164,
+        "first_fail": 33.021164999999996
+      },
+      "bus_W": {
+        "last_pass": 33.021481,
+        "first_fail": 33.021482
+      }
+    },
+    "Cold fuse": {
+      "geometry": {
+        "pairs": 8,
+        "length_mm": 100.0,
+        "area_mm2": 8.0,
+        "copper_degC": 60.0,
+        "common_ohm": 0.023200000000000002
+      },
+      "through_load_W": {
+        "last_pass": 5.133283,
+        "first_fail": 5.133284
+      },
+      "bus_W": {
+        "last_pass": 5.1335999999999995,
+        "first_fail": 5.133601
+      }
+    },
+    "Short bars": {
+      "geometry": {
+        "pairs": 8,
+        "length_mm": 50.0,
+        "area_mm2": 16.0,
+        "copper_degC": 60.0,
+        "common_ohm": 0.0001
+      },
+      "through_load_W": {
+        "last_pass": 72.836242,
+        "first_fail": 72.836243
+      },
+      "bus_W": {
+        "last_pass": 72.836559,
+        "first_fail": 72.83655999999999
+      }
+    }
+  },
+  "recycling": {
+    "credited_W": 0.0,
+    "wave_sources_J_per_event": 2e-09,
+    "incident_J_per_event": 9.999992139401292e-11,
+    "wave_loss_J_per_event": 1.9000000786059873e-09,
+    "perfect_saving_ceiling_W": 3.404800140861929e-06,
+    "example_recovery_fraction": 0.56,
+    "example_gross_saving_ceiling_W": 1.9066880788826804e-06,
+    "example_break_even_extra_electronics_W": 1.9066880788826804e-06,
+    "existing_drive_overhead_W": 2.5088000000000004e-05,
+    "illustrative_extra_overhead_sweep": [
+      {
+        "added_W": 0.0,
+        "net_saving_ceiling_W": 1.9066880788826804e-06
+      },
+      {
+        "added_W": 5e-07,
+        "net_saving_ceiling_W": 1.4066880788826805e-06
+      },
+      {
+        "added_W": 1e-06,
+        "net_saving_ceiling_W": 9.066880788826804e-07
+      },
+      {
+        "added_W": 2e-06,
+        "net_saving_ceiling_W": -9.331192111731953e-08
+      }
+    ],
+    "assumptions": [
+      "Only residual capacitive energy is recyclable. The ceiling treats all wave drive and transport loss as eligible.",
+      "The 56% sensitivity uses a low-field bimorph result. Pulse duration, load and coupling differ here.",
+      "Hold the incident waveform and existing overhead fixed. Subtract added gate, switch, magnetic and idle losses from gross savings.",
+      "Measure loaded impedance across the pulse spectrum and compare signed supply energy at equal pressure and complete ring-down.",
+      "No credit for deposited plasma energy, the incident field, receiver output or stored energy used a second time."
+    ]
+  },
+  "sources": {
+    "Littelfuse 451/453, 3 A nominal cold resistance, p. 2": "https://www.littelfuse.com/assetdocs/fuse-451-and-453-datasheet?assetguid=533cd5cc-956c-4243-867f-6ab5a62f6ba1#page=2",
+    "Campolo et al., low-field bimorph energy recovery with quasi-square waves": "https://www3.ntu.edu.sg/home/d.campolo/pdf/2003_IEEE_UFFC.pdf#page=1",
+    "Ultrasound pre-matching and measured transducer impedance": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9696025/",
+    "NBS copper wire tables, p. 52": "https://nvlpubs.nist.gov/nistpubs/Legacy/circ/nbscircular31e2.pdf#page=52",
+    "TI TPS37 electrical characteristics": "https://www.ti.com/lit/ds/symlink/tps37.pdf#page=7"
+  }
+}

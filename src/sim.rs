@@ -25,8 +25,13 @@ struct Reference {
     full: bool,
 }
 
-#[derive(Deserialize, Serialize)]
+#[derive(Clone, Deserialize, Serialize)]
 pub struct Distribution {
+    pub bus_w: u32,
+    #[serde(rename = "source_W")]
+    pub source_w: f64,
+    #[serde(rename = "loss_W")]
+    pub loss_w: f64,
     pub pairs: usize,
     pub length_mm: f64,
     pub area_mm2: f64,
@@ -50,13 +55,14 @@ pub struct Distribution {
 
 impl Distribution {
     /// Solve the hypothetical common drop ahead of the monitor while the
-    /// protected bus still supplies 72 W. This never alters the live ledger.
+    /// protected bus supplies the selected load. This never alters the live ledger.
     pub fn study_loss_w(&self, shared_milliohm: f64) -> f64 {
         let common = shared_milliohm * 1e-3;
         let mut fused: f64 = 42.72;
         let mut loss = self.bias_w;
         for _ in 0..12 {
-            let i = 144. / (fused + (fused * fused - 288. * self.parallel_ohm).sqrt());
+            let watts = f64::from(self.bus_w);
+            let i = 2. * watts / (fused + (fused * fused - 4. * watts * self.parallel_ohm).sqrt());
             let supplied = i + self.bias_w / fused;
             loss = common * supplied.powi(2) + self.parallel_ohm * i.powi(2) + self.bias_w;
             fused = 42.72 - common * supplied;
@@ -71,6 +77,8 @@ pub struct Profile {
     pub tuned: bool,
     pub low_loss: bool,
     pub distribution: Distribution,
+    pub pmic_count: usize,
+    pub pooled_input_w: f64,
     pub source_w: f64,
     pub main_load_w: f64,
     pub feed_loss_w: f64,
@@ -105,6 +113,7 @@ impl Profile {
 
 #[derive(Deserialize)]
 struct Model {
+    loads: Vec<Distribution>,
     cells: usize,
     battery_j: f64,
     initial_j: f64,
@@ -129,6 +138,18 @@ impl Model {
             self.cells == 224 && self.initial_j < self.battery_j,
             "Invalid installation"
         );
+        for bus_w in [4, 24, 72] {
+            let f = self
+                .loads
+                .iter()
+                .find(|d| d.bus_w == bus_w)
+                .ok_or_else(|| anyhow::anyhow!("Missing {bus_w} W load"))?;
+            ensure!(
+                (f.source_w - f64::from(bus_w) - f.loss_w).abs() < 1e-11
+                    && (f.loss_w - f.study_loss_w(f.common_ohm * 1e3)).abs() < 1e-11,
+                "Invalid load budget"
+            );
+        }
         for hz in [8, 256] {
             let mut profiles = self.profiles.iter().filter(|p| p.rate_hz == hz);
             ensure!(
@@ -165,7 +186,9 @@ impl Model {
             let delivery =
                 (p.managed_w - self.threshold() * self.decay()) * self.charger_efficiency;
             ensure!(
-                p.startup_s > 0.
+                p.pmic_count == 1
+                    && p.pooled_input_w >= 15e-6
+                    && p.startup_s > 0.
                     && p.contraction_pct >= 14.
                     && p.max_um <= 1.75 * p.radius_um
                     && p.samples.len() > 2
@@ -255,6 +278,29 @@ impl Sim {
     pub fn reset(&mut self) {
         self.ledger = Ledger::default();
         self.history = vec![(0., self.selected)];
+    }
+    /// The event and PM1 are unchanged. Recompute all references to the
+    /// selected feed so a profile switch cannot silently restore the 72 W bus.
+    pub fn set_load(&mut self, watts: u32) -> Result<()> {
+        let feed = self
+            .model
+            .loads
+            .iter()
+            .find(|f| f.bus_w == watts)
+            .ok_or_else(|| anyhow::anyhow!("Expected a 72, 24 or 4 W bus"))?;
+        if self.op().distribution.bus_w != watts {
+            for p in &mut self.model.profiles {
+                p.distribution = feed.clone();
+                p.source_w = feed.source_w;
+                p.feed_loss_w = feed.loss_w;
+                p.main_load_w = f64::from(watts) - p.pulse_w - p.controls_w;
+                p.deficit_w = p.source_w - p.main_load_w - p.useful_w;
+                p.loss_pct = 100. * p.deficit_w / p.source_w;
+            }
+            self.model.validate()?;
+            self.reset();
+        }
+        Ok(())
     }
     pub fn set_rate(&mut self, hz: u32) {
         if hz != self.op().rate_hz
@@ -385,12 +431,14 @@ impl Sim {
         serde_json::to_string_pretty(&json!({
             "version":env!("CARGO_PKG_VERSION"),"simulation_only":true,"hardware_validated":false,
             "boundary":"Compatible DC input terminals. Upstream supply excluded.",
+            "steady_below_1mW":self.op().deficit_w < 0.001,
             "profile":self.op(),"history":history,"cumulative":self.snapshot()
         }))
         .expect("validated finite ledger")
     }
     /// Check the native ledger against independently integrated Python snapshots.
     pub fn verify(mut self) -> Result<()> {
+        self.set_load(72)?;
         for index in 0..self.profiles().len() {
             self.selected = index;
             self.reset();
@@ -450,8 +498,8 @@ mod tests {
             assert!(low.deficit_j < old.deficit_j && low.array_loss_j < old.array_loss_j);
             assert!(low.recovered_j > 0. && low.recovered_j < old.recovered_j);
             if rate == 8 {
-                assert!((old.deficit_j - 3.24442).abs() < 1e-5);
-                assert!((low.deficit_j - 2.00245).abs() < 1e-5);
+                assert!((old.deficit_j - 3.24019).abs() < 1e-5);
+                assert!((low.deficit_j - 1.44928).abs() < 1e-5);
             }
             assert!(s.minimize_loss());
             assert_eq!(s.snapshot().deficit_j, old.deficit_j);
@@ -466,11 +514,29 @@ mod tests {
         sim.advance(361.65);
         let before = sim.snapshot();
         let f = &sim.op().distribution;
-        assert!((before.deficit_j - 1.13056).abs() < 1e-5);
-        assert!((before.recovered_j - 0.02860913).abs() < 1e-8);
+        assert!((before.deficit_j - 0.81797).abs() < 1e-5);
+        assert!((before.recovered_j - 0.004718932).abs() < 1e-8);
         assert!(f.study_loss_w(1.) > f.study_loss_w(0.5));
         assert!(f.study_loss_w(10.) > 0.028);
         assert_eq!(before.deficit_j, sim.snapshot().deficit_j);
+    }
+    #[test]
+    fn loads_share_one_receiver_trajectory_but_have_distinct_losses() {
+        let mut sim = Sim::new().unwrap();
+        for (load, expected) in [(24, 0.30443693), (4, 0.24202962), (72, 0.81796857)] {
+            sim.set_load(load).unwrap();
+            assert_eq!(sim.snapshot().elapsed_s, 0.);
+            sim.advance(361.65);
+            assert!((sim.snapshot().deficit_j - expected).abs() < 1e-7);
+            assert!((sim.snapshot().recovered_j - 0.004718932).abs() < 1e-8);
+            assert_eq!(sim.op().deficit_w < 1e-3, load != 72);
+            sim.optimize();
+            assert_eq!(sim.op().distribution.bus_w, load);
+            sim.set_rate(256);
+            assert_eq!(sim.op().distribution.bus_w, load);
+            sim.set_rate(8);
+        }
+        assert!(sim.set_load(0).is_err());
     }
     #[test]
     fn same_rate_keeps_charge_and_time() {

@@ -14,7 +14,7 @@
   <header class="topbar">
     <div class="brand">
       <img class="mark" src="/assets/bubbleforge.svg" width="46" height="46" alt="">
-      <div><div class="eyebrow">Bubble Forge <i>/</i> v0.31</div><h1>Microbubble array</h1></div>
+      <div><div class="eyebrow">Bubble Forge <i>/</i> v0.32</div><h1>Microbubble array</h1></div>
     </div>
     <div class="health" id="health" role="status"><span class="health-dot"></span><span id="healthText">Connecting to solver</span></div>
     <div class="links">
@@ -24,13 +24,22 @@
     </div>
   </header>
   <main class="layout">
+    <nav id="loads" class="card" aria-label="Start a new bus power run">
+      <span class="eyebrow">Bus power</span>
+      <div class="choices">
+        <a href="/" data-load="72">72 W</a>
+        <a href="/?load=24" data-load="24">24 W</a>
+        <a href="/?load=4" data-load="4">4 W</a>
+      </div>
+      <span class="hint">Each selection starts a new run. Lower power cuts feed loss and delivers less power to the main load.</span>
+    </nav>
     <section class="viewport card" aria-label="Array model">
       <div class="row scene-heading">
         <div class="eyebrow">Cell 01 <i>/</i> Bank 01</div>
         <span class="state" id="phase">Preparing expansion</span>
       </div>
-      <div class="stage"><canvas id="scene" aria-label="Paired DC feed from FAN1 to HUB1, representative cell with funded driver, wall and acoustic pickups, power manager and storage. Select a component or use the selector below."></canvas></div>
-      <div class="scene-foot"><span>Drag to orbit · Scroll to zoom</span><span>One cell in slow motion · Schematic scale</span></div>
+      <div class="stage"><canvas id="scene" aria-label="Paired DC feed from FAN1 to HUB1, representative cell with funded driver, wall and acoustic pickups, bank collector, shared PMIC and storage. Select a component or use the selector below."></canvas></div>
+      <div class="scene-foot"><span>Drag to orbit · Scroll to zoom</span><span>1 of 224 cells · 7 collectors → PM1 · Schematic scale</span></div>
       <div class="probe">
         <div><label class="eyebrow" for="probeTitle">Inspect</label><select id="probeTitle"></select></div>
         <span id="probeValue"></span><a id="probeLink" href="/wiring#ref=CELL1" target="_blank" rel="noopener">Pins ↗</a>
@@ -55,10 +64,12 @@
           <div><dt>Feed loss</dt><dd id="feedLoss">—</dd></div>
           <div><dt>Pulse + controls</dt><dd id="draw">—</dd></div>
           <div><dt>Rectified</dt><dd id="piezo">—</dd></div>
-          <div class="total"><dt>System deficit</dt><dd id="net">—</dd></div>
+          <div class="total"><dt>Steady system loss</dt><dd id="net">—</dd></div>
         </dl>
+        <div id="lossTarget" class="hint"></div>
         <div id="breakEven" class="hint"></div>
         <a class="inline" id="flow" href="/docs/Energy.svg" target="_blank" rel="noopener">8 Hz · Low loss diagram ↗</a>
+        <a class="inline" id="lossStudy" href="/docs/LossStudy.svg" target="_blank" rel="noopener">72 W loss study · Shorter bars ↗</a>
         <details id="feedStudy" hidden>
           <summary>DC feed study <span id="pairCount"></span></summary>
           <dl>
@@ -75,20 +86,23 @@
           <div class="hint" id="barGeometry"></div>
           <div class="sweep">
             <div class="row"><label for="commonR">Shared resistance</label><output id="commonValue" for="commonR"></output></div>
-            <input id="commonR" type="range" min="0.5" max="10" value="0.5" step="0.05" aria-describedby="sweepNote">
+            <input id="commonR" type="range" min="0.5" max="30" value="0.5" step="0.05" aria-describedby="sweepNote">
             <div class="row"><span>What-if deficit</span><output id="feedDeficit" for="commonR"></output></div>
-            <div class="hint" id="sweepNote">Steady state at 72 W with the selected pulse. The ledger stays unchanged.</div>
+            <div class="hint" id="sweepNote"></div>
+            <div class="row presets">
+              <button type="button" id="fuseExample" aria-describedby="fuseNote">Try 23.2 mΩ</button>
+              <button type="button" id="resetFeed">Reset study</button>
+            </div>
+            <div class="hint" id="fuseNote">Example with a 22.7 mΩ cold fuse added to the 0.5 mΩ shared path.</div>
           </div>
-          <div class="row">
-            <a href="/docs/Feed.svg" target="_blank" rel="noopener">Feed diagram ↗</a>
-            <button type="button" id="resetFeed">Reset study</button>
-          </div>
+          <a id="feedDiagram" href="/docs/Feed.svg" target="_blank" rel="noopener">Feed diagram ↗</a>
         </details>
       </section>
       <section class="card actions" aria-label="Simulation controls">
         <div class="row"><label class="eyebrow" for="speed">Simulation speed</label><strong id="speedValue">1.0×</strong></div>
         <input id="speed" type="range" min="0.1" max="32" step="0.1" value="1">
         <div class="row rates"><span id="rate">8 Hz per cell</span><a id="compare" href="/?rate=256" target="_blank" rel="noopener">Compare 256 Hz ↗</a></div>
+        <div class="row"><span class="eyebrow">Drive energy</span><span id="pulse">—</span></div>
         <div class="modes" role="group" aria-label="Operating point">
           <button type="button" id="lowLoss" aria-pressed="false" disabled>Low loss</button>
           <button type="button" id="optimize" aria-pressed="false" disabled>High return</button>
