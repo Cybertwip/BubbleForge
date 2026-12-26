@@ -1,6 +1,15 @@
 use super::*;
 use std::collections::HashMap;
 
+fn test_panel(ctx: &Context) -> Panel {
+    Panel::new(
+        ctx,
+        Sim::new().unwrap(),
+        Wiring::load().unwrap(),
+        Wiring::load_expansion().unwrap(),
+    )
+}
+
 fn frame(ctx: &Context, panel: &mut Panel, size: Vec2, events: Vec<Event>) -> FullOutput {
     ctx.run(
         RawInput {
@@ -15,7 +24,7 @@ fn frame(ctx: &Context, panel: &mut Panel, size: Vec2, events: Vec<Event>) -> Fu
 #[test]
 fn transport_and_controls() {
     let ctx = Context::default();
-    let mut panel = Panel::new(&ctx, Sim::new().unwrap(), Wiring::load().unwrap());
+    let mut panel = test_panel(&ctx);
     let pump = |p: &mut Panel, events| frame(&ctx, p, Vec2::from(SIZE), events);
     let locate = |p: &mut Panel, label: &str| {
         pump(p, vec![])
@@ -62,7 +71,7 @@ fn transport_and_controls() {
     assert!(panel.page == Page::Expansion);
     locate(&mut panel, "First peak");
     click(&mut panel, "Near 24 W");
-    locate(&mut panel, "All 24 W used before controls.");
+    locate(&mut panel, "224 cells use all 24 W before controls.");
     locate(&mut panel, "LAST RADIUS");
     click(&mut panel, "Capillary scale");
     locate(&mut panel, "Geometry exceeded");
@@ -74,6 +83,20 @@ fn transport_and_controls() {
     click(&mut panel, "Reference");
     click(&mut panel, "1 g");
     locate(&mut panel, "First peak");
+    click(&mut panel, "Expansion 96");
+    assert!(panel.show_design);
+    locate(&mut panel, "33.033 mm");
+    locate(&mut panel, "18.244 W");
+    click(&mut panel, "69.077 µs");
+    locate(&mut panel, "Alternate pulse  ·  wiring unchanged");
+    click(&mut panel, "Design point");
+    locate(&mut panel, "Design point  ·  shaped plasma pulse");
+    click(&mut panel, "Inspect 96-cell wiring");
+    assert!(panel.page == Page::Wiring && panel.inspect_expansion);
+    click(&mut panel, "Live reference · 224");
+    assert!(!panel.inspect_expansion);
+    click(&mut panel, "Expansion 96");
+    assert!(panel.inspect_expansion);
     assert_eq!(panel.sim.json(), before_study);
     click(&mut panel, "Field");
     assert!(panel.page == Page::Field);
@@ -109,6 +132,9 @@ fn transport_and_controls() {
     assert!(panel.speed > 1.);
     click(&mut panel, "Probe pins");
     assert!(panel.page == Page::Wiring);
+    assert!(!panel.inspect_expansion);
+    click(&mut panel, "Expansion 96");
+    assert!(panel.inspect_expansion);
     click(&mut panel, "Energy");
     assert!(panel.page == Page::Energy);
     click(&mut panel, "DC feed");
@@ -117,6 +143,7 @@ fn transport_and_controls() {
     assert_eq!(panel.study_milliohm, 23.2);
     click(&mut panel, "Probe HUB1");
     assert!(panel.page == Page::Wiring);
+    assert!(!panel.inspect_expansion);
     click(&mut panel, "Cell model");
     assert!(panel.page == Page::Cell);
 }
@@ -135,16 +162,23 @@ fn previews() {
         (Page::Expansion, "Expansion", 1280, 880),
         (Page::Expansion, "ExpansionCapillary", 1280, 880),
         (Page::Expansion, "ExpansionCompact", 1100, 655),
+        (Page::Expansion, "Expansion96", 1280, 880),
+        (Page::Expansion, "Expansion96Compact", 1100, 655),
         (Page::Field, "Field", 1280, 880),
         (Page::Field, "FieldCompact", 1100, 655),
         (Page::Energy, "Energy", 1280, 880),
         (Page::Feed, "Feed", 1280, 880),
+        (Page::Return5, "Return5", 1280, 880),
+        (Page::Return5, "Return5Compact", 1100, 655),
         (Page::Wiring, "Wiring", 1280, 880),
+        (Page::Wiring, "Wiring96", 1280, 880),
         (Page::Cell, "Compact", 1100, 655),
     ] {
         let ctx = Context::default();
-        let mut panel = Panel::new(&ctx, Sim::new().unwrap(), Wiring::load().unwrap());
+        let mut panel = test_panel(&ctx);
         panel.page = page;
+        panel.show_design = file.starts_with("Expansion96");
+        panel.inspect_expansion = file == "Wiring96";
         if file == "ExpansionCapillary" {
             panel.expansion.capillary_scale();
         }

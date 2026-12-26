@@ -5,6 +5,8 @@ use std::collections::BTreeMap;
 
 const CONNECTIONS: &str = include_str!("../hardware/connections.csv");
 const TILES: &str = include_str!("../hardware/tiles.csv");
+const EXPANSION_CONNECTIONS: &str = include_str!("../hardware/expansion96/connections.csv");
+const EXPANSION_TILES: &str = include_str!("../hardware/expansion96/tiles.csv");
 const TILES_PER_SHELL: usize = 144;
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -62,10 +64,14 @@ fn ref_key(reference: &str) -> (&str, usize) {
 
 impl Wiring {
     pub fn load() -> Result<Self> {
-        Self::parse(CONNECTIONS, TILES)
+        Self::parse(CONNECTIONS, TILES, 224)
     }
 
-    fn parse(connections: &'static str, tiles: &'static str) -> Result<Self> {
+    pub fn load_expansion() -> Result<Self> {
+        Self::parse(EXPANSION_CONNECTIONS, EXPANSION_TILES, 96)
+    }
+
+    fn parse(connections: &'static str, tiles: &'static str, cells: usize) -> Result<Self> {
         let mut parts = BTreeMap::new();
         let mut nets: BTreeMap<_, Vec<Pin>> = BTreeMap::new();
         let mut rows = connections.lines();
@@ -150,7 +156,7 @@ impl Wiring {
         }
         let receivers = parts.values().filter(|p| p.model == "Shell").count();
         ensure!(
-            receivers == 224 && shells.len() == receivers * TILES_PER_SHELL,
+            receivers == cells && shells.len() == cells * TILES_PER_SHELL,
             "Incomplete array or internal tile map"
         );
         let active = *parts
@@ -520,6 +526,24 @@ mod tests {
     }
 
     #[test]
+    fn expansion_sheet_and_terminal_navigation() -> Result<()> {
+        let mut view = Wiring::load_expansion()?;
+        assert_eq!(view.counts().3, 96 * 144);
+        assert!(!view.parts.contains_key("CELL97"));
+        for cell in 1..=96 {
+            view.select(&format!("CELL{cell}"));
+            assert_eq!(view.active.reference, format!("CELL{cell}"));
+            view.select(&format!("T{}", cell * 144));
+            assert_eq!(view.active.reference, format!("RX{cell}"));
+            assert_eq!(view.active.net, format!("M_SHELL{cell}"));
+        }
+        view.select("T13825");
+        assert!(view.results.is_empty());
+        assert!(Wiring::parse(EXPANSION_CONNECTIONS, EXPANSION_TILES, 224).is_err());
+        Ok(())
+    }
+
+    #[test]
     fn rejects_duplicate_pins_bad_nets_and_bad_tiles() {
         const HEADER: &str = "reference,model,value,pin,function,type,net\n";
         let bad = [
@@ -536,11 +560,11 @@ mod tests {
         ];
         for (rows, reason) in bad {
             let pins = format!("{HEADER}{rows}").leak();
-            let error = Wiring::parse(pins, TILES).err().unwrap();
+            let error = Wiring::parse(pins, TILES, 224).err().unwrap();
             assert!(error.to_string().contains(reason));
         }
         let tiles = "tile,shell,index,acoustic,positive,negative\nT1,RX1,1,M_SHELL1,AC_S2,GND";
-        let error = Wiring::parse(CONNECTIONS, tiles).err().unwrap();
+        let error = Wiring::parse(CONNECTIONS, tiles, 224).err().unwrap();
         assert!(error.to_string().contains("Invalid internal wiring"));
     }
 }

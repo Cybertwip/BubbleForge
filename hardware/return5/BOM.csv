@@ -1,0 +1,9 @@
+Item,Qty,References,Manufacturer,MPN,Specification,Footprint,Source
+1,1,C1,KEMET,C1210C106K3RACTU,"25 V X7R ±10%, 1210",Capacitor_SMD:C_1210_3225Metric,https://search.kemet.com/component-documentation/download/specsheet/C1210C106K3RACTU
+2,1,C2,WIMA,MKS2B041001C00KSSD,"50 V PET ±10%, 5 mm pitch",Capacitor_THT:C_Rect_L7.2mm_W3.5mm_P5.00mm_FKS2_FKP2_MKS2_MKP2,https://www.digikey.com/en/products/detail/taw-electronics-inc/MKS2B041001C00KSSD/16692706
+3,2,D1 D2,Vishay,1N5819-E3/54,"40 V Schottky, DO-41, band at pad 1",Diode_THT:D_DO-41_SOD81_P10.16mm_Horizontal,https://www.vishay.com/docs/88525/1n5817.pdf
+4,2,J1 J3,Samtec,TSW-102-07-G-S,1 x 2 vertical 2.54 mm,Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical,https://www.samtec.com/products/tsw-102-07-g-s
+5,1,J2,Samtec,TSW-103-07-G-S,1 x 3 vertical 2.54 mm,Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical,https://www.samtec.com/products/tsw-103-07-g-s
+6,1,L1,Bourns,RLB0914-101KL,"±10%, 0.28 ohm max, radial 5 mm pitch",Inductor_THT:L_Radial_D8.7mm_P5.00mm_Fastron_07HCP,https://www.digikey.com/en/products/detail/bourns-inc/RLB0914-101KL/2352772
+7,1,R1,Yageo,RC0805FR-071KL,1% 125 mW 0805,Resistor_SMD:R_0805_2012Metric,https://www.digikey.com/en/products/detail/yageo/RC0805FR-071KL/727444
+8,3,TP1 TP2 TP3,Keystone Electronics,5000,"Miniature loop, 1 mm hole",TestPoint:TestPoint_Keystone_5000-5004_Miniature,https://www.keyelco.com/product-pdf.cfm?p=1310

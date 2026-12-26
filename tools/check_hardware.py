@@ -3,6 +3,7 @@
 
 import csv
 import os
+import sys
 from collections import Counter, defaultdict
 from pathlib import Path
 import re
@@ -13,8 +14,12 @@ import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
 HW = ROOT / "hardware"
-SHEET = HW / "BubbleForge.kicad_sch"
-PCB = HW / "BubbleForge.kicad_pcb"
+EXPANSION = "--expansion96" in sys.argv
+if EXPANSION:
+    HW /= "expansion96"
+NAME = "BubbleForge96" if EXPANSION else "BubbleForge"
+SHEET = HW / f"{NAME}.kicad_sch"
+PCB = HW / f"{NAME}.kicad_pcb"
 KICAD = (
     os.getenv("KICAD_CLI")
     or shutil.which("kicad-cli")
@@ -161,6 +166,10 @@ def verify_board(scratch, parts, nets):
         model = parts[ref][0]
         require((HW / "BubbleForge.pretty" / (model + ".kicad_mod")).is_file(), f"Missing footprint {model}")
         expected = [model] + (["MechanicalOverlay"] if ref == "J1" else [])
+        if EXPANSION and ref == "J1":
+            expected.append("ExpansionFrame")
+        if EXPANSION and ref.startswith("CELL"):
+            expected.append("ExpansionPod")
         if ref == "FAN1":
             expected.append("FeederOverlay")
         models = re.findall(r'\(model\s+"\$\{KIPRJMOD\}/BubbleForge.3dshapes/([^"]+)\.wrl"', block)
@@ -211,7 +220,7 @@ def main():
         scratch = Path(tmp)
         parts, nets = verify_sheet(scratch)
         verify_board(scratch, parts, nets)
-        pdf = scratch / "BubbleForge.pdf"
+        pdf = scratch / f"{NAME}.pdf"
         # Over 1,100 symbols otherwise generate over 10,000 popups, beyond
         # the page annotation limit in some PDF readers.
         run(SHEET, pdf, "sch", "export", "pdf", "--exclude-pdf-property-popups")

@@ -1,8 +1,10 @@
 //! Native Bubble Forge SIM instrument panel, using Vision's desktop controls.
 mod charts;
 mod expansion;
+mod expansion96;
 mod field_view;
 mod knob;
+mod return5;
 #[cfg(test)]
 mod tests;
 pub(crate) mod theme;
@@ -35,6 +37,7 @@ enum Page {
     Field,
     Energy,
     Feed,
+    Return5,
     Wiring,
 }
 
@@ -42,6 +45,8 @@ struct Panel {
     logo: TextureHandle,
     sim: Sim,
     wiring: Wiring,
+    expansion_wiring: Wiring,
+    inspect_expansion: bool,
     page: Page,
     running: bool,
     last_frame: Instant,
@@ -50,6 +55,9 @@ struct Panel {
     window_us: f64,
     cursor_us: f64,
     expansion: expansion::Study,
+    design: expansion96::Design,
+    show_design: bool,
+    return5: return5::Study,
     map: Option<field_view::Map>,
     field_probe: usize,
     study_milliohm: f64,
@@ -86,7 +94,7 @@ fn reading(ui: &mut Ui, name: &str, value: String, color: Color32) {
 }
 
 impl Panel {
-    fn new(ctx: &Context, sim: Sim, wiring: Wiring) -> Self {
+    fn new(ctx: &Context, sim: Sim, wiring: Wiring, expansion_wiring: Wiring) -> Self {
         configure(ctx);
         let logo = ctx.load_texture(
             "bubbleforge",
@@ -101,6 +109,8 @@ impl Panel {
             logo,
             sim,
             wiring,
+            expansion_wiring,
+            inspect_expansion: false,
             page: Page::Cell,
             running: true,
             last_frame: Instant::now(),
@@ -109,6 +119,9 @@ impl Panel {
             window_us: 80.,
             cursor_us: 0.,
             expansion: expansion::Study::default(),
+            design: expansion96::Design::default(),
+            show_design: false,
+            return5: return5::Study::default(),
             map: None,
             field_probe: 2,
             study_milliohm,
@@ -129,16 +142,59 @@ impl Panel {
     }
 
     fn probe(&mut self, prefix: &str) {
-        self.wiring.select(&format!("{prefix}{}", self.cell));
+        self.probe_live(&format!("{prefix}{}", self.cell));
+    }
+
+    fn probe_live(&mut self, reference: &str) {
+        self.inspect_expansion = false;
+        self.wiring.select(reference);
         self.page = Page::Wiring;
+    }
+
+    fn inspector(&mut self, ui: &mut Ui) {
+        ui.horizontal(|ui| {
+            label(ui, "KICAD DESIGN");
+            ui.selectable_value(&mut self.inspect_expansion, false, "Live reference · 224");
+            ui.selectable_value(&mut self.inspect_expansion, true, "Expansion 96");
+            ui.colored_label(
+                GRAY,
+                "Switching designs leaves the live simulation unchanged.",
+            );
+        });
+        ui.push_id(self.inspect_expansion, |ui| {
+            if self.inspect_expansion {
+                self.expansion_wiring.show(ui);
+            } else {
+                self.wiring.show(ui);
+            }
+        });
+    }
+
+    fn expansion(&mut self, ui: &mut Ui) {
+        ui.horizontal(|ui| {
+            ui.selectable_value(&mut self.show_design, false, "Plasma sweep");
+            ui.selectable_value(&mut self.show_design, true, "Expansion 96");
+            ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                if ui.button("Inspect 96-cell wiring").clicked() {
+                    self.inspect_expansion = true;
+                    self.page = Page::Wiring;
+                }
+                label(ui, "FIRST EXPANSION ONLY   /   LIVE METRICS ABOVE");
+            });
+        });
+        if self.show_design {
+            self.design.show(ui);
+        } else {
+            self.expansion.show(ui);
+        }
     }
 
     fn header(&mut self, ui: &mut Ui) {
         ui.horizontal(|ui| {
-            let compact = ui.available_width() < 1180.;
+            let compact = ui.available_width() < 1230.;
             if compact {
-                ui.spacing_mut().item_spacing.x = 6.;
-                ui.spacing_mut().button_padding.x = 8.;
+                ui.spacing_mut().item_spacing.x = 5.;
+                ui.spacing_mut().button_padding.x = 6.;
             }
             ui.image((self.logo.id(), vec2(48., 48.)));
             ui.label(
@@ -155,6 +211,7 @@ impl Panel {
                 (Page::Field, "Field"),
                 (Page::Energy, "Energy"),
                 (Page::Feed, "DC feed"),
+                (Page::Return5, "Return 5"),
                 (Page::Wiring, "Wiring"),
             ] {
                 let selected = self.page == page;
@@ -175,6 +232,10 @@ impl Panel {
                 }
             }
             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                if self.page == Page::Return5 {
+                    label(ui, "5 V TEST PCB   /   INDEPENDENT SIMULATION");
+                    return;
+                }
                 if ui
                     .add(button("Reset", LINE, 72.))
                     .on_hover_text("Clear the ledger and restart the event. Keep settings.")
@@ -230,6 +291,10 @@ impl Panel {
                 if op.deficit_w < 0.001 { MINT } else { PEACH },
             ),
         ];
+        Self::metrics_row(ui, values);
+    }
+
+    fn metrics_row(ui: &mut Ui, values: [(&str, String, Color32); 6]) {
         Frame::new()
             .fill(CARD)
             .inner_margin(Margin::symmetric(18, 10))
@@ -457,23 +522,32 @@ impl Panel {
             ctx.request_repaint_after(Duration::from_millis(16));
         }
         self.last_frame = now;
-        if !ctx.wants_keyboard_input() && ctx.input(|i| i.key_pressed(Key::Space)) {
+        if self.page != Page::Return5
+            && !ctx.wants_keyboard_input()
+            && ctx.input(|i| i.key_pressed(Key::Space))
+        {
             self.running = !self.running;
         }
         CentralPanel::default()
             .frame(Frame::new().fill(BACK).inner_margin(18))
             .show(ctx, |ui| {
                 self.header(ui);
-                Self::metrics(ui, self.sim.op(), &self.sim.snapshot());
+                if self.page == Page::Return5 {
+                    self.return5.metrics(ui);
+                } else {
+                    Self::metrics(ui, self.sim.op(), &self.sim.snapshot());
+                }
                 ScrollArea::vertical()
                     .id_salt(self.page as u8)
                     .auto_shrink([false, false])
                     .show(ui, |ui| {
                         ui.add_space(2.);
                         if self.page == Page::Wiring {
-                            self.wiring.show(ui);
+                            self.inspector(ui);
                         } else if self.page == Page::Expansion {
-                            self.expansion.show(ui);
+                            self.expansion(ui);
+                        } else if self.page == Page::Return5 {
+                            self.return5.show(ui);
                         } else {
                             ui.horizontal_top(|ui| {
                                 ui.vertical(|ui| {
@@ -493,8 +567,7 @@ impl Panel {
                                             self.sim.op(),
                                             &mut self.study_milliohm,
                                         ) {
-                                            self.wiring.select(part);
-                                            self.page = Page::Wiring;
+                                            self.probe_live(part);
                                         }
                                     } else {
                                         charts::ledger(ui, self.sim.op(), &self.sim.snapshot());
@@ -516,6 +589,7 @@ impl eframe::App for Panel {
 pub fn run() -> anyhow::Result<()> {
     let sim = Sim::new()?;
     let wiring = Wiring::load()?;
+    let expansion_wiring = Wiring::load_expansion()?;
     let opts = eframe::NativeOptions {
         viewport: ViewportBuilder::default()
             .with_inner_size(SIZE)
@@ -526,7 +600,14 @@ pub fn run() -> anyhow::Result<()> {
     eframe::run_native(
         "Bubble Forge SIM",
         opts,
-        Box::new(move |cc| Ok(Box::new(Panel::new(&cc.egui_ctx, sim, wiring)))),
+        Box::new(move |cc| {
+            Ok(Box::new(Panel::new(
+                &cc.egui_ctx,
+                sim,
+                wiring,
+                expansion_wiring,
+            )))
+        }),
     )
     .map_err(|e| anyhow::anyhow!("{e}"))
 }

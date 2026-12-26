@@ -124,6 +124,20 @@ def emit_models(folder, scale, layout, parts, contacts, paths):
                 m.box(x, 0, 16.39, 2.1, height - 2.0, 0.36, color, 0.12)
                 for y in (-4.5, 4.5):
                     m.tube((x, y, 16.75), (x, y, 17.16), 0.69, NICKEL)
+        elif kind == "PulseStore":
+            for x in (-1.58, 1.58):
+                m.tube((x, 0, 1.69), (x, 0, 5.9), 1.29, BLUE)
+                m.tube((x, 0, 5.9), (x, 0, 6.06), 1.21, NICKEL)
+                m.box(x, 0, 6.06, 1.35, 0.16, 0.07, BASE)
+        elif kind == "Feedthrough" or (kind == "Chamber" and "SYNC1" in parts):
+            m.box(0, 0, 1.69, 6.1, 2.75, 1.8, BASE, 0.1)
+            for x in (-2.1, -0.7, 0.7, 2.1):
+                for y in (-0.65, 0.65):
+                    m.tube((x, y, 3.49), (x, y, 3.79), 0.43, GOLD)
+                    m.tube((x, y, 3.79), (x, y, 3.83), 0.27, PLASTIC)
+        elif kind in ("FrameClock", "Precharge", "BankGate"):
+            m.box(-0.94, 0, 1.69, 3.3, 2.45, 1.12, TOP, 0.12)
+            m.box(1.68, 0, 1.69, 1.5, 2.42, 0.57, GOLD if kind == "BankGate" else BLUE)
         elif kind == "Chamber":
             # Concentric boss, seal, and a faceted raised blue window.
             m.box(0, 0, 1.69, 5.8, 3.3, 0.37, NICKEL, 0.12)

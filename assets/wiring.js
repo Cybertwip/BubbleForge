@@ -1,6 +1,19 @@
 'use strict';
 
 const $ = selector => document.querySelector(selector);
+const design = new URLSearchParams(location.search).get('design') === '96' ? 96 : 224;
+const expansion = design === 96;
+const folder = expansion ? '/hardware/expansion96/' : '/hardware/';
+const documentBase = expansion ? '/docs/BubbleForge96' : '/docs/BubbleForge';
+document.title = design + ' cells · Wiring explorer · Bubble Forge';
+$('#designs [data-design="' + design + '"]').setAttribute('aria-current', 'page');
+$('#rackDiagram').hidden = !expansion;
+if (expansion) $('#simulator').href = '/#expansionStudy';
+for (const link of document.querySelectorAll('[data-doc]')) link.href = documentBase + link.dataset.doc;
+for (const link of document.querySelectorAll('[data-map]')) {
+  link.href = folder + link.dataset.map;
+  link.download = 'BubbleForge-' + design + '-' + link.dataset.map;
+}
 const parts = new Map(), nets = new Map(), tiles = new Map(), shells = new Map();
 const families = new Map(), assumptions = new Map(), searchIndex = [];
 const output = pin => pin.type === 'output' || pin.type === 'power_out';
@@ -9,6 +22,7 @@ const index = ref => Number(ref.slice(family(ref).length));
 const format = n => n.toLocaleString('en-US');
 const PIN_ROWS = 6;
 let active, tile, cell = 1, bank = 1;
+let cells, banks, perBank;
 
 function link(pin) {
   const selection = tile?.shell === pin.reference ? {tile: tile.tile} : {ref: pin.reference};
@@ -26,7 +40,7 @@ function append(parent, tag, attrs = {}, label) {
 
 // Generated CSV files have one record per line. Keep commas and doubled quotes in part values.
 async function readMap(file, header, accept) {
-  const response = await fetch('/hardware/' + file);
+  const response = await fetch(folder + file);
   if (!response.ok) throw new Error(file + ' unavailable');
   const lines = (await response.text()).trimEnd().split(/\r?\n/);
   if (lines.shift() !== header) throw new Error('Unexpected header in ' + file);
@@ -71,6 +85,13 @@ async function load() {
     const [pin] = parts.get(ref);
     collect(families, family(ref), register('ref', ref, pin.value, pin.model + ' ' + assumptions.get(ref)));
   }
+  // Each bank has a sequencer. All banks share one pooled PM1.
+  cells = families.get('CELL')?.length;
+  banks = families.get('SEQ')?.length;
+  perBank = cells / banks;
+  if (cells !== design || !Number.isInteger(perBank)) throw new Error('Inconsistent cell or bank count');
+  $('#designInfo').textContent = banks + ' banks × ' + perBank + ' cells · ' +
+    (expansion ? '30 mm source · 33.033 mm receiver' : '2 mm source · Live reference');
   for (const [name, pins] of nets) {
     pins.sort((a, b) => output(b) - output(a) || natural.compare(a.reference, b.reference));
     register('net', name, 'Net · ' + format(pins.length) + ' pins');
@@ -103,8 +124,8 @@ function renderList() {
   if (!query) {
     const groups = {['Cell ' + cell]: [], ['Bank ' + bank]: [], System: []};
     for (const group of families.values()) {
-      if (group.length === families.get('CELL').length) groups['Cell ' + cell].push(group[cell - 1]);
-      else if (group.length === families.get('PM').length) groups['Bank ' + bank].push(group[bank - 1]);
+      if (group.length === cells) groups['Cell ' + cell].push(group[cell - 1]);
+      else if (group.length === banks) groups['Bank ' + bank].push(group[bank - 1]);
       else groups.System.push(...group);
     }
     for (const [label, entries] of Object.entries(groups)) {
@@ -150,18 +171,17 @@ function inspect() {
   active = pins.find(p => p === source || (!source && p.pin === query.get('pin'))) ||
     pins.find(p => p.net === tile?.acoustic) || pins.slice(0, PIN_ROWS).find(output) || pins[0];
   const group = families.get(family(ref));
-  const perBank = families.get('CELL').length / families.get('PM').length;
-  if (group.length === families.get('CELL').length) {
+  if (group.length === cells) {
     cell = index(ref);
     bank = Math.ceil(cell / perBank);
-  } else if (group.length === families.get('PM').length) {
+  } else if (group.length === banks) {
     bank = index(ref);
     cell = (bank - 1) * perBank + (cell - 1) % perBank + 1;
   }
   $('#reference').textContent = ref;
   $('#value').textContent = active.value;
   $('#assumption').textContent = assumptions.get(ref);
-  const local = group.length === families.get('CELL').length || group.length === families.get('PM').length;
+  const local = group.length === cells || group.length === banks;
   $('#model').textContent = active.model + (local ? ' / Bank ' + bank : ' / System');
   $('#jump').hidden = group.length === 1;
   const select = $('#instance');

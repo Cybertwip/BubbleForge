@@ -12,14 +12,24 @@ import csv
 import json
 from pathlib import Path
 import uuid
+import sys
+
+EXPANSION = "--expansion96" in sys.argv
+PROJECT = "BubbleForge96" if EXPANSION else "BubbleForge"
+
 
 ROOT = Path(__file__).resolve().parents[1] / "hardware"
-ROOT.mkdir(exist_ok=True)
+if EXPANSION:
+    from expansion_hardware import BANKS, LANES, design, write_schedules, harness
+    D = design()
+    ROOT /= 'expansion96'
+ROOT.mkdir(parents=True, exist_ok=True)
 parts, definitions, items = {}, {}, []
 layout = {}
 nets = defaultdict(list)
 q = json.dumps
-uid = lambda key: str(uuid.uuid5(uuid.NAMESPACE_URL, "bubbleforge/array-v1/" + str(key)))
+namespace = "bubbleforge/expansion96/" if EXPANSION else "bubbleforge/array-v1/"
+uid = lambda key: str(uuid.uuid5(uuid.NAMESPACE_URL, namespace + str(key)))
 sheet = uid("sheet")
 
 
@@ -129,16 +139,21 @@ def block(ref, kind, value, x, y, left, right, width=11):
             + props(ref, value, x, center - h, -1, kind)
             + "\n"
             + " ".join(ids)
-            + f'\n(instances (project "BubbleForge" (path "/{sheet}" (reference "{ref}") (unit 1)))))'
+            + f'\n(instances (project "{PROJECT}" (path "/{sheet}" (reference "{ref}") (unit 1)))))'
         )
     )
 
 
-BANKS, COUNT, TILES = 7, 32, 144
+if EXPANSION:
+    COUNT, TILES = LANES, 144
+else:
+    BANKS, COUNT, TILES = 7, 32, 144
 FEEDER_LANES = 8
 FEEDER_NETS = [f"{prefix}{i}" for i in range(1, FEEDER_LANES + 1) for prefix in ("SUP", "RET")]
 LENGTH_MM, WIDTH_MM, THICKNESS_MM = 100, 4, 2
 START, STRIDE, FIRST, ROW = 30, 334, 308, 32
+if EXPANSION:
+    STRIDE, FIRST = 780, 328
 RIGHT, BOTTOM = START * 2 + BANKS * STRIDE, FIRST + ROW * COUNT + 32
 origin = 0
 taps = {}
@@ -147,7 +162,7 @@ taps = {}
 trunks = {"BUS": 114, "GND": 120, "SRC_RET": 90, "POOL": 78, "BUFFER": 84}
 
 note(34, 26, "BUBBLE FORGE     /     DIRECT DC     +     ACOUSTIC RECOVERY", 4.4)
-note(800, 26, "224   CHAMBERS     /     7   RECEIVER BANKS     /     32 256   SHELL TILES", 3.8)
+note(800, 26, "EXPANSION 96     /     3 BANKS     /     13 824 SHELL TILES" if EXPANSION else "224   CHAMBERS     /     7   RECEIVER BANKS     /     32 256   SHELL TILES", 3.8)
 note(1850, 26, "FUNCTIONAL MODEL     /     UNQUALIFIED FOR FABRICATION", 3.2)
 line(32, 32, RIGHT - 32, 32)
 note(34, 38, "01     /     SOURCE    +    DISTRIBUTION", 2.6)
@@ -180,7 +195,7 @@ note(
 note(392, 38, "EXTERNAL FEEDER    /    EIGHT SUPPLY AND EIGHT RETURN BARS", 2.6)
 note(392, 45, "100 x 4 x 2 mm Cu each at 60 deg C. Star junctions inside FAN1 and HUB1.", 1.85)
 note(440, 88, "Pin direction identifies the source end. Return current flows back to FAN1.", 1.7)
-note(778, 50, "BUS     /     UP TO 72 W", 2.6)
+note(778, 50, "BUS     /     24 W" if EXPANSION else "BUS     /     UP TO 72 W", 2.6)
 note(778, 63, "LOAD1 receives the selected through-load after all array debits.", 2.0)
 note(778, 73, "Upstream generation is outside the DC terminal boundary.", 2.0)
 
@@ -216,9 +231,9 @@ block(
     [rail(net) for net in FEEDER_NETS],
     [supply("BUS", "BUS", 668), supply("GND", "GND", 674)],
 )
-block("LOAD1", "MainLoad", "Selectable load", 734, 52, [rail("BUS", 694), gnd(700)], [])
+block("LOAD1", "MainLoad", "Residual load" if EXPANSION else "Selectable load", 734, 52, [rail("BUS", 694), gnd(700)], [])
 
-# All seven collectors feed one reverse-blocking combiner before startup.
+# All collectors feed one reverse-blocking combiner before startup.
 # The local STORE1 reserve charges before PM1 releases its gated output.
 block(
     "OR1",
@@ -258,6 +273,13 @@ block("AUX1", "Auxiliary", "10 mW limit", 1710, 72, [rail("AUX", 1662), gnd(1684
 note(1104, 38, "POOL   /   1 V ASSUMED", 2.1)
 note(1280, 38, "STORE1   /   STARTUP RESERVE", 2.1)
 note(1420, 38, "BUFFER   /   GATED AFTER STARTUP", 2.1)
+
+if EXPANSION:
+    trunks["FRAME"] = 126
+    block("SYNC1", "FrameClock", "768 slots/s", 1940, 106,
+          [rail("BUS", 1822), gnd(1830)], [out("FRAME", "FRAME", 1980)])
+    note(2030, 92, "FRAME   /   125 ms    /    A1 B1 C1 ... A32 B32 C32", 2.1)
+    note(2030, 102, f"{D['total_drive_w']:.3f} W drive only. Load and controls share the balance.", 2.1)
 
 for bank in range(1, BANKS + 1):
     origin = START + STRIDE * (bank - 1)
@@ -316,6 +338,57 @@ for bank in range(1, BANKS + 1):
         [inp("OK", permit), rail(logic, 258, "VDD"), gnd(264)],
         [out("EN", enable, 308)],
     )
+    if EXPANSION:
+        # Supervisory power is always upstream of the bank limit. Suppress
+        # FIRE unless the bank and channel independently report readiness.
+        good, power = f"GOOD{bank}", f"BANK{bank}"
+        trunks[good] = 186
+        trunks[power] = 190
+        block(f"LIM{bank}", "BankGate", f"{D['bank_limit_w']:g} W budget", 386, 156,
+              [rail("BUS", 334), gnd(340), inp("ARM", enable, 348)],
+              [supply("OUT", power, 412), out("GOOD", good, 420)])
+        block(f"SEQ{bank}", "Sequencer", f"Phase {bank} / 3", 106, 202,
+              [out(f"Q{j+1}", f"FIRE{i}", 62-2*j) for j,i in reversed(list(enumerate(ids)))],
+              [inp("EN", enable, 132), rail(logic, 140, "VDD"), gnd(148),
+               inp("SYNC", "FRAME", 156), inp("GOOD", good, 164)])
+        block(f"COL{bank}", "Collector", "32-way sum", 650, 202,
+              [supply("DC", raw, 612), gnd(618)],
+              [rail(f"DC{i}", 678+2*j, f"IN{j+1}") for j,i in reversed(list(enumerate(ids)))])
+        note(origin+204, 210, f"BANK {bank}    /    {D['bank_drive_w']:.3f} W average drive    /    32 channels at 8 Hz", 2.8)
+        note(origin+204, 223, f"Per channel    {D['plasma_j']*1e3:.3f} mJ plasma    /    {D['heating_s']*1e6:.3f} us shaped window", 2.1)
+        note(origin+204, 236, "ARM and GOOD gate sequencing. READY gates each driver. Skip unavailable slots.", 2.1)
+        note(origin+204, 249, f"RAW{bank} leads to OR1. Recovery path shown without assumed electrical return.", 2.1)
+        note(origin+204, 262, "Off-board chambers    /    80 mm pitch    /    See chambers.csv and receiver_sites.csv", 2.1)
+        for xc, title in ((92, "CHARGE"), (181, "STORE"), (230,"DRIVE"), (301,"FEEDTHROUGH"),
+                          (385,"POD"), (519,"WALL + SHELL"), (630,"RECTIFIER")):
+            note(origin+xc, 306, title, 1.9)
+        for j, i in enumerate(ids):
+            y = FIRST+ROW*j
+            ready, store = f"READY{i}", f"RES{i}"
+            block(f"CHG{i}", "Precharge", "Charge + inhibit", 110, y+10,
+                  [rail(power, 78, "BANK"), gnd(84), inp("ARM", enable, 90)],
+                  [out("READY", ready, 142), supply("OUT", store, 150)])
+            block(f"CP{i}", "PulseStore", f"{D['buffer_nominal_uf']:g} uF study", 196, y+16,
+                  [rail(store, 150, "POS"), gnd(172)], [])
+            block(f"DRV{i}", "Driver", f"{D['heating_s']*1e6:.3f} us shaped", 244, y,
+                  [inp("FIRE", f"FIRE{i}", 62-2*j), gnd(188),
+                   inp("READY", ready, 142), rail(store, 150, "IN")],
+                  [out("PREP", f"PREP{i}"), out("COS", f"WAVE{i}"), out("HEAT", f"HEAT{i}")])
+            block(f"JH{i}", "Feedthrough", "Pod interface", 320, y,
+                  [inp("PREP", f"PREP{i}"), inp("COS", f"WAVE{i}"), inp("HEAT", f"HEAT{i}"), gnd(290)],
+                  [out("PA", f"PA{i}"), out("PB", f"PB{i}"), out("PLASMA", f"PLASMA{i}")])
+            block(f"CELL{i}", "Chamber", f"Source {D['source_mm']:g} mm", 398, y,
+                  [inp("PREP", f"PA{i}"), inp("COS", f"PB{i}"), inp("HEAT", f"PLASMA{i}"), gnd(338)],
+                  [out("WALL", f"M_WALL{i}"), out("SOUND", f"M_SHELL{i}", 458)])
+            block(f"WALL{i}", "Wall", "Wall pickup", 544, y, [inp("MOTION", f"M_WALL{i}")],
+                  [out("AC", f"AC_W{i}"), gnd(576)])
+            block(f"RX{i}", "Shell", f"R {D['shell_mm']:.3f} mm", 544, y+14,
+                  [inp("SOUND", f"M_SHELL{i}", 458)], [out("AC", f"AC_S{i}", 584), gnd(576)])
+            block(f"BR{i}", "Rectifier", "Dual rectifier", 650, y,
+                  [inp("WALL", f"AC_W{i}"), inp("SHELL", f"AC_S{i}", 584)],
+                  [supply("DC", f"DC{i}", 678+2*j), gnd(670)])
+        continue
+
     # Reversed pin order avoids any crossovers between individual FIRE
     # lanes, or between their corresponding isolated collection lanes.
     block(
@@ -516,13 +589,13 @@ def library(prefix):
 (ROOT / "sym-lib-table").write_text(
     '(sym_lib_table (version 7) (lib (name "BubbleForge") (type "KiCad") (uri "${KIPRJMOD}/BubbleForge.kicad_sym") (options "") (descr "Functional direct DC array modules")))\n'
 )
-if not (ROOT / "BubbleForge.kicad_pro").exists():
-    (ROOT / "BubbleForge.kicad_pro").write_text(
-        '{"meta":{"filename":"BubbleForge.kicad_pro","version":1}}\n'
+if not (ROOT / f"{PROJECT}.kicad_pro").exists():
+    (ROOT / f"{PROJECT}.kicad_pro").write_text(
+        json.dumps({"meta":{"filename":PROJECT+".kicad_pro","version":1}},separators=(",",":"))+"\n"
     )
-(ROOT / "BubbleForge.kicad_sch").write_text(f"""(kicad_sch (version 20231120) (generator "eeschema")
+(ROOT / f"{PROJECT}.kicad_sch").write_text(f"""(kicad_sch (version 20231120) (generator "eeschema")
 (uuid {sheet}) (paper "User" {int((RIGHT+10)*0.635)} {int((BOTTOM+86)*0.635)})
-(title_block (title "BubbleForge | Direct DC acoustic array") (rev "1.0")
+(title_block (title "BubbleForge | {'Expansion 96' if EXPANSION else 'Direct DC acoustic array'}") (rev "{'0.35' if EXPANSION else '1.0'}")
 (company "BubbleForge   /   Functional schematic") (comment 1 "Simulation interfaces only"))
 (lib_symbols
 {library("BubbleForge:")})
@@ -618,6 +691,22 @@ notes = {
     "Shell": f"{TILES} matched acoustic tiles, see tiles.csv for internal channels",
     "Rectifier": "Independent wall and shell rectification, isolated summed DC output",
 }
+if EXPANSION:
+    write_schedules(ROOT, D)
+    harness(ROOT, rows)
+    notes.update({
+        "FrameClock": "Frame marker and 768 round-robin slots per second. Phase order A B C in schedule.csv",
+        "BankGate": "Supervised bank input with 7 W average allocation and power-good output. No pulse rating implied",
+        "Sequencer": "Every third slot drives one channel if enabled and bank good. No catch-up firing",
+        "Precharge": "Independent input-limited storage charger with local ready and inhibit. Fail-off action assumed",
+        "PulseStore": "Local event reservoir. Ideal 40 to 36 V swing at 80% nominal C. No ESR or pulse qualification",
+        "Driver": "Ready-gated shaped driver. Budget includes plasma, two acoustic branches and 10% drive overhead",
+        "Feedthrough": "Remote pod interface. Logical channels only. Unqualified insulation and return paths",
+        "Chamber": "Expansion pod. 30 mm source to center, 33 um seed. Mechanical outputs reference rack sites",
+        "Shell": "144 receive sites on 33.033 mm radius. Internal terminal and coordinate schedules supplied",
+        "Combiner": "Three isolated collector ports before PM1. Expanded-pulse recovery uncharacterized",
+        "MainLoad": "Shed first. Only remaining 24 W bus allocation after all drives and control expenses",
+    })
 pin_count = defaultdict(int)
 for _, model, *_ in rows:
     pin_count[model] += 1

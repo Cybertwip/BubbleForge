@@ -122,7 +122,6 @@ impl Study {
             "Plasma expansion",
             &format!("{:.0} µm SEED", self.data.initial_m * 1e6),
         );
-        ui.colored_label(GRAY, "One shot  ·  live metrics above unchanged");
         ui.columns(2, |cols| {
             for (i, title) in ["Short pulse", "Shaped pulse"].into_iter().enumerate() {
                 let active = usize::from(self.shaped) == i;
@@ -206,24 +205,33 @@ impl Study {
         );
         let full_bus = (p.array_w - REFERENCE_W).abs() < 1e-8;
         let over = p.array_w > REFERENCE_W;
-        reading(
-            ui,
-            "224 cells × 8 Hz",
-            watts(p.array_w),
-            if full_bus || over { PEACH } else { INK },
-        );
+        ui.columns(2, |cols| {
+            for (col, cells) in cols.iter_mut().zip([224, 96]) {
+                let power = p.array_w * cells as f64 / 224.;
+                col.spacing_mut().item_spacing.y = 1.;
+                label(col, &format!("{cells} CELLS × 8 Hz"));
+                let color = if power >= REFERENCE_W - 1e-8 {
+                    PEACH
+                } else {
+                    INK
+                };
+                col.colored_label(color, watts(power));
+            }
+        });
         ui.colored_label(
             if full_bus || over { PEACH } else { GRAY },
             if full_bus {
-                "All 24 W used before controls."
+                "224 cells use all 24 W before controls."
+            } else if p.array_w * 96. / 224. >= REFERENCE_W {
+                "Both drives exceed the 24 W bus."
             } else if over {
-                "Drive alone exceeds the 24 W bus."
+                "224 cells exceed the 24 W bus."
             } else {
                 "Drive includes 10% overhead."
             },
         )
         .on_hover_text(
-            "Plasma and wave inputs plus 10% driver overhead. Feed and control losses excluded.",
+            "Same 2 mm source sweep at two cell counts. Plasma and wave inputs plus 10% driver overhead. Feed and control losses excluded.",
         );
         if p.radius_m + p.rise_m.abs() >= PROBE_M {
             ui.colored_label(PEACH, "Reaches the 2 mm source position.");
@@ -235,7 +243,7 @@ impl Study {
         let g = self.series().gravity_m_s2;
         heading(ui, "Gravity", &format!("{g:.3} m/s²"));
         ui.spacing_mut().item_spacing.y = 4.;
-        ui.spacing_mut().interact_size.y = 23.;
+        ui.spacing_mut().interact_size.y = 21.;
         reading(
             ui,
             "Bond number",
@@ -462,7 +470,7 @@ fn trajectory(ui: &mut Ui, p: &Point) {
             scale(p.time_s, "s", 3)
         ),
     );
-    let (paint, graph, _) = chart_frame(ui, 152., Sense::hover());
+    let (paint, graph, _) = chart_frame(ui, 138., Sense::hover());
     let x = |time: f64| graph.left() + graph.width() * (time / p.time_s) as f32;
     let y = |radius: f64| graph.bottom() - graph.height() * (radius / p.radius_m) as f32;
     let grid = Stroke::new(0.75_f32, LINE);

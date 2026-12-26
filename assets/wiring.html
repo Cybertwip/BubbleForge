@@ -5,19 +5,29 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#0e151e">
   <title>Wiring explorer · Bubble Forge</title>
-<link rel="icon" href="/assets/bubbleforge.svg">
+  <link rel="icon" href="/assets/bubbleforge.svg">
   <link rel="stylesheet" href="/assets/wiring.css">
   <script defer src="/assets/wiring.js"></script>
 </head>
 <body>
   <header>
     <img class="mark" src="/assets/bubbleforge.svg" width="46" height="46" alt="">
-    <div><div class="label">Bubble Forge</div><h1>Wiring explorer</h1></div>
+    <div><div class="label">Bubble Forge · v0.35.0</div><h1>Wiring explorer</h1></div>
     <span id="totals"></span>
-    <a href="/docs/BubbleForge.pdf" class="file">Schematic ↗</a>
-    <a href="/docs/BubbleForge-3D.png" class="file">3D board ↗</a>
-    <a class="button" href="/">← Simulator</a>
+    <a href="/docs/BubbleForge.pdf" class="file" data-doc=".pdf">Schematic ↗</a>
+    <a href="/docs/BubbleForge-3D.png" class="file" data-doc="-3D.png">3D board ↗</a>
+    <a class="button" id="simulator" href="/">← Simulator</a>
   </header>
+
+  <div class="design-bar">
+    <nav aria-label="KiCad project" id="designs">
+      <a href="/wiring#ref=CELL1" data-design="224">224 cells · Reference</a>
+      <a href="/wiring?design=96#ref=CELL1" data-design="96">96 cells · Expansion</a>
+    </nav>
+    <span id="designInfo" class="hint"></span>
+    <a href="/docs/Expansion96.svg" id="rackDiagram" hidden>Rack diagram ↗</a>
+    <a href="/return5" class="hint">Return 5 simulator →</a>
+  </div>
 
   <p id="status" role="status">Reading the KiCad pin map…</p>
   <main hidden>
@@ -67,11 +77,11 @@
 
   <footer>
     <nav aria-label="Design files">
-      <a href="/docs/BubbleForge.pdf">Unified schematic ↗</a>
-      <a href="/docs/BubbleForge-3D.png">3D board ↗</a>
-      <a href="/hardware/BOM.csv">BOM ↓</a>
-      <a href="/hardware/connections.csv">Pin map ↓</a>
-      <a href="/hardware/tiles.csv">Tile map ↓</a>
+      <a href="/docs/BubbleForge.pdf" data-doc=".pdf">Unified schematic ↗</a>
+      <a href="/docs/BubbleForge-3D.png" data-doc="-3D.png">3D board ↗</a>
+      <a href="/hardware/BOM.csv" data-map="BOM.csv" download>BOM ↓</a>
+      <a href="/hardware/connections.csv" data-map="connections.csv" download>Pin map ↓</a>
+      <a href="/hardware/tiles.csv" data-map="tiles.csv" download>Tile map ↓</a>
     </nav>
     Functional model only. Mechanical links represent coupling between modules. The carrier is unqualified for fabrication.
   </footer>

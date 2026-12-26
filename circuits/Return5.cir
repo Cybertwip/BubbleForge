@@ -1,0 +1,37 @@
+Return 5 | precharged and isolated. J1 open. SI units.
+* C1 10 uF nameplate, 8 uF effective here. L1 and contact losses lumped in RS.
+C1 tank 0 8u ic=5
+C2 load 0 1u ic=0
+Rleak1 tank 0 10Meg
+Rleak2 load 0 10Meg
+RS tank winding 0.55
+L1 winding com 100u ic=0
+* J2. Break before make. Each throw remains closed through current zero.
+SS com send drive 0 select
+SR com reclaim recover 0 select
+D1 send load schottky
+D2 load reclaim schottky
+* J3 and R1 remove the residual from C2.
+SD load reset clear 0 select
+R1 reset 0 1k
+Vdrive drive 0 PULSE(0 1 1u 10n 10n 40u 50m)
+Vrecover recover 0 PULSE(0 1 81u 10n 10n 40u 50m)
+Vclear clear 0 PULSE(0 1 150u 10n 10n 20m 50m)
+* Indicative exponential junction, NOT a vendor or measured 1N5819 model.
+.model schottky D(Is=2u N=1.15 Rs=0.08 Cjo=110p Bv=40 Ibv=1m)
+.model select SW(Ron=0.001 Roff=1e12 Vt=0.5 Vh=0.1)
+.options abstol=1e-11 reltol=1e-6
+.tran 50n 10.2m 0 50n uic
+.meas tran before find v(tank) at=0.9u
+.meas tran trough find v(tank) at=45u
+.meas tran charged find v(load) at=45u
+.meas tran recovered find v(tank) at=140u
+.meas tran residual find v(load) at=140u
+.meas tran cleared find v(load) at=10.2m
+.meas tran final find v(tank) at=10.2m
+.meas tran peak max i(L1)
+.meas tran sent param='4e-6*(before*before-trough*trough)'
+.meas tran returned param='4e-6*(recovered*recovered-trough*trough)'
+.meas tran loss param='sent-returned'
+.meas tran fraction param='returned/sent'
+.end

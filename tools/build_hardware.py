@@ -3,7 +3,7 @@
 
 from collections import defaultdict
 from forge_sheet import (
-    ROOT,
+    ROOT, PROJECT, EXPANSION,
     nets,
     layout,
     parts,
@@ -31,6 +31,10 @@ MODELS.mkdir(exist_ok=True)
     '(fp_lib_table (version 7) (lib (name "BubbleForge") (type "KiCad") (uri "${KIPRJMOD}/BubbleForge.pretty") (options "") (descr "Concept module carriers")))\n'
 )
 S = 0.4
+if EXPANSION:
+    from expansion_rack import emit_rack, pod_center
+    emit_rack(ROOT, MODELS)
+
 
 
 def xy(pos):
@@ -89,7 +93,7 @@ def footprint(ref, local):
     fp = [f'(footprint "{fp_id}"']
     if local:
         fp.append(
-            f'(layer "F.Cu") (uuid "{uid(("fp",ref))}") (at {xy((x,y))}) (path "/{uid(ref)}") (sheetname "/") (sheetfile "BubbleForge.kicad_sch")'
+            f'(layer "F.Cu") (uuid "{uid(("fp",ref))}") (at {xy((x,y))}) (path "/{uid(ref)}") (sheetname "/") (sheetfile "{PROJECT}.kicad_sch")'
         )
     else:
         fp.append('(version 20241229) (generator "pcbnew") (layer "F.Cu")')
@@ -135,6 +139,16 @@ def footprint(ref, local):
     fp.append(
         f'(model "${{KIPRJMOD}}/BubbleForge.3dshapes/{model}.wrl" (offset (xyz 0 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0)))'
     )
+    if local and EXPANSION and (ref == "J1" or ref.startswith("CELL")):
+        # Display the external rack beside the interface board. KiCad model
+        # offsets use the opposite Y axis to board placements, all in mm.
+        frame = ref == "J1"
+        model_name = "ExpansionFrame" if frame else "ExpansionPod"
+        px, py, pz = (0, 0, 0) if frame else pod_center(int(ref[4:]))
+        dx, dy = S*(18-x)+px, S*(y-BOTTOM-80)+py
+        fp.append(
+            f'(model "${{KIPRJMOD}}/BubbleForge.3dshapes/{model_name}.wrl" (offset (xyz {dx:.4f} {dy:.4f} {pz:.4f})) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0)))'
+        )
     if ref == "J1":
         fp.append(
             '(model "${KIPRJMOD}/BubbleForge.3dshapes/MechanicalOverlay.wrl" (offset (xyz 0 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0)))'
@@ -202,7 +216,7 @@ for i, (x, y) in enumerate(corners):
     )
 
 silk(240, 26, "B U B B L E   /   F O R G E", 4.8)
-silk(700, 26, "224    +    DIRECT DC    /    ACOUSTIC RECOVERY", 2.8)
+silk(700, 26, "EXPANSION   /   96    +    THREE BANKS   /   8 Hz" if EXPANSION else "224    +    DIRECT DC    /    ACOUSTIC RECOVERY", 2.8)
 silk(1250, 26, "OR1    >    PM1    >    BUFFER    >    STORAGE   /   AUX", 2.7)
 silk(2020, 26, "CONNECTIVITY DEMONSTRATOR      /      NOT FOR FABRICATION", 2.6)
 silk(1980, 64, "M_WALL     +     M_SHELL       /       ISOLATED CONTINUITY TRACES", 1.7)
@@ -216,6 +230,16 @@ for bank in range(BANKS):
         f"BANK    {bank+1:02}      /      CELLS    {bank*COUNT+1:03}   -   {(bank+1)*COUNT:03}",
         2.3,
     )
+    if EXPANSION:
+        silk(x+369, 224, "32 CHANNELS     /     PHASE "+str(bank+1)+" OF 3     /     7 W LIMIT", 2.6)
+        silk(x+369, 244, "ARM    +    GOOD    +    READY       /       SKIP MISSED SLOTS", 1.8)
+        for xc, text in [(110,"CHARGE"), (196,"STORE"), (244,"DRIVE"), (320,"INTERFACE"),
+                         (398,"POD"), (544,"PICKUP"), (650,"RECTIFY")]:
+            silk(x+xc, 296, text, 1.6)
+        for row in range(0, COUNT, 4):
+            silk(x+490, FIRST+ROW*row+13, f"POD  {bank*COUNT+row+1:03}", 1.5)
+        silk(x+369, BOTTOM-18, "REMOTE HEADS     /     80 mm PITCH     /     REFERENCE CHAMBERS.CSV", 1.6)
+        continue
     silk(x + 166, 227, f"RAW{bank+1}    /    OR1", 1.7)
     silk(x + 166, 242, "32   >   POOL", 1.2)
     for xc, text in [(96, "DRIVE"), (144, "CAVITY"), (192, "PICKUP"), (240, "RECTIFY")]:
@@ -230,7 +254,7 @@ for bank in range(BANKS):
         1.45,
     )
 board.append(")")
-(ROOT / "BubbleForge.kicad_pcb").write_text("\n".join(board) + "\n")
+(ROOT / f"{PROJECT}.kicad_pcb").write_text("\n".join(board) + "\n")
 print(f"{tracks} copper segments, {vias} vias, {sum(map(mechanical,nets))} mechanical routes")
 
 from forge_models import emit_models, emit_feeder

@@ -1,4 +1,4 @@
-"""BubbleForge v0.34: continuous simulator and wiring explorer.
+"""BubbleForge v0.35.0 continuous simulator and wiring explorer.
 
 No legacy study endpoints, flat-efficiency predictions, browser-generated
 energy data, or historical tabbed UI. Binds localhost only.
@@ -11,6 +11,13 @@ from expando import (DEFAULT_BUS_W, STUDY_RATES_HZ, at_bus_load, design_expando_
                      low_loss_point, optimize_expando)
 
 ROOT=Path(__file__).resolve().parent
+# The expansion project also contains local KiCad files. Publish only the
+# maps consumed by the explorer and the precomputed chamber comparison.
+STUDY_FILES = {
+    '/hardware/expansion96/' + name: ROOT / 'hardware' / 'expansion96' / name
+    for name in ('connections.csv', 'tiles.csv', 'BOM.csv')
+}
+STUDY_FILES['/research/expansion_targets.json'] = ROOT / 'research' / 'expansion_targets.json'
 SESSIONS={}
 GUARD=threading.Lock()
 SEARCH=threading.Lock()
@@ -18,18 +25,21 @@ class Handler(SimpleHTTPRequestHandler):
     def __init__(self,*args,**kwargs):
         super().__init__(*args,directory=str(ROOT),**kwargs)
     def translate_path(self,path):
-        if urllib.parse.urlsplit(path).path in ('/wiring', '/wiring/'):
-            return str(ROOT / 'assets' / 'wiring.html')
+        page = urllib.parse.urlsplit(path).path.rstrip('/')
+        if page in ('/wiring', '/return5'):
+            return str(ROOT / 'assets' / (page[1:] + '.html'))
         return super().translate_path(path)
     def send_head(self):
         # Build tools can put links to external SDKs and filesystems in the
         # checkout. Only serve the web UI and its design artifacts.
         target = Path(self.translate_path(self.path)).resolve()
-        if (target not in (ROOT, ROOT / 'index.html') and
-                target.parent not in (ROOT / 'assets', ROOT / 'hardware', ROOT / 'docs')):
-            self.send_error(404)
-            return None
-        if target != ROOT and not target.is_file():
+        route = urllib.parse.unquote(urllib.parse.urlsplit(self.path).path)
+        if route.startswith(('/hardware/expansion96/', '/research/')):
+            allowed = STUDY_FILES.get(route) == target
+        else:
+            allowed = (target in (ROOT, ROOT / 'index.html') or
+                       target.parent in (ROOT / 'assets', ROOT / 'hardware', ROOT / 'docs'))
+        if not allowed or (target != ROOT and not target.is_file()):
             self.send_error(404)
             return None
         return super().send_head()
@@ -111,5 +121,5 @@ if __name__=='__main__':
     parser=argparse.ArgumentParser()
     parser.add_argument('--port',type=int,default=8765)
     port=parser.parse_args().port
-    print(f'BubbleForge v0.34 | http://127.0.0.1:{port}',flush=True)
+    print(f'BubbleForge v0.35.0 | http://127.0.0.1:{port}',flush=True)
     ThreadingHTTPServer(('127.0.0.1',port),Handler).serve_forever()

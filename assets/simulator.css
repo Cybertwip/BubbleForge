@@ -24,6 +24,7 @@ button:disabled {opacity:.55;cursor:wait}
 a {color:var(--blue);font-size:13px;font-weight:600;text-decoration:none;white-space:nowrap}
 a:hover {color:white}
 .links {margin-left:auto;gap:9px}
+#return5Link {color:var(--mint)}
 .health {color:var(--dim);font-size:12px;gap:8px}
 .health-dot {width:7px;height:7px;border-radius:50%;background:var(--dim)}
 .ready .health-dot {background:var(--mint)}
@@ -174,6 +175,29 @@ input {width:100%;margin:15px 0 10px;accent-color:#61e7be;cursor:pointer}
 .expansion-values #expansionRegime {padding:0;border:0;margin:0}
 #expansionCompare {font-size:12px;color:var(--lilac);margin-top:8px}
 .expansion-note span {flex:1 1 330px}
+#rack96 {padding:17px 22px;background:#131e2a;border-top:1px solid var(--line)}
+.rack-summary {display:grid;grid-template-columns:1fr 1.35fr auto;gap:16px 24px;align-items:center}
+#rackTitle {font-size:18px;letter-spacing:-.35px;margin:3px 0}
+#rackTarget {color:var(--lilac)}
+#rack96 dl {display:flex;flex-wrap:wrap;gap:5px 24px;margin:7px 0}
+#rack96 dl>div {display:block;padding:0;font-size:12px}
+#rack96 dd {font-size:16px;margin-top:2px}
+#rackPower {color:var(--mint)}
+#rack96 nav {display:grid;grid-template-columns:auto auto;gap:9px 15px;align-items:center}
+#rack96 #expansionWiring {color:var(--lilac)}
+#rack96 #expansionWiring:hover {color:white}
+#chamberTrials {margin-top:13px;border-top:1px solid var(--line);padding-top:12px}
+#chamberTrials summary {font-size:13px;font-weight:600;color:var(--blue);cursor:pointer}
+#chamberTrials summary:hover {color:white}
+#chamberTrials table {font:13px var(--digits);border-collapse:collapse;text-align:right;width:100%;margin:10px 0}
+#chamberTrials p {margin:8px 0}
+#chamberTrials button {font:inherit;color:var(--blue);background:transparent;border:0;text-decoration:underline;text-underline-offset:3px;padding:5px 0}
+#chamberTrials button:hover {color:#fff}
+#chamberTrials button[aria-pressed=true] {color:var(--mint)}
+#chamberTrials th {color:var(--dim);font:600 12px system-ui}
+#chamberTrials td,#chamberTrials th {padding:5px 12px;border-bottom:1px solid var(--line)}
+#chamberTrials [aria-current=true] {color:var(--mint);background:#163338}
+#chamberTrials .row {flex-wrap:wrap;gap:6px 16px}
 footer {padding:13px 3px 16px;font-size:11px}
 @media(max-width:1080px) {
   .shell {padding:0 14px}
@@ -181,6 +205,9 @@ footer {padding:13px 3px 16px;font-size:11px}
   .actions,.live {padding:18px}
   .field-body {grid-template-columns:minmax(0,1fr) 303px}
   .field-header,.field-view,.field-values,.field-note {padding-inline:17px}
+  #rack96 {padding:16px 17px}
+  .rack-summary {grid-template-columns:1fr 1.25fr}
+  #rack96 nav {grid-column:1/-1;display:flex;flex-wrap:wrap;gap:9px 20px}
   .health {display:none}
   .ledger {display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
   .session {justify-content:flex-end}
@@ -195,6 +222,8 @@ footer {padding:13px 3px 16px;font-size:11px}
   .links a {font-size:12px;padding:7px 9px}
   .layout {grid-template-columns:1fr}
   .field-body {grid-template-columns:1fr}
+  .rack-summary {grid-template-columns:1fr}
+  #rack96 nav {display:grid;grid-template-columns:auto auto;justify-content:start}
   .field-values {border-top:1px solid var(--line);border-left:0}
   .field-values dl {display:grid;grid-template-columns:1fr 1fr;column-gap:22px}
   .field-probe {margin-left:0}
@@ -222,6 +251,12 @@ footer {padding:13px 3px 16px;font-size:11px}
   .eyebrow {font-size:9px;letter-spacing:1px}
   #startup {font-size:12px}
   .field-header,.field-view,.field-values,.field-note {padding:14px}
+  #rack96 {padding:14px}
+  #rack96 dl {gap:6px 12px}
+  #rack96 dd {font-size:14px}
+  #chamberTrials table {font-size:11px}
+  #chamberTrials td,#chamberTrials th {padding:7px 2px}
+  #chamberTrials th {font-size:11px}
   .field-header>div {width:100%;justify-content:space-between}
   .field-window button {flex:1}
   .field-values dl {display:block}

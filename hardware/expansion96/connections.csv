@@ -1,0 +1,3913 @@
+reference,model,value,pin,function,type,net
+AUX1,Auxiliary,10 mW limit,1,AUX,power_in,AUX
+AUX1,Auxiliary,10 mW limit,2,GND,power_in,GND
+BR1,Rectifier,Dual rectifier,1,WALL,input,AC_W1
+BR1,Rectifier,Dual rectifier,2,SHELL,input,AC_S1
+BR1,Rectifier,Dual rectifier,3,DC,power_out,DC1
+BR1,Rectifier,Dual rectifier,4,GND,power_in,GND
+BR10,Rectifier,Dual rectifier,1,WALL,input,AC_W10
+BR10,Rectifier,Dual rectifier,2,SHELL,input,AC_S10
+BR10,Rectifier,Dual rectifier,3,DC,power_out,DC10
+BR10,Rectifier,Dual rectifier,4,GND,power_in,GND
+BR11,Rectifier,Dual rectifier,1,WALL,input,AC_W11
+BR11,Rectifier,Dual rectifier,2,SHELL,input,AC_S11
+BR11,Rectifier,Dual rectifier,3,DC,power_out,DC11
+BR11,Rectifier,Dual rectifier,4,GND,power_in,GND
+BR12,Rectifier,Dual rectifier,1,WALL,input,AC_W12
+BR12,Rectifier,Dual rectifier,2,SHELL,input,AC_S12
+BR12,Rectifier,Dual rectifier,3,DC,power_out,DC12
+BR12,Rectifier,Dual rectifier,4,GND,power_in,GND
+BR13,Rectifier,Dual rectifier,1,WALL,input,AC_W13
+BR13,Rectifier,Dual rectifier,2,SHELL,input,AC_S13
+BR13,Rectifier,Dual rectifier,3,DC,power_out,DC13
+BR13,Rectifier,Dual rectifier,4,GND,power_in,GND
+BR14,Rectifier,Dual rectifier,1,WALL,input,AC_W14
+BR14,Rectifier,Dual rectifier,2,SHELL,input,AC_S14
+BR14,Rectifier,Dual rectifier,3,DC,power_out,DC14
+BR14,Rectifier,Dual rectifier,4,GND,power_in,GND
+BR15,Rectifier,Dual rectifier,1,WALL,input,AC_W15
+BR15,Rectifier,Dual rectifier,2,SHELL,input,AC_S15
+BR15,Rectifier,Dual rectifier,3,DC,power_out,DC15
+BR15,Rectifier,Dual rectifier,4,GND,power_in,GND
+BR16,Rectifier,Dual rectifier,1,WALL,input,AC_W16
+BR16,Rectifier,Dual rectifier,2,SHELL,input,AC_S16
+BR16,Rectifier,Dual rectifier,3,DC,power_out,DC16
+BR16,Rectifier,Dual rectifier,4,GND,power_in,GND
+BR17,Rectifier,Dual rectifier,1,WALL,input,AC_W17
+BR17,Rectifier,Dual rectifier,2,SHELL,input,AC_S17
+BR17,Rectifier,Dual rectifier,3,DC,power_out,DC17
+BR17,Rectifier,Dual rectifier,4,GND,power_in,GND
+BR18,Rectifier,Dual rectifier,1,WALL,input,AC_W18
+BR18,Rectifier,Dual rectifier,2,SHELL,input,AC_S18
+BR18,Rectifier,Dual rectifier,3,DC,power_out,DC18
+BR18,Rectifier,Dual rectifier,4,GND,power_in,GND
+BR19,Rectifier,Dual rectifier,1,WALL,input,AC_W19
+BR19,Rectifier,Dual rectifier,2,SHELL,input,AC_S19
+BR19,Rectifier,Dual rectifier,3,DC,power_out,DC19
+BR19,Rectifier,Dual rectifier,4,GND,power_in,GND
+BR2,Rectifier,Dual rectifier,1,WALL,input,AC_W2
+BR2,Rectifier,Dual rectifier,2,SHELL,input,AC_S2
+BR2,Rectifier,Dual rectifier,3,DC,power_out,DC2
+BR2,Rectifier,Dual rectifier,4,GND,power_in,GND
+BR20,Rectifier,Dual rectifier,1,WALL,input,AC_W20
+BR20,Rectifier,Dual rectifier,2,SHELL,input,AC_S20
+BR20,Rectifier,Dual rectifier,3,DC,power_out,DC20
+BR20,Rectifier,Dual rectifier,4,GND,power_in,GND
+BR21,Rectifier,Dual rectifier,1,WALL,input,AC_W21
+BR21,Rectifier,Dual rectifier,2,SHELL,input,AC_S21
+BR21,Rectifier,Dual rectifier,3,DC,power_out,DC21
+BR21,Rectifier,Dual rectifier,4,GND,power_in,GND
+BR22,Rectifier,Dual rectifier,1,WALL,input,AC_W22
+BR22,Rectifier,Dual rectifier,2,SHELL,input,AC_S22
+BR22,Rectifier,Dual rectifier,3,DC,power_out,DC22
+BR22,Rectifier,Dual rectifier,4,GND,power_in,GND
+BR23,Rectifier,Dual rectifier,1,WALL,input,AC_W23
+BR23,Rectifier,Dual rectifier,2,SHELL,input,AC_S23
+BR23,Rectifier,Dual rectifier,3,DC,power_out,DC23
+BR23,Rectifier,Dual rectifier,4,GND,power_in,GND
+BR24,Rectifier,Dual rectifier,1,WALL,input,AC_W24
+BR24,Rectifier,Dual rectifier,2,SHELL,input,AC_S24
+BR24,Rectifier,Dual rectifier,3,DC,power_out,DC24
+BR24,Rectifier,Dual rectifier,4,GND,power_in,GND
+BR25,Rectifier,Dual rectifier,1,WALL,input,AC_W25
+BR25,Rectifier,Dual rectifier,2,SHELL,input,AC_S25
+BR25,Rectifier,Dual rectifier,3,DC,power_out,DC25
+BR25,Rectifier,Dual rectifier,4,GND,power_in,GND
+BR26,Rectifier,Dual rectifier,1,WALL,input,AC_W26
+BR26,Rectifier,Dual rectifier,2,SHELL,input,AC_S26
+BR26,Rectifier,Dual rectifier,3,DC,power_out,DC26
+BR26,Rectifier,Dual rectifier,4,GND,power_in,GND
+BR27,Rectifier,Dual rectifier,1,WALL,input,AC_W27
+BR27,Rectifier,Dual rectifier,2,SHELL,input,AC_S27
+BR27,Rectifier,Dual rectifier,3,DC,power_out,DC27
+BR27,Rectifier,Dual rectifier,4,GND,power_in,GND
+BR28,Rectifier,Dual rectifier,1,WALL,input,AC_W28
+BR28,Rectifier,Dual rectifier,2,SHELL,input,AC_S28
+BR28,Rectifier,Dual rectifier,3,DC,power_out,DC28
+BR28,Rectifier,Dual rectifier,4,GND,power_in,GND
+BR29,Rectifier,Dual rectifier,1,WALL,input,AC_W29
+BR29,Rectifier,Dual rectifier,2,SHELL,input,AC_S29
+BR29,Rectifier,Dual rectifier,3,DC,power_out,DC29
+BR29,Rectifier,Dual rectifier,4,GND,power_in,GND
+BR3,Rectifier,Dual rectifier,1,WALL,input,AC_W3
+BR3,Rectifier,Dual rectifier,2,SHELL,input,AC_S3
+BR3,Rectifier,Dual rectifier,3,DC,power_out,DC3
+BR3,Rectifier,Dual rectifier,4,GND,power_in,GND
+BR30,Rectifier,Dual rectifier,1,WALL,input,AC_W30
+BR30,Rectifier,Dual rectifier,2,SHELL,input,AC_S30
+BR30,Rectifier,Dual rectifier,3,DC,power_out,DC30
+BR30,Rectifier,Dual rectifier,4,GND,power_in,GND
+BR31,Rectifier,Dual rectifier,1,WALL,input,AC_W31
+BR31,Rectifier,Dual rectifier,2,SHELL,input,AC_S31
+BR31,Rectifier,Dual rectifier,3,DC,power_out,DC31
+BR31,Rectifier,Dual rectifier,4,GND,power_in,GND
+BR32,Rectifier,Dual rectifier,1,WALL,input,AC_W32
+BR32,Rectifier,Dual rectifier,2,SHELL,input,AC_S32
+BR32,Rectifier,Dual rectifier,3,DC,power_out,DC32
+BR32,Rectifier,Dual rectifier,4,GND,power_in,GND
+BR33,Rectifier,Dual rectifier,1,WALL,input,AC_W33
+BR33,Rectifier,Dual rectifier,2,SHELL,input,AC_S33
+BR33,Rectifier,Dual rectifier,3,DC,power_out,DC33
+BR33,Rectifier,Dual rectifier,4,GND,power_in,GND
+BR34,Rectifier,Dual rectifier,1,WALL,input,AC_W34
+BR34,Rectifier,Dual rectifier,2,SHELL,input,AC_S34
+BR34,Rectifier,Dual rectifier,3,DC,power_out,DC34
+BR34,Rectifier,Dual rectifier,4,GND,power_in,GND
+BR35,Rectifier,Dual rectifier,1,WALL,input,AC_W35
+BR35,Rectifier,Dual rectifier,2,SHELL,input,AC_S35
+BR35,Rectifier,Dual rectifier,3,DC,power_out,DC35
+BR35,Rectifier,Dual rectifier,4,GND,power_in,GND
+BR36,Rectifier,Dual rectifier,1,WALL,input,AC_W36
+BR36,Rectifier,Dual rectifier,2,SHELL,input,AC_S36
+BR36,Rectifier,Dual rectifier,3,DC,power_out,DC36
+BR36,Rectifier,Dual rectifier,4,GND,power_in,GND
+BR37,Rectifier,Dual rectifier,1,WALL,input,AC_W37
+BR37,Rectifier,Dual rectifier,2,SHELL,input,AC_S37
+BR37,Rectifier,Dual rectifier,3,DC,power_out,DC37
+BR37,Rectifier,Dual rectifier,4,GND,power_in,GND
+BR38,Rectifier,Dual rectifier,1,WALL,input,AC_W38
+BR38,Rectifier,Dual rectifier,2,SHELL,input,AC_S38
+BR38,Rectifier,Dual rectifier,3,DC,power_out,DC38
+BR38,Rectifier,Dual rectifier,4,GND,power_in,GND
+BR39,Rectifier,Dual rectifier,1,WALL,input,AC_W39
+BR39,Rectifier,Dual rectifier,2,SHELL,input,AC_S39
+BR39,Rectifier,Dual rectifier,3,DC,power_out,DC39
+BR39,Rectifier,Dual rectifier,4,GND,power_in,GND
+BR4,Rectifier,Dual rectifier,1,WALL,input,AC_W4
+BR4,Rectifier,Dual rectifier,2,SHELL,input,AC_S4
+BR4,Rectifier,Dual rectifier,3,DC,power_out,DC4
+BR4,Rectifier,Dual rectifier,4,GND,power_in,GND
+BR40,Rectifier,Dual rectifier,1,WALL,input,AC_W40
+BR40,Rectifier,Dual rectifier,2,SHELL,input,AC_S40
+BR40,Rectifier,Dual rectifier,3,DC,power_out,DC40
+BR40,Rectifier,Dual rectifier,4,GND,power_in,GND
+BR41,Rectifier,Dual rectifier,1,WALL,input,AC_W41
+BR41,Rectifier,Dual rectifier,2,SHELL,input,AC_S41
+BR41,Rectifier,Dual rectifier,3,DC,power_out,DC41
+BR41,Rectifier,Dual rectifier,4,GND,power_in,GND
+BR42,Rectifier,Dual rectifier,1,WALL,input,AC_W42
+BR42,Rectifier,Dual rectifier,2,SHELL,input,AC_S42
+BR42,Rectifier,Dual rectifier,3,DC,power_out,DC42
+BR42,Rectifier,Dual rectifier,4,GND,power_in,GND
+BR43,Rectifier,Dual rectifier,1,WALL,input,AC_W43
+BR43,Rectifier,Dual rectifier,2,SHELL,input,AC_S43
+BR43,Rectifier,Dual rectifier,3,DC,power_out,DC43
+BR43,Rectifier,Dual rectifier,4,GND,power_in,GND
+BR44,Rectifier,Dual rectifier,1,WALL,input,AC_W44
+BR44,Rectifier,Dual rectifier,2,SHELL,input,AC_S44
+BR44,Rectifier,Dual rectifier,3,DC,power_out,DC44
+BR44,Rectifier,Dual rectifier,4,GND,power_in,GND
+BR45,Rectifier,Dual rectifier,1,WALL,input,AC_W45
+BR45,Rectifier,Dual rectifier,2,SHELL,input,AC_S45
+BR45,Rectifier,Dual rectifier,3,DC,power_out,DC45
+BR45,Rectifier,Dual rectifier,4,GND,power_in,GND
+BR46,Rectifier,Dual rectifier,1,WALL,input,AC_W46
+BR46,Rectifier,Dual rectifier,2,SHELL,input,AC_S46
+BR46,Rectifier,Dual rectifier,3,DC,power_out,DC46
+BR46,Rectifier,Dual rectifier,4,GND,power_in,GND
+BR47,Rectifier,Dual rectifier,1,WALL,input,AC_W47
+BR47,Rectifier,Dual rectifier,2,SHELL,input,AC_S47
+BR47,Rectifier,Dual rectifier,3,DC,power_out,DC47
+BR47,Rectifier,Dual rectifier,4,GND,power_in,GND
+BR48,Rectifier,Dual rectifier,1,WALL,input,AC_W48
+BR48,Rectifier,Dual rectifier,2,SHELL,input,AC_S48
+BR48,Rectifier,Dual rectifier,3,DC,power_out,DC48
+BR48,Rectifier,Dual rectifier,4,GND,power_in,GND
+BR49,Rectifier,Dual rectifier,1,WALL,input,AC_W49
+BR49,Rectifier,Dual rectifier,2,SHELL,input,AC_S49
+BR49,Rectifier,Dual rectifier,3,DC,power_out,DC49
+BR49,Rectifier,Dual rectifier,4,GND,power_in,GND
+BR5,Rectifier,Dual rectifier,1,WALL,input,AC_W5
+BR5,Rectifier,Dual rectifier,2,SHELL,input,AC_S5
+BR5,Rectifier,Dual rectifier,3,DC,power_out,DC5
+BR5,Rectifier,Dual rectifier,4,GND,power_in,GND
+BR50,Rectifier,Dual rectifier,1,WALL,input,AC_W50
+BR50,Rectifier,Dual rectifier,2,SHELL,input,AC_S50
+BR50,Rectifier,Dual rectifier,3,DC,power_out,DC50
+BR50,Rectifier,Dual rectifier,4,GND,power_in,GND
+BR51,Rectifier,Dual rectifier,1,WALL,input,AC_W51
+BR51,Rectifier,Dual rectifier,2,SHELL,input,AC_S51
+BR51,Rectifier,Dual rectifier,3,DC,power_out,DC51
+BR51,Rectifier,Dual rectifier,4,GND,power_in,GND
+BR52,Rectifier,Dual rectifier,1,WALL,input,AC_W52
+BR52,Rectifier,Dual rectifier,2,SHELL,input,AC_S52
+BR52,Rectifier,Dual rectifier,3,DC,power_out,DC52
+BR52,Rectifier,Dual rectifier,4,GND,power_in,GND
+BR53,Rectifier,Dual rectifier,1,WALL,input,AC_W53
+BR53,Rectifier,Dual rectifier,2,SHELL,input,AC_S53
+BR53,Rectifier,Dual rectifier,3,DC,power_out,DC53
+BR53,Rectifier,Dual rectifier,4,GND,power_in,GND
+BR54,Rectifier,Dual rectifier,1,WALL,input,AC_W54
+BR54,Rectifier,Dual rectifier,2,SHELL,input,AC_S54
+BR54,Rectifier,Dual rectifier,3,DC,power_out,DC54
+BR54,Rectifier,Dual rectifier,4,GND,power_in,GND
+BR55,Rectifier,Dual rectifier,1,WALL,input,AC_W55
+BR55,Rectifier,Dual rectifier,2,SHELL,input,AC_S55
+BR55,Rectifier,Dual rectifier,3,DC,power_out,DC55
+BR55,Rectifier,Dual rectifier,4,GND,power_in,GND
+BR56,Rectifier,Dual rectifier,1,WALL,input,AC_W56
+BR56,Rectifier,Dual rectifier,2,SHELL,input,AC_S56
+BR56,Rectifier,Dual rectifier,3,DC,power_out,DC56
+BR56,Rectifier,Dual rectifier,4,GND,power_in,GND
+BR57,Rectifier,Dual rectifier,1,WALL,input,AC_W57
+BR57,Rectifier,Dual rectifier,2,SHELL,input,AC_S57
+BR57,Rectifier,Dual rectifier,3,DC,power_out,DC57
+BR57,Rectifier,Dual rectifier,4,GND,power_in,GND
+BR58,Rectifier,Dual rectifier,1,WALL,input,AC_W58
+BR58,Rectifier,Dual rectifier,2,SHELL,input,AC_S58
+BR58,Rectifier,Dual rectifier,3,DC,power_out,DC58
+BR58,Rectifier,Dual rectifier,4,GND,power_in,GND
+BR59,Rectifier,Dual rectifier,1,WALL,input,AC_W59
+BR59,Rectifier,Dual rectifier,2,SHELL,input,AC_S59
+BR59,Rectifier,Dual rectifier,3,DC,power_out,DC59
+BR59,Rectifier,Dual rectifier,4,GND,power_in,GND
+BR6,Rectifier,Dual rectifier,1,WALL,input,AC_W6
+BR6,Rectifier,Dual rectifier,2,SHELL,input,AC_S6
+BR6,Rectifier,Dual rectifier,3,DC,power_out,DC6
+BR6,Rectifier,Dual rectifier,4,GND,power_in,GND
+BR60,Rectifier,Dual rectifier,1,WALL,input,AC_W60
+BR60,Rectifier,Dual rectifier,2,SHELL,input,AC_S60
+BR60,Rectifier,Dual rectifier,3,DC,power_out,DC60
+BR60,Rectifier,Dual rectifier,4,GND,power_in,GND
+BR61,Rectifier,Dual rectifier,1,WALL,input,AC_W61
+BR61,Rectifier,Dual rectifier,2,SHELL,input,AC_S61
+BR61,Rectifier,Dual rectifier,3,DC,power_out,DC61
+BR61,Rectifier,Dual rectifier,4,GND,power_in,GND
+BR62,Rectifier,Dual rectifier,1,WALL,input,AC_W62
+BR62,Rectifier,Dual rectifier,2,SHELL,input,AC_S62
+BR62,Rectifier,Dual rectifier,3,DC,power_out,DC62
+BR62,Rectifier,Dual rectifier,4,GND,power_in,GND
+BR63,Rectifier,Dual rectifier,1,WALL,input,AC_W63
+BR63,Rectifier,Dual rectifier,2,SHELL,input,AC_S63
+BR63,Rectifier,Dual rectifier,3,DC,power_out,DC63
+BR63,Rectifier,Dual rectifier,4,GND,power_in,GND
+BR64,Rectifier,Dual rectifier,1,WALL,input,AC_W64
+BR64,Rectifier,Dual rectifier,2,SHELL,input,AC_S64
+BR64,Rectifier,Dual rectifier,3,DC,power_out,DC64
+BR64,Rectifier,Dual rectifier,4,GND,power_in,GND
+BR65,Rectifier,Dual rectifier,1,WALL,input,AC_W65
+BR65,Rectifier,Dual rectifier,2,SHELL,input,AC_S65
+BR65,Rectifier,Dual rectifier,3,DC,power_out,DC65
+BR65,Rectifier,Dual rectifier,4,GND,power_in,GND
+BR66,Rectifier,Dual rectifier,1,WALL,input,AC_W66
+BR66,Rectifier,Dual rectifier,2,SHELL,input,AC_S66
+BR66,Rectifier,Dual rectifier,3,DC,power_out,DC66
+BR66,Rectifier,Dual rectifier,4,GND,power_in,GND
+BR67,Rectifier,Dual rectifier,1,WALL,input,AC_W67
+BR67,Rectifier,Dual rectifier,2,SHELL,input,AC_S67
+BR67,Rectifier,Dual rectifier,3,DC,power_out,DC67
+BR67,Rectifier,Dual rectifier,4,GND,power_in,GND
+BR68,Rectifier,Dual rectifier,1,WALL,input,AC_W68
+BR68,Rectifier,Dual rectifier,2,SHELL,input,AC_S68
+BR68,Rectifier,Dual rectifier,3,DC,power_out,DC68
+BR68,Rectifier,Dual rectifier,4,GND,power_in,GND
+BR69,Rectifier,Dual rectifier,1,WALL,input,AC_W69
+BR69,Rectifier,Dual rectifier,2,SHELL,input,AC_S69
+BR69,Rectifier,Dual rectifier,3,DC,power_out,DC69
+BR69,Rectifier,Dual rectifier,4,GND,power_in,GND
+BR7,Rectifier,Dual rectifier,1,WALL,input,AC_W7
+BR7,Rectifier,Dual rectifier,2,SHELL,input,AC_S7
+BR7,Rectifier,Dual rectifier,3,DC,power_out,DC7
+BR7,Rectifier,Dual rectifier,4,GND,power_in,GND
+BR70,Rectifier,Dual rectifier,1,WALL,input,AC_W70
+BR70,Rectifier,Dual rectifier,2,SHELL,input,AC_S70
+BR70,Rectifier,Dual rectifier,3,DC,power_out,DC70
+BR70,Rectifier,Dual rectifier,4,GND,power_in,GND
+BR71,Rectifier,Dual rectifier,1,WALL,input,AC_W71
+BR71,Rectifier,Dual rectifier,2,SHELL,input,AC_S71
+BR71,Rectifier,Dual rectifier,3,DC,power_out,DC71
+BR71,Rectifier,Dual rectifier,4,GND,power_in,GND
+BR72,Rectifier,Dual rectifier,1,WALL,input,AC_W72
+BR72,Rectifier,Dual rectifier,2,SHELL,input,AC_S72
+BR72,Rectifier,Dual rectifier,3,DC,power_out,DC72
+BR72,Rectifier,Dual rectifier,4,GND,power_in,GND
+BR73,Rectifier,Dual rectifier,1,WALL,input,AC_W73
+BR73,Rectifier,Dual rectifier,2,SHELL,input,AC_S73
+BR73,Rectifier,Dual rectifier,3,DC,power_out,DC73
+BR73,Rectifier,Dual rectifier,4,GND,power_in,GND
+BR74,Rectifier,Dual rectifier,1,WALL,input,AC_W74
+BR74,Rectifier,Dual rectifier,2,SHELL,input,AC_S74
+BR74,Rectifier,Dual rectifier,3,DC,power_out,DC74
+BR74,Rectifier,Dual rectifier,4,GND,power_in,GND
+BR75,Rectifier,Dual rectifier,1,WALL,input,AC_W75
+BR75,Rectifier,Dual rectifier,2,SHELL,input,AC_S75
+BR75,Rectifier,Dual rectifier,3,DC,power_out,DC75
+BR75,Rectifier,Dual rectifier,4,GND,power_in,GND
+BR76,Rectifier,Dual rectifier,1,WALL,input,AC_W76
+BR76,Rectifier,Dual rectifier,2,SHELL,input,AC_S76
+BR76,Rectifier,Dual rectifier,3,DC,power_out,DC76
+BR76,Rectifier,Dual rectifier,4,GND,power_in,GND
+BR77,Rectifier,Dual rectifier,1,WALL,input,AC_W77
+BR77,Rectifier,Dual rectifier,2,SHELL,input,AC_S77
+BR77,Rectifier,Dual rectifier,3,DC,power_out,DC77
+BR77,Rectifier,Dual rectifier,4,GND,power_in,GND
+BR78,Rectifier,Dual rectifier,1,WALL,input,AC_W78
+BR78,Rectifier,Dual rectifier,2,SHELL,input,AC_S78
+BR78,Rectifier,Dual rectifier,3,DC,power_out,DC78
+BR78,Rectifier,Dual rectifier,4,GND,power_in,GND
+BR79,Rectifier,Dual rectifier,1,WALL,input,AC_W79
+BR79,Rectifier,Dual rectifier,2,SHELL,input,AC_S79
+BR79,Rectifier,Dual rectifier,3,DC,power_out,DC79
+BR79,Rectifier,Dual rectifier,4,GND,power_in,GND
+BR8,Rectifier,Dual rectifier,1,WALL,input,AC_W8
+BR8,Rectifier,Dual rectifier,2,SHELL,input,AC_S8
+BR8,Rectifier,Dual rectifier,3,DC,power_out,DC8
+BR8,Rectifier,Dual rectifier,4,GND,power_in,GND
+BR80,Rectifier,Dual rectifier,1,WALL,input,AC_W80
+BR80,Rectifier,Dual rectifier,2,SHELL,input,AC_S80
+BR80,Rectifier,Dual rectifier,3,DC,power_out,DC80
+BR80,Rectifier,Dual rectifier,4,GND,power_in,GND
+BR81,Rectifier,Dual rectifier,1,WALL,input,AC_W81
+BR81,Rectifier,Dual rectifier,2,SHELL,input,AC_S81
+BR81,Rectifier,Dual rectifier,3,DC,power_out,DC81
+BR81,Rectifier,Dual rectifier,4,GND,power_in,GND
+BR82,Rectifier,Dual rectifier,1,WALL,input,AC_W82
+BR82,Rectifier,Dual rectifier,2,SHELL,input,AC_S82
+BR82,Rectifier,Dual rectifier,3,DC,power_out,DC82
+BR82,Rectifier,Dual rectifier,4,GND,power_in,GND
+BR83,Rectifier,Dual rectifier,1,WALL,input,AC_W83
+BR83,Rectifier,Dual rectifier,2,SHELL,input,AC_S83
+BR83,Rectifier,Dual rectifier,3,DC,power_out,DC83
+BR83,Rectifier,Dual rectifier,4,GND,power_in,GND
+BR84,Rectifier,Dual rectifier,1,WALL,input,AC_W84
+BR84,Rectifier,Dual rectifier,2,SHELL,input,AC_S84
+BR84,Rectifier,Dual rectifier,3,DC,power_out,DC84
+BR84,Rectifier,Dual rectifier,4,GND,power_in,GND
+BR85,Rectifier,Dual rectifier,1,WALL,input,AC_W85
+BR85,Rectifier,Dual rectifier,2,SHELL,input,AC_S85
+BR85,Rectifier,Dual rectifier,3,DC,power_out,DC85
+BR85,Rectifier,Dual rectifier,4,GND,power_in,GND
+BR86,Rectifier,Dual rectifier,1,WALL,input,AC_W86
+BR86,Rectifier,Dual rectifier,2,SHELL,input,AC_S86
+BR86,Rectifier,Dual rectifier,3,DC,power_out,DC86
+BR86,Rectifier,Dual rectifier,4,GND,power_in,GND
+BR87,Rectifier,Dual rectifier,1,WALL,input,AC_W87
+BR87,Rectifier,Dual rectifier,2,SHELL,input,AC_S87
+BR87,Rectifier,Dual rectifier,3,DC,power_out,DC87
+BR87,Rectifier,Dual rectifier,4,GND,power_in,GND
+BR88,Rectifier,Dual rectifier,1,WALL,input,AC_W88
+BR88,Rectifier,Dual rectifier,2,SHELL,input,AC_S88
+BR88,Rectifier,Dual rectifier,3,DC,power_out,DC88
+BR88,Rectifier,Dual rectifier,4,GND,power_in,GND
+BR89,Rectifier,Dual rectifier,1,WALL,input,AC_W89
+BR89,Rectifier,Dual rectifier,2,SHELL,input,AC_S89
+BR89,Rectifier,Dual rectifier,3,DC,power_out,DC89
+BR89,Rectifier,Dual rectifier,4,GND,power_in,GND
+BR9,Rectifier,Dual rectifier,1,WALL,input,AC_W9
+BR9,Rectifier,Dual rectifier,2,SHELL,input,AC_S9
+BR9,Rectifier,Dual rectifier,3,DC,power_out,DC9
+BR9,Rectifier,Dual rectifier,4,GND,power_in,GND
+BR90,Rectifier,Dual rectifier,1,WALL,input,AC_W90
+BR90,Rectifier,Dual rectifier,2,SHELL,input,AC_S90
+BR90,Rectifier,Dual rectifier,3,DC,power_out,DC90
+BR90,Rectifier,Dual rectifier,4,GND,power_in,GND
+BR91,Rectifier,Dual rectifier,1,WALL,input,AC_W91
+BR91,Rectifier,Dual rectifier,2,SHELL,input,AC_S91
+BR91,Rectifier,Dual rectifier,3,DC,power_out,DC91
+BR91,Rectifier,Dual rectifier,4,GND,power_in,GND
+BR92,Rectifier,Dual rectifier,1,WALL,input,AC_W92
+BR92,Rectifier,Dual rectifier,2,SHELL,input,AC_S92
+BR92,Rectifier,Dual rectifier,3,DC,power_out,DC92
+BR92,Rectifier,Dual rectifier,4,GND,power_in,GND
+BR93,Rectifier,Dual rectifier,1,WALL,input,AC_W93
+BR93,Rectifier,Dual rectifier,2,SHELL,input,AC_S93
+BR93,Rectifier,Dual rectifier,3,DC,power_out,DC93
+BR93,Rectifier,Dual rectifier,4,GND,power_in,GND
+BR94,Rectifier,Dual rectifier,1,WALL,input,AC_W94
+BR94,Rectifier,Dual rectifier,2,SHELL,input,AC_S94
+BR94,Rectifier,Dual rectifier,3,DC,power_out,DC94
+BR94,Rectifier,Dual rectifier,4,GND,power_in,GND
+BR95,Rectifier,Dual rectifier,1,WALL,input,AC_W95
+BR95,Rectifier,Dual rectifier,2,SHELL,input,AC_S95
+BR95,Rectifier,Dual rectifier,3,DC,power_out,DC95
+BR95,Rectifier,Dual rectifier,4,GND,power_in,GND
+BR96,Rectifier,Dual rectifier,1,WALL,input,AC_W96
+BR96,Rectifier,Dual rectifier,2,SHELL,input,AC_S96
+BR96,Rectifier,Dual rectifier,3,DC,power_out,DC96
+BR96,Rectifier,Dual rectifier,4,GND,power_in,GND
+BT1,Storage,20 mAh / 3.7 V,1,CHARGE,power_in,CHARGE
+BT1,Storage,20 mAh / 3.7 V,2,GND,power_in,GND
+C1,Buffer,10 uF,1,BUFFER,power_in,BUFFER
+C1,Buffer,10 uF,2,GND,power_in,GND
+CELL1,Chamber,Source 30 mm,1,PREP,input,PA1
+CELL1,Chamber,Source 30 mm,2,COS,input,PB1
+CELL1,Chamber,Source 30 mm,3,HEAT,input,PLASMA1
+CELL1,Chamber,Source 30 mm,4,GND,power_in,GND
+CELL1,Chamber,Source 30 mm,5,WALL,output,M_WALL1
+CELL1,Chamber,Source 30 mm,6,SOUND,output,M_SHELL1
+CELL10,Chamber,Source 30 mm,1,PREP,input,PA10
+CELL10,Chamber,Source 30 mm,2,COS,input,PB10
+CELL10,Chamber,Source 30 mm,3,HEAT,input,PLASMA10
+CELL10,Chamber,Source 30 mm,4,GND,power_in,GND
+CELL10,Chamber,Source 30 mm,5,WALL,output,M_WALL10
+CELL10,Chamber,Source 30 mm,6,SOUND,output,M_SHELL10
+CELL11,Chamber,Source 30 mm,1,PREP,input,PA11
+CELL11,Chamber,Source 30 mm,2,COS,input,PB11
+CELL11,Chamber,Source 30 mm,3,HEAT,input,PLASMA11
+CELL11,Chamber,Source 30 mm,4,GND,power_in,GND
+CELL11,Chamber,Source 30 mm,5,WALL,output,M_WALL11
+CELL11,Chamber,Source 30 mm,6,SOUND,output,M_SHELL11
+CELL12,Chamber,Source 30 mm,1,PREP,input,PA12
+CELL12,Chamber,Source 30 mm,2,COS,input,PB12
+CELL12,Chamber,Source 30 mm,3,HEAT,input,PLASMA12
+CELL12,Chamber,Source 30 mm,4,GND,power_in,GND
+CELL12,Chamber,Source 30 mm,5,WALL,output,M_WALL12
+CELL12,Chamber,Source 30 mm,6,SOUND,output,M_SHELL12
+CELL13,Chamber,Source 30 mm,1,PREP,input,PA13
+CELL13,Chamber,Source 30 mm,2,COS,input,PB13
+CELL13,Chamber,Source 30 mm,3,HEAT,input,PLASMA13
+CELL13,Chamber,Source 30 mm,4,GND,power_in,GND
+CELL13,Chamber,Source 30 mm,5,WALL,output,M_WALL13
+CELL13,Chamber,Source 30 mm,6,SOUND,output,M_SHELL13
+CELL14,Chamber,Source 30 mm,1,PREP,input,PA14
+CELL14,Chamber,Source 30 mm,2,COS,input,PB14
+CELL14,Chamber,Source 30 mm,3,HEAT,input,PLASMA14
+CELL14,Chamber,Source 30 mm,4,GND,power_in,GND
+CELL14,Chamber,Source 30 mm,5,WALL,output,M_WALL14
+CELL14,Chamber,Source 30 mm,6,SOUND,output,M_SHELL14
+CELL15,Chamber,Source 30 mm,1,PREP,input,PA15
+CELL15,Chamber,Source 30 mm,2,COS,input,PB15
+CELL15,Chamber,Source 30 mm,3,HEAT,input,PLASMA15
+CELL15,Chamber,Source 30 mm,4,GND,power_in,GND
+CELL15,Chamber,Source 30 mm,5,WALL,output,M_WALL15
+CELL15,Chamber,Source 30 mm,6,SOUND,output,M_SHELL15
+CELL16,Chamber,Source 30 mm,1,PREP,input,PA16
+CELL16,Chamber,Source 30 mm,2,COS,input,PB16
+CELL16,Chamber,Source 30 mm,3,HEAT,input,PLASMA16
+CELL16,Chamber,Source 30 mm,4,GND,power_in,GND
+CELL16,Chamber,Source 30 mm,5,WALL,output,M_WALL16
+CELL16,Chamber,Source 30 mm,6,SOUND,output,M_SHELL16
+CELL17,Chamber,Source 30 mm,1,PREP,input,PA17
+CELL17,Chamber,Source 30 mm,2,COS,input,PB17
+CELL17,Chamber,Source 30 mm,3,HEAT,input,PLASMA17
+CELL17,Chamber,Source 30 mm,4,GND,power_in,GND
+CELL17,Chamber,Source 30 mm,5,WALL,output,M_WALL17
+CELL17,Chamber,Source 30 mm,6,SOUND,output,M_SHELL17
+CELL18,Chamber,Source 30 mm,1,PREP,input,PA18
+CELL18,Chamber,Source 30 mm,2,COS,input,PB18
+CELL18,Chamber,Source 30 mm,3,HEAT,input,PLASMA18
+CELL18,Chamber,Source 30 mm,4,GND,power_in,GND
+CELL18,Chamber,Source 30 mm,5,WALL,output,M_WALL18
+CELL18,Chamber,Source 30 mm,6,SOUND,output,M_SHELL18
+CELL19,Chamber,Source 30 mm,1,PREP,input,PA19
+CELL19,Chamber,Source 30 mm,2,COS,input,PB19
+CELL19,Chamber,Source 30 mm,3,HEAT,input,PLASMA19
+CELL19,Chamber,Source 30 mm,4,GND,power_in,GND
+CELL19,Chamber,Source 30 mm,5,WALL,output,M_WALL19
+CELL19,Chamber,Source 30 mm,6,SOUND,output,M_SHELL19
+CELL2,Chamber,Source 30 mm,1,PREP,input,PA2
+CELL2,Chamber,Source 30 mm,2,COS,input,PB2
+CELL2,Chamber,Source 30 mm,3,HEAT,input,PLASMA2
+CELL2,Chamber,Source 30 mm,4,GND,power_in,GND
+CELL2,Chamber,Source 30 mm,5,WALL,output,M_WALL2
+CELL2,Chamber,Source 30 mm,6,SOUND,output,M_SHELL2
+CELL20,Chamber,Source 30 mm,1,PREP,input,PA20
+CELL20,Chamber,Source 30 mm,2,COS,input,PB20
+CELL20,Chamber,Source 30 mm,3,HEAT,input,PLASMA20
+CELL20,Chamber,Source 30 mm,4,GND,power_in,GND
+CELL20,Chamber,Source 30 mm,5,WALL,output,M_WALL20
+CELL20,Chamber,Source 30 mm,6,SOUND,output,M_SHELL20
+CELL21,Chamber,Source 30 mm,1,PREP,input,PA21
+CELL21,Chamber,Source 30 mm,2,COS,input,PB21
+CELL21,Chamber,Source 30 mm,3,HEAT,input,PLASMA21
+CELL21,Chamber,Source 30 mm,4,GND,power_in,GND
+CELL21,Chamber,Source 30 mm,5,WALL,output,M_WALL21
+CELL21,Chamber,Source 30 mm,6,SOUND,output,M_SHELL21
+CELL22,Chamber,Source 30 mm,1,PREP,input,PA22
+CELL22,Chamber,Source 30 mm,2,COS,input,PB22
+CELL22,Chamber,Source 30 mm,3,HEAT,input,PLASMA22
+CELL22,Chamber,Source 30 mm,4,GND,power_in,GND
+CELL22,Chamber,Source 30 mm,5,WALL,output,M_WALL22
+CELL22,Chamber,Source 30 mm,6,SOUND,output,M_SHELL22
+CELL23,Chamber,Source 30 mm,1,PREP,input,PA23
+CELL23,Chamber,Source 30 mm,2,COS,input,PB23
+CELL23,Chamber,Source 30 mm,3,HEAT,input,PLASMA23
+CELL23,Chamber,Source 30 mm,4,GND,power_in,GND
+CELL23,Chamber,Source 30 mm,5,WALL,output,M_WALL23
+CELL23,Chamber,Source 30 mm,6,SOUND,output,M_SHELL23
+CELL24,Chamber,Source 30 mm,1,PREP,input,PA24
+CELL24,Chamber,Source 30 mm,2,COS,input,PB24
+CELL24,Chamber,Source 30 mm,3,HEAT,input,PLASMA24
+CELL24,Chamber,Source 30 mm,4,GND,power_in,GND
+CELL24,Chamber,Source 30 mm,5,WALL,output,M_WALL24
+CELL24,Chamber,Source 30 mm,6,SOUND,output,M_SHELL24
+CELL25,Chamber,Source 30 mm,1,PREP,input,PA25
+CELL25,Chamber,Source 30 mm,2,COS,input,PB25
+CELL25,Chamber,Source 30 mm,3,HEAT,input,PLASMA25
+CELL25,Chamber,Source 30 mm,4,GND,power_in,GND
+CELL25,Chamber,Source 30 mm,5,WALL,output,M_WALL25
+CELL25,Chamber,Source 30 mm,6,SOUND,output,M_SHELL25
+CELL26,Chamber,Source 30 mm,1,PREP,input,PA26
+CELL26,Chamber,Source 30 mm,2,COS,input,PB26
+CELL26,Chamber,Source 30 mm,3,HEAT,input,PLASMA26
+CELL26,Chamber,Source 30 mm,4,GND,power_in,GND
+CELL26,Chamber,Source 30 mm,5,WALL,output,M_WALL26
+CELL26,Chamber,Source 30 mm,6,SOUND,output,M_SHELL26
+CELL27,Chamber,Source 30 mm,1,PREP,input,PA27
+CELL27,Chamber,Source 30 mm,2,COS,input,PB27
+CELL27,Chamber,Source 30 mm,3,HEAT,input,PLASMA27
+CELL27,Chamber,Source 30 mm,4,GND,power_in,GND
+CELL27,Chamber,Source 30 mm,5,WALL,output,M_WALL27
+CELL27,Chamber,Source 30 mm,6,SOUND,output,M_SHELL27
+CELL28,Chamber,Source 30 mm,1,PREP,input,PA28
+CELL28,Chamber,Source 30 mm,2,COS,input,PB28
+CELL28,Chamber,Source 30 mm,3,HEAT,input,PLASMA28
+CELL28,Chamber,Source 30 mm,4,GND,power_in,GND
+CELL28,Chamber,Source 30 mm,5,WALL,output,M_WALL28
+CELL28,Chamber,Source 30 mm,6,SOUND,output,M_SHELL28
+CELL29,Chamber,Source 30 mm,1,PREP,input,PA29
+CELL29,Chamber,Source 30 mm,2,COS,input,PB29
+CELL29,Chamber,Source 30 mm,3,HEAT,input,PLASMA29
+CELL29,Chamber,Source 30 mm,4,GND,power_in,GND
+CELL29,Chamber,Source 30 mm,5,WALL,output,M_WALL29
+CELL29,Chamber,Source 30 mm,6,SOUND,output,M_SHELL29
+CELL3,Chamber,Source 30 mm,1,PREP,input,PA3
+CELL3,Chamber,Source 30 mm,2,COS,input,PB3
+CELL3,Chamber,Source 30 mm,3,HEAT,input,PLASMA3
+CELL3,Chamber,Source 30 mm,4,GND,power_in,GND
+CELL3,Chamber,Source 30 mm,5,WALL,output,M_WALL3
+CELL3,Chamber,Source 30 mm,6,SOUND,output,M_SHELL3
+CELL30,Chamber,Source 30 mm,1,PREP,input,PA30
+CELL30,Chamber,Source 30 mm,2,COS,input,PB30
+CELL30,Chamber,Source 30 mm,3,HEAT,input,PLASMA30
+CELL30,Chamber,Source 30 mm,4,GND,power_in,GND
+CELL30,Chamber,Source 30 mm,5,WALL,output,M_WALL30
+CELL30,Chamber,Source 30 mm,6,SOUND,output,M_SHELL30
+CELL31,Chamber,Source 30 mm,1,PREP,input,PA31
+CELL31,Chamber,Source 30 mm,2,COS,input,PB31
+CELL31,Chamber,Source 30 mm,3,HEAT,input,PLASMA31
+CELL31,Chamber,Source 30 mm,4,GND,power_in,GND
+CELL31,Chamber,Source 30 mm,5,WALL,output,M_WALL31
+CELL31,Chamber,Source 30 mm,6,SOUND,output,M_SHELL31
+CELL32,Chamber,Source 30 mm,1,PREP,input,PA32
+CELL32,Chamber,Source 30 mm,2,COS,input,PB32
+CELL32,Chamber,Source 30 mm,3,HEAT,input,PLASMA32
+CELL32,Chamber,Source 30 mm,4,GND,power_in,GND
+CELL32,Chamber,Source 30 mm,5,WALL,output,M_WALL32
+CELL32,Chamber,Source 30 mm,6,SOUND,output,M_SHELL32
+CELL33,Chamber,Source 30 mm,1,PREP,input,PA33
+CELL33,Chamber,Source 30 mm,2,COS,input,PB33
+CELL33,Chamber,Source 30 mm,3,HEAT,input,PLASMA33
+CELL33,Chamber,Source 30 mm,4,GND,power_in,GND
+CELL33,Chamber,Source 30 mm,5,WALL,output,M_WALL33
+CELL33,Chamber,Source 30 mm,6,SOUND,output,M_SHELL33
+CELL34,Chamber,Source 30 mm,1,PREP,input,PA34
+CELL34,Chamber,Source 30 mm,2,COS,input,PB34
+CELL34,Chamber,Source 30 mm,3,HEAT,input,PLASMA34
+CELL34,Chamber,Source 30 mm,4,GND,power_in,GND
+CELL34,Chamber,Source 30 mm,5,WALL,output,M_WALL34
+CELL34,Chamber,Source 30 mm,6,SOUND,output,M_SHELL34
+CELL35,Chamber,Source 30 mm,1,PREP,input,PA35
+CELL35,Chamber,Source 30 mm,2,COS,input,PB35
+CELL35,Chamber,Source 30 mm,3,HEAT,input,PLASMA35
+CELL35,Chamber,Source 30 mm,4,GND,power_in,GND
+CELL35,Chamber,Source 30 mm,5,WALL,output,M_WALL35
+CELL35,Chamber,Source 30 mm,6,SOUND,output,M_SHELL35
+CELL36,Chamber,Source 30 mm,1,PREP,input,PA36
+CELL36,Chamber,Source 30 mm,2,COS,input,PB36
+CELL36,Chamber,Source 30 mm,3,HEAT,input,PLASMA36
+CELL36,Chamber,Source 30 mm,4,GND,power_in,GND
+CELL36,Chamber,Source 30 mm,5,WALL,output,M_WALL36
+CELL36,Chamber,Source 30 mm,6,SOUND,output,M_SHELL36
+CELL37,Chamber,Source 30 mm,1,PREP,input,PA37
+CELL37,Chamber,Source 30 mm,2,COS,input,PB37
+CELL37,Chamber,Source 30 mm,3,HEAT,input,PLASMA37
+CELL37,Chamber,Source 30 mm,4,GND,power_in,GND
+CELL37,Chamber,Source 30 mm,5,WALL,output,M_WALL37
+CELL37,Chamber,Source 30 mm,6,SOUND,output,M_SHELL37
+CELL38,Chamber,Source 30 mm,1,PREP,input,PA38
+CELL38,Chamber,Source 30 mm,2,COS,input,PB38
+CELL38,Chamber,Source 30 mm,3,HEAT,input,PLASMA38
+CELL38,Chamber,Source 30 mm,4,GND,power_in,GND
+CELL38,Chamber,Source 30 mm,5,WALL,output,M_WALL38
+CELL38,Chamber,Source 30 mm,6,SOUND,output,M_SHELL38
+CELL39,Chamber,Source 30 mm,1,PREP,input,PA39
+CELL39,Chamber,Source 30 mm,2,COS,input,PB39
+CELL39,Chamber,Source 30 mm,3,HEAT,input,PLASMA39
+CELL39,Chamber,Source 30 mm,4,GND,power_in,GND
+CELL39,Chamber,Source 30 mm,5,WALL,output,M_WALL39
+CELL39,Chamber,Source 30 mm,6,SOUND,output,M_SHELL39
+CELL4,Chamber,Source 30 mm,1,PREP,input,PA4
+CELL4,Chamber,Source 30 mm,2,COS,input,PB4
+CELL4,Chamber,Source 30 mm,3,HEAT,input,PLASMA4
+CELL4,Chamber,Source 30 mm,4,GND,power_in,GND
+CELL4,Chamber,Source 30 mm,5,WALL,output,M_WALL4
+CELL4,Chamber,Source 30 mm,6,SOUND,output,M_SHELL4
+CELL40,Chamber,Source 30 mm,1,PREP,input,PA40
+CELL40,Chamber,Source 30 mm,2,COS,input,PB40
+CELL40,Chamber,Source 30 mm,3,HEAT,input,PLASMA40
+CELL40,Chamber,Source 30 mm,4,GND,power_in,GND
+CELL40,Chamber,Source 30 mm,5,WALL,output,M_WALL40
+CELL40,Chamber,Source 30 mm,6,SOUND,output,M_SHELL40
+CELL41,Chamber,Source 30 mm,1,PREP,input,PA41
+CELL41,Chamber,Source 30 mm,2,COS,input,PB41
+CELL41,Chamber,Source 30 mm,3,HEAT,input,PLASMA41
+CELL41,Chamber,Source 30 mm,4,GND,power_in,GND
+CELL41,Chamber,Source 30 mm,5,WALL,output,M_WALL41
+CELL41,Chamber,Source 30 mm,6,SOUND,output,M_SHELL41
+CELL42,Chamber,Source 30 mm,1,PREP,input,PA42
+CELL42,Chamber,Source 30 mm,2,COS,input,PB42
+CELL42,Chamber,Source 30 mm,3,HEAT,input,PLASMA42
+CELL42,Chamber,Source 30 mm,4,GND,power_in,GND
+CELL42,Chamber,Source 30 mm,5,WALL,output,M_WALL42
+CELL42,Chamber,Source 30 mm,6,SOUND,output,M_SHELL42
+CELL43,Chamber,Source 30 mm,1,PREP,input,PA43
+CELL43,Chamber,Source 30 mm,2,COS,input,PB43
+CELL43,Chamber,Source 30 mm,3,HEAT,input,PLASMA43
+CELL43,Chamber,Source 30 mm,4,GND,power_in,GND
+CELL43,Chamber,Source 30 mm,5,WALL,output,M_WALL43
+CELL43,Chamber,Source 30 mm,6,SOUND,output,M_SHELL43
+CELL44,Chamber,Source 30 mm,1,PREP,input,PA44
+CELL44,Chamber,Source 30 mm,2,COS,input,PB44
+CELL44,Chamber,Source 30 mm,3,HEAT,input,PLASMA44
+CELL44,Chamber,Source 30 mm,4,GND,power_in,GND
+CELL44,Chamber,Source 30 mm,5,WALL,output,M_WALL44
+CELL44,Chamber,Source 30 mm,6,SOUND,output,M_SHELL44
+CELL45,Chamber,Source 30 mm,1,PREP,input,PA45
+CELL45,Chamber,Source 30 mm,2,COS,input,PB45
+CELL45,Chamber,Source 30 mm,3,HEAT,input,PLASMA45
+CELL45,Chamber,Source 30 mm,4,GND,power_in,GND
+CELL45,Chamber,Source 30 mm,5,WALL,output,M_WALL45
+CELL45,Chamber,Source 30 mm,6,SOUND,output,M_SHELL45
+CELL46,Chamber,Source 30 mm,1,PREP,input,PA46
+CELL46,Chamber,Source 30 mm,2,COS,input,PB46
+CELL46,Chamber,Source 30 mm,3,HEAT,input,PLASMA46
+CELL46,Chamber,Source 30 mm,4,GND,power_in,GND
+CELL46,Chamber,Source 30 mm,5,WALL,output,M_WALL46
+CELL46,Chamber,Source 30 mm,6,SOUND,output,M_SHELL46
+CELL47,Chamber,Source 30 mm,1,PREP,input,PA47
+CELL47,Chamber,Source 30 mm,2,COS,input,PB47
+CELL47,Chamber,Source 30 mm,3,HEAT,input,PLASMA47
+CELL47,Chamber,Source 30 mm,4,GND,power_in,GND
+CELL47,Chamber,Source 30 mm,5,WALL,output,M_WALL47
+CELL47,Chamber,Source 30 mm,6,SOUND,output,M_SHELL47
+CELL48,Chamber,Source 30 mm,1,PREP,input,PA48
+CELL48,Chamber,Source 30 mm,2,COS,input,PB48
+CELL48,Chamber,Source 30 mm,3,HEAT,input,PLASMA48
+CELL48,Chamber,Source 30 mm,4,GND,power_in,GND
+CELL48,Chamber,Source 30 mm,5,WALL,output,M_WALL48
+CELL48,Chamber,Source 30 mm,6,SOUND,output,M_SHELL48
+CELL49,Chamber,Source 30 mm,1,PREP,input,PA49
+CELL49,Chamber,Source 30 mm,2,COS,input,PB49
+CELL49,Chamber,Source 30 mm,3,HEAT,input,PLASMA49
+CELL49,Chamber,Source 30 mm,4,GND,power_in,GND
+CELL49,Chamber,Source 30 mm,5,WALL,output,M_WALL49
+CELL49,Chamber,Source 30 mm,6,SOUND,output,M_SHELL49
+CELL5,Chamber,Source 30 mm,1,PREP,input,PA5
+CELL5,Chamber,Source 30 mm,2,COS,input,PB5
+CELL5,Chamber,Source 30 mm,3,HEAT,input,PLASMA5
+CELL5,Chamber,Source 30 mm,4,GND,power_in,GND
+CELL5,Chamber,Source 30 mm,5,WALL,output,M_WALL5
+CELL5,Chamber,Source 30 mm,6,SOUND,output,M_SHELL5
+CELL50,Chamber,Source 30 mm,1,PREP,input,PA50
+CELL50,Chamber,Source 30 mm,2,COS,input,PB50
+CELL50,Chamber,Source 30 mm,3,HEAT,input,PLASMA50
+CELL50,Chamber,Source 30 mm,4,GND,power_in,GND
+CELL50,Chamber,Source 30 mm,5,WALL,output,M_WALL50
+CELL50,Chamber,Source 30 mm,6,SOUND,output,M_SHELL50
+CELL51,Chamber,Source 30 mm,1,PREP,input,PA51
+CELL51,Chamber,Source 30 mm,2,COS,input,PB51
+CELL51,Chamber,Source 30 mm,3,HEAT,input,PLASMA51
+CELL51,Chamber,Source 30 mm,4,GND,power_in,GND
+CELL51,Chamber,Source 30 mm,5,WALL,output,M_WALL51
+CELL51,Chamber,Source 30 mm,6,SOUND,output,M_SHELL51
+CELL52,Chamber,Source 30 mm,1,PREP,input,PA52
+CELL52,Chamber,Source 30 mm,2,COS,input,PB52
+CELL52,Chamber,Source 30 mm,3,HEAT,input,PLASMA52
+CELL52,Chamber,Source 30 mm,4,GND,power_in,GND
+CELL52,Chamber,Source 30 mm,5,WALL,output,M_WALL52
+CELL52,Chamber,Source 30 mm,6,SOUND,output,M_SHELL52
+CELL53,Chamber,Source 30 mm,1,PREP,input,PA53
+CELL53,Chamber,Source 30 mm,2,COS,input,PB53
+CELL53,Chamber,Source 30 mm,3,HEAT,input,PLASMA53
+CELL53,Chamber,Source 30 mm,4,GND,power_in,GND
+CELL53,Chamber,Source 30 mm,5,WALL,output,M_WALL53
+CELL53,Chamber,Source 30 mm,6,SOUND,output,M_SHELL53
+CELL54,Chamber,Source 30 mm,1,PREP,input,PA54
+CELL54,Chamber,Source 30 mm,2,COS,input,PB54
+CELL54,Chamber,Source 30 mm,3,HEAT,input,PLASMA54
+CELL54,Chamber,Source 30 mm,4,GND,power_in,GND
+CELL54,Chamber,Source 30 mm,5,WALL,output,M_WALL54
+CELL54,Chamber,Source 30 mm,6,SOUND,output,M_SHELL54
+CELL55,Chamber,Source 30 mm,1,PREP,input,PA55
+CELL55,Chamber,Source 30 mm,2,COS,input,PB55
+CELL55,Chamber,Source 30 mm,3,HEAT,input,PLASMA55
+CELL55,Chamber,Source 30 mm,4,GND,power_in,GND
+CELL55,Chamber,Source 30 mm,5,WALL,output,M_WALL55
+CELL55,Chamber,Source 30 mm,6,SOUND,output,M_SHELL55
+CELL56,Chamber,Source 30 mm,1,PREP,input,PA56
+CELL56,Chamber,Source 30 mm,2,COS,input,PB56
+CELL56,Chamber,Source 30 mm,3,HEAT,input,PLASMA56
+CELL56,Chamber,Source 30 mm,4,GND,power_in,GND
+CELL56,Chamber,Source 30 mm,5,WALL,output,M_WALL56
+CELL56,Chamber,Source 30 mm,6,SOUND,output,M_SHELL56
+CELL57,Chamber,Source 30 mm,1,PREP,input,PA57
+CELL57,Chamber,Source 30 mm,2,COS,input,PB57
+CELL57,Chamber,Source 30 mm,3,HEAT,input,PLASMA57
+CELL57,Chamber,Source 30 mm,4,GND,power_in,GND
+CELL57,Chamber,Source 30 mm,5,WALL,output,M_WALL57
+CELL57,Chamber,Source 30 mm,6,SOUND,output,M_SHELL57
+CELL58,Chamber,Source 30 mm,1,PREP,input,PA58
+CELL58,Chamber,Source 30 mm,2,COS,input,PB58
+CELL58,Chamber,Source 30 mm,3,HEAT,input,PLASMA58
+CELL58,Chamber,Source 30 mm,4,GND,power_in,GND
+CELL58,Chamber,Source 30 mm,5,WALL,output,M_WALL58
+CELL58,Chamber,Source 30 mm,6,SOUND,output,M_SHELL58
+CELL59,Chamber,Source 30 mm,1,PREP,input,PA59
+CELL59,Chamber,Source 30 mm,2,COS,input,PB59
+CELL59,Chamber,Source 30 mm,3,HEAT,input,PLASMA59
+CELL59,Chamber,Source 30 mm,4,GND,power_in,GND
+CELL59,Chamber,Source 30 mm,5,WALL,output,M_WALL59
+CELL59,Chamber,Source 30 mm,6,SOUND,output,M_SHELL59
+CELL6,Chamber,Source 30 mm,1,PREP,input,PA6
+CELL6,Chamber,Source 30 mm,2,COS,input,PB6
+CELL6,Chamber,Source 30 mm,3,HEAT,input,PLASMA6
+CELL6,Chamber,Source 30 mm,4,GND,power_in,GND
+CELL6,Chamber,Source 30 mm,5,WALL,output,M_WALL6
+CELL6,Chamber,Source 30 mm,6,SOUND,output,M_SHELL6
+CELL60,Chamber,Source 30 mm,1,PREP,input,PA60
+CELL60,Chamber,Source 30 mm,2,COS,input,PB60
+CELL60,Chamber,Source 30 mm,3,HEAT,input,PLASMA60
+CELL60,Chamber,Source 30 mm,4,GND,power_in,GND
+CELL60,Chamber,Source 30 mm,5,WALL,output,M_WALL60
+CELL60,Chamber,Source 30 mm,6,SOUND,output,M_SHELL60
+CELL61,Chamber,Source 30 mm,1,PREP,input,PA61
+CELL61,Chamber,Source 30 mm,2,COS,input,PB61
+CELL61,Chamber,Source 30 mm,3,HEAT,input,PLASMA61
+CELL61,Chamber,Source 30 mm,4,GND,power_in,GND
+CELL61,Chamber,Source 30 mm,5,WALL,output,M_WALL61
+CELL61,Chamber,Source 30 mm,6,SOUND,output,M_SHELL61
+CELL62,Chamber,Source 30 mm,1,PREP,input,PA62
+CELL62,Chamber,Source 30 mm,2,COS,input,PB62
+CELL62,Chamber,Source 30 mm,3,HEAT,input,PLASMA62
+CELL62,Chamber,Source 30 mm,4,GND,power_in,GND
+CELL62,Chamber,Source 30 mm,5,WALL,output,M_WALL62
+CELL62,Chamber,Source 30 mm,6,SOUND,output,M_SHELL62
+CELL63,Chamber,Source 30 mm,1,PREP,input,PA63
+CELL63,Chamber,Source 30 mm,2,COS,input,PB63
+CELL63,Chamber,Source 30 mm,3,HEAT,input,PLASMA63
+CELL63,Chamber,Source 30 mm,4,GND,power_in,GND
+CELL63,Chamber,Source 30 mm,5,WALL,output,M_WALL63
+CELL63,Chamber,Source 30 mm,6,SOUND,output,M_SHELL63
+CELL64,Chamber,Source 30 mm,1,PREP,input,PA64
+CELL64,Chamber,Source 30 mm,2,COS,input,PB64
+CELL64,Chamber,Source 30 mm,3,HEAT,input,PLASMA64
+CELL64,Chamber,Source 30 mm,4,GND,power_in,GND
+CELL64,Chamber,Source 30 mm,5,WALL,output,M_WALL64
+CELL64,Chamber,Source 30 mm,6,SOUND,output,M_SHELL64
+CELL65,Chamber,Source 30 mm,1,PREP,input,PA65
+CELL65,Chamber,Source 30 mm,2,COS,input,PB65
+CELL65,Chamber,Source 30 mm,3,HEAT,input,PLASMA65
+CELL65,Chamber,Source 30 mm,4,GND,power_in,GND
+CELL65,Chamber,Source 30 mm,5,WALL,output,M_WALL65
+CELL65,Chamber,Source 30 mm,6,SOUND,output,M_SHELL65
+CELL66,Chamber,Source 30 mm,1,PREP,input,PA66
+CELL66,Chamber,Source 30 mm,2,COS,input,PB66
+CELL66,Chamber,Source 30 mm,3,HEAT,input,PLASMA66
+CELL66,Chamber,Source 30 mm,4,GND,power_in,GND
+CELL66,Chamber,Source 30 mm,5,WALL,output,M_WALL66
+CELL66,Chamber,Source 30 mm,6,SOUND,output,M_SHELL66
+CELL67,Chamber,Source 30 mm,1,PREP,input,PA67
+CELL67,Chamber,Source 30 mm,2,COS,input,PB67
+CELL67,Chamber,Source 30 mm,3,HEAT,input,PLASMA67
+CELL67,Chamber,Source 30 mm,4,GND,power_in,GND
+CELL67,Chamber,Source 30 mm,5,WALL,output,M_WALL67
+CELL67,Chamber,Source 30 mm,6,SOUND,output,M_SHELL67
+CELL68,Chamber,Source 30 mm,1,PREP,input,PA68
+CELL68,Chamber,Source 30 mm,2,COS,input,PB68
+CELL68,Chamber,Source 30 mm,3,HEAT,input,PLASMA68
+CELL68,Chamber,Source 30 mm,4,GND,power_in,GND
+CELL68,Chamber,Source 30 mm,5,WALL,output,M_WALL68
+CELL68,Chamber,Source 30 mm,6,SOUND,output,M_SHELL68
+CELL69,Chamber,Source 30 mm,1,PREP,input,PA69
+CELL69,Chamber,Source 30 mm,2,COS,input,PB69
+CELL69,Chamber,Source 30 mm,3,HEAT,input,PLASMA69
+CELL69,Chamber,Source 30 mm,4,GND,power_in,GND
+CELL69,Chamber,Source 30 mm,5,WALL,output,M_WALL69
+CELL69,Chamber,Source 30 mm,6,SOUND,output,M_SHELL69
+CELL7,Chamber,Source 30 mm,1,PREP,input,PA7
+CELL7,Chamber,Source 30 mm,2,COS,input,PB7
+CELL7,Chamber,Source 30 mm,3,HEAT,input,PLASMA7
+CELL7,Chamber,Source 30 mm,4,GND,power_in,GND
+CELL7,Chamber,Source 30 mm,5,WALL,output,M_WALL7
+CELL7,Chamber,Source 30 mm,6,SOUND,output,M_SHELL7
+CELL70,Chamber,Source 30 mm,1,PREP,input,PA70
+CELL70,Chamber,Source 30 mm,2,COS,input,PB70
+CELL70,Chamber,Source 30 mm,3,HEAT,input,PLASMA70
+CELL70,Chamber,Source 30 mm,4,GND,power_in,GND
+CELL70,Chamber,Source 30 mm,5,WALL,output,M_WALL70
+CELL70,Chamber,Source 30 mm,6,SOUND,output,M_SHELL70
+CELL71,Chamber,Source 30 mm,1,PREP,input,PA71
+CELL71,Chamber,Source 30 mm,2,COS,input,PB71
+CELL71,Chamber,Source 30 mm,3,HEAT,input,PLASMA71
+CELL71,Chamber,Source 30 mm,4,GND,power_in,GND
+CELL71,Chamber,Source 30 mm,5,WALL,output,M_WALL71
+CELL71,Chamber,Source 30 mm,6,SOUND,output,M_SHELL71
+CELL72,Chamber,Source 30 mm,1,PREP,input,PA72
+CELL72,Chamber,Source 30 mm,2,COS,input,PB72
+CELL72,Chamber,Source 30 mm,3,HEAT,input,PLASMA72
+CELL72,Chamber,Source 30 mm,4,GND,power_in,GND
+CELL72,Chamber,Source 30 mm,5,WALL,output,M_WALL72
+CELL72,Chamber,Source 30 mm,6,SOUND,output,M_SHELL72
+CELL73,Chamber,Source 30 mm,1,PREP,input,PA73
+CELL73,Chamber,Source 30 mm,2,COS,input,PB73
+CELL73,Chamber,Source 30 mm,3,HEAT,input,PLASMA73
+CELL73,Chamber,Source 30 mm,4,GND,power_in,GND
+CELL73,Chamber,Source 30 mm,5,WALL,output,M_WALL73
+CELL73,Chamber,Source 30 mm,6,SOUND,output,M_SHELL73
+CELL74,Chamber,Source 30 mm,1,PREP,input,PA74
+CELL74,Chamber,Source 30 mm,2,COS,input,PB74
+CELL74,Chamber,Source 30 mm,3,HEAT,input,PLASMA74
+CELL74,Chamber,Source 30 mm,4,GND,power_in,GND
+CELL74,Chamber,Source 30 mm,5,WALL,output,M_WALL74
+CELL74,Chamber,Source 30 mm,6,SOUND,output,M_SHELL74
+CELL75,Chamber,Source 30 mm,1,PREP,input,PA75
+CELL75,Chamber,Source 30 mm,2,COS,input,PB75
+CELL75,Chamber,Source 30 mm,3,HEAT,input,PLASMA75
+CELL75,Chamber,Source 30 mm,4,GND,power_in,GND
+CELL75,Chamber,Source 30 mm,5,WALL,output,M_WALL75
+CELL75,Chamber,Source 30 mm,6,SOUND,output,M_SHELL75
+CELL76,Chamber,Source 30 mm,1,PREP,input,PA76
+CELL76,Chamber,Source 30 mm,2,COS,input,PB76
+CELL76,Chamber,Source 30 mm,3,HEAT,input,PLASMA76
+CELL76,Chamber,Source 30 mm,4,GND,power_in,GND
+CELL76,Chamber,Source 30 mm,5,WALL,output,M_WALL76
+CELL76,Chamber,Source 30 mm,6,SOUND,output,M_SHELL76
+CELL77,Chamber,Source 30 mm,1,PREP,input,PA77
+CELL77,Chamber,Source 30 mm,2,COS,input,PB77
+CELL77,Chamber,Source 30 mm,3,HEAT,input,PLASMA77
+CELL77,Chamber,Source 30 mm,4,GND,power_in,GND
+CELL77,Chamber,Source 30 mm,5,WALL,output,M_WALL77
+CELL77,Chamber,Source 30 mm,6,SOUND,output,M_SHELL77
+CELL78,Chamber,Source 30 mm,1,PREP,input,PA78
+CELL78,Chamber,Source 30 mm,2,COS,input,PB78
+CELL78,Chamber,Source 30 mm,3,HEAT,input,PLASMA78
+CELL78,Chamber,Source 30 mm,4,GND,power_in,GND
+CELL78,Chamber,Source 30 mm,5,WALL,output,M_WALL78
+CELL78,Chamber,Source 30 mm,6,SOUND,output,M_SHELL78
+CELL79,Chamber,Source 30 mm,1,PREP,input,PA79
+CELL79,Chamber,Source 30 mm,2,COS,input,PB79
+CELL79,Chamber,Source 30 mm,3,HEAT,input,PLASMA79
+CELL79,Chamber,Source 30 mm,4,GND,power_in,GND
+CELL79,Chamber,Source 30 mm,5,WALL,output,M_WALL79
+CELL79,Chamber,Source 30 mm,6,SOUND,output,M_SHELL79
+CELL8,Chamber,Source 30 mm,1,PREP,input,PA8
+CELL8,Chamber,Source 30 mm,2,COS,input,PB8
+CELL8,Chamber,Source 30 mm,3,HEAT,input,PLASMA8
+CELL8,Chamber,Source 30 mm,4,GND,power_in,GND
+CELL8,Chamber,Source 30 mm,5,WALL,output,M_WALL8
+CELL8,Chamber,Source 30 mm,6,SOUND,output,M_SHELL8
+CELL80,Chamber,Source 30 mm,1,PREP,input,PA80
+CELL80,Chamber,Source 30 mm,2,COS,input,PB80
+CELL80,Chamber,Source 30 mm,3,HEAT,input,PLASMA80
+CELL80,Chamber,Source 30 mm,4,GND,power_in,GND
+CELL80,Chamber,Source 30 mm,5,WALL,output,M_WALL80
+CELL80,Chamber,Source 30 mm,6,SOUND,output,M_SHELL80
+CELL81,Chamber,Source 30 mm,1,PREP,input,PA81
+CELL81,Chamber,Source 30 mm,2,COS,input,PB81
+CELL81,Chamber,Source 30 mm,3,HEAT,input,PLASMA81
+CELL81,Chamber,Source 30 mm,4,GND,power_in,GND
+CELL81,Chamber,Source 30 mm,5,WALL,output,M_WALL81
+CELL81,Chamber,Source 30 mm,6,SOUND,output,M_SHELL81
+CELL82,Chamber,Source 30 mm,1,PREP,input,PA82
+CELL82,Chamber,Source 30 mm,2,COS,input,PB82
+CELL82,Chamber,Source 30 mm,3,HEAT,input,PLASMA82
+CELL82,Chamber,Source 30 mm,4,GND,power_in,GND
+CELL82,Chamber,Source 30 mm,5,WALL,output,M_WALL82
+CELL82,Chamber,Source 30 mm,6,SOUND,output,M_SHELL82
+CELL83,Chamber,Source 30 mm,1,PREP,input,PA83
+CELL83,Chamber,Source 30 mm,2,COS,input,PB83
+CELL83,Chamber,Source 30 mm,3,HEAT,input,PLASMA83
+CELL83,Chamber,Source 30 mm,4,GND,power_in,GND
+CELL83,Chamber,Source 30 mm,5,WALL,output,M_WALL83
+CELL83,Chamber,Source 30 mm,6,SOUND,output,M_SHELL83
+CELL84,Chamber,Source 30 mm,1,PREP,input,PA84
+CELL84,Chamber,Source 30 mm,2,COS,input,PB84
+CELL84,Chamber,Source 30 mm,3,HEAT,input,PLASMA84
+CELL84,Chamber,Source 30 mm,4,GND,power_in,GND
+CELL84,Chamber,Source 30 mm,5,WALL,output,M_WALL84
+CELL84,Chamber,Source 30 mm,6,SOUND,output,M_SHELL84
+CELL85,Chamber,Source 30 mm,1,PREP,input,PA85
+CELL85,Chamber,Source 30 mm,2,COS,input,PB85
+CELL85,Chamber,Source 30 mm,3,HEAT,input,PLASMA85
+CELL85,Chamber,Source 30 mm,4,GND,power_in,GND
+CELL85,Chamber,Source 30 mm,5,WALL,output,M_WALL85
+CELL85,Chamber,Source 30 mm,6,SOUND,output,M_SHELL85
+CELL86,Chamber,Source 30 mm,1,PREP,input,PA86
+CELL86,Chamber,Source 30 mm,2,COS,input,PB86
+CELL86,Chamber,Source 30 mm,3,HEAT,input,PLASMA86
+CELL86,Chamber,Source 30 mm,4,GND,power_in,GND
+CELL86,Chamber,Source 30 mm,5,WALL,output,M_WALL86
+CELL86,Chamber,Source 30 mm,6,SOUND,output,M_SHELL86
+CELL87,Chamber,Source 30 mm,1,PREP,input,PA87
+CELL87,Chamber,Source 30 mm,2,COS,input,PB87
+CELL87,Chamber,Source 30 mm,3,HEAT,input,PLASMA87
+CELL87,Chamber,Source 30 mm,4,GND,power_in,GND
+CELL87,Chamber,Source 30 mm,5,WALL,output,M_WALL87
+CELL87,Chamber,Source 30 mm,6,SOUND,output,M_SHELL87
+CELL88,Chamber,Source 30 mm,1,PREP,input,PA88
+CELL88,Chamber,Source 30 mm,2,COS,input,PB88
+CELL88,Chamber,Source 30 mm,3,HEAT,input,PLASMA88
+CELL88,Chamber,Source 30 mm,4,GND,power_in,GND
+CELL88,Chamber,Source 30 mm,5,WALL,output,M_WALL88
+CELL88,Chamber,Source 30 mm,6,SOUND,output,M_SHELL88
+CELL89,Chamber,Source 30 mm,1,PREP,input,PA89
+CELL89,Chamber,Source 30 mm,2,COS,input,PB89
+CELL89,Chamber,Source 30 mm,3,HEAT,input,PLASMA89
+CELL89,Chamber,Source 30 mm,4,GND,power_in,GND
+CELL89,Chamber,Source 30 mm,5,WALL,output,M_WALL89
+CELL89,Chamber,Source 30 mm,6,SOUND,output,M_SHELL89
+CELL9,Chamber,Source 30 mm,1,PREP,input,PA9
+CELL9,Chamber,Source 30 mm,2,COS,input,PB9
+CELL9,Chamber,Source 30 mm,3,HEAT,input,PLASMA9
+CELL9,Chamber,Source 30 mm,4,GND,power_in,GND
+CELL9,Chamber,Source 30 mm,5,WALL,output,M_WALL9
+CELL9,Chamber,Source 30 mm,6,SOUND,output,M_SHELL9
+CELL90,Chamber,Source 30 mm,1,PREP,input,PA90
+CELL90,Chamber,Source 30 mm,2,COS,input,PB90
+CELL90,Chamber,Source 30 mm,3,HEAT,input,PLASMA90
+CELL90,Chamber,Source 30 mm,4,GND,power_in,GND
+CELL90,Chamber,Source 30 mm,5,WALL,output,M_WALL90
+CELL90,Chamber,Source 30 mm,6,SOUND,output,M_SHELL90
+CELL91,Chamber,Source 30 mm,1,PREP,input,PA91
+CELL91,Chamber,Source 30 mm,2,COS,input,PB91
+CELL91,Chamber,Source 30 mm,3,HEAT,input,PLASMA91
+CELL91,Chamber,Source 30 mm,4,GND,power_in,GND
+CELL91,Chamber,Source 30 mm,5,WALL,output,M_WALL91
+CELL91,Chamber,Source 30 mm,6,SOUND,output,M_SHELL91
+CELL92,Chamber,Source 30 mm,1,PREP,input,PA92
+CELL92,Chamber,Source 30 mm,2,COS,input,PB92
+CELL92,Chamber,Source 30 mm,3,HEAT,input,PLASMA92
+CELL92,Chamber,Source 30 mm,4,GND,power_in,GND
+CELL92,Chamber,Source 30 mm,5,WALL,output,M_WALL92
+CELL92,Chamber,Source 30 mm,6,SOUND,output,M_SHELL92
+CELL93,Chamber,Source 30 mm,1,PREP,input,PA93
+CELL93,Chamber,Source 30 mm,2,COS,input,PB93
+CELL93,Chamber,Source 30 mm,3,HEAT,input,PLASMA93
+CELL93,Chamber,Source 30 mm,4,GND,power_in,GND
+CELL93,Chamber,Source 30 mm,5,WALL,output,M_WALL93
+CELL93,Chamber,Source 30 mm,6,SOUND,output,M_SHELL93
+CELL94,Chamber,Source 30 mm,1,PREP,input,PA94
+CELL94,Chamber,Source 30 mm,2,COS,input,PB94
+CELL94,Chamber,Source 30 mm,3,HEAT,input,PLASMA94
+CELL94,Chamber,Source 30 mm,4,GND,power_in,GND
+CELL94,Chamber,Source 30 mm,5,WALL,output,M_WALL94
+CELL94,Chamber,Source 30 mm,6,SOUND,output,M_SHELL94
+CELL95,Chamber,Source 30 mm,1,PREP,input,PA95
+CELL95,Chamber,Source 30 mm,2,COS,input,PB95
+CELL95,Chamber,Source 30 mm,3,HEAT,input,PLASMA95
+CELL95,Chamber,Source 30 mm,4,GND,power_in,GND
+CELL95,Chamber,Source 30 mm,5,WALL,output,M_WALL95
+CELL95,Chamber,Source 30 mm,6,SOUND,output,M_SHELL95
+CELL96,Chamber,Source 30 mm,1,PREP,input,PA96
+CELL96,Chamber,Source 30 mm,2,COS,input,PB96
+CELL96,Chamber,Source 30 mm,3,HEAT,input,PLASMA96
+CELL96,Chamber,Source 30 mm,4,GND,power_in,GND
+CELL96,Chamber,Source 30 mm,5,WALL,output,M_WALL96
+CELL96,Chamber,Source 30 mm,6,SOUND,output,M_SHELL96
+CHG1,Precharge,Charge + inhibit,1,BANK,power_in,BANK1
+CHG1,Precharge,Charge + inhibit,2,GND,power_in,GND
+CHG1,Precharge,Charge + inhibit,3,ARM,input,ENABLE1
+CHG1,Precharge,Charge + inhibit,4,READY,output,READY1
+CHG1,Precharge,Charge + inhibit,5,OUT,power_out,RES1
+CHG10,Precharge,Charge + inhibit,1,BANK,power_in,BANK1
+CHG10,Precharge,Charge + inhibit,2,GND,power_in,GND
+CHG10,Precharge,Charge + inhibit,3,ARM,input,ENABLE1
+CHG10,Precharge,Charge + inhibit,4,READY,output,READY10
+CHG10,Precharge,Charge + inhibit,5,OUT,power_out,RES10
+CHG11,Precharge,Charge + inhibit,1,BANK,power_in,BANK1
+CHG11,Precharge,Charge + inhibit,2,GND,power_in,GND
+CHG11,Precharge,Charge + inhibit,3,ARM,input,ENABLE1
+CHG11,Precharge,Charge + inhibit,4,READY,output,READY11
+CHG11,Precharge,Charge + inhibit,5,OUT,power_out,RES11
+CHG12,Precharge,Charge + inhibit,1,BANK,power_in,BANK1
+CHG12,Precharge,Charge + inhibit,2,GND,power_in,GND
+CHG12,Precharge,Charge + inhibit,3,ARM,input,ENABLE1
+CHG12,Precharge,Charge + inhibit,4,READY,output,READY12
+CHG12,Precharge,Charge + inhibit,5,OUT,power_out,RES12
+CHG13,Precharge,Charge + inhibit,1,BANK,power_in,BANK1
+CHG13,Precharge,Charge + inhibit,2,GND,power_in,GND
+CHG13,Precharge,Charge + inhibit,3,ARM,input,ENABLE1
+CHG13,Precharge,Charge + inhibit,4,READY,output,READY13
+CHG13,Precharge,Charge + inhibit,5,OUT,power_out,RES13
+CHG14,Precharge,Charge + inhibit,1,BANK,power_in,BANK1
+CHG14,Precharge,Charge + inhibit,2,GND,power_in,GND
+CHG14,Precharge,Charge + inhibit,3,ARM,input,ENABLE1
+CHG14,Precharge,Charge + inhibit,4,READY,output,READY14
+CHG14,Precharge,Charge + inhibit,5,OUT,power_out,RES14
+CHG15,Precharge,Charge + inhibit,1,BANK,power_in,BANK1
+CHG15,Precharge,Charge + inhibit,2,GND,power_in,GND
+CHG15,Precharge,Charge + inhibit,3,ARM,input,ENABLE1
+CHG15,Precharge,Charge + inhibit,4,READY,output,READY15
+CHG15,Precharge,Charge + inhibit,5,OUT,power_out,RES15
+CHG16,Precharge,Charge + inhibit,1,BANK,power_in,BANK1
+CHG16,Precharge,Charge + inhibit,2,GND,power_in,GND
+CHG16,Precharge,Charge + inhibit,3,ARM,input,ENABLE1
+CHG16,Precharge,Charge + inhibit,4,READY,output,READY16
+CHG16,Precharge,Charge + inhibit,5,OUT,power_out,RES16
+CHG17,Precharge,Charge + inhibit,1,BANK,power_in,BANK1
+CHG17,Precharge,Charge + inhibit,2,GND,power_in,GND
+CHG17,Precharge,Charge + inhibit,3,ARM,input,ENABLE1
+CHG17,Precharge,Charge + inhibit,4,READY,output,READY17
+CHG17,Precharge,Charge + inhibit,5,OUT,power_out,RES17
+CHG18,Precharge,Charge + inhibit,1,BANK,power_in,BANK1
+CHG18,Precharge,Charge + inhibit,2,GND,power_in,GND
+CHG18,Precharge,Charge + inhibit,3,ARM,input,ENABLE1
+CHG18,Precharge,Charge + inhibit,4,READY,output,READY18
+CHG18,Precharge,Charge + inhibit,5,OUT,power_out,RES18
+CHG19,Precharge,Charge + inhibit,1,BANK,power_in,BANK1
+CHG19,Precharge,Charge + inhibit,2,GND,power_in,GND
+CHG19,Precharge,Charge + inhibit,3,ARM,input,ENABLE1
+CHG19,Precharge,Charge + inhibit,4,READY,output,READY19
+CHG19,Precharge,Charge + inhibit,5,OUT,power_out,RES19
+CHG2,Precharge,Charge + inhibit,1,BANK,power_in,BANK1
+CHG2,Precharge,Charge + inhibit,2,GND,power_in,GND
+CHG2,Precharge,Charge + inhibit,3,ARM,input,ENABLE1
+CHG2,Precharge,Charge + inhibit,4,READY,output,READY2
+CHG2,Precharge,Charge + inhibit,5,OUT,power_out,RES2
+CHG20,Precharge,Charge + inhibit,1,BANK,power_in,BANK1
+CHG20,Precharge,Charge + inhibit,2,GND,power_in,GND
+CHG20,Precharge,Charge + inhibit,3,ARM,input,ENABLE1
+CHG20,Precharge,Charge + inhibit,4,READY,output,READY20
+CHG20,Precharge,Charge + inhibit,5,OUT,power_out,RES20
+CHG21,Precharge,Charge + inhibit,1,BANK,power_in,BANK1
+CHG21,Precharge,Charge + inhibit,2,GND,power_in,GND
+CHG21,Precharge,Charge + inhibit,3,ARM,input,ENABLE1
+CHG21,Precharge,Charge + inhibit,4,READY,output,READY21
+CHG21,Precharge,Charge + inhibit,5,OUT,power_out,RES21
+CHG22,Precharge,Charge + inhibit,1,BANK,power_in,BANK1
+CHG22,Precharge,Charge + inhibit,2,GND,power_in,GND
+CHG22,Precharge,Charge + inhibit,3,ARM,input,ENABLE1
+CHG22,Precharge,Charge + inhibit,4,READY,output,READY22
+CHG22,Precharge,Charge + inhibit,5,OUT,power_out,RES22
+CHG23,Precharge,Charge + inhibit,1,BANK,power_in,BANK1
+CHG23,Precharge,Charge + inhibit,2,GND,power_in,GND
+CHG23,Precharge,Charge + inhibit,3,ARM,input,ENABLE1
+CHG23,Precharge,Charge + inhibit,4,READY,output,READY23
+CHG23,Precharge,Charge + inhibit,5,OUT,power_out,RES23
+CHG24,Precharge,Charge + inhibit,1,BANK,power_in,BANK1
+CHG24,Precharge,Charge + inhibit,2,GND,power_in,GND
+CHG24,Precharge,Charge + inhibit,3,ARM,input,ENABLE1
+CHG24,Precharge,Charge + inhibit,4,READY,output,READY24
+CHG24,Precharge,Charge + inhibit,5,OUT,power_out,RES24
+CHG25,Precharge,Charge + inhibit,1,BANK,power_in,BANK1
+CHG25,Precharge,Charge + inhibit,2,GND,power_in,GND
+CHG25,Precharge,Charge + inhibit,3,ARM,input,ENABLE1
+CHG25,Precharge,Charge + inhibit,4,READY,output,READY25
+CHG25,Precharge,Charge + inhibit,5,OUT,power_out,RES25
+CHG26,Precharge,Charge + inhibit,1,BANK,power_in,BANK1
+CHG26,Precharge,Charge + inhibit,2,GND,power_in,GND
+CHG26,Precharge,Charge + inhibit,3,ARM,input,ENABLE1
+CHG26,Precharge,Charge + inhibit,4,READY,output,READY26
+CHG26,Precharge,Charge + inhibit,5,OUT,power_out,RES26
+CHG27,Precharge,Charge + inhibit,1,BANK,power_in,BANK1
+CHG27,Precharge,Charge + inhibit,2,GND,power_in,GND
+CHG27,Precharge,Charge + inhibit,3,ARM,input,ENABLE1
+CHG27,Precharge,Charge + inhibit,4,READY,output,READY27
+CHG27,Precharge,Charge + inhibit,5,OUT,power_out,RES27
+CHG28,Precharge,Charge + inhibit,1,BANK,power_in,BANK1
+CHG28,Precharge,Charge + inhibit,2,GND,power_in,GND
+CHG28,Precharge,Charge + inhibit,3,ARM,input,ENABLE1
+CHG28,Precharge,Charge + inhibit,4,READY,output,READY28
+CHG28,Precharge,Charge + inhibit,5,OUT,power_out,RES28
+CHG29,Precharge,Charge + inhibit,1,BANK,power_in,BANK1
+CHG29,Precharge,Charge + inhibit,2,GND,power_in,GND
+CHG29,Precharge,Charge + inhibit,3,ARM,input,ENABLE1
+CHG29,Precharge,Charge + inhibit,4,READY,output,READY29
+CHG29,Precharge,Charge + inhibit,5,OUT,power_out,RES29
+CHG3,Precharge,Charge + inhibit,1,BANK,power_in,BANK1
+CHG3,Precharge,Charge + inhibit,2,GND,power_in,GND
+CHG3,Precharge,Charge + inhibit,3,ARM,input,ENABLE1
+CHG3,Precharge,Charge + inhibit,4,READY,output,READY3
+CHG3,Precharge,Charge + inhibit,5,OUT,power_out,RES3
+CHG30,Precharge,Charge + inhibit,1,BANK,power_in,BANK1
+CHG30,Precharge,Charge + inhibit,2,GND,power_in,GND
+CHG30,Precharge,Charge + inhibit,3,ARM,input,ENABLE1
+CHG30,Precharge,Charge + inhibit,4,READY,output,READY30
+CHG30,Precharge,Charge + inhibit,5,OUT,power_out,RES30
+CHG31,Precharge,Charge + inhibit,1,BANK,power_in,BANK1
+CHG31,Precharge,Charge + inhibit,2,GND,power_in,GND
+CHG31,Precharge,Charge + inhibit,3,ARM,input,ENABLE1
+CHG31,Precharge,Charge + inhibit,4,READY,output,READY31
+CHG31,Precharge,Charge + inhibit,5,OUT,power_out,RES31
+CHG32,Precharge,Charge + inhibit,1,BANK,power_in,BANK1
+CHG32,Precharge,Charge + inhibit,2,GND,power_in,GND
+CHG32,Precharge,Charge + inhibit,3,ARM,input,ENABLE1
+CHG32,Precharge,Charge + inhibit,4,READY,output,READY32
+CHG32,Precharge,Charge + inhibit,5,OUT,power_out,RES32
+CHG33,Precharge,Charge + inhibit,1,BANK,power_in,BANK2
+CHG33,Precharge,Charge + inhibit,2,GND,power_in,GND
+CHG33,Precharge,Charge + inhibit,3,ARM,input,ENABLE2
+CHG33,Precharge,Charge + inhibit,4,READY,output,READY33
+CHG33,Precharge,Charge + inhibit,5,OUT,power_out,RES33
+CHG34,Precharge,Charge + inhibit,1,BANK,power_in,BANK2
+CHG34,Precharge,Charge + inhibit,2,GND,power_in,GND
+CHG34,Precharge,Charge + inhibit,3,ARM,input,ENABLE2
+CHG34,Precharge,Charge + inhibit,4,READY,output,READY34
+CHG34,Precharge,Charge + inhibit,5,OUT,power_out,RES34
+CHG35,Precharge,Charge + inhibit,1,BANK,power_in,BANK2
+CHG35,Precharge,Charge + inhibit,2,GND,power_in,GND
+CHG35,Precharge,Charge + inhibit,3,ARM,input,ENABLE2
+CHG35,Precharge,Charge + inhibit,4,READY,output,READY35
+CHG35,Precharge,Charge + inhibit,5,OUT,power_out,RES35
+CHG36,Precharge,Charge + inhibit,1,BANK,power_in,BANK2
+CHG36,Precharge,Charge + inhibit,2,GND,power_in,GND
+CHG36,Precharge,Charge + inhibit,3,ARM,input,ENABLE2
+CHG36,Precharge,Charge + inhibit,4,READY,output,READY36
+CHG36,Precharge,Charge + inhibit,5,OUT,power_out,RES36
+CHG37,Precharge,Charge + inhibit,1,BANK,power_in,BANK2
+CHG37,Precharge,Charge + inhibit,2,GND,power_in,GND
+CHG37,Precharge,Charge + inhibit,3,ARM,input,ENABLE2
+CHG37,Precharge,Charge + inhibit,4,READY,output,READY37
+CHG37,Precharge,Charge + inhibit,5,OUT,power_out,RES37
+CHG38,Precharge,Charge + inhibit,1,BANK,power_in,BANK2
+CHG38,Precharge,Charge + inhibit,2,GND,power_in,GND
+CHG38,Precharge,Charge + inhibit,3,ARM,input,ENABLE2
+CHG38,Precharge,Charge + inhibit,4,READY,output,READY38
+CHG38,Precharge,Charge + inhibit,5,OUT,power_out,RES38
+CHG39,Precharge,Charge + inhibit,1,BANK,power_in,BANK2
+CHG39,Precharge,Charge + inhibit,2,GND,power_in,GND
+CHG39,Precharge,Charge + inhibit,3,ARM,input,ENABLE2
+CHG39,Precharge,Charge + inhibit,4,READY,output,READY39
+CHG39,Precharge,Charge + inhibit,5,OUT,power_out,RES39
+CHG4,Precharge,Charge + inhibit,1,BANK,power_in,BANK1
+CHG4,Precharge,Charge + inhibit,2,GND,power_in,GND
+CHG4,Precharge,Charge + inhibit,3,ARM,input,ENABLE1
+CHG4,Precharge,Charge + inhibit,4,READY,output,READY4
+CHG4,Precharge,Charge + inhibit,5,OUT,power_out,RES4
+CHG40,Precharge,Charge + inhibit,1,BANK,power_in,BANK2
+CHG40,Precharge,Charge + inhibit,2,GND,power_in,GND
+CHG40,Precharge,Charge + inhibit,3,ARM,input,ENABLE2
+CHG40,Precharge,Charge + inhibit,4,READY,output,READY40
+CHG40,Precharge,Charge + inhibit,5,OUT,power_out,RES40
+CHG41,Precharge,Charge + inhibit,1,BANK,power_in,BANK2
+CHG41,Precharge,Charge + inhibit,2,GND,power_in,GND
+CHG41,Precharge,Charge + inhibit,3,ARM,input,ENABLE2
+CHG41,Precharge,Charge + inhibit,4,READY,output,READY41
+CHG41,Precharge,Charge + inhibit,5,OUT,power_out,RES41
+CHG42,Precharge,Charge + inhibit,1,BANK,power_in,BANK2
+CHG42,Precharge,Charge + inhibit,2,GND,power_in,GND
+CHG42,Precharge,Charge + inhibit,3,ARM,input,ENABLE2
+CHG42,Precharge,Charge + inhibit,4,READY,output,READY42
+CHG42,Precharge,Charge + inhibit,5,OUT,power_out,RES42
+CHG43,Precharge,Charge + inhibit,1,BANK,power_in,BANK2
+CHG43,Precharge,Charge + inhibit,2,GND,power_in,GND
+CHG43,Precharge,Charge + inhibit,3,ARM,input,ENABLE2
+CHG43,Precharge,Charge + inhibit,4,READY,output,READY43
+CHG43,Precharge,Charge + inhibit,5,OUT,power_out,RES43
+CHG44,Precharge,Charge + inhibit,1,BANK,power_in,BANK2
+CHG44,Precharge,Charge + inhibit,2,GND,power_in,GND
+CHG44,Precharge,Charge + inhibit,3,ARM,input,ENABLE2
+CHG44,Precharge,Charge + inhibit,4,READY,output,READY44
+CHG44,Precharge,Charge + inhibit,5,OUT,power_out,RES44
+CHG45,Precharge,Charge + inhibit,1,BANK,power_in,BANK2
+CHG45,Precharge,Charge + inhibit,2,GND,power_in,GND
+CHG45,Precharge,Charge + inhibit,3,ARM,input,ENABLE2
+CHG45,Precharge,Charge + inhibit,4,READY,output,READY45
+CHG45,Precharge,Charge + inhibit,5,OUT,power_out,RES45
+CHG46,Precharge,Charge + inhibit,1,BANK,power_in,BANK2
+CHG46,Precharge,Charge + inhibit,2,GND,power_in,GND
+CHG46,Precharge,Charge + inhibit,3,ARM,input,ENABLE2
+CHG46,Precharge,Charge + inhibit,4,READY,output,READY46
+CHG46,Precharge,Charge + inhibit,5,OUT,power_out,RES46
+CHG47,Precharge,Charge + inhibit,1,BANK,power_in,BANK2
+CHG47,Precharge,Charge + inhibit,2,GND,power_in,GND
+CHG47,Precharge,Charge + inhibit,3,ARM,input,ENABLE2
+CHG47,Precharge,Charge + inhibit,4,READY,output,READY47
+CHG47,Precharge,Charge + inhibit,5,OUT,power_out,RES47
+CHG48,Precharge,Charge + inhibit,1,BANK,power_in,BANK2
+CHG48,Precharge,Charge + inhibit,2,GND,power_in,GND
+CHG48,Precharge,Charge + inhibit,3,ARM,input,ENABLE2
+CHG48,Precharge,Charge + inhibit,4,READY,output,READY48
+CHG48,Precharge,Charge + inhibit,5,OUT,power_out,RES48
+CHG49,Precharge,Charge + inhibit,1,BANK,power_in,BANK2
+CHG49,Precharge,Charge + inhibit,2,GND,power_in,GND
+CHG49,Precharge,Charge + inhibit,3,ARM,input,ENABLE2
+CHG49,Precharge,Charge + inhibit,4,READY,output,READY49
+CHG49,Precharge,Charge + inhibit,5,OUT,power_out,RES49
+CHG5,Precharge,Charge + inhibit,1,BANK,power_in,BANK1
+CHG5,Precharge,Charge + inhibit,2,GND,power_in,GND
+CHG5,Precharge,Charge + inhibit,3,ARM,input,ENABLE1
+CHG5,Precharge,Charge + inhibit,4,READY,output,READY5
+CHG5,Precharge,Charge + inhibit,5,OUT,power_out,RES5
+CHG50,Precharge,Charge + inhibit,1,BANK,power_in,BANK2
+CHG50,Precharge,Charge + inhibit,2,GND,power_in,GND
+CHG50,Precharge,Charge + inhibit,3,ARM,input,ENABLE2
+CHG50,Precharge,Charge + inhibit,4,READY,output,READY50
+CHG50,Precharge,Charge + inhibit,5,OUT,power_out,RES50
+CHG51,Precharge,Charge + inhibit,1,BANK,power_in,BANK2
+CHG51,Precharge,Charge + inhibit,2,GND,power_in,GND
+CHG51,Precharge,Charge + inhibit,3,ARM,input,ENABLE2
+CHG51,Precharge,Charge + inhibit,4,READY,output,READY51
+CHG51,Precharge,Charge + inhibit,5,OUT,power_out,RES51
+CHG52,Precharge,Charge + inhibit,1,BANK,power_in,BANK2
+CHG52,Precharge,Charge + inhibit,2,GND,power_in,GND
+CHG52,Precharge,Charge + inhibit,3,ARM,input,ENABLE2
+CHG52,Precharge,Charge + inhibit,4,READY,output,READY52
+CHG52,Precharge,Charge + inhibit,5,OUT,power_out,RES52
+CHG53,Precharge,Charge + inhibit,1,BANK,power_in,BANK2
+CHG53,Precharge,Charge + inhibit,2,GND,power_in,GND
+CHG53,Precharge,Charge + inhibit,3,ARM,input,ENABLE2
+CHG53,Precharge,Charge + inhibit,4,READY,output,READY53
+CHG53,Precharge,Charge + inhibit,5,OUT,power_out,RES53
+CHG54,Precharge,Charge + inhibit,1,BANK,power_in,BANK2
+CHG54,Precharge,Charge + inhibit,2,GND,power_in,GND
+CHG54,Precharge,Charge + inhibit,3,ARM,input,ENABLE2
+CHG54,Precharge,Charge + inhibit,4,READY,output,READY54
+CHG54,Precharge,Charge + inhibit,5,OUT,power_out,RES54
+CHG55,Precharge,Charge + inhibit,1,BANK,power_in,BANK2
+CHG55,Precharge,Charge + inhibit,2,GND,power_in,GND
+CHG55,Precharge,Charge + inhibit,3,ARM,input,ENABLE2
+CHG55,Precharge,Charge + inhibit,4,READY,output,READY55
+CHG55,Precharge,Charge + inhibit,5,OUT,power_out,RES55
+CHG56,Precharge,Charge + inhibit,1,BANK,power_in,BANK2
+CHG56,Precharge,Charge + inhibit,2,GND,power_in,GND
+CHG56,Precharge,Charge + inhibit,3,ARM,input,ENABLE2
+CHG56,Precharge,Charge + inhibit,4,READY,output,READY56
+CHG56,Precharge,Charge + inhibit,5,OUT,power_out,RES56
+CHG57,Precharge,Charge + inhibit,1,BANK,power_in,BANK2
+CHG57,Precharge,Charge + inhibit,2,GND,power_in,GND
+CHG57,Precharge,Charge + inhibit,3,ARM,input,ENABLE2
+CHG57,Precharge,Charge + inhibit,4,READY,output,READY57
+CHG57,Precharge,Charge + inhibit,5,OUT,power_out,RES57
+CHG58,Precharge,Charge + inhibit,1,BANK,power_in,BANK2
+CHG58,Precharge,Charge + inhibit,2,GND,power_in,GND
+CHG58,Precharge,Charge + inhibit,3,ARM,input,ENABLE2
+CHG58,Precharge,Charge + inhibit,4,READY,output,READY58
+CHG58,Precharge,Charge + inhibit,5,OUT,power_out,RES58
+CHG59,Precharge,Charge + inhibit,1,BANK,power_in,BANK2
+CHG59,Precharge,Charge + inhibit,2,GND,power_in,GND
+CHG59,Precharge,Charge + inhibit,3,ARM,input,ENABLE2
+CHG59,Precharge,Charge + inhibit,4,READY,output,READY59
+CHG59,Precharge,Charge + inhibit,5,OUT,power_out,RES59
+CHG6,Precharge,Charge + inhibit,1,BANK,power_in,BANK1
+CHG6,Precharge,Charge + inhibit,2,GND,power_in,GND
+CHG6,Precharge,Charge + inhibit,3,ARM,input,ENABLE1
+CHG6,Precharge,Charge + inhibit,4,READY,output,READY6
+CHG6,Precharge,Charge + inhibit,5,OUT,power_out,RES6
+CHG60,Precharge,Charge + inhibit,1,BANK,power_in,BANK2
+CHG60,Precharge,Charge + inhibit,2,GND,power_in,GND
+CHG60,Precharge,Charge + inhibit,3,ARM,input,ENABLE2
+CHG60,Precharge,Charge + inhibit,4,READY,output,READY60
+CHG60,Precharge,Charge + inhibit,5,OUT,power_out,RES60
+CHG61,Precharge,Charge + inhibit,1,BANK,power_in,BANK2
+CHG61,Precharge,Charge + inhibit,2,GND,power_in,GND
+CHG61,Precharge,Charge + inhibit,3,ARM,input,ENABLE2
+CHG61,Precharge,Charge + inhibit,4,READY,output,READY61
+CHG61,Precharge,Charge + inhibit,5,OUT,power_out,RES61
+CHG62,Precharge,Charge + inhibit,1,BANK,power_in,BANK2
+CHG62,Precharge,Charge + inhibit,2,GND,power_in,GND
+CHG62,Precharge,Charge + inhibit,3,ARM,input,ENABLE2
+CHG62,Precharge,Charge + inhibit,4,READY,output,READY62
+CHG62,Precharge,Charge + inhibit,5,OUT,power_out,RES62
+CHG63,Precharge,Charge + inhibit,1,BANK,power_in,BANK2
+CHG63,Precharge,Charge + inhibit,2,GND,power_in,GND
+CHG63,Precharge,Charge + inhibit,3,ARM,input,ENABLE2
+CHG63,Precharge,Charge + inhibit,4,READY,output,READY63
+CHG63,Precharge,Charge + inhibit,5,OUT,power_out,RES63
+CHG64,Precharge,Charge + inhibit,1,BANK,power_in,BANK2
+CHG64,Precharge,Charge + inhibit,2,GND,power_in,GND
+CHG64,Precharge,Charge + inhibit,3,ARM,input,ENABLE2
+CHG64,Precharge,Charge + inhibit,4,READY,output,READY64
+CHG64,Precharge,Charge + inhibit,5,OUT,power_out,RES64
+CHG65,Precharge,Charge + inhibit,1,BANK,power_in,BANK3
+CHG65,Precharge,Charge + inhibit,2,GND,power_in,GND
+CHG65,Precharge,Charge + inhibit,3,ARM,input,ENABLE3
+CHG65,Precharge,Charge + inhibit,4,READY,output,READY65
+CHG65,Precharge,Charge + inhibit,5,OUT,power_out,RES65
+CHG66,Precharge,Charge + inhibit,1,BANK,power_in,BANK3
+CHG66,Precharge,Charge + inhibit,2,GND,power_in,GND
+CHG66,Precharge,Charge + inhibit,3,ARM,input,ENABLE3
+CHG66,Precharge,Charge + inhibit,4,READY,output,READY66
+CHG66,Precharge,Charge + inhibit,5,OUT,power_out,RES66
+CHG67,Precharge,Charge + inhibit,1,BANK,power_in,BANK3
+CHG67,Precharge,Charge + inhibit,2,GND,power_in,GND
+CHG67,Precharge,Charge + inhibit,3,ARM,input,ENABLE3
+CHG67,Precharge,Charge + inhibit,4,READY,output,READY67
+CHG67,Precharge,Charge + inhibit,5,OUT,power_out,RES67
+CHG68,Precharge,Charge + inhibit,1,BANK,power_in,BANK3
+CHG68,Precharge,Charge + inhibit,2,GND,power_in,GND
+CHG68,Precharge,Charge + inhibit,3,ARM,input,ENABLE3
+CHG68,Precharge,Charge + inhibit,4,READY,output,READY68
+CHG68,Precharge,Charge + inhibit,5,OUT,power_out,RES68
+CHG69,Precharge,Charge + inhibit,1,BANK,power_in,BANK3
+CHG69,Precharge,Charge + inhibit,2,GND,power_in,GND
+CHG69,Precharge,Charge + inhibit,3,ARM,input,ENABLE3
+CHG69,Precharge,Charge + inhibit,4,READY,output,READY69
+CHG69,Precharge,Charge + inhibit,5,OUT,power_out,RES69
+CHG7,Precharge,Charge + inhibit,1,BANK,power_in,BANK1
+CHG7,Precharge,Charge + inhibit,2,GND,power_in,GND
+CHG7,Precharge,Charge + inhibit,3,ARM,input,ENABLE1
+CHG7,Precharge,Charge + inhibit,4,READY,output,READY7
+CHG7,Precharge,Charge + inhibit,5,OUT,power_out,RES7
+CHG70,Precharge,Charge + inhibit,1,BANK,power_in,BANK3
+CHG70,Precharge,Charge + inhibit,2,GND,power_in,GND
+CHG70,Precharge,Charge + inhibit,3,ARM,input,ENABLE3
+CHG70,Precharge,Charge + inhibit,4,READY,output,READY70
+CHG70,Precharge,Charge + inhibit,5,OUT,power_out,RES70
+CHG71,Precharge,Charge + inhibit,1,BANK,power_in,BANK3
+CHG71,Precharge,Charge + inhibit,2,GND,power_in,GND
+CHG71,Precharge,Charge + inhibit,3,ARM,input,ENABLE3
+CHG71,Precharge,Charge + inhibit,4,READY,output,READY71
+CHG71,Precharge,Charge + inhibit,5,OUT,power_out,RES71
+CHG72,Precharge,Charge + inhibit,1,BANK,power_in,BANK3
+CHG72,Precharge,Charge + inhibit,2,GND,power_in,GND
+CHG72,Precharge,Charge + inhibit,3,ARM,input,ENABLE3
+CHG72,Precharge,Charge + inhibit,4,READY,output,READY72
+CHG72,Precharge,Charge + inhibit,5,OUT,power_out,RES72
+CHG73,Precharge,Charge + inhibit,1,BANK,power_in,BANK3
+CHG73,Precharge,Charge + inhibit,2,GND,power_in,GND
+CHG73,Precharge,Charge + inhibit,3,ARM,input,ENABLE3
+CHG73,Precharge,Charge + inhibit,4,READY,output,READY73
+CHG73,Precharge,Charge + inhibit,5,OUT,power_out,RES73
+CHG74,Precharge,Charge + inhibit,1,BANK,power_in,BANK3
+CHG74,Precharge,Charge + inhibit,2,GND,power_in,GND
+CHG74,Precharge,Charge + inhibit,3,ARM,input,ENABLE3
+CHG74,Precharge,Charge + inhibit,4,READY,output,READY74
+CHG74,Precharge,Charge + inhibit,5,OUT,power_out,RES74
+CHG75,Precharge,Charge + inhibit,1,BANK,power_in,BANK3
+CHG75,Precharge,Charge + inhibit,2,GND,power_in,GND
+CHG75,Precharge,Charge + inhibit,3,ARM,input,ENABLE3
+CHG75,Precharge,Charge + inhibit,4,READY,output,READY75
+CHG75,Precharge,Charge + inhibit,5,OUT,power_out,RES75
+CHG76,Precharge,Charge + inhibit,1,BANK,power_in,BANK3
+CHG76,Precharge,Charge + inhibit,2,GND,power_in,GND
+CHG76,Precharge,Charge + inhibit,3,ARM,input,ENABLE3
+CHG76,Precharge,Charge + inhibit,4,READY,output,READY76
+CHG76,Precharge,Charge + inhibit,5,OUT,power_out,RES76
+CHG77,Precharge,Charge + inhibit,1,BANK,power_in,BANK3
+CHG77,Precharge,Charge + inhibit,2,GND,power_in,GND
+CHG77,Precharge,Charge + inhibit,3,ARM,input,ENABLE3
+CHG77,Precharge,Charge + inhibit,4,READY,output,READY77
+CHG77,Precharge,Charge + inhibit,5,OUT,power_out,RES77
+CHG78,Precharge,Charge + inhibit,1,BANK,power_in,BANK3
+CHG78,Precharge,Charge + inhibit,2,GND,power_in,GND
+CHG78,Precharge,Charge + inhibit,3,ARM,input,ENABLE3
+CHG78,Precharge,Charge + inhibit,4,READY,output,READY78
+CHG78,Precharge,Charge + inhibit,5,OUT,power_out,RES78
+CHG79,Precharge,Charge + inhibit,1,BANK,power_in,BANK3
+CHG79,Precharge,Charge + inhibit,2,GND,power_in,GND
+CHG79,Precharge,Charge + inhibit,3,ARM,input,ENABLE3
+CHG79,Precharge,Charge + inhibit,4,READY,output,READY79
+CHG79,Precharge,Charge + inhibit,5,OUT,power_out,RES79
+CHG8,Precharge,Charge + inhibit,1,BANK,power_in,BANK1
+CHG8,Precharge,Charge + inhibit,2,GND,power_in,GND
+CHG8,Precharge,Charge + inhibit,3,ARM,input,ENABLE1
+CHG8,Precharge,Charge + inhibit,4,READY,output,READY8
+CHG8,Precharge,Charge + inhibit,5,OUT,power_out,RES8
+CHG80,Precharge,Charge + inhibit,1,BANK,power_in,BANK3
+CHG80,Precharge,Charge + inhibit,2,GND,power_in,GND
+CHG80,Precharge,Charge + inhibit,3,ARM,input,ENABLE3
+CHG80,Precharge,Charge + inhibit,4,READY,output,READY80
+CHG80,Precharge,Charge + inhibit,5,OUT,power_out,RES80
+CHG81,Precharge,Charge + inhibit,1,BANK,power_in,BANK3
+CHG81,Precharge,Charge + inhibit,2,GND,power_in,GND
+CHG81,Precharge,Charge + inhibit,3,ARM,input,ENABLE3
+CHG81,Precharge,Charge + inhibit,4,READY,output,READY81
+CHG81,Precharge,Charge + inhibit,5,OUT,power_out,RES81
+CHG82,Precharge,Charge + inhibit,1,BANK,power_in,BANK3
+CHG82,Precharge,Charge + inhibit,2,GND,power_in,GND
+CHG82,Precharge,Charge + inhibit,3,ARM,input,ENABLE3
+CHG82,Precharge,Charge + inhibit,4,READY,output,READY82
+CHG82,Precharge,Charge + inhibit,5,OUT,power_out,RES82
+CHG83,Precharge,Charge + inhibit,1,BANK,power_in,BANK3
+CHG83,Precharge,Charge + inhibit,2,GND,power_in,GND
+CHG83,Precharge,Charge + inhibit,3,ARM,input,ENABLE3
+CHG83,Precharge,Charge + inhibit,4,READY,output,READY83
+CHG83,Precharge,Charge + inhibit,5,OUT,power_out,RES83
+CHG84,Precharge,Charge + inhibit,1,BANK,power_in,BANK3
+CHG84,Precharge,Charge + inhibit,2,GND,power_in,GND
+CHG84,Precharge,Charge + inhibit,3,ARM,input,ENABLE3
+CHG84,Precharge,Charge + inhibit,4,READY,output,READY84
+CHG84,Precharge,Charge + inhibit,5,OUT,power_out,RES84
+CHG85,Precharge,Charge + inhibit,1,BANK,power_in,BANK3
+CHG85,Precharge,Charge + inhibit,2,GND,power_in,GND
+CHG85,Precharge,Charge + inhibit,3,ARM,input,ENABLE3
+CHG85,Precharge,Charge + inhibit,4,READY,output,READY85
+CHG85,Precharge,Charge + inhibit,5,OUT,power_out,RES85
+CHG86,Precharge,Charge + inhibit,1,BANK,power_in,BANK3
+CHG86,Precharge,Charge + inhibit,2,GND,power_in,GND
+CHG86,Precharge,Charge + inhibit,3,ARM,input,ENABLE3
+CHG86,Precharge,Charge + inhibit,4,READY,output,READY86
+CHG86,Precharge,Charge + inhibit,5,OUT,power_out,RES86
+CHG87,Precharge,Charge + inhibit,1,BANK,power_in,BANK3
+CHG87,Precharge,Charge + inhibit,2,GND,power_in,GND
+CHG87,Precharge,Charge + inhibit,3,ARM,input,ENABLE3
+CHG87,Precharge,Charge + inhibit,4,READY,output,READY87
+CHG87,Precharge,Charge + inhibit,5,OUT,power_out,RES87
+CHG88,Precharge,Charge + inhibit,1,BANK,power_in,BANK3
+CHG88,Precharge,Charge + inhibit,2,GND,power_in,GND
+CHG88,Precharge,Charge + inhibit,3,ARM,input,ENABLE3
+CHG88,Precharge,Charge + inhibit,4,READY,output,READY88
+CHG88,Precharge,Charge + inhibit,5,OUT,power_out,RES88
+CHG89,Precharge,Charge + inhibit,1,BANK,power_in,BANK3
+CHG89,Precharge,Charge + inhibit,2,GND,power_in,GND
+CHG89,Precharge,Charge + inhibit,3,ARM,input,ENABLE3
+CHG89,Precharge,Charge + inhibit,4,READY,output,READY89
+CHG89,Precharge,Charge + inhibit,5,OUT,power_out,RES89
+CHG9,Precharge,Charge + inhibit,1,BANK,power_in,BANK1
+CHG9,Precharge,Charge + inhibit,2,GND,power_in,GND
+CHG9,Precharge,Charge + inhibit,3,ARM,input,ENABLE1
+CHG9,Precharge,Charge + inhibit,4,READY,output,READY9
+CHG9,Precharge,Charge + inhibit,5,OUT,power_out,RES9
+CHG90,Precharge,Charge + inhibit,1,BANK,power_in,BANK3
+CHG90,Precharge,Charge + inhibit,2,GND,power_in,GND
+CHG90,Precharge,Charge + inhibit,3,ARM,input,ENABLE3
+CHG90,Precharge,Charge + inhibit,4,READY,output,READY90
+CHG90,Precharge,Charge + inhibit,5,OUT,power_out,RES90
+CHG91,Precharge,Charge + inhibit,1,BANK,power_in,BANK3
+CHG91,Precharge,Charge + inhibit,2,GND,power_in,GND
+CHG91,Precharge,Charge + inhibit,3,ARM,input,ENABLE3
+CHG91,Precharge,Charge + inhibit,4,READY,output,READY91
+CHG91,Precharge,Charge + inhibit,5,OUT,power_out,RES91
+CHG92,Precharge,Charge + inhibit,1,BANK,power_in,BANK3
+CHG92,Precharge,Charge + inhibit,2,GND,power_in,GND
+CHG92,Precharge,Charge + inhibit,3,ARM,input,ENABLE3
+CHG92,Precharge,Charge + inhibit,4,READY,output,READY92
+CHG92,Precharge,Charge + inhibit,5,OUT,power_out,RES92
+CHG93,Precharge,Charge + inhibit,1,BANK,power_in,BANK3
+CHG93,Precharge,Charge + inhibit,2,GND,power_in,GND
+CHG93,Precharge,Charge + inhibit,3,ARM,input,ENABLE3
+CHG93,Precharge,Charge + inhibit,4,READY,output,READY93
+CHG93,Precharge,Charge + inhibit,5,OUT,power_out,RES93
+CHG94,Precharge,Charge + inhibit,1,BANK,power_in,BANK3
+CHG94,Precharge,Charge + inhibit,2,GND,power_in,GND
+CHG94,Precharge,Charge + inhibit,3,ARM,input,ENABLE3
+CHG94,Precharge,Charge + inhibit,4,READY,output,READY94
+CHG94,Precharge,Charge + inhibit,5,OUT,power_out,RES94
+CHG95,Precharge,Charge + inhibit,1,BANK,power_in,BANK3
+CHG95,Precharge,Charge + inhibit,2,GND,power_in,GND
+CHG95,Precharge,Charge + inhibit,3,ARM,input,ENABLE3
+CHG95,Precharge,Charge + inhibit,4,READY,output,READY95
+CHG95,Precharge,Charge + inhibit,5,OUT,power_out,RES95
+CHG96,Precharge,Charge + inhibit,1,BANK,power_in,BANK3
+CHG96,Precharge,Charge + inhibit,2,GND,power_in,GND
+CHG96,Precharge,Charge + inhibit,3,ARM,input,ENABLE3
+CHG96,Precharge,Charge + inhibit,4,READY,output,READY96
+CHG96,Precharge,Charge + inhibit,5,OUT,power_out,RES96
+CIN1,InputCap,4.7 uF,1,IN,power_in,POOL
+CIN1,InputCap,4.7 uF,2,GND,power_in,GND
+CMP1,Comparator,Comparator,1,IN,input,INTERLOCK1
+CMP1,Comparator,Comparator,2,VDD,power_in,LOGIC1
+CMP1,Comparator,Comparator,3,GND,power_in,GND
+CMP1,Comparator,Comparator,4,OK,output,PERMIT1
+CMP2,Comparator,Comparator,1,IN,input,INTERLOCK2
+CMP2,Comparator,Comparator,2,VDD,power_in,LOGIC2
+CMP2,Comparator,Comparator,3,GND,power_in,GND
+CMP2,Comparator,Comparator,4,OK,output,PERMIT2
+CMP3,Comparator,Comparator,1,IN,input,INTERLOCK3
+CMP3,Comparator,Comparator,2,VDD,power_in,LOGIC3
+CMP3,Comparator,Comparator,3,GND,power_in,GND
+CMP3,Comparator,Comparator,4,OK,output,PERMIT3
+COL1,Collector,32-way sum,1,DC,power_out,RAW1
+COL1,Collector,32-way sum,2,GND,power_in,GND
+COL1,Collector,32-way sum,3,IN32,power_in,DC32
+COL1,Collector,32-way sum,4,IN31,power_in,DC31
+COL1,Collector,32-way sum,5,IN30,power_in,DC30
+COL1,Collector,32-way sum,6,IN29,power_in,DC29
+COL1,Collector,32-way sum,7,IN28,power_in,DC28
+COL1,Collector,32-way sum,8,IN27,power_in,DC27
+COL1,Collector,32-way sum,9,IN26,power_in,DC26
+COL1,Collector,32-way sum,10,IN25,power_in,DC25
+COL1,Collector,32-way sum,11,IN24,power_in,DC24
+COL1,Collector,32-way sum,12,IN23,power_in,DC23
+COL1,Collector,32-way sum,13,IN22,power_in,DC22
+COL1,Collector,32-way sum,14,IN21,power_in,DC21
+COL1,Collector,32-way sum,15,IN20,power_in,DC20
+COL1,Collector,32-way sum,16,IN19,power_in,DC19
+COL1,Collector,32-way sum,17,IN18,power_in,DC18
+COL1,Collector,32-way sum,18,IN17,power_in,DC17
+COL1,Collector,32-way sum,19,IN16,power_in,DC16
+COL1,Collector,32-way sum,20,IN15,power_in,DC15
+COL1,Collector,32-way sum,21,IN14,power_in,DC14
+COL1,Collector,32-way sum,22,IN13,power_in,DC13
+COL1,Collector,32-way sum,23,IN12,power_in,DC12
+COL1,Collector,32-way sum,24,IN11,power_in,DC11
+COL1,Collector,32-way sum,25,IN10,power_in,DC10
+COL1,Collector,32-way sum,26,IN9,power_in,DC9
+COL1,Collector,32-way sum,27,IN8,power_in,DC8
+COL1,Collector,32-way sum,28,IN7,power_in,DC7
+COL1,Collector,32-way sum,29,IN6,power_in,DC6
+COL1,Collector,32-way sum,30,IN5,power_in,DC5
+COL1,Collector,32-way sum,31,IN4,power_in,DC4
+COL1,Collector,32-way sum,32,IN3,power_in,DC3
+COL1,Collector,32-way sum,33,IN2,power_in,DC2
+COL1,Collector,32-way sum,34,IN1,power_in,DC1
+COL2,Collector,32-way sum,1,DC,power_out,RAW2
+COL2,Collector,32-way sum,2,GND,power_in,GND
+COL2,Collector,32-way sum,3,IN32,power_in,DC64
+COL2,Collector,32-way sum,4,IN31,power_in,DC63
+COL2,Collector,32-way sum,5,IN30,power_in,DC62
+COL2,Collector,32-way sum,6,IN29,power_in,DC61
+COL2,Collector,32-way sum,7,IN28,power_in,DC60
+COL2,Collector,32-way sum,8,IN27,power_in,DC59
+COL2,Collector,32-way sum,9,IN26,power_in,DC58
+COL2,Collector,32-way sum,10,IN25,power_in,DC57
+COL2,Collector,32-way sum,11,IN24,power_in,DC56
+COL2,Collector,32-way sum,12,IN23,power_in,DC55
+COL2,Collector,32-way sum,13,IN22,power_in,DC54
+COL2,Collector,32-way sum,14,IN21,power_in,DC53
+COL2,Collector,32-way sum,15,IN20,power_in,DC52
+COL2,Collector,32-way sum,16,IN19,power_in,DC51
+COL2,Collector,32-way sum,17,IN18,power_in,DC50
+COL2,Collector,32-way sum,18,IN17,power_in,DC49
+COL2,Collector,32-way sum,19,IN16,power_in,DC48
+COL2,Collector,32-way sum,20,IN15,power_in,DC47
+COL2,Collector,32-way sum,21,IN14,power_in,DC46
+COL2,Collector,32-way sum,22,IN13,power_in,DC45
+COL2,Collector,32-way sum,23,IN12,power_in,DC44
+COL2,Collector,32-way sum,24,IN11,power_in,DC43
+COL2,Collector,32-way sum,25,IN10,power_in,DC42
+COL2,Collector,32-way sum,26,IN9,power_in,DC41
+COL2,Collector,32-way sum,27,IN8,power_in,DC40
+COL2,Collector,32-way sum,28,IN7,power_in,DC39
+COL2,Collector,32-way sum,29,IN6,power_in,DC38
+COL2,Collector,32-way sum,30,IN5,power_in,DC37
+COL2,Collector,32-way sum,31,IN4,power_in,DC36
+COL2,Collector,32-way sum,32,IN3,power_in,DC35
+COL2,Collector,32-way sum,33,IN2,power_in,DC34
+COL2,Collector,32-way sum,34,IN1,power_in,DC33
+COL3,Collector,32-way sum,1,DC,power_out,RAW3
+COL3,Collector,32-way sum,2,GND,power_in,GND
+COL3,Collector,32-way sum,3,IN32,power_in,DC96
+COL3,Collector,32-way sum,4,IN31,power_in,DC95
+COL3,Collector,32-way sum,5,IN30,power_in,DC94
+COL3,Collector,32-way sum,6,IN29,power_in,DC93
+COL3,Collector,32-way sum,7,IN28,power_in,DC92
+COL3,Collector,32-way sum,8,IN27,power_in,DC91
+COL3,Collector,32-way sum,9,IN26,power_in,DC90
+COL3,Collector,32-way sum,10,IN25,power_in,DC89
+COL3,Collector,32-way sum,11,IN24,power_in,DC88
+COL3,Collector,32-way sum,12,IN23,power_in,DC87
+COL3,Collector,32-way sum,13,IN22,power_in,DC86
+COL3,Collector,32-way sum,14,IN21,power_in,DC85
+COL3,Collector,32-way sum,15,IN20,power_in,DC84
+COL3,Collector,32-way sum,16,IN19,power_in,DC83
+COL3,Collector,32-way sum,17,IN18,power_in,DC82
+COL3,Collector,32-way sum,18,IN17,power_in,DC81
+COL3,Collector,32-way sum,19,IN16,power_in,DC80
+COL3,Collector,32-way sum,20,IN15,power_in,DC79
+COL3,Collector,32-way sum,21,IN14,power_in,DC78
+COL3,Collector,32-way sum,22,IN13,power_in,DC77
+COL3,Collector,32-way sum,23,IN12,power_in,DC76
+COL3,Collector,32-way sum,24,IN11,power_in,DC75
+COL3,Collector,32-way sum,25,IN10,power_in,DC74
+COL3,Collector,32-way sum,26,IN9,power_in,DC73
+COL3,Collector,32-way sum,27,IN8,power_in,DC72
+COL3,Collector,32-way sum,28,IN7,power_in,DC71
+COL3,Collector,32-way sum,29,IN6,power_in,DC70
+COL3,Collector,32-way sum,30,IN5,power_in,DC69
+COL3,Collector,32-way sum,31,IN4,power_in,DC68
+COL3,Collector,32-way sum,32,IN3,power_in,DC67
+COL3,Collector,32-way sum,33,IN2,power_in,DC66
+COL3,Collector,32-way sum,34,IN1,power_in,DC65
+COUT1,OutputCap,4.7 uF,1,OUT,power_in,STORE1
+COUT1,OutputCap,4.7 uF,2,GND,power_in,GND
+CP1,PulseStore,220 uF study,1,POS,power_in,RES1
+CP1,PulseStore,220 uF study,2,GND,power_in,GND
+CP10,PulseStore,220 uF study,1,POS,power_in,RES10
+CP10,PulseStore,220 uF study,2,GND,power_in,GND
+CP11,PulseStore,220 uF study,1,POS,power_in,RES11
+CP11,PulseStore,220 uF study,2,GND,power_in,GND
+CP12,PulseStore,220 uF study,1,POS,power_in,RES12
+CP12,PulseStore,220 uF study,2,GND,power_in,GND
+CP13,PulseStore,220 uF study,1,POS,power_in,RES13
+CP13,PulseStore,220 uF study,2,GND,power_in,GND
+CP14,PulseStore,220 uF study,1,POS,power_in,RES14
+CP14,PulseStore,220 uF study,2,GND,power_in,GND
+CP15,PulseStore,220 uF study,1,POS,power_in,RES15
+CP15,PulseStore,220 uF study,2,GND,power_in,GND
+CP16,PulseStore,220 uF study,1,POS,power_in,RES16
+CP16,PulseStore,220 uF study,2,GND,power_in,GND
+CP17,PulseStore,220 uF study,1,POS,power_in,RES17
+CP17,PulseStore,220 uF study,2,GND,power_in,GND
+CP18,PulseStore,220 uF study,1,POS,power_in,RES18
+CP18,PulseStore,220 uF study,2,GND,power_in,GND
+CP19,PulseStore,220 uF study,1,POS,power_in,RES19
+CP19,PulseStore,220 uF study,2,GND,power_in,GND
+CP2,PulseStore,220 uF study,1,POS,power_in,RES2
+CP2,PulseStore,220 uF study,2,GND,power_in,GND
+CP20,PulseStore,220 uF study,1,POS,power_in,RES20
+CP20,PulseStore,220 uF study,2,GND,power_in,GND
+CP21,PulseStore,220 uF study,1,POS,power_in,RES21
+CP21,PulseStore,220 uF study,2,GND,power_in,GND
+CP22,PulseStore,220 uF study,1,POS,power_in,RES22
+CP22,PulseStore,220 uF study,2,GND,power_in,GND
+CP23,PulseStore,220 uF study,1,POS,power_in,RES23
+CP23,PulseStore,220 uF study,2,GND,power_in,GND
+CP24,PulseStore,220 uF study,1,POS,power_in,RES24
+CP24,PulseStore,220 uF study,2,GND,power_in,GND
+CP25,PulseStore,220 uF study,1,POS,power_in,RES25
+CP25,PulseStore,220 uF study,2,GND,power_in,GND
+CP26,PulseStore,220 uF study,1,POS,power_in,RES26
+CP26,PulseStore,220 uF study,2,GND,power_in,GND
+CP27,PulseStore,220 uF study,1,POS,power_in,RES27
+CP27,PulseStore,220 uF study,2,GND,power_in,GND
+CP28,PulseStore,220 uF study,1,POS,power_in,RES28
+CP28,PulseStore,220 uF study,2,GND,power_in,GND
+CP29,PulseStore,220 uF study,1,POS,power_in,RES29
+CP29,PulseStore,220 uF study,2,GND,power_in,GND
+CP3,PulseStore,220 uF study,1,POS,power_in,RES3
+CP3,PulseStore,220 uF study,2,GND,power_in,GND
+CP30,PulseStore,220 uF study,1,POS,power_in,RES30
+CP30,PulseStore,220 uF study,2,GND,power_in,GND
+CP31,PulseStore,220 uF study,1,POS,power_in,RES31
+CP31,PulseStore,220 uF study,2,GND,power_in,GND
+CP32,PulseStore,220 uF study,1,POS,power_in,RES32
+CP32,PulseStore,220 uF study,2,GND,power_in,GND
+CP33,PulseStore,220 uF study,1,POS,power_in,RES33
+CP33,PulseStore,220 uF study,2,GND,power_in,GND
+CP34,PulseStore,220 uF study,1,POS,power_in,RES34
+CP34,PulseStore,220 uF study,2,GND,power_in,GND
+CP35,PulseStore,220 uF study,1,POS,power_in,RES35
+CP35,PulseStore,220 uF study,2,GND,power_in,GND
+CP36,PulseStore,220 uF study,1,POS,power_in,RES36
+CP36,PulseStore,220 uF study,2,GND,power_in,GND
+CP37,PulseStore,220 uF study,1,POS,power_in,RES37
+CP37,PulseStore,220 uF study,2,GND,power_in,GND
+CP38,PulseStore,220 uF study,1,POS,power_in,RES38
+CP38,PulseStore,220 uF study,2,GND,power_in,GND
+CP39,PulseStore,220 uF study,1,POS,power_in,RES39
+CP39,PulseStore,220 uF study,2,GND,power_in,GND
+CP4,PulseStore,220 uF study,1,POS,power_in,RES4
+CP4,PulseStore,220 uF study,2,GND,power_in,GND
+CP40,PulseStore,220 uF study,1,POS,power_in,RES40
+CP40,PulseStore,220 uF study,2,GND,power_in,GND
+CP41,PulseStore,220 uF study,1,POS,power_in,RES41
+CP41,PulseStore,220 uF study,2,GND,power_in,GND
+CP42,PulseStore,220 uF study,1,POS,power_in,RES42
+CP42,PulseStore,220 uF study,2,GND,power_in,GND
+CP43,PulseStore,220 uF study,1,POS,power_in,RES43
+CP43,PulseStore,220 uF study,2,GND,power_in,GND
+CP44,PulseStore,220 uF study,1,POS,power_in,RES44
+CP44,PulseStore,220 uF study,2,GND,power_in,GND
+CP45,PulseStore,220 uF study,1,POS,power_in,RES45
+CP45,PulseStore,220 uF study,2,GND,power_in,GND
+CP46,PulseStore,220 uF study,1,POS,power_in,RES46
+CP46,PulseStore,220 uF study,2,GND,power_in,GND
+CP47,PulseStore,220 uF study,1,POS,power_in,RES47
+CP47,PulseStore,220 uF study,2,GND,power_in,GND
+CP48,PulseStore,220 uF study,1,POS,power_in,RES48
+CP48,PulseStore,220 uF study,2,GND,power_in,GND
+CP49,PulseStore,220 uF study,1,POS,power_in,RES49
+CP49,PulseStore,220 uF study,2,GND,power_in,GND
+CP5,PulseStore,220 uF study,1,POS,power_in,RES5
+CP5,PulseStore,220 uF study,2,GND,power_in,GND
+CP50,PulseStore,220 uF study,1,POS,power_in,RES50
+CP50,PulseStore,220 uF study,2,GND,power_in,GND
+CP51,PulseStore,220 uF study,1,POS,power_in,RES51
+CP51,PulseStore,220 uF study,2,GND,power_in,GND
+CP52,PulseStore,220 uF study,1,POS,power_in,RES52
+CP52,PulseStore,220 uF study,2,GND,power_in,GND
+CP53,PulseStore,220 uF study,1,POS,power_in,RES53
+CP53,PulseStore,220 uF study,2,GND,power_in,GND
+CP54,PulseStore,220 uF study,1,POS,power_in,RES54
+CP54,PulseStore,220 uF study,2,GND,power_in,GND
+CP55,PulseStore,220 uF study,1,POS,power_in,RES55
+CP55,PulseStore,220 uF study,2,GND,power_in,GND
+CP56,PulseStore,220 uF study,1,POS,power_in,RES56
+CP56,PulseStore,220 uF study,2,GND,power_in,GND
+CP57,PulseStore,220 uF study,1,POS,power_in,RES57
+CP57,PulseStore,220 uF study,2,GND,power_in,GND
+CP58,PulseStore,220 uF study,1,POS,power_in,RES58
+CP58,PulseStore,220 uF study,2,GND,power_in,GND
+CP59,PulseStore,220 uF study,1,POS,power_in,RES59
+CP59,PulseStore,220 uF study,2,GND,power_in,GND
+CP6,PulseStore,220 uF study,1,POS,power_in,RES6
+CP6,PulseStore,220 uF study,2,GND,power_in,GND
+CP60,PulseStore,220 uF study,1,POS,power_in,RES60
+CP60,PulseStore,220 uF study,2,GND,power_in,GND
+CP61,PulseStore,220 uF study,1,POS,power_in,RES61
+CP61,PulseStore,220 uF study,2,GND,power_in,GND
+CP62,PulseStore,220 uF study,1,POS,power_in,RES62
+CP62,PulseStore,220 uF study,2,GND,power_in,GND
+CP63,PulseStore,220 uF study,1,POS,power_in,RES63
+CP63,PulseStore,220 uF study,2,GND,power_in,GND
+CP64,PulseStore,220 uF study,1,POS,power_in,RES64
+CP64,PulseStore,220 uF study,2,GND,power_in,GND
+CP65,PulseStore,220 uF study,1,POS,power_in,RES65
+CP65,PulseStore,220 uF study,2,GND,power_in,GND
+CP66,PulseStore,220 uF study,1,POS,power_in,RES66
+CP66,PulseStore,220 uF study,2,GND,power_in,GND
+CP67,PulseStore,220 uF study,1,POS,power_in,RES67
+CP67,PulseStore,220 uF study,2,GND,power_in,GND
+CP68,PulseStore,220 uF study,1,POS,power_in,RES68
+CP68,PulseStore,220 uF study,2,GND,power_in,GND
+CP69,PulseStore,220 uF study,1,POS,power_in,RES69
+CP69,PulseStore,220 uF study,2,GND,power_in,GND
+CP7,PulseStore,220 uF study,1,POS,power_in,RES7
+CP7,PulseStore,220 uF study,2,GND,power_in,GND
+CP70,PulseStore,220 uF study,1,POS,power_in,RES70
+CP70,PulseStore,220 uF study,2,GND,power_in,GND
+CP71,PulseStore,220 uF study,1,POS,power_in,RES71
+CP71,PulseStore,220 uF study,2,GND,power_in,GND
+CP72,PulseStore,220 uF study,1,POS,power_in,RES72
+CP72,PulseStore,220 uF study,2,GND,power_in,GND
+CP73,PulseStore,220 uF study,1,POS,power_in,RES73
+CP73,PulseStore,220 uF study,2,GND,power_in,GND
+CP74,PulseStore,220 uF study,1,POS,power_in,RES74
+CP74,PulseStore,220 uF study,2,GND,power_in,GND
+CP75,PulseStore,220 uF study,1,POS,power_in,RES75
+CP75,PulseStore,220 uF study,2,GND,power_in,GND
+CP76,PulseStore,220 uF study,1,POS,power_in,RES76
+CP76,PulseStore,220 uF study,2,GND,power_in,GND
+CP77,PulseStore,220 uF study,1,POS,power_in,RES77
+CP77,PulseStore,220 uF study,2,GND,power_in,GND
+CP78,PulseStore,220 uF study,1,POS,power_in,RES78
+CP78,PulseStore,220 uF study,2,GND,power_in,GND
+CP79,PulseStore,220 uF study,1,POS,power_in,RES79
+CP79,PulseStore,220 uF study,2,GND,power_in,GND
+CP8,PulseStore,220 uF study,1,POS,power_in,RES8
+CP8,PulseStore,220 uF study,2,GND,power_in,GND
+CP80,PulseStore,220 uF study,1,POS,power_in,RES80
+CP80,PulseStore,220 uF study,2,GND,power_in,GND
+CP81,PulseStore,220 uF study,1,POS,power_in,RES81
+CP81,PulseStore,220 uF study,2,GND,power_in,GND
+CP82,PulseStore,220 uF study,1,POS,power_in,RES82
+CP82,PulseStore,220 uF study,2,GND,power_in,GND
+CP83,PulseStore,220 uF study,1,POS,power_in,RES83
+CP83,PulseStore,220 uF study,2,GND,power_in,GND
+CP84,PulseStore,220 uF study,1,POS,power_in,RES84
+CP84,PulseStore,220 uF study,2,GND,power_in,GND
+CP85,PulseStore,220 uF study,1,POS,power_in,RES85
+CP85,PulseStore,220 uF study,2,GND,power_in,GND
+CP86,PulseStore,220 uF study,1,POS,power_in,RES86
+CP86,PulseStore,220 uF study,2,GND,power_in,GND
+CP87,PulseStore,220 uF study,1,POS,power_in,RES87
+CP87,PulseStore,220 uF study,2,GND,power_in,GND
+CP88,PulseStore,220 uF study,1,POS,power_in,RES88
+CP88,PulseStore,220 uF study,2,GND,power_in,GND
+CP89,PulseStore,220 uF study,1,POS,power_in,RES89
+CP89,PulseStore,220 uF study,2,GND,power_in,GND
+CP9,PulseStore,220 uF study,1,POS,power_in,RES9
+CP9,PulseStore,220 uF study,2,GND,power_in,GND
+CP90,PulseStore,220 uF study,1,POS,power_in,RES90
+CP90,PulseStore,220 uF study,2,GND,power_in,GND
+CP91,PulseStore,220 uF study,1,POS,power_in,RES91
+CP91,PulseStore,220 uF study,2,GND,power_in,GND
+CP92,PulseStore,220 uF study,1,POS,power_in,RES92
+CP92,PulseStore,220 uF study,2,GND,power_in,GND
+CP93,PulseStore,220 uF study,1,POS,power_in,RES93
+CP93,PulseStore,220 uF study,2,GND,power_in,GND
+CP94,PulseStore,220 uF study,1,POS,power_in,RES94
+CP94,PulseStore,220 uF study,2,GND,power_in,GND
+CP95,PulseStore,220 uF study,1,POS,power_in,RES95
+CP95,PulseStore,220 uF study,2,GND,power_in,GND
+CP96,PulseStore,220 uF study,1,POS,power_in,RES96
+CP96,PulseStore,220 uF study,2,GND,power_in,GND
+DRV1,Driver,8.024 us shaped,1,FIRE,input,FIRE1
+DRV1,Driver,8.024 us shaped,2,GND,power_in,GND
+DRV1,Driver,8.024 us shaped,3,READY,input,READY1
+DRV1,Driver,8.024 us shaped,4,IN,power_in,RES1
+DRV1,Driver,8.024 us shaped,5,PREP,output,PREP1
+DRV1,Driver,8.024 us shaped,6,COS,output,WAVE1
+DRV1,Driver,8.024 us shaped,7,HEAT,output,HEAT1
+DRV10,Driver,8.024 us shaped,1,FIRE,input,FIRE10
+DRV10,Driver,8.024 us shaped,2,GND,power_in,GND
+DRV10,Driver,8.024 us shaped,3,READY,input,READY10
+DRV10,Driver,8.024 us shaped,4,IN,power_in,RES10
+DRV10,Driver,8.024 us shaped,5,PREP,output,PREP10
+DRV10,Driver,8.024 us shaped,6,COS,output,WAVE10
+DRV10,Driver,8.024 us shaped,7,HEAT,output,HEAT10
+DRV11,Driver,8.024 us shaped,1,FIRE,input,FIRE11
+DRV11,Driver,8.024 us shaped,2,GND,power_in,GND
+DRV11,Driver,8.024 us shaped,3,READY,input,READY11
+DRV11,Driver,8.024 us shaped,4,IN,power_in,RES11
+DRV11,Driver,8.024 us shaped,5,PREP,output,PREP11
+DRV11,Driver,8.024 us shaped,6,COS,output,WAVE11
+DRV11,Driver,8.024 us shaped,7,HEAT,output,HEAT11
+DRV12,Driver,8.024 us shaped,1,FIRE,input,FIRE12
+DRV12,Driver,8.024 us shaped,2,GND,power_in,GND
+DRV12,Driver,8.024 us shaped,3,READY,input,READY12
+DRV12,Driver,8.024 us shaped,4,IN,power_in,RES12
+DRV12,Driver,8.024 us shaped,5,PREP,output,PREP12
+DRV12,Driver,8.024 us shaped,6,COS,output,WAVE12
+DRV12,Driver,8.024 us shaped,7,HEAT,output,HEAT12
+DRV13,Driver,8.024 us shaped,1,FIRE,input,FIRE13
+DRV13,Driver,8.024 us shaped,2,GND,power_in,GND
+DRV13,Driver,8.024 us shaped,3,READY,input,READY13
+DRV13,Driver,8.024 us shaped,4,IN,power_in,RES13
+DRV13,Driver,8.024 us shaped,5,PREP,output,PREP13
+DRV13,Driver,8.024 us shaped,6,COS,output,WAVE13
+DRV13,Driver,8.024 us shaped,7,HEAT,output,HEAT13
+DRV14,Driver,8.024 us shaped,1,FIRE,input,FIRE14
+DRV14,Driver,8.024 us shaped,2,GND,power_in,GND
+DRV14,Driver,8.024 us shaped,3,READY,input,READY14
+DRV14,Driver,8.024 us shaped,4,IN,power_in,RES14
+DRV14,Driver,8.024 us shaped,5,PREP,output,PREP14
+DRV14,Driver,8.024 us shaped,6,COS,output,WAVE14
+DRV14,Driver,8.024 us shaped,7,HEAT,output,HEAT14
+DRV15,Driver,8.024 us shaped,1,FIRE,input,FIRE15
+DRV15,Driver,8.024 us shaped,2,GND,power_in,GND
+DRV15,Driver,8.024 us shaped,3,READY,input,READY15
+DRV15,Driver,8.024 us shaped,4,IN,power_in,RES15
+DRV15,Driver,8.024 us shaped,5,PREP,output,PREP15
+DRV15,Driver,8.024 us shaped,6,COS,output,WAVE15
+DRV15,Driver,8.024 us shaped,7,HEAT,output,HEAT15
+DRV16,Driver,8.024 us shaped,1,FIRE,input,FIRE16
+DRV16,Driver,8.024 us shaped,2,GND,power_in,GND
+DRV16,Driver,8.024 us shaped,3,READY,input,READY16
+DRV16,Driver,8.024 us shaped,4,IN,power_in,RES16
+DRV16,Driver,8.024 us shaped,5,PREP,output,PREP16
+DRV16,Driver,8.024 us shaped,6,COS,output,WAVE16
+DRV16,Driver,8.024 us shaped,7,HEAT,output,HEAT16
+DRV17,Driver,8.024 us shaped,1,FIRE,input,FIRE17
+DRV17,Driver,8.024 us shaped,2,GND,power_in,GND
+DRV17,Driver,8.024 us shaped,3,READY,input,READY17
+DRV17,Driver,8.024 us shaped,4,IN,power_in,RES17
+DRV17,Driver,8.024 us shaped,5,PREP,output,PREP17
+DRV17,Driver,8.024 us shaped,6,COS,output,WAVE17
+DRV17,Driver,8.024 us shaped,7,HEAT,output,HEAT17
+DRV18,Driver,8.024 us shaped,1,FIRE,input,FIRE18
+DRV18,Driver,8.024 us shaped,2,GND,power_in,GND
+DRV18,Driver,8.024 us shaped,3,READY,input,READY18
+DRV18,Driver,8.024 us shaped,4,IN,power_in,RES18
+DRV18,Driver,8.024 us shaped,5,PREP,output,PREP18
+DRV18,Driver,8.024 us shaped,6,COS,output,WAVE18
+DRV18,Driver,8.024 us shaped,7,HEAT,output,HEAT18
+DRV19,Driver,8.024 us shaped,1,FIRE,input,FIRE19
+DRV19,Driver,8.024 us shaped,2,GND,power_in,GND
+DRV19,Driver,8.024 us shaped,3,READY,input,READY19
+DRV19,Driver,8.024 us shaped,4,IN,power_in,RES19
+DRV19,Driver,8.024 us shaped,5,PREP,output,PREP19
+DRV19,Driver,8.024 us shaped,6,COS,output,WAVE19
+DRV19,Driver,8.024 us shaped,7,HEAT,output,HEAT19
+DRV2,Driver,8.024 us shaped,1,FIRE,input,FIRE2
+DRV2,Driver,8.024 us shaped,2,GND,power_in,GND
+DRV2,Driver,8.024 us shaped,3,READY,input,READY2
+DRV2,Driver,8.024 us shaped,4,IN,power_in,RES2
+DRV2,Driver,8.024 us shaped,5,PREP,output,PREP2
+DRV2,Driver,8.024 us shaped,6,COS,output,WAVE2
+DRV2,Driver,8.024 us shaped,7,HEAT,output,HEAT2
+DRV20,Driver,8.024 us shaped,1,FIRE,input,FIRE20
+DRV20,Driver,8.024 us shaped,2,GND,power_in,GND
+DRV20,Driver,8.024 us shaped,3,READY,input,READY20
+DRV20,Driver,8.024 us shaped,4,IN,power_in,RES20
+DRV20,Driver,8.024 us shaped,5,PREP,output,PREP20
+DRV20,Driver,8.024 us shaped,6,COS,output,WAVE20
+DRV20,Driver,8.024 us shaped,7,HEAT,output,HEAT20
+DRV21,Driver,8.024 us shaped,1,FIRE,input,FIRE21
+DRV21,Driver,8.024 us shaped,2,GND,power_in,GND
+DRV21,Driver,8.024 us shaped,3,READY,input,READY21
+DRV21,Driver,8.024 us shaped,4,IN,power_in,RES21
+DRV21,Driver,8.024 us shaped,5,PREP,output,PREP21
+DRV21,Driver,8.024 us shaped,6,COS,output,WAVE21
+DRV21,Driver,8.024 us shaped,7,HEAT,output,HEAT21
+DRV22,Driver,8.024 us shaped,1,FIRE,input,FIRE22
+DRV22,Driver,8.024 us shaped,2,GND,power_in,GND
+DRV22,Driver,8.024 us shaped,3,READY,input,READY22
+DRV22,Driver,8.024 us shaped,4,IN,power_in,RES22
+DRV22,Driver,8.024 us shaped,5,PREP,output,PREP22
+DRV22,Driver,8.024 us shaped,6,COS,output,WAVE22
+DRV22,Driver,8.024 us shaped,7,HEAT,output,HEAT22
+DRV23,Driver,8.024 us shaped,1,FIRE,input,FIRE23
+DRV23,Driver,8.024 us shaped,2,GND,power_in,GND
+DRV23,Driver,8.024 us shaped,3,READY,input,READY23
+DRV23,Driver,8.024 us shaped,4,IN,power_in,RES23
+DRV23,Driver,8.024 us shaped,5,PREP,output,PREP23
+DRV23,Driver,8.024 us shaped,6,COS,output,WAVE23
+DRV23,Driver,8.024 us shaped,7,HEAT,output,HEAT23
+DRV24,Driver,8.024 us shaped,1,FIRE,input,FIRE24
+DRV24,Driver,8.024 us shaped,2,GND,power_in,GND
+DRV24,Driver,8.024 us shaped,3,READY,input,READY24
+DRV24,Driver,8.024 us shaped,4,IN,power_in,RES24
+DRV24,Driver,8.024 us shaped,5,PREP,output,PREP24
+DRV24,Driver,8.024 us shaped,6,COS,output,WAVE24
+DRV24,Driver,8.024 us shaped,7,HEAT,output,HEAT24
+DRV25,Driver,8.024 us shaped,1,FIRE,input,FIRE25
+DRV25,Driver,8.024 us shaped,2,GND,power_in,GND
+DRV25,Driver,8.024 us shaped,3,READY,input,READY25
+DRV25,Driver,8.024 us shaped,4,IN,power_in,RES25
+DRV25,Driver,8.024 us shaped,5,PREP,output,PREP25
+DRV25,Driver,8.024 us shaped,6,COS,output,WAVE25
+DRV25,Driver,8.024 us shaped,7,HEAT,output,HEAT25
+DRV26,Driver,8.024 us shaped,1,FIRE,input,FIRE26
+DRV26,Driver,8.024 us shaped,2,GND,power_in,GND
+DRV26,Driver,8.024 us shaped,3,READY,input,READY26
+DRV26,Driver,8.024 us shaped,4,IN,power_in,RES26
+DRV26,Driver,8.024 us shaped,5,PREP,output,PREP26
+DRV26,Driver,8.024 us shaped,6,COS,output,WAVE26
+DRV26,Driver,8.024 us shaped,7,HEAT,output,HEAT26
+DRV27,Driver,8.024 us shaped,1,FIRE,input,FIRE27
+DRV27,Driver,8.024 us shaped,2,GND,power_in,GND
+DRV27,Driver,8.024 us shaped,3,READY,input,READY27
+DRV27,Driver,8.024 us shaped,4,IN,power_in,RES27
+DRV27,Driver,8.024 us shaped,5,PREP,output,PREP27
+DRV27,Driver,8.024 us shaped,6,COS,output,WAVE27
+DRV27,Driver,8.024 us shaped,7,HEAT,output,HEAT27
+DRV28,Driver,8.024 us shaped,1,FIRE,input,FIRE28
+DRV28,Driver,8.024 us shaped,2,GND,power_in,GND
+DRV28,Driver,8.024 us shaped,3,READY,input,READY28
+DRV28,Driver,8.024 us shaped,4,IN,power_in,RES28
+DRV28,Driver,8.024 us shaped,5,PREP,output,PREP28
+DRV28,Driver,8.024 us shaped,6,COS,output,WAVE28
+DRV28,Driver,8.024 us shaped,7,HEAT,output,HEAT28
+DRV29,Driver,8.024 us shaped,1,FIRE,input,FIRE29
+DRV29,Driver,8.024 us shaped,2,GND,power_in,GND
+DRV29,Driver,8.024 us shaped,3,READY,input,READY29
+DRV29,Driver,8.024 us shaped,4,IN,power_in,RES29
+DRV29,Driver,8.024 us shaped,5,PREP,output,PREP29
+DRV29,Driver,8.024 us shaped,6,COS,output,WAVE29
+DRV29,Driver,8.024 us shaped,7,HEAT,output,HEAT29
+DRV3,Driver,8.024 us shaped,1,FIRE,input,FIRE3
+DRV3,Driver,8.024 us shaped,2,GND,power_in,GND
+DRV3,Driver,8.024 us shaped,3,READY,input,READY3
+DRV3,Driver,8.024 us shaped,4,IN,power_in,RES3
+DRV3,Driver,8.024 us shaped,5,PREP,output,PREP3
+DRV3,Driver,8.024 us shaped,6,COS,output,WAVE3
+DRV3,Driver,8.024 us shaped,7,HEAT,output,HEAT3
+DRV30,Driver,8.024 us shaped,1,FIRE,input,FIRE30
+DRV30,Driver,8.024 us shaped,2,GND,power_in,GND
+DRV30,Driver,8.024 us shaped,3,READY,input,READY30
+DRV30,Driver,8.024 us shaped,4,IN,power_in,RES30
+DRV30,Driver,8.024 us shaped,5,PREP,output,PREP30
+DRV30,Driver,8.024 us shaped,6,COS,output,WAVE30
+DRV30,Driver,8.024 us shaped,7,HEAT,output,HEAT30
+DRV31,Driver,8.024 us shaped,1,FIRE,input,FIRE31
+DRV31,Driver,8.024 us shaped,2,GND,power_in,GND
+DRV31,Driver,8.024 us shaped,3,READY,input,READY31
+DRV31,Driver,8.024 us shaped,4,IN,power_in,RES31
+DRV31,Driver,8.024 us shaped,5,PREP,output,PREP31
+DRV31,Driver,8.024 us shaped,6,COS,output,WAVE31
+DRV31,Driver,8.024 us shaped,7,HEAT,output,HEAT31
+DRV32,Driver,8.024 us shaped,1,FIRE,input,FIRE32
+DRV32,Driver,8.024 us shaped,2,GND,power_in,GND
+DRV32,Driver,8.024 us shaped,3,READY,input,READY32
+DRV32,Driver,8.024 us shaped,4,IN,power_in,RES32
+DRV32,Driver,8.024 us shaped,5,PREP,output,PREP32
+DRV32,Driver,8.024 us shaped,6,COS,output,WAVE32
+DRV32,Driver,8.024 us shaped,7,HEAT,output,HEAT32
+DRV33,Driver,8.024 us shaped,1,FIRE,input,FIRE33
+DRV33,Driver,8.024 us shaped,2,GND,power_in,GND
+DRV33,Driver,8.024 us shaped,3,READY,input,READY33
+DRV33,Driver,8.024 us shaped,4,IN,power_in,RES33
+DRV33,Driver,8.024 us shaped,5,PREP,output,PREP33
+DRV33,Driver,8.024 us shaped,6,COS,output,WAVE33
+DRV33,Driver,8.024 us shaped,7,HEAT,output,HEAT33
+DRV34,Driver,8.024 us shaped,1,FIRE,input,FIRE34
+DRV34,Driver,8.024 us shaped,2,GND,power_in,GND
+DRV34,Driver,8.024 us shaped,3,READY,input,READY34
+DRV34,Driver,8.024 us shaped,4,IN,power_in,RES34
+DRV34,Driver,8.024 us shaped,5,PREP,output,PREP34
+DRV34,Driver,8.024 us shaped,6,COS,output,WAVE34
+DRV34,Driver,8.024 us shaped,7,HEAT,output,HEAT34
+DRV35,Driver,8.024 us shaped,1,FIRE,input,FIRE35
+DRV35,Driver,8.024 us shaped,2,GND,power_in,GND
+DRV35,Driver,8.024 us shaped,3,READY,input,READY35
+DRV35,Driver,8.024 us shaped,4,IN,power_in,RES35
+DRV35,Driver,8.024 us shaped,5,PREP,output,PREP35
+DRV35,Driver,8.024 us shaped,6,COS,output,WAVE35
+DRV35,Driver,8.024 us shaped,7,HEAT,output,HEAT35
+DRV36,Driver,8.024 us shaped,1,FIRE,input,FIRE36
+DRV36,Driver,8.024 us shaped,2,GND,power_in,GND
+DRV36,Driver,8.024 us shaped,3,READY,input,READY36
+DRV36,Driver,8.024 us shaped,4,IN,power_in,RES36
+DRV36,Driver,8.024 us shaped,5,PREP,output,PREP36
+DRV36,Driver,8.024 us shaped,6,COS,output,WAVE36
+DRV36,Driver,8.024 us shaped,7,HEAT,output,HEAT36
+DRV37,Driver,8.024 us shaped,1,FIRE,input,FIRE37
+DRV37,Driver,8.024 us shaped,2,GND,power_in,GND
+DRV37,Driver,8.024 us shaped,3,READY,input,READY37
+DRV37,Driver,8.024 us shaped,4,IN,power_in,RES37
+DRV37,Driver,8.024 us shaped,5,PREP,output,PREP37
+DRV37,Driver,8.024 us shaped,6,COS,output,WAVE37
+DRV37,Driver,8.024 us shaped,7,HEAT,output,HEAT37
+DRV38,Driver,8.024 us shaped,1,FIRE,input,FIRE38
+DRV38,Driver,8.024 us shaped,2,GND,power_in,GND
+DRV38,Driver,8.024 us shaped,3,READY,input,READY38
+DRV38,Driver,8.024 us shaped,4,IN,power_in,RES38
+DRV38,Driver,8.024 us shaped,5,PREP,output,PREP38
+DRV38,Driver,8.024 us shaped,6,COS,output,WAVE38
+DRV38,Driver,8.024 us shaped,7,HEAT,output,HEAT38
+DRV39,Driver,8.024 us shaped,1,FIRE,input,FIRE39
+DRV39,Driver,8.024 us shaped,2,GND,power_in,GND
+DRV39,Driver,8.024 us shaped,3,READY,input,READY39
+DRV39,Driver,8.024 us shaped,4,IN,power_in,RES39
+DRV39,Driver,8.024 us shaped,5,PREP,output,PREP39
+DRV39,Driver,8.024 us shaped,6,COS,output,WAVE39
+DRV39,Driver,8.024 us shaped,7,HEAT,output,HEAT39
+DRV4,Driver,8.024 us shaped,1,FIRE,input,FIRE4
+DRV4,Driver,8.024 us shaped,2,GND,power_in,GND
+DRV4,Driver,8.024 us shaped,3,READY,input,READY4
+DRV4,Driver,8.024 us shaped,4,IN,power_in,RES4
+DRV4,Driver,8.024 us shaped,5,PREP,output,PREP4
+DRV4,Driver,8.024 us shaped,6,COS,output,WAVE4
+DRV4,Driver,8.024 us shaped,7,HEAT,output,HEAT4
+DRV40,Driver,8.024 us shaped,1,FIRE,input,FIRE40
+DRV40,Driver,8.024 us shaped,2,GND,power_in,GND
+DRV40,Driver,8.024 us shaped,3,READY,input,READY40
+DRV40,Driver,8.024 us shaped,4,IN,power_in,RES40
+DRV40,Driver,8.024 us shaped,5,PREP,output,PREP40
+DRV40,Driver,8.024 us shaped,6,COS,output,WAVE40
+DRV40,Driver,8.024 us shaped,7,HEAT,output,HEAT40
+DRV41,Driver,8.024 us shaped,1,FIRE,input,FIRE41
+DRV41,Driver,8.024 us shaped,2,GND,power_in,GND
+DRV41,Driver,8.024 us shaped,3,READY,input,READY41
+DRV41,Driver,8.024 us shaped,4,IN,power_in,RES41
+DRV41,Driver,8.024 us shaped,5,PREP,output,PREP41
+DRV41,Driver,8.024 us shaped,6,COS,output,WAVE41
+DRV41,Driver,8.024 us shaped,7,HEAT,output,HEAT41
+DRV42,Driver,8.024 us shaped,1,FIRE,input,FIRE42
+DRV42,Driver,8.024 us shaped,2,GND,power_in,GND
+DRV42,Driver,8.024 us shaped,3,READY,input,READY42
+DRV42,Driver,8.024 us shaped,4,IN,power_in,RES42
+DRV42,Driver,8.024 us shaped,5,PREP,output,PREP42
+DRV42,Driver,8.024 us shaped,6,COS,output,WAVE42
+DRV42,Driver,8.024 us shaped,7,HEAT,output,HEAT42
+DRV43,Driver,8.024 us shaped,1,FIRE,input,FIRE43
+DRV43,Driver,8.024 us shaped,2,GND,power_in,GND
+DRV43,Driver,8.024 us shaped,3,READY,input,READY43
+DRV43,Driver,8.024 us shaped,4,IN,power_in,RES43
+DRV43,Driver,8.024 us shaped,5,PREP,output,PREP43
+DRV43,Driver,8.024 us shaped,6,COS,output,WAVE43
+DRV43,Driver,8.024 us shaped,7,HEAT,output,HEAT43
+DRV44,Driver,8.024 us shaped,1,FIRE,input,FIRE44
+DRV44,Driver,8.024 us shaped,2,GND,power_in,GND
+DRV44,Driver,8.024 us shaped,3,READY,input,READY44
+DRV44,Driver,8.024 us shaped,4,IN,power_in,RES44
+DRV44,Driver,8.024 us shaped,5,PREP,output,PREP44
+DRV44,Driver,8.024 us shaped,6,COS,output,WAVE44
+DRV44,Driver,8.024 us shaped,7,HEAT,output,HEAT44
+DRV45,Driver,8.024 us shaped,1,FIRE,input,FIRE45
+DRV45,Driver,8.024 us shaped,2,GND,power_in,GND
+DRV45,Driver,8.024 us shaped,3,READY,input,READY45
+DRV45,Driver,8.024 us shaped,4,IN,power_in,RES45
+DRV45,Driver,8.024 us shaped,5,PREP,output,PREP45
+DRV45,Driver,8.024 us shaped,6,COS,output,WAVE45
+DRV45,Driver,8.024 us shaped,7,HEAT,output,HEAT45
+DRV46,Driver,8.024 us shaped,1,FIRE,input,FIRE46
+DRV46,Driver,8.024 us shaped,2,GND,power_in,GND
+DRV46,Driver,8.024 us shaped,3,READY,input,READY46
+DRV46,Driver,8.024 us shaped,4,IN,power_in,RES46
+DRV46,Driver,8.024 us shaped,5,PREP,output,PREP46
+DRV46,Driver,8.024 us shaped,6,COS,output,WAVE46
+DRV46,Driver,8.024 us shaped,7,HEAT,output,HEAT46
+DRV47,Driver,8.024 us shaped,1,FIRE,input,FIRE47
+DRV47,Driver,8.024 us shaped,2,GND,power_in,GND
+DRV47,Driver,8.024 us shaped,3,READY,input,READY47
+DRV47,Driver,8.024 us shaped,4,IN,power_in,RES47
+DRV47,Driver,8.024 us shaped,5,PREP,output,PREP47
+DRV47,Driver,8.024 us shaped,6,COS,output,WAVE47
+DRV47,Driver,8.024 us shaped,7,HEAT,output,HEAT47
+DRV48,Driver,8.024 us shaped,1,FIRE,input,FIRE48
+DRV48,Driver,8.024 us shaped,2,GND,power_in,GND
+DRV48,Driver,8.024 us shaped,3,READY,input,READY48
+DRV48,Driver,8.024 us shaped,4,IN,power_in,RES48
+DRV48,Driver,8.024 us shaped,5,PREP,output,PREP48
+DRV48,Driver,8.024 us shaped,6,COS,output,WAVE48
+DRV48,Driver,8.024 us shaped,7,HEAT,output,HEAT48
+DRV49,Driver,8.024 us shaped,1,FIRE,input,FIRE49
+DRV49,Driver,8.024 us shaped,2,GND,power_in,GND
+DRV49,Driver,8.024 us shaped,3,READY,input,READY49
+DRV49,Driver,8.024 us shaped,4,IN,power_in,RES49
+DRV49,Driver,8.024 us shaped,5,PREP,output,PREP49
+DRV49,Driver,8.024 us shaped,6,COS,output,WAVE49
+DRV49,Driver,8.024 us shaped,7,HEAT,output,HEAT49
+DRV5,Driver,8.024 us shaped,1,FIRE,input,FIRE5
+DRV5,Driver,8.024 us shaped,2,GND,power_in,GND
+DRV5,Driver,8.024 us shaped,3,READY,input,READY5
+DRV5,Driver,8.024 us shaped,4,IN,power_in,RES5
+DRV5,Driver,8.024 us shaped,5,PREP,output,PREP5
+DRV5,Driver,8.024 us shaped,6,COS,output,WAVE5
+DRV5,Driver,8.024 us shaped,7,HEAT,output,HEAT5
+DRV50,Driver,8.024 us shaped,1,FIRE,input,FIRE50
+DRV50,Driver,8.024 us shaped,2,GND,power_in,GND
+DRV50,Driver,8.024 us shaped,3,READY,input,READY50
+DRV50,Driver,8.024 us shaped,4,IN,power_in,RES50
+DRV50,Driver,8.024 us shaped,5,PREP,output,PREP50
+DRV50,Driver,8.024 us shaped,6,COS,output,WAVE50
+DRV50,Driver,8.024 us shaped,7,HEAT,output,HEAT50
+DRV51,Driver,8.024 us shaped,1,FIRE,input,FIRE51
+DRV51,Driver,8.024 us shaped,2,GND,power_in,GND
+DRV51,Driver,8.024 us shaped,3,READY,input,READY51
+DRV51,Driver,8.024 us shaped,4,IN,power_in,RES51
+DRV51,Driver,8.024 us shaped,5,PREP,output,PREP51
+DRV51,Driver,8.024 us shaped,6,COS,output,WAVE51
+DRV51,Driver,8.024 us shaped,7,HEAT,output,HEAT51
+DRV52,Driver,8.024 us shaped,1,FIRE,input,FIRE52
+DRV52,Driver,8.024 us shaped,2,GND,power_in,GND
+DRV52,Driver,8.024 us shaped,3,READY,input,READY52
+DRV52,Driver,8.024 us shaped,4,IN,power_in,RES52
+DRV52,Driver,8.024 us shaped,5,PREP,output,PREP52
+DRV52,Driver,8.024 us shaped,6,COS,output,WAVE52
+DRV52,Driver,8.024 us shaped,7,HEAT,output,HEAT52
+DRV53,Driver,8.024 us shaped,1,FIRE,input,FIRE53
+DRV53,Driver,8.024 us shaped,2,GND,power_in,GND
+DRV53,Driver,8.024 us shaped,3,READY,input,READY53
+DRV53,Driver,8.024 us shaped,4,IN,power_in,RES53
+DRV53,Driver,8.024 us shaped,5,PREP,output,PREP53
+DRV53,Driver,8.024 us shaped,6,COS,output,WAVE53
+DRV53,Driver,8.024 us shaped,7,HEAT,output,HEAT53
+DRV54,Driver,8.024 us shaped,1,FIRE,input,FIRE54
+DRV54,Driver,8.024 us shaped,2,GND,power_in,GND
+DRV54,Driver,8.024 us shaped,3,READY,input,READY54
+DRV54,Driver,8.024 us shaped,4,IN,power_in,RES54
+DRV54,Driver,8.024 us shaped,5,PREP,output,PREP54
+DRV54,Driver,8.024 us shaped,6,COS,output,WAVE54
+DRV54,Driver,8.024 us shaped,7,HEAT,output,HEAT54
+DRV55,Driver,8.024 us shaped,1,FIRE,input,FIRE55
+DRV55,Driver,8.024 us shaped,2,GND,power_in,GND
+DRV55,Driver,8.024 us shaped,3,READY,input,READY55
+DRV55,Driver,8.024 us shaped,4,IN,power_in,RES55
+DRV55,Driver,8.024 us shaped,5,PREP,output,PREP55
+DRV55,Driver,8.024 us shaped,6,COS,output,WAVE55
+DRV55,Driver,8.024 us shaped,7,HEAT,output,HEAT55
+DRV56,Driver,8.024 us shaped,1,FIRE,input,FIRE56
+DRV56,Driver,8.024 us shaped,2,GND,power_in,GND
+DRV56,Driver,8.024 us shaped,3,READY,input,READY56
+DRV56,Driver,8.024 us shaped,4,IN,power_in,RES56
+DRV56,Driver,8.024 us shaped,5,PREP,output,PREP56
+DRV56,Driver,8.024 us shaped,6,COS,output,WAVE56
+DRV56,Driver,8.024 us shaped,7,HEAT,output,HEAT56
+DRV57,Driver,8.024 us shaped,1,FIRE,input,FIRE57
+DRV57,Driver,8.024 us shaped,2,GND,power_in,GND
+DRV57,Driver,8.024 us shaped,3,READY,input,READY57
+DRV57,Driver,8.024 us shaped,4,IN,power_in,RES57
+DRV57,Driver,8.024 us shaped,5,PREP,output,PREP57
+DRV57,Driver,8.024 us shaped,6,COS,output,WAVE57
+DRV57,Driver,8.024 us shaped,7,HEAT,output,HEAT57
+DRV58,Driver,8.024 us shaped,1,FIRE,input,FIRE58
+DRV58,Driver,8.024 us shaped,2,GND,power_in,GND
+DRV58,Driver,8.024 us shaped,3,READY,input,READY58
+DRV58,Driver,8.024 us shaped,4,IN,power_in,RES58
+DRV58,Driver,8.024 us shaped,5,PREP,output,PREP58
+DRV58,Driver,8.024 us shaped,6,COS,output,WAVE58
+DRV58,Driver,8.024 us shaped,7,HEAT,output,HEAT58
+DRV59,Driver,8.024 us shaped,1,FIRE,input,FIRE59
+DRV59,Driver,8.024 us shaped,2,GND,power_in,GND
+DRV59,Driver,8.024 us shaped,3,READY,input,READY59
+DRV59,Driver,8.024 us shaped,4,IN,power_in,RES59
+DRV59,Driver,8.024 us shaped,5,PREP,output,PREP59
+DRV59,Driver,8.024 us shaped,6,COS,output,WAVE59
+DRV59,Driver,8.024 us shaped,7,HEAT,output,HEAT59
+DRV6,Driver,8.024 us shaped,1,FIRE,input,FIRE6
+DRV6,Driver,8.024 us shaped,2,GND,power_in,GND
+DRV6,Driver,8.024 us shaped,3,READY,input,READY6
+DRV6,Driver,8.024 us shaped,4,IN,power_in,RES6
+DRV6,Driver,8.024 us shaped,5,PREP,output,PREP6
+DRV6,Driver,8.024 us shaped,6,COS,output,WAVE6
+DRV6,Driver,8.024 us shaped,7,HEAT,output,HEAT6
+DRV60,Driver,8.024 us shaped,1,FIRE,input,FIRE60
+DRV60,Driver,8.024 us shaped,2,GND,power_in,GND
+DRV60,Driver,8.024 us shaped,3,READY,input,READY60
+DRV60,Driver,8.024 us shaped,4,IN,power_in,RES60
+DRV60,Driver,8.024 us shaped,5,PREP,output,PREP60
+DRV60,Driver,8.024 us shaped,6,COS,output,WAVE60
+DRV60,Driver,8.024 us shaped,7,HEAT,output,HEAT60
+DRV61,Driver,8.024 us shaped,1,FIRE,input,FIRE61
+DRV61,Driver,8.024 us shaped,2,GND,power_in,GND
+DRV61,Driver,8.024 us shaped,3,READY,input,READY61
+DRV61,Driver,8.024 us shaped,4,IN,power_in,RES61
+DRV61,Driver,8.024 us shaped,5,PREP,output,PREP61
+DRV61,Driver,8.024 us shaped,6,COS,output,WAVE61
+DRV61,Driver,8.024 us shaped,7,HEAT,output,HEAT61
+DRV62,Driver,8.024 us shaped,1,FIRE,input,FIRE62
+DRV62,Driver,8.024 us shaped,2,GND,power_in,GND
+DRV62,Driver,8.024 us shaped,3,READY,input,READY62
+DRV62,Driver,8.024 us shaped,4,IN,power_in,RES62
+DRV62,Driver,8.024 us shaped,5,PREP,output,PREP62
+DRV62,Driver,8.024 us shaped,6,COS,output,WAVE62
+DRV62,Driver,8.024 us shaped,7,HEAT,output,HEAT62
+DRV63,Driver,8.024 us shaped,1,FIRE,input,FIRE63
+DRV63,Driver,8.024 us shaped,2,GND,power_in,GND
+DRV63,Driver,8.024 us shaped,3,READY,input,READY63
+DRV63,Driver,8.024 us shaped,4,IN,power_in,RES63
+DRV63,Driver,8.024 us shaped,5,PREP,output,PREP63
+DRV63,Driver,8.024 us shaped,6,COS,output,WAVE63
+DRV63,Driver,8.024 us shaped,7,HEAT,output,HEAT63
+DRV64,Driver,8.024 us shaped,1,FIRE,input,FIRE64
+DRV64,Driver,8.024 us shaped,2,GND,power_in,GND
+DRV64,Driver,8.024 us shaped,3,READY,input,READY64
+DRV64,Driver,8.024 us shaped,4,IN,power_in,RES64
+DRV64,Driver,8.024 us shaped,5,PREP,output,PREP64
+DRV64,Driver,8.024 us shaped,6,COS,output,WAVE64
+DRV64,Driver,8.024 us shaped,7,HEAT,output,HEAT64
+DRV65,Driver,8.024 us shaped,1,FIRE,input,FIRE65
+DRV65,Driver,8.024 us shaped,2,GND,power_in,GND
+DRV65,Driver,8.024 us shaped,3,READY,input,READY65
+DRV65,Driver,8.024 us shaped,4,IN,power_in,RES65
+DRV65,Driver,8.024 us shaped,5,PREP,output,PREP65
+DRV65,Driver,8.024 us shaped,6,COS,output,WAVE65
+DRV65,Driver,8.024 us shaped,7,HEAT,output,HEAT65
+DRV66,Driver,8.024 us shaped,1,FIRE,input,FIRE66
+DRV66,Driver,8.024 us shaped,2,GND,power_in,GND
+DRV66,Driver,8.024 us shaped,3,READY,input,READY66
+DRV66,Driver,8.024 us shaped,4,IN,power_in,RES66
+DRV66,Driver,8.024 us shaped,5,PREP,output,PREP66
+DRV66,Driver,8.024 us shaped,6,COS,output,WAVE66
+DRV66,Driver,8.024 us shaped,7,HEAT,output,HEAT66
+DRV67,Driver,8.024 us shaped,1,FIRE,input,FIRE67
+DRV67,Driver,8.024 us shaped,2,GND,power_in,GND
+DRV67,Driver,8.024 us shaped,3,READY,input,READY67
+DRV67,Driver,8.024 us shaped,4,IN,power_in,RES67
+DRV67,Driver,8.024 us shaped,5,PREP,output,PREP67
+DRV67,Driver,8.024 us shaped,6,COS,output,WAVE67
+DRV67,Driver,8.024 us shaped,7,HEAT,output,HEAT67
+DRV68,Driver,8.024 us shaped,1,FIRE,input,FIRE68
+DRV68,Driver,8.024 us shaped,2,GND,power_in,GND
+DRV68,Driver,8.024 us shaped,3,READY,input,READY68
+DRV68,Driver,8.024 us shaped,4,IN,power_in,RES68
+DRV68,Driver,8.024 us shaped,5,PREP,output,PREP68
+DRV68,Driver,8.024 us shaped,6,COS,output,WAVE68
+DRV68,Driver,8.024 us shaped,7,HEAT,output,HEAT68
+DRV69,Driver,8.024 us shaped,1,FIRE,input,FIRE69
+DRV69,Driver,8.024 us shaped,2,GND,power_in,GND
+DRV69,Driver,8.024 us shaped,3,READY,input,READY69
+DRV69,Driver,8.024 us shaped,4,IN,power_in,RES69
+DRV69,Driver,8.024 us shaped,5,PREP,output,PREP69
+DRV69,Driver,8.024 us shaped,6,COS,output,WAVE69
+DRV69,Driver,8.024 us shaped,7,HEAT,output,HEAT69
+DRV7,Driver,8.024 us shaped,1,FIRE,input,FIRE7
+DRV7,Driver,8.024 us shaped,2,GND,power_in,GND
+DRV7,Driver,8.024 us shaped,3,READY,input,READY7
+DRV7,Driver,8.024 us shaped,4,IN,power_in,RES7
+DRV7,Driver,8.024 us shaped,5,PREP,output,PREP7
+DRV7,Driver,8.024 us shaped,6,COS,output,WAVE7
+DRV7,Driver,8.024 us shaped,7,HEAT,output,HEAT7
+DRV70,Driver,8.024 us shaped,1,FIRE,input,FIRE70
+DRV70,Driver,8.024 us shaped,2,GND,power_in,GND
+DRV70,Driver,8.024 us shaped,3,READY,input,READY70
+DRV70,Driver,8.024 us shaped,4,IN,power_in,RES70
+DRV70,Driver,8.024 us shaped,5,PREP,output,PREP70
+DRV70,Driver,8.024 us shaped,6,COS,output,WAVE70
+DRV70,Driver,8.024 us shaped,7,HEAT,output,HEAT70
+DRV71,Driver,8.024 us shaped,1,FIRE,input,FIRE71
+DRV71,Driver,8.024 us shaped,2,GND,power_in,GND
+DRV71,Driver,8.024 us shaped,3,READY,input,READY71
+DRV71,Driver,8.024 us shaped,4,IN,power_in,RES71
+DRV71,Driver,8.024 us shaped,5,PREP,output,PREP71
+DRV71,Driver,8.024 us shaped,6,COS,output,WAVE71
+DRV71,Driver,8.024 us shaped,7,HEAT,output,HEAT71
+DRV72,Driver,8.024 us shaped,1,FIRE,input,FIRE72
+DRV72,Driver,8.024 us shaped,2,GND,power_in,GND
+DRV72,Driver,8.024 us shaped,3,READY,input,READY72
+DRV72,Driver,8.024 us shaped,4,IN,power_in,RES72
+DRV72,Driver,8.024 us shaped,5,PREP,output,PREP72
+DRV72,Driver,8.024 us shaped,6,COS,output,WAVE72
+DRV72,Driver,8.024 us shaped,7,HEAT,output,HEAT72
+DRV73,Driver,8.024 us shaped,1,FIRE,input,FIRE73
+DRV73,Driver,8.024 us shaped,2,GND,power_in,GND
+DRV73,Driver,8.024 us shaped,3,READY,input,READY73
+DRV73,Driver,8.024 us shaped,4,IN,power_in,RES73
+DRV73,Driver,8.024 us shaped,5,PREP,output,PREP73
+DRV73,Driver,8.024 us shaped,6,COS,output,WAVE73
+DRV73,Driver,8.024 us shaped,7,HEAT,output,HEAT73
+DRV74,Driver,8.024 us shaped,1,FIRE,input,FIRE74
+DRV74,Driver,8.024 us shaped,2,GND,power_in,GND
+DRV74,Driver,8.024 us shaped,3,READY,input,READY74
+DRV74,Driver,8.024 us shaped,4,IN,power_in,RES74
+DRV74,Driver,8.024 us shaped,5,PREP,output,PREP74
+DRV74,Driver,8.024 us shaped,6,COS,output,WAVE74
+DRV74,Driver,8.024 us shaped,7,HEAT,output,HEAT74
+DRV75,Driver,8.024 us shaped,1,FIRE,input,FIRE75
+DRV75,Driver,8.024 us shaped,2,GND,power_in,GND
+DRV75,Driver,8.024 us shaped,3,READY,input,READY75
+DRV75,Driver,8.024 us shaped,4,IN,power_in,RES75
+DRV75,Driver,8.024 us shaped,5,PREP,output,PREP75
+DRV75,Driver,8.024 us shaped,6,COS,output,WAVE75
+DRV75,Driver,8.024 us shaped,7,HEAT,output,HEAT75
+DRV76,Driver,8.024 us shaped,1,FIRE,input,FIRE76
+DRV76,Driver,8.024 us shaped,2,GND,power_in,GND
+DRV76,Driver,8.024 us shaped,3,READY,input,READY76
+DRV76,Driver,8.024 us shaped,4,IN,power_in,RES76
+DRV76,Driver,8.024 us shaped,5,PREP,output,PREP76
+DRV76,Driver,8.024 us shaped,6,COS,output,WAVE76
+DRV76,Driver,8.024 us shaped,7,HEAT,output,HEAT76
+DRV77,Driver,8.024 us shaped,1,FIRE,input,FIRE77
+DRV77,Driver,8.024 us shaped,2,GND,power_in,GND
+DRV77,Driver,8.024 us shaped,3,READY,input,READY77
+DRV77,Driver,8.024 us shaped,4,IN,power_in,RES77
+DRV77,Driver,8.024 us shaped,5,PREP,output,PREP77
+DRV77,Driver,8.024 us shaped,6,COS,output,WAVE77
+DRV77,Driver,8.024 us shaped,7,HEAT,output,HEAT77
+DRV78,Driver,8.024 us shaped,1,FIRE,input,FIRE78
+DRV78,Driver,8.024 us shaped,2,GND,power_in,GND
+DRV78,Driver,8.024 us shaped,3,READY,input,READY78
+DRV78,Driver,8.024 us shaped,4,IN,power_in,RES78
+DRV78,Driver,8.024 us shaped,5,PREP,output,PREP78
+DRV78,Driver,8.024 us shaped,6,COS,output,WAVE78
+DRV78,Driver,8.024 us shaped,7,HEAT,output,HEAT78
+DRV79,Driver,8.024 us shaped,1,FIRE,input,FIRE79
+DRV79,Driver,8.024 us shaped,2,GND,power_in,GND
+DRV79,Driver,8.024 us shaped,3,READY,input,READY79
+DRV79,Driver,8.024 us shaped,4,IN,power_in,RES79
+DRV79,Driver,8.024 us shaped,5,PREP,output,PREP79
+DRV79,Driver,8.024 us shaped,6,COS,output,WAVE79
+DRV79,Driver,8.024 us shaped,7,HEAT,output,HEAT79
+DRV8,Driver,8.024 us shaped,1,FIRE,input,FIRE8
+DRV8,Driver,8.024 us shaped,2,GND,power_in,GND
+DRV8,Driver,8.024 us shaped,3,READY,input,READY8
+DRV8,Driver,8.024 us shaped,4,IN,power_in,RES8
+DRV8,Driver,8.024 us shaped,5,PREP,output,PREP8
+DRV8,Driver,8.024 us shaped,6,COS,output,WAVE8
+DRV8,Driver,8.024 us shaped,7,HEAT,output,HEAT8
+DRV80,Driver,8.024 us shaped,1,FIRE,input,FIRE80
+DRV80,Driver,8.024 us shaped,2,GND,power_in,GND
+DRV80,Driver,8.024 us shaped,3,READY,input,READY80
+DRV80,Driver,8.024 us shaped,4,IN,power_in,RES80
+DRV80,Driver,8.024 us shaped,5,PREP,output,PREP80
+DRV80,Driver,8.024 us shaped,6,COS,output,WAVE80
+DRV80,Driver,8.024 us shaped,7,HEAT,output,HEAT80
+DRV81,Driver,8.024 us shaped,1,FIRE,input,FIRE81
+DRV81,Driver,8.024 us shaped,2,GND,power_in,GND
+DRV81,Driver,8.024 us shaped,3,READY,input,READY81
+DRV81,Driver,8.024 us shaped,4,IN,power_in,RES81
+DRV81,Driver,8.024 us shaped,5,PREP,output,PREP81
+DRV81,Driver,8.024 us shaped,6,COS,output,WAVE81
+DRV81,Driver,8.024 us shaped,7,HEAT,output,HEAT81
+DRV82,Driver,8.024 us shaped,1,FIRE,input,FIRE82
+DRV82,Driver,8.024 us shaped,2,GND,power_in,GND
+DRV82,Driver,8.024 us shaped,3,READY,input,READY82
+DRV82,Driver,8.024 us shaped,4,IN,power_in,RES82
+DRV82,Driver,8.024 us shaped,5,PREP,output,PREP82
+DRV82,Driver,8.024 us shaped,6,COS,output,WAVE82
+DRV82,Driver,8.024 us shaped,7,HEAT,output,HEAT82
+DRV83,Driver,8.024 us shaped,1,FIRE,input,FIRE83
+DRV83,Driver,8.024 us shaped,2,GND,power_in,GND
+DRV83,Driver,8.024 us shaped,3,READY,input,READY83
+DRV83,Driver,8.024 us shaped,4,IN,power_in,RES83
+DRV83,Driver,8.024 us shaped,5,PREP,output,PREP83
+DRV83,Driver,8.024 us shaped,6,COS,output,WAVE83
+DRV83,Driver,8.024 us shaped,7,HEAT,output,HEAT83
+DRV84,Driver,8.024 us shaped,1,FIRE,input,FIRE84
+DRV84,Driver,8.024 us shaped,2,GND,power_in,GND
+DRV84,Driver,8.024 us shaped,3,READY,input,READY84
+DRV84,Driver,8.024 us shaped,4,IN,power_in,RES84
+DRV84,Driver,8.024 us shaped,5,PREP,output,PREP84
+DRV84,Driver,8.024 us shaped,6,COS,output,WAVE84
+DRV84,Driver,8.024 us shaped,7,HEAT,output,HEAT84
+DRV85,Driver,8.024 us shaped,1,FIRE,input,FIRE85
+DRV85,Driver,8.024 us shaped,2,GND,power_in,GND
+DRV85,Driver,8.024 us shaped,3,READY,input,READY85
+DRV85,Driver,8.024 us shaped,4,IN,power_in,RES85
+DRV85,Driver,8.024 us shaped,5,PREP,output,PREP85
+DRV85,Driver,8.024 us shaped,6,COS,output,WAVE85
+DRV85,Driver,8.024 us shaped,7,HEAT,output,HEAT85
+DRV86,Driver,8.024 us shaped,1,FIRE,input,FIRE86
+DRV86,Driver,8.024 us shaped,2,GND,power_in,GND
+DRV86,Driver,8.024 us shaped,3,READY,input,READY86
+DRV86,Driver,8.024 us shaped,4,IN,power_in,RES86
+DRV86,Driver,8.024 us shaped,5,PREP,output,PREP86
+DRV86,Driver,8.024 us shaped,6,COS,output,WAVE86
+DRV86,Driver,8.024 us shaped,7,HEAT,output,HEAT86
+DRV87,Driver,8.024 us shaped,1,FIRE,input,FIRE87
+DRV87,Driver,8.024 us shaped,2,GND,power_in,GND
+DRV87,Driver,8.024 us shaped,3,READY,input,READY87
+DRV87,Driver,8.024 us shaped,4,IN,power_in,RES87
+DRV87,Driver,8.024 us shaped,5,PREP,output,PREP87
+DRV87,Driver,8.024 us shaped,6,COS,output,WAVE87
+DRV87,Driver,8.024 us shaped,7,HEAT,output,HEAT87
+DRV88,Driver,8.024 us shaped,1,FIRE,input,FIRE88
+DRV88,Driver,8.024 us shaped,2,GND,power_in,GND
+DRV88,Driver,8.024 us shaped,3,READY,input,READY88
+DRV88,Driver,8.024 us shaped,4,IN,power_in,RES88
+DRV88,Driver,8.024 us shaped,5,PREP,output,PREP88
+DRV88,Driver,8.024 us shaped,6,COS,output,WAVE88
+DRV88,Driver,8.024 us shaped,7,HEAT,output,HEAT88
+DRV89,Driver,8.024 us shaped,1,FIRE,input,FIRE89
+DRV89,Driver,8.024 us shaped,2,GND,power_in,GND
+DRV89,Driver,8.024 us shaped,3,READY,input,READY89
+DRV89,Driver,8.024 us shaped,4,IN,power_in,RES89
+DRV89,Driver,8.024 us shaped,5,PREP,output,PREP89
+DRV89,Driver,8.024 us shaped,6,COS,output,WAVE89
+DRV89,Driver,8.024 us shaped,7,HEAT,output,HEAT89
+DRV9,Driver,8.024 us shaped,1,FIRE,input,FIRE9
+DRV9,Driver,8.024 us shaped,2,GND,power_in,GND
+DRV9,Driver,8.024 us shaped,3,READY,input,READY9
+DRV9,Driver,8.024 us shaped,4,IN,power_in,RES9
+DRV9,Driver,8.024 us shaped,5,PREP,output,PREP9
+DRV9,Driver,8.024 us shaped,6,COS,output,WAVE9
+DRV9,Driver,8.024 us shaped,7,HEAT,output,HEAT9
+DRV90,Driver,8.024 us shaped,1,FIRE,input,FIRE90
+DRV90,Driver,8.024 us shaped,2,GND,power_in,GND
+DRV90,Driver,8.024 us shaped,3,READY,input,READY90
+DRV90,Driver,8.024 us shaped,4,IN,power_in,RES90
+DRV90,Driver,8.024 us shaped,5,PREP,output,PREP90
+DRV90,Driver,8.024 us shaped,6,COS,output,WAVE90
+DRV90,Driver,8.024 us shaped,7,HEAT,output,HEAT90
+DRV91,Driver,8.024 us shaped,1,FIRE,input,FIRE91
+DRV91,Driver,8.024 us shaped,2,GND,power_in,GND
+DRV91,Driver,8.024 us shaped,3,READY,input,READY91
+DRV91,Driver,8.024 us shaped,4,IN,power_in,RES91
+DRV91,Driver,8.024 us shaped,5,PREP,output,PREP91
+DRV91,Driver,8.024 us shaped,6,COS,output,WAVE91
+DRV91,Driver,8.024 us shaped,7,HEAT,output,HEAT91
+DRV92,Driver,8.024 us shaped,1,FIRE,input,FIRE92
+DRV92,Driver,8.024 us shaped,2,GND,power_in,GND
+DRV92,Driver,8.024 us shaped,3,READY,input,READY92
+DRV92,Driver,8.024 us shaped,4,IN,power_in,RES92
+DRV92,Driver,8.024 us shaped,5,PREP,output,PREP92
+DRV92,Driver,8.024 us shaped,6,COS,output,WAVE92
+DRV92,Driver,8.024 us shaped,7,HEAT,output,HEAT92
+DRV93,Driver,8.024 us shaped,1,FIRE,input,FIRE93
+DRV93,Driver,8.024 us shaped,2,GND,power_in,GND
+DRV93,Driver,8.024 us shaped,3,READY,input,READY93
+DRV93,Driver,8.024 us shaped,4,IN,power_in,RES93
+DRV93,Driver,8.024 us shaped,5,PREP,output,PREP93
+DRV93,Driver,8.024 us shaped,6,COS,output,WAVE93
+DRV93,Driver,8.024 us shaped,7,HEAT,output,HEAT93
+DRV94,Driver,8.024 us shaped,1,FIRE,input,FIRE94
+DRV94,Driver,8.024 us shaped,2,GND,power_in,GND
+DRV94,Driver,8.024 us shaped,3,READY,input,READY94
+DRV94,Driver,8.024 us shaped,4,IN,power_in,RES94
+DRV94,Driver,8.024 us shaped,5,PREP,output,PREP94
+DRV94,Driver,8.024 us shaped,6,COS,output,WAVE94
+DRV94,Driver,8.024 us shaped,7,HEAT,output,HEAT94
+DRV95,Driver,8.024 us shaped,1,FIRE,input,FIRE95
+DRV95,Driver,8.024 us shaped,2,GND,power_in,GND
+DRV95,Driver,8.024 us shaped,3,READY,input,READY95
+DRV95,Driver,8.024 us shaped,4,IN,power_in,RES95
+DRV95,Driver,8.024 us shaped,5,PREP,output,PREP95
+DRV95,Driver,8.024 us shaped,6,COS,output,WAVE95
+DRV95,Driver,8.024 us shaped,7,HEAT,output,HEAT95
+DRV96,Driver,8.024 us shaped,1,FIRE,input,FIRE96
+DRV96,Driver,8.024 us shaped,2,GND,power_in,GND
+DRV96,Driver,8.024 us shaped,3,READY,input,READY96
+DRV96,Driver,8.024 us shaped,4,IN,power_in,RES96
+DRV96,Driver,8.024 us shaped,5,PREP,output,PREP96
+DRV96,Driver,8.024 us shaped,6,COS,output,WAVE96
+DRV96,Driver,8.024 us shaped,7,HEAT,output,HEAT96
+F1,Fuse,Fuse,1,VIN,power_in,VIN
+F1,Fuse,Fuse,2,OUT,power_out,FUSED
+FAN1,SourceStar,Source star,1,HOT,power_in,HOT
+FAN1,SourceStar,Source star,2,SRC_RET,power_in,SRC_RET
+FAN1,SourceStar,Source star,3,SUP1,power_out,SUP1
+FAN1,SourceStar,Source star,4,RET1,power_out,RET1
+FAN1,SourceStar,Source star,5,SUP2,power_out,SUP2
+FAN1,SourceStar,Source star,6,RET2,power_out,RET2
+FAN1,SourceStar,Source star,7,SUP3,power_out,SUP3
+FAN1,SourceStar,Source star,8,RET3,power_out,RET3
+FAN1,SourceStar,Source star,9,SUP4,power_out,SUP4
+FAN1,SourceStar,Source star,10,RET4,power_out,RET4
+FAN1,SourceStar,Source star,11,SUP5,power_out,SUP5
+FAN1,SourceStar,Source star,12,RET5,power_out,RET5
+FAN1,SourceStar,Source star,13,SUP6,power_out,SUP6
+FAN1,SourceStar,Source star,14,RET6,power_out,RET6
+FAN1,SourceStar,Source star,15,SUP7,power_out,SUP7
+FAN1,SourceStar,Source star,16,RET7,power_out,RET7
+FAN1,SourceStar,Source star,17,SUP8,power_out,SUP8
+FAN1,SourceStar,Source star,18,RET8,power_out,RET8
+HALL1,Hall,Hall interlock,1,VDD,power_in,LOGIC1
+HALL1,Hall,Hall interlock,2,GND,power_in,GND
+HALL1,Hall,Hall interlock,3,SAFE,output,INTERLOCK1
+HALL2,Hall,Hall interlock,1,VDD,power_in,LOGIC2
+HALL2,Hall,Hall interlock,2,GND,power_in,GND
+HALL2,Hall,Hall interlock,3,SAFE,output,INTERLOCK2
+HALL3,Hall,Hall interlock,1,VDD,power_in,LOGIC3
+HALL3,Hall,Hall interlock,2,GND,power_in,GND
+HALL3,Hall,Hall interlock,3,SAFE,output,INTERLOCK3
+HUB1,LoadStar,Load star,1,SUP1,power_in,SUP1
+HUB1,LoadStar,Load star,2,RET1,power_in,RET1
+HUB1,LoadStar,Load star,3,SUP2,power_in,SUP2
+HUB1,LoadStar,Load star,4,RET2,power_in,RET2
+HUB1,LoadStar,Load star,5,SUP3,power_in,SUP3
+HUB1,LoadStar,Load star,6,RET3,power_in,RET3
+HUB1,LoadStar,Load star,7,SUP4,power_in,SUP4
+HUB1,LoadStar,Load star,8,RET4,power_in,RET4
+HUB1,LoadStar,Load star,9,SUP5,power_in,SUP5
+HUB1,LoadStar,Load star,10,RET5,power_in,RET5
+HUB1,LoadStar,Load star,11,SUP6,power_in,SUP6
+HUB1,LoadStar,Load star,12,RET6,power_in,RET6
+HUB1,LoadStar,Load star,13,SUP7,power_in,SUP7
+HUB1,LoadStar,Load star,14,RET7,power_in,RET7
+HUB1,LoadStar,Load star,15,SUP8,power_in,SUP8
+HUB1,LoadStar,Load star,16,RET8,power_in,RET8
+HUB1,LoadStar,Load star,17,BUS,power_out,BUS
+HUB1,LoadStar,Load star,18,GND,power_out,GND
+J1,Feed,42.72 V DC,1,DC,power_out,VIN
+J1,Feed,42.72 V DC,2,RETURN,power_out,SRC_RET
+JH1,Feedthrough,Pod interface,1,PREP,input,PREP1
+JH1,Feedthrough,Pod interface,2,COS,input,WAVE1
+JH1,Feedthrough,Pod interface,3,HEAT,input,HEAT1
+JH1,Feedthrough,Pod interface,4,GND,power_in,GND
+JH1,Feedthrough,Pod interface,5,PA,output,PA1
+JH1,Feedthrough,Pod interface,6,PB,output,PB1
+JH1,Feedthrough,Pod interface,7,PLASMA,output,PLASMA1
+JH10,Feedthrough,Pod interface,1,PREP,input,PREP10
+JH10,Feedthrough,Pod interface,2,COS,input,WAVE10
+JH10,Feedthrough,Pod interface,3,HEAT,input,HEAT10
+JH10,Feedthrough,Pod interface,4,GND,power_in,GND
+JH10,Feedthrough,Pod interface,5,PA,output,PA10
+JH10,Feedthrough,Pod interface,6,PB,output,PB10
+JH10,Feedthrough,Pod interface,7,PLASMA,output,PLASMA10
+JH11,Feedthrough,Pod interface,1,PREP,input,PREP11
+JH11,Feedthrough,Pod interface,2,COS,input,WAVE11
+JH11,Feedthrough,Pod interface,3,HEAT,input,HEAT11
+JH11,Feedthrough,Pod interface,4,GND,power_in,GND
+JH11,Feedthrough,Pod interface,5,PA,output,PA11
+JH11,Feedthrough,Pod interface,6,PB,output,PB11
+JH11,Feedthrough,Pod interface,7,PLASMA,output,PLASMA11
+JH12,Feedthrough,Pod interface,1,PREP,input,PREP12
+JH12,Feedthrough,Pod interface,2,COS,input,WAVE12
+JH12,Feedthrough,Pod interface,3,HEAT,input,HEAT12
+JH12,Feedthrough,Pod interface,4,GND,power_in,GND
+JH12,Feedthrough,Pod interface,5,PA,output,PA12
+JH12,Feedthrough,Pod interface,6,PB,output,PB12
+JH12,Feedthrough,Pod interface,7,PLASMA,output,PLASMA12
+JH13,Feedthrough,Pod interface,1,PREP,input,PREP13
+JH13,Feedthrough,Pod interface,2,COS,input,WAVE13
+JH13,Feedthrough,Pod interface,3,HEAT,input,HEAT13
+JH13,Feedthrough,Pod interface,4,GND,power_in,GND
+JH13,Feedthrough,Pod interface,5,PA,output,PA13
+JH13,Feedthrough,Pod interface,6,PB,output,PB13
+JH13,Feedthrough,Pod interface,7,PLASMA,output,PLASMA13
+JH14,Feedthrough,Pod interface,1,PREP,input,PREP14
+JH14,Feedthrough,Pod interface,2,COS,input,WAVE14
+JH14,Feedthrough,Pod interface,3,HEAT,input,HEAT14
+JH14,Feedthrough,Pod interface,4,GND,power_in,GND
+JH14,Feedthrough,Pod interface,5,PA,output,PA14
+JH14,Feedthrough,Pod interface,6,PB,output,PB14
+JH14,Feedthrough,Pod interface,7,PLASMA,output,PLASMA14
+JH15,Feedthrough,Pod interface,1,PREP,input,PREP15
+JH15,Feedthrough,Pod interface,2,COS,input,WAVE15
+JH15,Feedthrough,Pod interface,3,HEAT,input,HEAT15
+JH15,Feedthrough,Pod interface,4,GND,power_in,GND
+JH15,Feedthrough,Pod interface,5,PA,output,PA15
+JH15,Feedthrough,Pod interface,6,PB,output,PB15
+JH15,Feedthrough,Pod interface,7,PLASMA,output,PLASMA15
+JH16,Feedthrough,Pod interface,1,PREP,input,PREP16
+JH16,Feedthrough,Pod interface,2,COS,input,WAVE16
+JH16,Feedthrough,Pod interface,3,HEAT,input,HEAT16
+JH16,Feedthrough,Pod interface,4,GND,power_in,GND
+JH16,Feedthrough,Pod interface,5,PA,output,PA16
+JH16,Feedthrough,Pod interface,6,PB,output,PB16
+JH16,Feedthrough,Pod interface,7,PLASMA,output,PLASMA16
+JH17,Feedthrough,Pod interface,1,PREP,input,PREP17
+JH17,Feedthrough,Pod interface,2,COS,input,WAVE17
+JH17,Feedthrough,Pod interface,3,HEAT,input,HEAT17
+JH17,Feedthrough,Pod interface,4,GND,power_in,GND
+JH17,Feedthrough,Pod interface,5,PA,output,PA17
+JH17,Feedthrough,Pod interface,6,PB,output,PB17
+JH17,Feedthrough,Pod interface,7,PLASMA,output,PLASMA17
+JH18,Feedthrough,Pod interface,1,PREP,input,PREP18
+JH18,Feedthrough,Pod interface,2,COS,input,WAVE18
+JH18,Feedthrough,Pod interface,3,HEAT,input,HEAT18
+JH18,Feedthrough,Pod interface,4,GND,power_in,GND
+JH18,Feedthrough,Pod interface,5,PA,output,PA18
+JH18,Feedthrough,Pod interface,6,PB,output,PB18
+JH18,Feedthrough,Pod interface,7,PLASMA,output,PLASMA18
+JH19,Feedthrough,Pod interface,1,PREP,input,PREP19
+JH19,Feedthrough,Pod interface,2,COS,input,WAVE19
+JH19,Feedthrough,Pod interface,3,HEAT,input,HEAT19
+JH19,Feedthrough,Pod interface,4,GND,power_in,GND
+JH19,Feedthrough,Pod interface,5,PA,output,PA19
+JH19,Feedthrough,Pod interface,6,PB,output,PB19
+JH19,Feedthrough,Pod interface,7,PLASMA,output,PLASMA19
+JH2,Feedthrough,Pod interface,1,PREP,input,PREP2
+JH2,Feedthrough,Pod interface,2,COS,input,WAVE2
+JH2,Feedthrough,Pod interface,3,HEAT,input,HEAT2
+JH2,Feedthrough,Pod interface,4,GND,power_in,GND
+JH2,Feedthrough,Pod interface,5,PA,output,PA2
+JH2,Feedthrough,Pod interface,6,PB,output,PB2
+JH2,Feedthrough,Pod interface,7,PLASMA,output,PLASMA2
+JH20,Feedthrough,Pod interface,1,PREP,input,PREP20
+JH20,Feedthrough,Pod interface,2,COS,input,WAVE20
+JH20,Feedthrough,Pod interface,3,HEAT,input,HEAT20
+JH20,Feedthrough,Pod interface,4,GND,power_in,GND
+JH20,Feedthrough,Pod interface,5,PA,output,PA20
+JH20,Feedthrough,Pod interface,6,PB,output,PB20
+JH20,Feedthrough,Pod interface,7,PLASMA,output,PLASMA20
+JH21,Feedthrough,Pod interface,1,PREP,input,PREP21
+JH21,Feedthrough,Pod interface,2,COS,input,WAVE21
+JH21,Feedthrough,Pod interface,3,HEAT,input,HEAT21
+JH21,Feedthrough,Pod interface,4,GND,power_in,GND
+JH21,Feedthrough,Pod interface,5,PA,output,PA21
+JH21,Feedthrough,Pod interface,6,PB,output,PB21
+JH21,Feedthrough,Pod interface,7,PLASMA,output,PLASMA21
+JH22,Feedthrough,Pod interface,1,PREP,input,PREP22
+JH22,Feedthrough,Pod interface,2,COS,input,WAVE22
+JH22,Feedthrough,Pod interface,3,HEAT,input,HEAT22
+JH22,Feedthrough,Pod interface,4,GND,power_in,GND
+JH22,Feedthrough,Pod interface,5,PA,output,PA22
+JH22,Feedthrough,Pod interface,6,PB,output,PB22
+JH22,Feedthrough,Pod interface,7,PLASMA,output,PLASMA22
+JH23,Feedthrough,Pod interface,1,PREP,input,PREP23
+JH23,Feedthrough,Pod interface,2,COS,input,WAVE23
+JH23,Feedthrough,Pod interface,3,HEAT,input,HEAT23
+JH23,Feedthrough,Pod interface,4,GND,power_in,GND
+JH23,Feedthrough,Pod interface,5,PA,output,PA23
+JH23,Feedthrough,Pod interface,6,PB,output,PB23
+JH23,Feedthrough,Pod interface,7,PLASMA,output,PLASMA23
+JH24,Feedthrough,Pod interface,1,PREP,input,PREP24
+JH24,Feedthrough,Pod interface,2,COS,input,WAVE24
+JH24,Feedthrough,Pod interface,3,HEAT,input,HEAT24
+JH24,Feedthrough,Pod interface,4,GND,power_in,GND
+JH24,Feedthrough,Pod interface,5,PA,output,PA24
+JH24,Feedthrough,Pod interface,6,PB,output,PB24
+JH24,Feedthrough,Pod interface,7,PLASMA,output,PLASMA24
+JH25,Feedthrough,Pod interface,1,PREP,input,PREP25
+JH25,Feedthrough,Pod interface,2,COS,input,WAVE25
+JH25,Feedthrough,Pod interface,3,HEAT,input,HEAT25
+JH25,Feedthrough,Pod interface,4,GND,power_in,GND
+JH25,Feedthrough,Pod interface,5,PA,output,PA25
+JH25,Feedthrough,Pod interface,6,PB,output,PB25
+JH25,Feedthrough,Pod interface,7,PLASMA,output,PLASMA25
+JH26,Feedthrough,Pod interface,1,PREP,input,PREP26
+JH26,Feedthrough,Pod interface,2,COS,input,WAVE26
+JH26,Feedthrough,Pod interface,3,HEAT,input,HEAT26
+JH26,Feedthrough,Pod interface,4,GND,power_in,GND
+JH26,Feedthrough,Pod interface,5,PA,output,PA26
+JH26,Feedthrough,Pod interface,6,PB,output,PB26
+JH26,Feedthrough,Pod interface,7,PLASMA,output,PLASMA26
+JH27,Feedthrough,Pod interface,1,PREP,input,PREP27
+JH27,Feedthrough,Pod interface,2,COS,input,WAVE27
+JH27,Feedthrough,Pod interface,3,HEAT,input,HEAT27
+JH27,Feedthrough,Pod interface,4,GND,power_in,GND
+JH27,Feedthrough,Pod interface,5,PA,output,PA27
+JH27,Feedthrough,Pod interface,6,PB,output,PB27
+JH27,Feedthrough,Pod interface,7,PLASMA,output,PLASMA27
+JH28,Feedthrough,Pod interface,1,PREP,input,PREP28
+JH28,Feedthrough,Pod interface,2,COS,input,WAVE28
+JH28,Feedthrough,Pod interface,3,HEAT,input,HEAT28
+JH28,Feedthrough,Pod interface,4,GND,power_in,GND
+JH28,Feedthrough,Pod interface,5,PA,output,PA28
+JH28,Feedthrough,Pod interface,6,PB,output,PB28
+JH28,Feedthrough,Pod interface,7,PLASMA,output,PLASMA28
+JH29,Feedthrough,Pod interface,1,PREP,input,PREP29
+JH29,Feedthrough,Pod interface,2,COS,input,WAVE29
+JH29,Feedthrough,Pod interface,3,HEAT,input,HEAT29
+JH29,Feedthrough,Pod interface,4,GND,power_in,GND
+JH29,Feedthrough,Pod interface,5,PA,output,PA29
+JH29,Feedthrough,Pod interface,6,PB,output,PB29
+JH29,Feedthrough,Pod interface,7,PLASMA,output,PLASMA29
+JH3,Feedthrough,Pod interface,1,PREP,input,PREP3
+JH3,Feedthrough,Pod interface,2,COS,input,WAVE3
+JH3,Feedthrough,Pod interface,3,HEAT,input,HEAT3
+JH3,Feedthrough,Pod interface,4,GND,power_in,GND
+JH3,Feedthrough,Pod interface,5,PA,output,PA3
+JH3,Feedthrough,Pod interface,6,PB,output,PB3
+JH3,Feedthrough,Pod interface,7,PLASMA,output,PLASMA3
+JH30,Feedthrough,Pod interface,1,PREP,input,PREP30
+JH30,Feedthrough,Pod interface,2,COS,input,WAVE30
+JH30,Feedthrough,Pod interface,3,HEAT,input,HEAT30
+JH30,Feedthrough,Pod interface,4,GND,power_in,GND
+JH30,Feedthrough,Pod interface,5,PA,output,PA30
+JH30,Feedthrough,Pod interface,6,PB,output,PB30
+JH30,Feedthrough,Pod interface,7,PLASMA,output,PLASMA30
+JH31,Feedthrough,Pod interface,1,PREP,input,PREP31
+JH31,Feedthrough,Pod interface,2,COS,input,WAVE31
+JH31,Feedthrough,Pod interface,3,HEAT,input,HEAT31
+JH31,Feedthrough,Pod interface,4,GND,power_in,GND
+JH31,Feedthrough,Pod interface,5,PA,output,PA31
+JH31,Feedthrough,Pod interface,6,PB,output,PB31
+JH31,Feedthrough,Pod interface,7,PLASMA,output,PLASMA31
+JH32,Feedthrough,Pod interface,1,PREP,input,PREP32
+JH32,Feedthrough,Pod interface,2,COS,input,WAVE32
+JH32,Feedthrough,Pod interface,3,HEAT,input,HEAT32
+JH32,Feedthrough,Pod interface,4,GND,power_in,GND
+JH32,Feedthrough,Pod interface,5,PA,output,PA32
+JH32,Feedthrough,Pod interface,6,PB,output,PB32
+JH32,Feedthrough,Pod interface,7,PLASMA,output,PLASMA32
+JH33,Feedthrough,Pod interface,1,PREP,input,PREP33
+JH33,Feedthrough,Pod interface,2,COS,input,WAVE33
+JH33,Feedthrough,Pod interface,3,HEAT,input,HEAT33
+JH33,Feedthrough,Pod interface,4,GND,power_in,GND
+JH33,Feedthrough,Pod interface,5,PA,output,PA33
+JH33,Feedthrough,Pod interface,6,PB,output,PB33
+JH33,Feedthrough,Pod interface,7,PLASMA,output,PLASMA33
+JH34,Feedthrough,Pod interface,1,PREP,input,PREP34
+JH34,Feedthrough,Pod interface,2,COS,input,WAVE34
+JH34,Feedthrough,Pod interface,3,HEAT,input,HEAT34
+JH34,Feedthrough,Pod interface,4,GND,power_in,GND
+JH34,Feedthrough,Pod interface,5,PA,output,PA34
+JH34,Feedthrough,Pod interface,6,PB,output,PB34
+JH34,Feedthrough,Pod interface,7,PLASMA,output,PLASMA34
+JH35,Feedthrough,Pod interface,1,PREP,input,PREP35
+JH35,Feedthrough,Pod interface,2,COS,input,WAVE35
+JH35,Feedthrough,Pod interface,3,HEAT,input,HEAT35
+JH35,Feedthrough,Pod interface,4,GND,power_in,GND
+JH35,Feedthrough,Pod interface,5,PA,output,PA35
+JH35,Feedthrough,Pod interface,6,PB,output,PB35
+JH35,Feedthrough,Pod interface,7,PLASMA,output,PLASMA35
+JH36,Feedthrough,Pod interface,1,PREP,input,PREP36
+JH36,Feedthrough,Pod interface,2,COS,input,WAVE36
+JH36,Feedthrough,Pod interface,3,HEAT,input,HEAT36
+JH36,Feedthrough,Pod interface,4,GND,power_in,GND
+JH36,Feedthrough,Pod interface,5,PA,output,PA36
+JH36,Feedthrough,Pod interface,6,PB,output,PB36
+JH36,Feedthrough,Pod interface,7,PLASMA,output,PLASMA36
+JH37,Feedthrough,Pod interface,1,PREP,input,PREP37
+JH37,Feedthrough,Pod interface,2,COS,input,WAVE37
+JH37,Feedthrough,Pod interface,3,HEAT,input,HEAT37
+JH37,Feedthrough,Pod interface,4,GND,power_in,GND
+JH37,Feedthrough,Pod interface,5,PA,output,PA37
+JH37,Feedthrough,Pod interface,6,PB,output,PB37
+JH37,Feedthrough,Pod interface,7,PLASMA,output,PLASMA37
+JH38,Feedthrough,Pod interface,1,PREP,input,PREP38
+JH38,Feedthrough,Pod interface,2,COS,input,WAVE38
+JH38,Feedthrough,Pod interface,3,HEAT,input,HEAT38
+JH38,Feedthrough,Pod interface,4,GND,power_in,GND
+JH38,Feedthrough,Pod interface,5,PA,output,PA38
+JH38,Feedthrough,Pod interface,6,PB,output,PB38
+JH38,Feedthrough,Pod interface,7,PLASMA,output,PLASMA38
+JH39,Feedthrough,Pod interface,1,PREP,input,PREP39
+JH39,Feedthrough,Pod interface,2,COS,input,WAVE39
+JH39,Feedthrough,Pod interface,3,HEAT,input,HEAT39
+JH39,Feedthrough,Pod interface,4,GND,power_in,GND
+JH39,Feedthrough,Pod interface,5,PA,output,PA39
+JH39,Feedthrough,Pod interface,6,PB,output,PB39
+JH39,Feedthrough,Pod interface,7,PLASMA,output,PLASMA39
+JH4,Feedthrough,Pod interface,1,PREP,input,PREP4
+JH4,Feedthrough,Pod interface,2,COS,input,WAVE4
+JH4,Feedthrough,Pod interface,3,HEAT,input,HEAT4
+JH4,Feedthrough,Pod interface,4,GND,power_in,GND
+JH4,Feedthrough,Pod interface,5,PA,output,PA4
+JH4,Feedthrough,Pod interface,6,PB,output,PB4
+JH4,Feedthrough,Pod interface,7,PLASMA,output,PLASMA4
+JH40,Feedthrough,Pod interface,1,PREP,input,PREP40
+JH40,Feedthrough,Pod interface,2,COS,input,WAVE40
+JH40,Feedthrough,Pod interface,3,HEAT,input,HEAT40
+JH40,Feedthrough,Pod interface,4,GND,power_in,GND
+JH40,Feedthrough,Pod interface,5,PA,output,PA40
+JH40,Feedthrough,Pod interface,6,PB,output,PB40
+JH40,Feedthrough,Pod interface,7,PLASMA,output,PLASMA40
+JH41,Feedthrough,Pod interface,1,PREP,input,PREP41
+JH41,Feedthrough,Pod interface,2,COS,input,WAVE41
+JH41,Feedthrough,Pod interface,3,HEAT,input,HEAT41
+JH41,Feedthrough,Pod interface,4,GND,power_in,GND
+JH41,Feedthrough,Pod interface,5,PA,output,PA41
+JH41,Feedthrough,Pod interface,6,PB,output,PB41
+JH41,Feedthrough,Pod interface,7,PLASMA,output,PLASMA41
+JH42,Feedthrough,Pod interface,1,PREP,input,PREP42
+JH42,Feedthrough,Pod interface,2,COS,input,WAVE42
+JH42,Feedthrough,Pod interface,3,HEAT,input,HEAT42
+JH42,Feedthrough,Pod interface,4,GND,power_in,GND
+JH42,Feedthrough,Pod interface,5,PA,output,PA42
+JH42,Feedthrough,Pod interface,6,PB,output,PB42
+JH42,Feedthrough,Pod interface,7,PLASMA,output,PLASMA42
+JH43,Feedthrough,Pod interface,1,PREP,input,PREP43
+JH43,Feedthrough,Pod interface,2,COS,input,WAVE43
+JH43,Feedthrough,Pod interface,3,HEAT,input,HEAT43
+JH43,Feedthrough,Pod interface,4,GND,power_in,GND
+JH43,Feedthrough,Pod interface,5,PA,output,PA43
+JH43,Feedthrough,Pod interface,6,PB,output,PB43
+JH43,Feedthrough,Pod interface,7,PLASMA,output,PLASMA43
+JH44,Feedthrough,Pod interface,1,PREP,input,PREP44
+JH44,Feedthrough,Pod interface,2,COS,input,WAVE44
+JH44,Feedthrough,Pod interface,3,HEAT,input,HEAT44
+JH44,Feedthrough,Pod interface,4,GND,power_in,GND
+JH44,Feedthrough,Pod interface,5,PA,output,PA44
+JH44,Feedthrough,Pod interface,6,PB,output,PB44
+JH44,Feedthrough,Pod interface,7,PLASMA,output,PLASMA44
+JH45,Feedthrough,Pod interface,1,PREP,input,PREP45
+JH45,Feedthrough,Pod interface,2,COS,input,WAVE45
+JH45,Feedthrough,Pod interface,3,HEAT,input,HEAT45
+JH45,Feedthrough,Pod interface,4,GND,power_in,GND
+JH45,Feedthrough,Pod interface,5,PA,output,PA45
+JH45,Feedthrough,Pod interface,6,PB,output,PB45
+JH45,Feedthrough,Pod interface,7,PLASMA,output,PLASMA45
+JH46,Feedthrough,Pod interface,1,PREP,input,PREP46
+JH46,Feedthrough,Pod interface,2,COS,input,WAVE46
+JH46,Feedthrough,Pod interface,3,HEAT,input,HEAT46
+JH46,Feedthrough,Pod interface,4,GND,power_in,GND
+JH46,Feedthrough,Pod interface,5,PA,output,PA46
+JH46,Feedthrough,Pod interface,6,PB,output,PB46
+JH46,Feedthrough,Pod interface,7,PLASMA,output,PLASMA46
+JH47,Feedthrough,Pod interface,1,PREP,input,PREP47
+JH47,Feedthrough,Pod interface,2,COS,input,WAVE47
+JH47,Feedthrough,Pod interface,3,HEAT,input,HEAT47
+JH47,Feedthrough,Pod interface,4,GND,power_in,GND
+JH47,Feedthrough,Pod interface,5,PA,output,PA47
+JH47,Feedthrough,Pod interface,6,PB,output,PB47
+JH47,Feedthrough,Pod interface,7,PLASMA,output,PLASMA47
+JH48,Feedthrough,Pod interface,1,PREP,input,PREP48
+JH48,Feedthrough,Pod interface,2,COS,input,WAVE48
+JH48,Feedthrough,Pod interface,3,HEAT,input,HEAT48
+JH48,Feedthrough,Pod interface,4,GND,power_in,GND
+JH48,Feedthrough,Pod interface,5,PA,output,PA48
+JH48,Feedthrough,Pod interface,6,PB,output,PB48
+JH48,Feedthrough,Pod interface,7,PLASMA,output,PLASMA48
+JH49,Feedthrough,Pod interface,1,PREP,input,PREP49
+JH49,Feedthrough,Pod interface,2,COS,input,WAVE49
+JH49,Feedthrough,Pod interface,3,HEAT,input,HEAT49
+JH49,Feedthrough,Pod interface,4,GND,power_in,GND
+JH49,Feedthrough,Pod interface,5,PA,output,PA49
+JH49,Feedthrough,Pod interface,6,PB,output,PB49
+JH49,Feedthrough,Pod interface,7,PLASMA,output,PLASMA49
+JH5,Feedthrough,Pod interface,1,PREP,input,PREP5
+JH5,Feedthrough,Pod interface,2,COS,input,WAVE5
+JH5,Feedthrough,Pod interface,3,HEAT,input,HEAT5
+JH5,Feedthrough,Pod interface,4,GND,power_in,GND
+JH5,Feedthrough,Pod interface,5,PA,output,PA5
+JH5,Feedthrough,Pod interface,6,PB,output,PB5
+JH5,Feedthrough,Pod interface,7,PLASMA,output,PLASMA5
+JH50,Feedthrough,Pod interface,1,PREP,input,PREP50
+JH50,Feedthrough,Pod interface,2,COS,input,WAVE50
+JH50,Feedthrough,Pod interface,3,HEAT,input,HEAT50
+JH50,Feedthrough,Pod interface,4,GND,power_in,GND
+JH50,Feedthrough,Pod interface,5,PA,output,PA50
+JH50,Feedthrough,Pod interface,6,PB,output,PB50
+JH50,Feedthrough,Pod interface,7,PLASMA,output,PLASMA50
+JH51,Feedthrough,Pod interface,1,PREP,input,PREP51
+JH51,Feedthrough,Pod interface,2,COS,input,WAVE51
+JH51,Feedthrough,Pod interface,3,HEAT,input,HEAT51
+JH51,Feedthrough,Pod interface,4,GND,power_in,GND
+JH51,Feedthrough,Pod interface,5,PA,output,PA51
+JH51,Feedthrough,Pod interface,6,PB,output,PB51
+JH51,Feedthrough,Pod interface,7,PLASMA,output,PLASMA51
+JH52,Feedthrough,Pod interface,1,PREP,input,PREP52
+JH52,Feedthrough,Pod interface,2,COS,input,WAVE52
+JH52,Feedthrough,Pod interface,3,HEAT,input,HEAT52
+JH52,Feedthrough,Pod interface,4,GND,power_in,GND
+JH52,Feedthrough,Pod interface,5,PA,output,PA52
+JH52,Feedthrough,Pod interface,6,PB,output,PB52
+JH52,Feedthrough,Pod interface,7,PLASMA,output,PLASMA52
+JH53,Feedthrough,Pod interface,1,PREP,input,PREP53
+JH53,Feedthrough,Pod interface,2,COS,input,WAVE53
+JH53,Feedthrough,Pod interface,3,HEAT,input,HEAT53
+JH53,Feedthrough,Pod interface,4,GND,power_in,GND
+JH53,Feedthrough,Pod interface,5,PA,output,PA53
+JH53,Feedthrough,Pod interface,6,PB,output,PB53
+JH53,Feedthrough,Pod interface,7,PLASMA,output,PLASMA53
+JH54,Feedthrough,Pod interface,1,PREP,input,PREP54
+JH54,Feedthrough,Pod interface,2,COS,input,WAVE54
+JH54,Feedthrough,Pod interface,3,HEAT,input,HEAT54
+JH54,Feedthrough,Pod interface,4,GND,power_in,GND
+JH54,Feedthrough,Pod interface,5,PA,output,PA54
+JH54,Feedthrough,Pod interface,6,PB,output,PB54
+JH54,Feedthrough,Pod interface,7,PLASMA,output,PLASMA54
+JH55,Feedthrough,Pod interface,1,PREP,input,PREP55
+JH55,Feedthrough,Pod interface,2,COS,input,WAVE55
+JH55,Feedthrough,Pod interface,3,HEAT,input,HEAT55
+JH55,Feedthrough,Pod interface,4,GND,power_in,GND
+JH55,Feedthrough,Pod interface,5,PA,output,PA55
+JH55,Feedthrough,Pod interface,6,PB,output,PB55
+JH55,Feedthrough,Pod interface,7,PLASMA,output,PLASMA55
+JH56,Feedthrough,Pod interface,1,PREP,input,PREP56
+JH56,Feedthrough,Pod interface,2,COS,input,WAVE56
+JH56,Feedthrough,Pod interface,3,HEAT,input,HEAT56
+JH56,Feedthrough,Pod interface,4,GND,power_in,GND
+JH56,Feedthrough,Pod interface,5,PA,output,PA56
+JH56,Feedthrough,Pod interface,6,PB,output,PB56
+JH56,Feedthrough,Pod interface,7,PLASMA,output,PLASMA56
+JH57,Feedthrough,Pod interface,1,PREP,input,PREP57
+JH57,Feedthrough,Pod interface,2,COS,input,WAVE57
+JH57,Feedthrough,Pod interface,3,HEAT,input,HEAT57
+JH57,Feedthrough,Pod interface,4,GND,power_in,GND
+JH57,Feedthrough,Pod interface,5,PA,output,PA57
+JH57,Feedthrough,Pod interface,6,PB,output,PB57
+JH57,Feedthrough,Pod interface,7,PLASMA,output,PLASMA57
+JH58,Feedthrough,Pod interface,1,PREP,input,PREP58
+JH58,Feedthrough,Pod interface,2,COS,input,WAVE58
+JH58,Feedthrough,Pod interface,3,HEAT,input,HEAT58
+JH58,Feedthrough,Pod interface,4,GND,power_in,GND
+JH58,Feedthrough,Pod interface,5,PA,output,PA58
+JH58,Feedthrough,Pod interface,6,PB,output,PB58
+JH58,Feedthrough,Pod interface,7,PLASMA,output,PLASMA58
+JH59,Feedthrough,Pod interface,1,PREP,input,PREP59
+JH59,Feedthrough,Pod interface,2,COS,input,WAVE59
+JH59,Feedthrough,Pod interface,3,HEAT,input,HEAT59
+JH59,Feedthrough,Pod interface,4,GND,power_in,GND
+JH59,Feedthrough,Pod interface,5,PA,output,PA59
+JH59,Feedthrough,Pod interface,6,PB,output,PB59
+JH59,Feedthrough,Pod interface,7,PLASMA,output,PLASMA59
+JH6,Feedthrough,Pod interface,1,PREP,input,PREP6
+JH6,Feedthrough,Pod interface,2,COS,input,WAVE6
+JH6,Feedthrough,Pod interface,3,HEAT,input,HEAT6
+JH6,Feedthrough,Pod interface,4,GND,power_in,GND
+JH6,Feedthrough,Pod interface,5,PA,output,PA6
+JH6,Feedthrough,Pod interface,6,PB,output,PB6
+JH6,Feedthrough,Pod interface,7,PLASMA,output,PLASMA6
+JH60,Feedthrough,Pod interface,1,PREP,input,PREP60
+JH60,Feedthrough,Pod interface,2,COS,input,WAVE60
+JH60,Feedthrough,Pod interface,3,HEAT,input,HEAT60
+JH60,Feedthrough,Pod interface,4,GND,power_in,GND
+JH60,Feedthrough,Pod interface,5,PA,output,PA60
+JH60,Feedthrough,Pod interface,6,PB,output,PB60
+JH60,Feedthrough,Pod interface,7,PLASMA,output,PLASMA60
+JH61,Feedthrough,Pod interface,1,PREP,input,PREP61
+JH61,Feedthrough,Pod interface,2,COS,input,WAVE61
+JH61,Feedthrough,Pod interface,3,HEAT,input,HEAT61
+JH61,Feedthrough,Pod interface,4,GND,power_in,GND
+JH61,Feedthrough,Pod interface,5,PA,output,PA61
+JH61,Feedthrough,Pod interface,6,PB,output,PB61
+JH61,Feedthrough,Pod interface,7,PLASMA,output,PLASMA61
+JH62,Feedthrough,Pod interface,1,PREP,input,PREP62
+JH62,Feedthrough,Pod interface,2,COS,input,WAVE62
+JH62,Feedthrough,Pod interface,3,HEAT,input,HEAT62
+JH62,Feedthrough,Pod interface,4,GND,power_in,GND
+JH62,Feedthrough,Pod interface,5,PA,output,PA62
+JH62,Feedthrough,Pod interface,6,PB,output,PB62
+JH62,Feedthrough,Pod interface,7,PLASMA,output,PLASMA62
+JH63,Feedthrough,Pod interface,1,PREP,input,PREP63
+JH63,Feedthrough,Pod interface,2,COS,input,WAVE63
+JH63,Feedthrough,Pod interface,3,HEAT,input,HEAT63
+JH63,Feedthrough,Pod interface,4,GND,power_in,GND
+JH63,Feedthrough,Pod interface,5,PA,output,PA63
+JH63,Feedthrough,Pod interface,6,PB,output,PB63
+JH63,Feedthrough,Pod interface,7,PLASMA,output,PLASMA63
+JH64,Feedthrough,Pod interface,1,PREP,input,PREP64
+JH64,Feedthrough,Pod interface,2,COS,input,WAVE64
+JH64,Feedthrough,Pod interface,3,HEAT,input,HEAT64
+JH64,Feedthrough,Pod interface,4,GND,power_in,GND
+JH64,Feedthrough,Pod interface,5,PA,output,PA64
+JH64,Feedthrough,Pod interface,6,PB,output,PB64
+JH64,Feedthrough,Pod interface,7,PLASMA,output,PLASMA64
+JH65,Feedthrough,Pod interface,1,PREP,input,PREP65
+JH65,Feedthrough,Pod interface,2,COS,input,WAVE65
+JH65,Feedthrough,Pod interface,3,HEAT,input,HEAT65
+JH65,Feedthrough,Pod interface,4,GND,power_in,GND
+JH65,Feedthrough,Pod interface,5,PA,output,PA65
+JH65,Feedthrough,Pod interface,6,PB,output,PB65
+JH65,Feedthrough,Pod interface,7,PLASMA,output,PLASMA65
+JH66,Feedthrough,Pod interface,1,PREP,input,PREP66
+JH66,Feedthrough,Pod interface,2,COS,input,WAVE66
+JH66,Feedthrough,Pod interface,3,HEAT,input,HEAT66
+JH66,Feedthrough,Pod interface,4,GND,power_in,GND
+JH66,Feedthrough,Pod interface,5,PA,output,PA66
+JH66,Feedthrough,Pod interface,6,PB,output,PB66
+JH66,Feedthrough,Pod interface,7,PLASMA,output,PLASMA66
+JH67,Feedthrough,Pod interface,1,PREP,input,PREP67
+JH67,Feedthrough,Pod interface,2,COS,input,WAVE67
+JH67,Feedthrough,Pod interface,3,HEAT,input,HEAT67
+JH67,Feedthrough,Pod interface,4,GND,power_in,GND
+JH67,Feedthrough,Pod interface,5,PA,output,PA67
+JH67,Feedthrough,Pod interface,6,PB,output,PB67
+JH67,Feedthrough,Pod interface,7,PLASMA,output,PLASMA67
+JH68,Feedthrough,Pod interface,1,PREP,input,PREP68
+JH68,Feedthrough,Pod interface,2,COS,input,WAVE68
+JH68,Feedthrough,Pod interface,3,HEAT,input,HEAT68
+JH68,Feedthrough,Pod interface,4,GND,power_in,GND
+JH68,Feedthrough,Pod interface,5,PA,output,PA68
+JH68,Feedthrough,Pod interface,6,PB,output,PB68
+JH68,Feedthrough,Pod interface,7,PLASMA,output,PLASMA68
+JH69,Feedthrough,Pod interface,1,PREP,input,PREP69
+JH69,Feedthrough,Pod interface,2,COS,input,WAVE69
+JH69,Feedthrough,Pod interface,3,HEAT,input,HEAT69
+JH69,Feedthrough,Pod interface,4,GND,power_in,GND
+JH69,Feedthrough,Pod interface,5,PA,output,PA69
+JH69,Feedthrough,Pod interface,6,PB,output,PB69
+JH69,Feedthrough,Pod interface,7,PLASMA,output,PLASMA69
+JH7,Feedthrough,Pod interface,1,PREP,input,PREP7
+JH7,Feedthrough,Pod interface,2,COS,input,WAVE7
+JH7,Feedthrough,Pod interface,3,HEAT,input,HEAT7
+JH7,Feedthrough,Pod interface,4,GND,power_in,GND
+JH7,Feedthrough,Pod interface,5,PA,output,PA7
+JH7,Feedthrough,Pod interface,6,PB,output,PB7
+JH7,Feedthrough,Pod interface,7,PLASMA,output,PLASMA7
+JH70,Feedthrough,Pod interface,1,PREP,input,PREP70
+JH70,Feedthrough,Pod interface,2,COS,input,WAVE70
+JH70,Feedthrough,Pod interface,3,HEAT,input,HEAT70
+JH70,Feedthrough,Pod interface,4,GND,power_in,GND
+JH70,Feedthrough,Pod interface,5,PA,output,PA70
+JH70,Feedthrough,Pod interface,6,PB,output,PB70
+JH70,Feedthrough,Pod interface,7,PLASMA,output,PLASMA70
+JH71,Feedthrough,Pod interface,1,PREP,input,PREP71
+JH71,Feedthrough,Pod interface,2,COS,input,WAVE71
+JH71,Feedthrough,Pod interface,3,HEAT,input,HEAT71
+JH71,Feedthrough,Pod interface,4,GND,power_in,GND
+JH71,Feedthrough,Pod interface,5,PA,output,PA71
+JH71,Feedthrough,Pod interface,6,PB,output,PB71
+JH71,Feedthrough,Pod interface,7,PLASMA,output,PLASMA71
+JH72,Feedthrough,Pod interface,1,PREP,input,PREP72
+JH72,Feedthrough,Pod interface,2,COS,input,WAVE72
+JH72,Feedthrough,Pod interface,3,HEAT,input,HEAT72
+JH72,Feedthrough,Pod interface,4,GND,power_in,GND
+JH72,Feedthrough,Pod interface,5,PA,output,PA72
+JH72,Feedthrough,Pod interface,6,PB,output,PB72
+JH72,Feedthrough,Pod interface,7,PLASMA,output,PLASMA72
+JH73,Feedthrough,Pod interface,1,PREP,input,PREP73
+JH73,Feedthrough,Pod interface,2,COS,input,WAVE73
+JH73,Feedthrough,Pod interface,3,HEAT,input,HEAT73
+JH73,Feedthrough,Pod interface,4,GND,power_in,GND
+JH73,Feedthrough,Pod interface,5,PA,output,PA73
+JH73,Feedthrough,Pod interface,6,PB,output,PB73
+JH73,Feedthrough,Pod interface,7,PLASMA,output,PLASMA73
+JH74,Feedthrough,Pod interface,1,PREP,input,PREP74
+JH74,Feedthrough,Pod interface,2,COS,input,WAVE74
+JH74,Feedthrough,Pod interface,3,HEAT,input,HEAT74
+JH74,Feedthrough,Pod interface,4,GND,power_in,GND
+JH74,Feedthrough,Pod interface,5,PA,output,PA74
+JH74,Feedthrough,Pod interface,6,PB,output,PB74
+JH74,Feedthrough,Pod interface,7,PLASMA,output,PLASMA74
+JH75,Feedthrough,Pod interface,1,PREP,input,PREP75
+JH75,Feedthrough,Pod interface,2,COS,input,WAVE75
+JH75,Feedthrough,Pod interface,3,HEAT,input,HEAT75
+JH75,Feedthrough,Pod interface,4,GND,power_in,GND
+JH75,Feedthrough,Pod interface,5,PA,output,PA75
+JH75,Feedthrough,Pod interface,6,PB,output,PB75
+JH75,Feedthrough,Pod interface,7,PLASMA,output,PLASMA75
+JH76,Feedthrough,Pod interface,1,PREP,input,PREP76
+JH76,Feedthrough,Pod interface,2,COS,input,WAVE76
+JH76,Feedthrough,Pod interface,3,HEAT,input,HEAT76
+JH76,Feedthrough,Pod interface,4,GND,power_in,GND
+JH76,Feedthrough,Pod interface,5,PA,output,PA76
+JH76,Feedthrough,Pod interface,6,PB,output,PB76
+JH76,Feedthrough,Pod interface,7,PLASMA,output,PLASMA76
+JH77,Feedthrough,Pod interface,1,PREP,input,PREP77
+JH77,Feedthrough,Pod interface,2,COS,input,WAVE77
+JH77,Feedthrough,Pod interface,3,HEAT,input,HEAT77
+JH77,Feedthrough,Pod interface,4,GND,power_in,GND
+JH77,Feedthrough,Pod interface,5,PA,output,PA77
+JH77,Feedthrough,Pod interface,6,PB,output,PB77
+JH77,Feedthrough,Pod interface,7,PLASMA,output,PLASMA77
+JH78,Feedthrough,Pod interface,1,PREP,input,PREP78
+JH78,Feedthrough,Pod interface,2,COS,input,WAVE78
+JH78,Feedthrough,Pod interface,3,HEAT,input,HEAT78
+JH78,Feedthrough,Pod interface,4,GND,power_in,GND
+JH78,Feedthrough,Pod interface,5,PA,output,PA78
+JH78,Feedthrough,Pod interface,6,PB,output,PB78
+JH78,Feedthrough,Pod interface,7,PLASMA,output,PLASMA78
+JH79,Feedthrough,Pod interface,1,PREP,input,PREP79
+JH79,Feedthrough,Pod interface,2,COS,input,WAVE79
+JH79,Feedthrough,Pod interface,3,HEAT,input,HEAT79
+JH79,Feedthrough,Pod interface,4,GND,power_in,GND
+JH79,Feedthrough,Pod interface,5,PA,output,PA79
+JH79,Feedthrough,Pod interface,6,PB,output,PB79
+JH79,Feedthrough,Pod interface,7,PLASMA,output,PLASMA79
+JH8,Feedthrough,Pod interface,1,PREP,input,PREP8
+JH8,Feedthrough,Pod interface,2,COS,input,WAVE8
+JH8,Feedthrough,Pod interface,3,HEAT,input,HEAT8
+JH8,Feedthrough,Pod interface,4,GND,power_in,GND
+JH8,Feedthrough,Pod interface,5,PA,output,PA8
+JH8,Feedthrough,Pod interface,6,PB,output,PB8
+JH8,Feedthrough,Pod interface,7,PLASMA,output,PLASMA8
+JH80,Feedthrough,Pod interface,1,PREP,input,PREP80
+JH80,Feedthrough,Pod interface,2,COS,input,WAVE80
+JH80,Feedthrough,Pod interface,3,HEAT,input,HEAT80
+JH80,Feedthrough,Pod interface,4,GND,power_in,GND
+JH80,Feedthrough,Pod interface,5,PA,output,PA80
+JH80,Feedthrough,Pod interface,6,PB,output,PB80
+JH80,Feedthrough,Pod interface,7,PLASMA,output,PLASMA80
+JH81,Feedthrough,Pod interface,1,PREP,input,PREP81
+JH81,Feedthrough,Pod interface,2,COS,input,WAVE81
+JH81,Feedthrough,Pod interface,3,HEAT,input,HEAT81
+JH81,Feedthrough,Pod interface,4,GND,power_in,GND
+JH81,Feedthrough,Pod interface,5,PA,output,PA81
+JH81,Feedthrough,Pod interface,6,PB,output,PB81
+JH81,Feedthrough,Pod interface,7,PLASMA,output,PLASMA81
+JH82,Feedthrough,Pod interface,1,PREP,input,PREP82
+JH82,Feedthrough,Pod interface,2,COS,input,WAVE82
+JH82,Feedthrough,Pod interface,3,HEAT,input,HEAT82
+JH82,Feedthrough,Pod interface,4,GND,power_in,GND
+JH82,Feedthrough,Pod interface,5,PA,output,PA82
+JH82,Feedthrough,Pod interface,6,PB,output,PB82
+JH82,Feedthrough,Pod interface,7,PLASMA,output,PLASMA82
+JH83,Feedthrough,Pod interface,1,PREP,input,PREP83
+JH83,Feedthrough,Pod interface,2,COS,input,WAVE83
+JH83,Feedthrough,Pod interface,3,HEAT,input,HEAT83
+JH83,Feedthrough,Pod interface,4,GND,power_in,GND
+JH83,Feedthrough,Pod interface,5,PA,output,PA83
+JH83,Feedthrough,Pod interface,6,PB,output,PB83
+JH83,Feedthrough,Pod interface,7,PLASMA,output,PLASMA83
+JH84,Feedthrough,Pod interface,1,PREP,input,PREP84
+JH84,Feedthrough,Pod interface,2,COS,input,WAVE84
+JH84,Feedthrough,Pod interface,3,HEAT,input,HEAT84
+JH84,Feedthrough,Pod interface,4,GND,power_in,GND
+JH84,Feedthrough,Pod interface,5,PA,output,PA84
+JH84,Feedthrough,Pod interface,6,PB,output,PB84
+JH84,Feedthrough,Pod interface,7,PLASMA,output,PLASMA84
+JH85,Feedthrough,Pod interface,1,PREP,input,PREP85
+JH85,Feedthrough,Pod interface,2,COS,input,WAVE85
+JH85,Feedthrough,Pod interface,3,HEAT,input,HEAT85
+JH85,Feedthrough,Pod interface,4,GND,power_in,GND
+JH85,Feedthrough,Pod interface,5,PA,output,PA85
+JH85,Feedthrough,Pod interface,6,PB,output,PB85
+JH85,Feedthrough,Pod interface,7,PLASMA,output,PLASMA85
+JH86,Feedthrough,Pod interface,1,PREP,input,PREP86
+JH86,Feedthrough,Pod interface,2,COS,input,WAVE86
+JH86,Feedthrough,Pod interface,3,HEAT,input,HEAT86
+JH86,Feedthrough,Pod interface,4,GND,power_in,GND
+JH86,Feedthrough,Pod interface,5,PA,output,PA86
+JH86,Feedthrough,Pod interface,6,PB,output,PB86
+JH86,Feedthrough,Pod interface,7,PLASMA,output,PLASMA86
+JH87,Feedthrough,Pod interface,1,PREP,input,PREP87
+JH87,Feedthrough,Pod interface,2,COS,input,WAVE87
+JH87,Feedthrough,Pod interface,3,HEAT,input,HEAT87
+JH87,Feedthrough,Pod interface,4,GND,power_in,GND
+JH87,Feedthrough,Pod interface,5,PA,output,PA87
+JH87,Feedthrough,Pod interface,6,PB,output,PB87
+JH87,Feedthrough,Pod interface,7,PLASMA,output,PLASMA87
+JH88,Feedthrough,Pod interface,1,PREP,input,PREP88
+JH88,Feedthrough,Pod interface,2,COS,input,WAVE88
+JH88,Feedthrough,Pod interface,3,HEAT,input,HEAT88
+JH88,Feedthrough,Pod interface,4,GND,power_in,GND
+JH88,Feedthrough,Pod interface,5,PA,output,PA88
+JH88,Feedthrough,Pod interface,6,PB,output,PB88
+JH88,Feedthrough,Pod interface,7,PLASMA,output,PLASMA88
+JH89,Feedthrough,Pod interface,1,PREP,input,PREP89
+JH89,Feedthrough,Pod interface,2,COS,input,WAVE89
+JH89,Feedthrough,Pod interface,3,HEAT,input,HEAT89
+JH89,Feedthrough,Pod interface,4,GND,power_in,GND
+JH89,Feedthrough,Pod interface,5,PA,output,PA89
+JH89,Feedthrough,Pod interface,6,PB,output,PB89
+JH89,Feedthrough,Pod interface,7,PLASMA,output,PLASMA89
+JH9,Feedthrough,Pod interface,1,PREP,input,PREP9
+JH9,Feedthrough,Pod interface,2,COS,input,WAVE9
+JH9,Feedthrough,Pod interface,3,HEAT,input,HEAT9
+JH9,Feedthrough,Pod interface,4,GND,power_in,GND
+JH9,Feedthrough,Pod interface,5,PA,output,PA9
+JH9,Feedthrough,Pod interface,6,PB,output,PB9
+JH9,Feedthrough,Pod interface,7,PLASMA,output,PLASMA9
+JH90,Feedthrough,Pod interface,1,PREP,input,PREP90
+JH90,Feedthrough,Pod interface,2,COS,input,WAVE90
+JH90,Feedthrough,Pod interface,3,HEAT,input,HEAT90
+JH90,Feedthrough,Pod interface,4,GND,power_in,GND
+JH90,Feedthrough,Pod interface,5,PA,output,PA90
+JH90,Feedthrough,Pod interface,6,PB,output,PB90
+JH90,Feedthrough,Pod interface,7,PLASMA,output,PLASMA90
+JH91,Feedthrough,Pod interface,1,PREP,input,PREP91
+JH91,Feedthrough,Pod interface,2,COS,input,WAVE91
+JH91,Feedthrough,Pod interface,3,HEAT,input,HEAT91
+JH91,Feedthrough,Pod interface,4,GND,power_in,GND
+JH91,Feedthrough,Pod interface,5,PA,output,PA91
+JH91,Feedthrough,Pod interface,6,PB,output,PB91
+JH91,Feedthrough,Pod interface,7,PLASMA,output,PLASMA91
+JH92,Feedthrough,Pod interface,1,PREP,input,PREP92
+JH92,Feedthrough,Pod interface,2,COS,input,WAVE92
+JH92,Feedthrough,Pod interface,3,HEAT,input,HEAT92
+JH92,Feedthrough,Pod interface,4,GND,power_in,GND
+JH92,Feedthrough,Pod interface,5,PA,output,PA92
+JH92,Feedthrough,Pod interface,6,PB,output,PB92
+JH92,Feedthrough,Pod interface,7,PLASMA,output,PLASMA92
+JH93,Feedthrough,Pod interface,1,PREP,input,PREP93
+JH93,Feedthrough,Pod interface,2,COS,input,WAVE93
+JH93,Feedthrough,Pod interface,3,HEAT,input,HEAT93
+JH93,Feedthrough,Pod interface,4,GND,power_in,GND
+JH93,Feedthrough,Pod interface,5,PA,output,PA93
+JH93,Feedthrough,Pod interface,6,PB,output,PB93
+JH93,Feedthrough,Pod interface,7,PLASMA,output,PLASMA93
+JH94,Feedthrough,Pod interface,1,PREP,input,PREP94
+JH94,Feedthrough,Pod interface,2,COS,input,WAVE94
+JH94,Feedthrough,Pod interface,3,HEAT,input,HEAT94
+JH94,Feedthrough,Pod interface,4,GND,power_in,GND
+JH94,Feedthrough,Pod interface,5,PA,output,PA94
+JH94,Feedthrough,Pod interface,6,PB,output,PB94
+JH94,Feedthrough,Pod interface,7,PLASMA,output,PLASMA94
+JH95,Feedthrough,Pod interface,1,PREP,input,PREP95
+JH95,Feedthrough,Pod interface,2,COS,input,WAVE95
+JH95,Feedthrough,Pod interface,3,HEAT,input,HEAT95
+JH95,Feedthrough,Pod interface,4,GND,power_in,GND
+JH95,Feedthrough,Pod interface,5,PA,output,PA95
+JH95,Feedthrough,Pod interface,6,PB,output,PB95
+JH95,Feedthrough,Pod interface,7,PLASMA,output,PLASMA95
+JH96,Feedthrough,Pod interface,1,PREP,input,PREP96
+JH96,Feedthrough,Pod interface,2,COS,input,WAVE96
+JH96,Feedthrough,Pod interface,3,HEAT,input,HEAT96
+JH96,Feedthrough,Pod interface,4,GND,power_in,GND
+JH96,Feedthrough,Pod interface,5,PA,output,PA96
+JH96,Feedthrough,Pod interface,6,PB,output,PB96
+JH96,Feedthrough,Pod interface,7,PLASMA,output,PLASMA96
+L1,BoostCoil,22 uH study,1,IN,power_in,POOL
+L1,BoostCoil,22 uH study,2,SW,power_out,BOOST1
+LIM1,BankGate,7 W budget,1,BUS,power_in,BUS
+LIM1,BankGate,7 W budget,2,GND,power_in,GND
+LIM1,BankGate,7 W budget,3,ARM,input,ENABLE1
+LIM1,BankGate,7 W budget,4,OUT,power_out,BANK1
+LIM1,BankGate,7 W budget,5,GOOD,output,GOOD1
+LIM2,BankGate,7 W budget,1,BUS,power_in,BUS
+LIM2,BankGate,7 W budget,2,GND,power_in,GND
+LIM2,BankGate,7 W budget,3,ARM,input,ENABLE2
+LIM2,BankGate,7 W budget,4,OUT,power_out,BANK2
+LIM2,BankGate,7 W budget,5,GOOD,output,GOOD2
+LIM3,BankGate,7 W budget,1,BUS,power_in,BUS
+LIM3,BankGate,7 W budget,2,GND,power_in,GND
+LIM3,BankGate,7 W budget,3,ARM,input,ENABLE3
+LIM3,BankGate,7 W budget,4,OUT,power_out,BANK3
+LIM3,BankGate,7 W budget,5,GOOD,output,GOOD3
+LOAD1,MainLoad,Residual load,1,BUS,power_in,BUS
+LOAD1,MainLoad,Residual load,2,GND,power_in,GND
+MCU1,Supervisor,Supervisor,1,OK,input,PERMIT1
+MCU1,Supervisor,Supervisor,2,VDD,power_in,LOGIC1
+MCU1,Supervisor,Supervisor,3,GND,power_in,GND
+MCU1,Supervisor,Supervisor,4,EN,output,ENABLE1
+MCU2,Supervisor,Supervisor,1,OK,input,PERMIT2
+MCU2,Supervisor,Supervisor,2,VDD,power_in,LOGIC2
+MCU2,Supervisor,Supervisor,3,GND,power_in,GND
+MCU2,Supervisor,Supervisor,4,EN,output,ENABLE2
+MCU3,Supervisor,Supervisor,1,OK,input,PERMIT3
+MCU3,Supervisor,Supervisor,2,VDD,power_in,LOGIC3
+MCU3,Supervisor,Supervisor,3,GND,power_in,GND
+MCU3,Supervisor,Supervisor,4,EN,output,ENABLE3
+MON1,Distribution,TPS37 study,1,FUSED,power_in,FUSED
+MON1,Distribution,TPS37 study,2,SRC_RET,power_in,SRC_RET
+MON1,Distribution,TPS37 study,3,OUT,power_out,HOT
+OR1,Combiner,Reverse blocking,1,IN1,power_in,RAW1
+OR1,Combiner,Reverse blocking,2,IN2,power_in,RAW2
+OR1,Combiner,Reverse blocking,3,IN3,power_in,RAW3
+OR1,Combiner,Reverse blocking,4,GND,power_in,GND
+OR1,Combiner,Reverse blocking,5,OUT,power_out,POOL
+PATH1,Charger,2.1 V threshold,1,BUFFER,power_in,BUFFER
+PATH1,Charger,2.1 V threshold,2,BUS,power_in,BUS
+PATH1,Charger,2.1 V threshold,3,GND,power_in,GND
+PATH1,Charger,2.1 V threshold,4,BAT,power_out,CHARGE
+PATH1,Charger,2.1 V threshold,5,AUX,power_out,AUX
+PM1,Harvester,Shared PMIC,1,SW,power_in,BOOST1
+PM1,Harvester,Shared PMIC,2,IN,power_in,POOL
+PM1,Harvester,Shared PMIC,3,GND,power_in,GND
+PM1,Harvester,Shared PMIC,4,VSTOR,power_out,STORE1
+PM1,Harvester,Shared PMIC,5,GATED,power_out,BUFFER
+PR1,Preregulator,3.7 V buffer,1,BUS,power_in,BUS
+PR1,Preregulator,3.7 V buffer,2,GND,power_in,GND
+PR1,Preregulator,3.7 V buffer,3,LV,power_out,LV1
+PR2,Preregulator,3.7 V buffer,1,BUS,power_in,BUS
+PR2,Preregulator,3.7 V buffer,2,GND,power_in,GND
+PR2,Preregulator,3.7 V buffer,3,LV,power_out,LV2
+PR3,Preregulator,3.7 V buffer,1,BUS,power_in,BUS
+PR3,Preregulator,3.7 V buffer,2,GND,power_in,GND
+PR3,Preregulator,3.7 V buffer,3,LV,power_out,LV3
+R1,SenseLoad,1 M ohm,1,BUFFER,power_in,BUFFER
+R1,SenseLoad,1 M ohm,2,GND,power_in,GND
+R2,Leakage,50 M ohm,1,BUFFER,power_in,BUFFER
+R2,Leakage,50 M ohm,2,GND,power_in,GND
+REG1,Regulator,3.3 V logic,1,LV,power_in,LV1
+REG1,Regulator,3.3 V logic,2,GND,power_in,GND
+REG1,Regulator,3.3 V logic,3,VDD,power_out,LOGIC1
+REG2,Regulator,3.3 V logic,1,LV,power_in,LV2
+REG2,Regulator,3.3 V logic,2,GND,power_in,GND
+REG2,Regulator,3.3 V logic,3,VDD,power_out,LOGIC2
+REG3,Regulator,3.3 V logic,1,LV,power_in,LV3
+REG3,Regulator,3.3 V logic,2,GND,power_in,GND
+REG3,Regulator,3.3 V logic,3,VDD,power_out,LOGIC3
+RX1,Shell,R 33.033 mm,1,SOUND,input,M_SHELL1
+RX1,Shell,R 33.033 mm,2,AC,output,AC_S1
+RX1,Shell,R 33.033 mm,3,GND,power_in,GND
+RX10,Shell,R 33.033 mm,1,SOUND,input,M_SHELL10
+RX10,Shell,R 33.033 mm,2,AC,output,AC_S10
+RX10,Shell,R 33.033 mm,3,GND,power_in,GND
+RX11,Shell,R 33.033 mm,1,SOUND,input,M_SHELL11
+RX11,Shell,R 33.033 mm,2,AC,output,AC_S11
+RX11,Shell,R 33.033 mm,3,GND,power_in,GND
+RX12,Shell,R 33.033 mm,1,SOUND,input,M_SHELL12
+RX12,Shell,R 33.033 mm,2,AC,output,AC_S12
+RX12,Shell,R 33.033 mm,3,GND,power_in,GND
+RX13,Shell,R 33.033 mm,1,SOUND,input,M_SHELL13
+RX13,Shell,R 33.033 mm,2,AC,output,AC_S13
+RX13,Shell,R 33.033 mm,3,GND,power_in,GND
+RX14,Shell,R 33.033 mm,1,SOUND,input,M_SHELL14
+RX14,Shell,R 33.033 mm,2,AC,output,AC_S14
+RX14,Shell,R 33.033 mm,3,GND,power_in,GND
+RX15,Shell,R 33.033 mm,1,SOUND,input,M_SHELL15
+RX15,Shell,R 33.033 mm,2,AC,output,AC_S15
+RX15,Shell,R 33.033 mm,3,GND,power_in,GND
+RX16,Shell,R 33.033 mm,1,SOUND,input,M_SHELL16
+RX16,Shell,R 33.033 mm,2,AC,output,AC_S16
+RX16,Shell,R 33.033 mm,3,GND,power_in,GND
+RX17,Shell,R 33.033 mm,1,SOUND,input,M_SHELL17
+RX17,Shell,R 33.033 mm,2,AC,output,AC_S17
+RX17,Shell,R 33.033 mm,3,GND,power_in,GND
+RX18,Shell,R 33.033 mm,1,SOUND,input,M_SHELL18
+RX18,Shell,R 33.033 mm,2,AC,output,AC_S18
+RX18,Shell,R 33.033 mm,3,GND,power_in,GND
+RX19,Shell,R 33.033 mm,1,SOUND,input,M_SHELL19
+RX19,Shell,R 33.033 mm,2,AC,output,AC_S19
+RX19,Shell,R 33.033 mm,3,GND,power_in,GND
+RX2,Shell,R 33.033 mm,1,SOUND,input,M_SHELL2
+RX2,Shell,R 33.033 mm,2,AC,output,AC_S2
+RX2,Shell,R 33.033 mm,3,GND,power_in,GND
+RX20,Shell,R 33.033 mm,1,SOUND,input,M_SHELL20
+RX20,Shell,R 33.033 mm,2,AC,output,AC_S20
+RX20,Shell,R 33.033 mm,3,GND,power_in,GND
+RX21,Shell,R 33.033 mm,1,SOUND,input,M_SHELL21
+RX21,Shell,R 33.033 mm,2,AC,output,AC_S21
+RX21,Shell,R 33.033 mm,3,GND,power_in,GND
+RX22,Shell,R 33.033 mm,1,SOUND,input,M_SHELL22
+RX22,Shell,R 33.033 mm,2,AC,output,AC_S22
+RX22,Shell,R 33.033 mm,3,GND,power_in,GND
+RX23,Shell,R 33.033 mm,1,SOUND,input,M_SHELL23
+RX23,Shell,R 33.033 mm,2,AC,output,AC_S23
+RX23,Shell,R 33.033 mm,3,GND,power_in,GND
+RX24,Shell,R 33.033 mm,1,SOUND,input,M_SHELL24
+RX24,Shell,R 33.033 mm,2,AC,output,AC_S24
+RX24,Shell,R 33.033 mm,3,GND,power_in,GND
+RX25,Shell,R 33.033 mm,1,SOUND,input,M_SHELL25
+RX25,Shell,R 33.033 mm,2,AC,output,AC_S25
+RX25,Shell,R 33.033 mm,3,GND,power_in,GND
+RX26,Shell,R 33.033 mm,1,SOUND,input,M_SHELL26
+RX26,Shell,R 33.033 mm,2,AC,output,AC_S26
+RX26,Shell,R 33.033 mm,3,GND,power_in,GND
+RX27,Shell,R 33.033 mm,1,SOUND,input,M_SHELL27
+RX27,Shell,R 33.033 mm,2,AC,output,AC_S27
+RX27,Shell,R 33.033 mm,3,GND,power_in,GND
+RX28,Shell,R 33.033 mm,1,SOUND,input,M_SHELL28
+RX28,Shell,R 33.033 mm,2,AC,output,AC_S28
+RX28,Shell,R 33.033 mm,3,GND,power_in,GND
+RX29,Shell,R 33.033 mm,1,SOUND,input,M_SHELL29
+RX29,Shell,R 33.033 mm,2,AC,output,AC_S29
+RX29,Shell,R 33.033 mm,3,GND,power_in,GND
+RX3,Shell,R 33.033 mm,1,SOUND,input,M_SHELL3
+RX3,Shell,R 33.033 mm,2,AC,output,AC_S3
+RX3,Shell,R 33.033 mm,3,GND,power_in,GND
+RX30,Shell,R 33.033 mm,1,SOUND,input,M_SHELL30
+RX30,Shell,R 33.033 mm,2,AC,output,AC_S30
+RX30,Shell,R 33.033 mm,3,GND,power_in,GND
+RX31,Shell,R 33.033 mm,1,SOUND,input,M_SHELL31
+RX31,Shell,R 33.033 mm,2,AC,output,AC_S31
+RX31,Shell,R 33.033 mm,3,GND,power_in,GND
+RX32,Shell,R 33.033 mm,1,SOUND,input,M_SHELL32
+RX32,Shell,R 33.033 mm,2,AC,output,AC_S32
+RX32,Shell,R 33.033 mm,3,GND,power_in,GND
+RX33,Shell,R 33.033 mm,1,SOUND,input,M_SHELL33
+RX33,Shell,R 33.033 mm,2,AC,output,AC_S33
+RX33,Shell,R 33.033 mm,3,GND,power_in,GND
+RX34,Shell,R 33.033 mm,1,SOUND,input,M_SHELL34
+RX34,Shell,R 33.033 mm,2,AC,output,AC_S34
+RX34,Shell,R 33.033 mm,3,GND,power_in,GND
+RX35,Shell,R 33.033 mm,1,SOUND,input,M_SHELL35
+RX35,Shell,R 33.033 mm,2,AC,output,AC_S35
+RX35,Shell,R 33.033 mm,3,GND,power_in,GND
+RX36,Shell,R 33.033 mm,1,SOUND,input,M_SHELL36
+RX36,Shell,R 33.033 mm,2,AC,output,AC_S36
+RX36,Shell,R 33.033 mm,3,GND,power_in,GND
+RX37,Shell,R 33.033 mm,1,SOUND,input,M_SHELL37
+RX37,Shell,R 33.033 mm,2,AC,output,AC_S37
+RX37,Shell,R 33.033 mm,3,GND,power_in,GND
+RX38,Shell,R 33.033 mm,1,SOUND,input,M_SHELL38
+RX38,Shell,R 33.033 mm,2,AC,output,AC_S38
+RX38,Shell,R 33.033 mm,3,GND,power_in,GND
+RX39,Shell,R 33.033 mm,1,SOUND,input,M_SHELL39
+RX39,Shell,R 33.033 mm,2,AC,output,AC_S39
+RX39,Shell,R 33.033 mm,3,GND,power_in,GND
+RX4,Shell,R 33.033 mm,1,SOUND,input,M_SHELL4
+RX4,Shell,R 33.033 mm,2,AC,output,AC_S4
+RX4,Shell,R 33.033 mm,3,GND,power_in,GND
+RX40,Shell,R 33.033 mm,1,SOUND,input,M_SHELL40
+RX40,Shell,R 33.033 mm,2,AC,output,AC_S40
+RX40,Shell,R 33.033 mm,3,GND,power_in,GND
+RX41,Shell,R 33.033 mm,1,SOUND,input,M_SHELL41
+RX41,Shell,R 33.033 mm,2,AC,output,AC_S41
+RX41,Shell,R 33.033 mm,3,GND,power_in,GND
+RX42,Shell,R 33.033 mm,1,SOUND,input,M_SHELL42
+RX42,Shell,R 33.033 mm,2,AC,output,AC_S42
+RX42,Shell,R 33.033 mm,3,GND,power_in,GND
+RX43,Shell,R 33.033 mm,1,SOUND,input,M_SHELL43
+RX43,Shell,R 33.033 mm,2,AC,output,AC_S43
+RX43,Shell,R 33.033 mm,3,GND,power_in,GND
+RX44,Shell,R 33.033 mm,1,SOUND,input,M_SHELL44
+RX44,Shell,R 33.033 mm,2,AC,output,AC_S44
+RX44,Shell,R 33.033 mm,3,GND,power_in,GND
+RX45,Shell,R 33.033 mm,1,SOUND,input,M_SHELL45
+RX45,Shell,R 33.033 mm,2,AC,output,AC_S45
+RX45,Shell,R 33.033 mm,3,GND,power_in,GND
+RX46,Shell,R 33.033 mm,1,SOUND,input,M_SHELL46
+RX46,Shell,R 33.033 mm,2,AC,output,AC_S46
+RX46,Shell,R 33.033 mm,3,GND,power_in,GND
+RX47,Shell,R 33.033 mm,1,SOUND,input,M_SHELL47
+RX47,Shell,R 33.033 mm,2,AC,output,AC_S47
+RX47,Shell,R 33.033 mm,3,GND,power_in,GND
+RX48,Shell,R 33.033 mm,1,SOUND,input,M_SHELL48
+RX48,Shell,R 33.033 mm,2,AC,output,AC_S48
+RX48,Shell,R 33.033 mm,3,GND,power_in,GND
+RX49,Shell,R 33.033 mm,1,SOUND,input,M_SHELL49
+RX49,Shell,R 33.033 mm,2,AC,output,AC_S49
+RX49,Shell,R 33.033 mm,3,GND,power_in,GND
+RX5,Shell,R 33.033 mm,1,SOUND,input,M_SHELL5
+RX5,Shell,R 33.033 mm,2,AC,output,AC_S5
+RX5,Shell,R 33.033 mm,3,GND,power_in,GND
+RX50,Shell,R 33.033 mm,1,SOUND,input,M_SHELL50
+RX50,Shell,R 33.033 mm,2,AC,output,AC_S50
+RX50,Shell,R 33.033 mm,3,GND,power_in,GND
+RX51,Shell,R 33.033 mm,1,SOUND,input,M_SHELL51
+RX51,Shell,R 33.033 mm,2,AC,output,AC_S51
+RX51,Shell,R 33.033 mm,3,GND,power_in,GND
+RX52,Shell,R 33.033 mm,1,SOUND,input,M_SHELL52
+RX52,Shell,R 33.033 mm,2,AC,output,AC_S52
+RX52,Shell,R 33.033 mm,3,GND,power_in,GND
+RX53,Shell,R 33.033 mm,1,SOUND,input,M_SHELL53
+RX53,Shell,R 33.033 mm,2,AC,output,AC_S53
+RX53,Shell,R 33.033 mm,3,GND,power_in,GND
+RX54,Shell,R 33.033 mm,1,SOUND,input,M_SHELL54
+RX54,Shell,R 33.033 mm,2,AC,output,AC_S54
+RX54,Shell,R 33.033 mm,3,GND,power_in,GND
+RX55,Shell,R 33.033 mm,1,SOUND,input,M_SHELL55
+RX55,Shell,R 33.033 mm,2,AC,output,AC_S55
+RX55,Shell,R 33.033 mm,3,GND,power_in,GND
+RX56,Shell,R 33.033 mm,1,SOUND,input,M_SHELL56
+RX56,Shell,R 33.033 mm,2,AC,output,AC_S56
+RX56,Shell,R 33.033 mm,3,GND,power_in,GND
+RX57,Shell,R 33.033 mm,1,SOUND,input,M_SHELL57
+RX57,Shell,R 33.033 mm,2,AC,output,AC_S57
+RX57,Shell,R 33.033 mm,3,GND,power_in,GND
+RX58,Shell,R 33.033 mm,1,SOUND,input,M_SHELL58
+RX58,Shell,R 33.033 mm,2,AC,output,AC_S58
+RX58,Shell,R 33.033 mm,3,GND,power_in,GND
+RX59,Shell,R 33.033 mm,1,SOUND,input,M_SHELL59
+RX59,Shell,R 33.033 mm,2,AC,output,AC_S59
+RX59,Shell,R 33.033 mm,3,GND,power_in,GND
+RX6,Shell,R 33.033 mm,1,SOUND,input,M_SHELL6
+RX6,Shell,R 33.033 mm,2,AC,output,AC_S6
+RX6,Shell,R 33.033 mm,3,GND,power_in,GND
+RX60,Shell,R 33.033 mm,1,SOUND,input,M_SHELL60
+RX60,Shell,R 33.033 mm,2,AC,output,AC_S60
+RX60,Shell,R 33.033 mm,3,GND,power_in,GND
+RX61,Shell,R 33.033 mm,1,SOUND,input,M_SHELL61
+RX61,Shell,R 33.033 mm,2,AC,output,AC_S61
+RX61,Shell,R 33.033 mm,3,GND,power_in,GND
+RX62,Shell,R 33.033 mm,1,SOUND,input,M_SHELL62
+RX62,Shell,R 33.033 mm,2,AC,output,AC_S62
+RX62,Shell,R 33.033 mm,3,GND,power_in,GND
+RX63,Shell,R 33.033 mm,1,SOUND,input,M_SHELL63
+RX63,Shell,R 33.033 mm,2,AC,output,AC_S63
+RX63,Shell,R 33.033 mm,3,GND,power_in,GND
+RX64,Shell,R 33.033 mm,1,SOUND,input,M_SHELL64
+RX64,Shell,R 33.033 mm,2,AC,output,AC_S64
+RX64,Shell,R 33.033 mm,3,GND,power_in,GND
+RX65,Shell,R 33.033 mm,1,SOUND,input,M_SHELL65
+RX65,Shell,R 33.033 mm,2,AC,output,AC_S65
+RX65,Shell,R 33.033 mm,3,GND,power_in,GND
+RX66,Shell,R 33.033 mm,1,SOUND,input,M_SHELL66
+RX66,Shell,R 33.033 mm,2,AC,output,AC_S66
+RX66,Shell,R 33.033 mm,3,GND,power_in,GND
+RX67,Shell,R 33.033 mm,1,SOUND,input,M_SHELL67
+RX67,Shell,R 33.033 mm,2,AC,output,AC_S67
+RX67,Shell,R 33.033 mm,3,GND,power_in,GND
+RX68,Shell,R 33.033 mm,1,SOUND,input,M_SHELL68
+RX68,Shell,R 33.033 mm,2,AC,output,AC_S68
+RX68,Shell,R 33.033 mm,3,GND,power_in,GND
+RX69,Shell,R 33.033 mm,1,SOUND,input,M_SHELL69
+RX69,Shell,R 33.033 mm,2,AC,output,AC_S69
+RX69,Shell,R 33.033 mm,3,GND,power_in,GND
+RX7,Shell,R 33.033 mm,1,SOUND,input,M_SHELL7
+RX7,Shell,R 33.033 mm,2,AC,output,AC_S7
+RX7,Shell,R 33.033 mm,3,GND,power_in,GND
+RX70,Shell,R 33.033 mm,1,SOUND,input,M_SHELL70
+RX70,Shell,R 33.033 mm,2,AC,output,AC_S70
+RX70,Shell,R 33.033 mm,3,GND,power_in,GND
+RX71,Shell,R 33.033 mm,1,SOUND,input,M_SHELL71
+RX71,Shell,R 33.033 mm,2,AC,output,AC_S71
+RX71,Shell,R 33.033 mm,3,GND,power_in,GND
+RX72,Shell,R 33.033 mm,1,SOUND,input,M_SHELL72
+RX72,Shell,R 33.033 mm,2,AC,output,AC_S72
+RX72,Shell,R 33.033 mm,3,GND,power_in,GND
+RX73,Shell,R 33.033 mm,1,SOUND,input,M_SHELL73
+RX73,Shell,R 33.033 mm,2,AC,output,AC_S73
+RX73,Shell,R 33.033 mm,3,GND,power_in,GND
+RX74,Shell,R 33.033 mm,1,SOUND,input,M_SHELL74
+RX74,Shell,R 33.033 mm,2,AC,output,AC_S74
+RX74,Shell,R 33.033 mm,3,GND,power_in,GND
+RX75,Shell,R 33.033 mm,1,SOUND,input,M_SHELL75
+RX75,Shell,R 33.033 mm,2,AC,output,AC_S75
+RX75,Shell,R 33.033 mm,3,GND,power_in,GND
+RX76,Shell,R 33.033 mm,1,SOUND,input,M_SHELL76
+RX76,Shell,R 33.033 mm,2,AC,output,AC_S76
+RX76,Shell,R 33.033 mm,3,GND,power_in,GND
+RX77,Shell,R 33.033 mm,1,SOUND,input,M_SHELL77
+RX77,Shell,R 33.033 mm,2,AC,output,AC_S77
+RX77,Shell,R 33.033 mm,3,GND,power_in,GND
+RX78,Shell,R 33.033 mm,1,SOUND,input,M_SHELL78
+RX78,Shell,R 33.033 mm,2,AC,output,AC_S78
+RX78,Shell,R 33.033 mm,3,GND,power_in,GND
+RX79,Shell,R 33.033 mm,1,SOUND,input,M_SHELL79
+RX79,Shell,R 33.033 mm,2,AC,output,AC_S79
+RX79,Shell,R 33.033 mm,3,GND,power_in,GND
+RX8,Shell,R 33.033 mm,1,SOUND,input,M_SHELL8
+RX8,Shell,R 33.033 mm,2,AC,output,AC_S8
+RX8,Shell,R 33.033 mm,3,GND,power_in,GND
+RX80,Shell,R 33.033 mm,1,SOUND,input,M_SHELL80
+RX80,Shell,R 33.033 mm,2,AC,output,AC_S80
+RX80,Shell,R 33.033 mm,3,GND,power_in,GND
+RX81,Shell,R 33.033 mm,1,SOUND,input,M_SHELL81
+RX81,Shell,R 33.033 mm,2,AC,output,AC_S81
+RX81,Shell,R 33.033 mm,3,GND,power_in,GND
+RX82,Shell,R 33.033 mm,1,SOUND,input,M_SHELL82
+RX82,Shell,R 33.033 mm,2,AC,output,AC_S82
+RX82,Shell,R 33.033 mm,3,GND,power_in,GND
+RX83,Shell,R 33.033 mm,1,SOUND,input,M_SHELL83
+RX83,Shell,R 33.033 mm,2,AC,output,AC_S83
+RX83,Shell,R 33.033 mm,3,GND,power_in,GND
+RX84,Shell,R 33.033 mm,1,SOUND,input,M_SHELL84
+RX84,Shell,R 33.033 mm,2,AC,output,AC_S84
+RX84,Shell,R 33.033 mm,3,GND,power_in,GND
+RX85,Shell,R 33.033 mm,1,SOUND,input,M_SHELL85
+RX85,Shell,R 33.033 mm,2,AC,output,AC_S85
+RX85,Shell,R 33.033 mm,3,GND,power_in,GND
+RX86,Shell,R 33.033 mm,1,SOUND,input,M_SHELL86
+RX86,Shell,R 33.033 mm,2,AC,output,AC_S86
+RX86,Shell,R 33.033 mm,3,GND,power_in,GND
+RX87,Shell,R 33.033 mm,1,SOUND,input,M_SHELL87
+RX87,Shell,R 33.033 mm,2,AC,output,AC_S87
+RX87,Shell,R 33.033 mm,3,GND,power_in,GND
+RX88,Shell,R 33.033 mm,1,SOUND,input,M_SHELL88
+RX88,Shell,R 33.033 mm,2,AC,output,AC_S88
+RX88,Shell,R 33.033 mm,3,GND,power_in,GND
+RX89,Shell,R 33.033 mm,1,SOUND,input,M_SHELL89
+RX89,Shell,R 33.033 mm,2,AC,output,AC_S89
+RX89,Shell,R 33.033 mm,3,GND,power_in,GND
+RX9,Shell,R 33.033 mm,1,SOUND,input,M_SHELL9
+RX9,Shell,R 33.033 mm,2,AC,output,AC_S9
+RX9,Shell,R 33.033 mm,3,GND,power_in,GND
+RX90,Shell,R 33.033 mm,1,SOUND,input,M_SHELL90
+RX90,Shell,R 33.033 mm,2,AC,output,AC_S90
+RX90,Shell,R 33.033 mm,3,GND,power_in,GND
+RX91,Shell,R 33.033 mm,1,SOUND,input,M_SHELL91
+RX91,Shell,R 33.033 mm,2,AC,output,AC_S91
+RX91,Shell,R 33.033 mm,3,GND,power_in,GND
+RX92,Shell,R 33.033 mm,1,SOUND,input,M_SHELL92
+RX92,Shell,R 33.033 mm,2,AC,output,AC_S92
+RX92,Shell,R 33.033 mm,3,GND,power_in,GND
+RX93,Shell,R 33.033 mm,1,SOUND,input,M_SHELL93
+RX93,Shell,R 33.033 mm,2,AC,output,AC_S93
+RX93,Shell,R 33.033 mm,3,GND,power_in,GND
+RX94,Shell,R 33.033 mm,1,SOUND,input,M_SHELL94
+RX94,Shell,R 33.033 mm,2,AC,output,AC_S94
+RX94,Shell,R 33.033 mm,3,GND,power_in,GND
+RX95,Shell,R 33.033 mm,1,SOUND,input,M_SHELL95
+RX95,Shell,R 33.033 mm,2,AC,output,AC_S95
+RX95,Shell,R 33.033 mm,3,GND,power_in,GND
+RX96,Shell,R 33.033 mm,1,SOUND,input,M_SHELL96
+RX96,Shell,R 33.033 mm,2,AC,output,AC_S96
+RX96,Shell,R 33.033 mm,3,GND,power_in,GND
+SEQ1,Sequencer,Phase 1 / 3,1,Q32,output,FIRE32
+SEQ1,Sequencer,Phase 1 / 3,2,Q31,output,FIRE31
+SEQ1,Sequencer,Phase 1 / 3,3,Q30,output,FIRE30
+SEQ1,Sequencer,Phase 1 / 3,4,Q29,output,FIRE29
+SEQ1,Sequencer,Phase 1 / 3,5,Q28,output,FIRE28
+SEQ1,Sequencer,Phase 1 / 3,6,Q27,output,FIRE27
+SEQ1,Sequencer,Phase 1 / 3,7,Q26,output,FIRE26
+SEQ1,Sequencer,Phase 1 / 3,8,Q25,output,FIRE25
+SEQ1,Sequencer,Phase 1 / 3,9,Q24,output,FIRE24
+SEQ1,Sequencer,Phase 1 / 3,10,Q23,output,FIRE23
+SEQ1,Sequencer,Phase 1 / 3,11,Q22,output,FIRE22
+SEQ1,Sequencer,Phase 1 / 3,12,Q21,output,FIRE21
+SEQ1,Sequencer,Phase 1 / 3,13,Q20,output,FIRE20
+SEQ1,Sequencer,Phase 1 / 3,14,Q19,output,FIRE19
+SEQ1,Sequencer,Phase 1 / 3,15,Q18,output,FIRE18
+SEQ1,Sequencer,Phase 1 / 3,16,Q17,output,FIRE17
+SEQ1,Sequencer,Phase 1 / 3,17,Q16,output,FIRE16
+SEQ1,Sequencer,Phase 1 / 3,18,Q15,output,FIRE15
+SEQ1,Sequencer,Phase 1 / 3,19,Q14,output,FIRE14
+SEQ1,Sequencer,Phase 1 / 3,20,Q13,output,FIRE13
+SEQ1,Sequencer,Phase 1 / 3,21,Q12,output,FIRE12
+SEQ1,Sequencer,Phase 1 / 3,22,Q11,output,FIRE11
+SEQ1,Sequencer,Phase 1 / 3,23,Q10,output,FIRE10
+SEQ1,Sequencer,Phase 1 / 3,24,Q9,output,FIRE9
+SEQ1,Sequencer,Phase 1 / 3,25,Q8,output,FIRE8
+SEQ1,Sequencer,Phase 1 / 3,26,Q7,output,FIRE7
+SEQ1,Sequencer,Phase 1 / 3,27,Q6,output,FIRE6
+SEQ1,Sequencer,Phase 1 / 3,28,Q5,output,FIRE5
+SEQ1,Sequencer,Phase 1 / 3,29,Q4,output,FIRE4
+SEQ1,Sequencer,Phase 1 / 3,30,Q3,output,FIRE3
+SEQ1,Sequencer,Phase 1 / 3,31,Q2,output,FIRE2
+SEQ1,Sequencer,Phase 1 / 3,32,Q1,output,FIRE1
+SEQ1,Sequencer,Phase 1 / 3,33,EN,input,ENABLE1
+SEQ1,Sequencer,Phase 1 / 3,34,VDD,power_in,LOGIC1
+SEQ1,Sequencer,Phase 1 / 3,35,GND,power_in,GND
+SEQ1,Sequencer,Phase 1 / 3,36,SYNC,input,FRAME
+SEQ1,Sequencer,Phase 1 / 3,37,GOOD,input,GOOD1
+SEQ2,Sequencer,Phase 2 / 3,1,Q32,output,FIRE64
+SEQ2,Sequencer,Phase 2 / 3,2,Q31,output,FIRE63
+SEQ2,Sequencer,Phase 2 / 3,3,Q30,output,FIRE62
+SEQ2,Sequencer,Phase 2 / 3,4,Q29,output,FIRE61
+SEQ2,Sequencer,Phase 2 / 3,5,Q28,output,FIRE60
+SEQ2,Sequencer,Phase 2 / 3,6,Q27,output,FIRE59
+SEQ2,Sequencer,Phase 2 / 3,7,Q26,output,FIRE58
+SEQ2,Sequencer,Phase 2 / 3,8,Q25,output,FIRE57
+SEQ2,Sequencer,Phase 2 / 3,9,Q24,output,FIRE56
+SEQ2,Sequencer,Phase 2 / 3,10,Q23,output,FIRE55
+SEQ2,Sequencer,Phase 2 / 3,11,Q22,output,FIRE54
+SEQ2,Sequencer,Phase 2 / 3,12,Q21,output,FIRE53
+SEQ2,Sequencer,Phase 2 / 3,13,Q20,output,FIRE52
+SEQ2,Sequencer,Phase 2 / 3,14,Q19,output,FIRE51
+SEQ2,Sequencer,Phase 2 / 3,15,Q18,output,FIRE50
+SEQ2,Sequencer,Phase 2 / 3,16,Q17,output,FIRE49
+SEQ2,Sequencer,Phase 2 / 3,17,Q16,output,FIRE48
+SEQ2,Sequencer,Phase 2 / 3,18,Q15,output,FIRE47
+SEQ2,Sequencer,Phase 2 / 3,19,Q14,output,FIRE46
+SEQ2,Sequencer,Phase 2 / 3,20,Q13,output,FIRE45
+SEQ2,Sequencer,Phase 2 / 3,21,Q12,output,FIRE44
+SEQ2,Sequencer,Phase 2 / 3,22,Q11,output,FIRE43
+SEQ2,Sequencer,Phase 2 / 3,23,Q10,output,FIRE42
+SEQ2,Sequencer,Phase 2 / 3,24,Q9,output,FIRE41
+SEQ2,Sequencer,Phase 2 / 3,25,Q8,output,FIRE40
+SEQ2,Sequencer,Phase 2 / 3,26,Q7,output,FIRE39
+SEQ2,Sequencer,Phase 2 / 3,27,Q6,output,FIRE38
+SEQ2,Sequencer,Phase 2 / 3,28,Q5,output,FIRE37
+SEQ2,Sequencer,Phase 2 / 3,29,Q4,output,FIRE36
+SEQ2,Sequencer,Phase 2 / 3,30,Q3,output,FIRE35
+SEQ2,Sequencer,Phase 2 / 3,31,Q2,output,FIRE34
+SEQ2,Sequencer,Phase 2 / 3,32,Q1,output,FIRE33
+SEQ2,Sequencer,Phase 2 / 3,33,EN,input,ENABLE2
+SEQ2,Sequencer,Phase 2 / 3,34,VDD,power_in,LOGIC2
+SEQ2,Sequencer,Phase 2 / 3,35,GND,power_in,GND
+SEQ2,Sequencer,Phase 2 / 3,36,SYNC,input,FRAME
+SEQ2,Sequencer,Phase 2 / 3,37,GOOD,input,GOOD2
+SEQ3,Sequencer,Phase 3 / 3,1,Q32,output,FIRE96
+SEQ3,Sequencer,Phase 3 / 3,2,Q31,output,FIRE95
+SEQ3,Sequencer,Phase 3 / 3,3,Q30,output,FIRE94
+SEQ3,Sequencer,Phase 3 / 3,4,Q29,output,FIRE93
+SEQ3,Sequencer,Phase 3 / 3,5,Q28,output,FIRE92
+SEQ3,Sequencer,Phase 3 / 3,6,Q27,output,FIRE91
+SEQ3,Sequencer,Phase 3 / 3,7,Q26,output,FIRE90
+SEQ3,Sequencer,Phase 3 / 3,8,Q25,output,FIRE89
+SEQ3,Sequencer,Phase 3 / 3,9,Q24,output,FIRE88
+SEQ3,Sequencer,Phase 3 / 3,10,Q23,output,FIRE87
+SEQ3,Sequencer,Phase 3 / 3,11,Q22,output,FIRE86
+SEQ3,Sequencer,Phase 3 / 3,12,Q21,output,FIRE85
+SEQ3,Sequencer,Phase 3 / 3,13,Q20,output,FIRE84
+SEQ3,Sequencer,Phase 3 / 3,14,Q19,output,FIRE83
+SEQ3,Sequencer,Phase 3 / 3,15,Q18,output,FIRE82
+SEQ3,Sequencer,Phase 3 / 3,16,Q17,output,FIRE81
+SEQ3,Sequencer,Phase 3 / 3,17,Q16,output,FIRE80
+SEQ3,Sequencer,Phase 3 / 3,18,Q15,output,FIRE79
+SEQ3,Sequencer,Phase 3 / 3,19,Q14,output,FIRE78
+SEQ3,Sequencer,Phase 3 / 3,20,Q13,output,FIRE77
+SEQ3,Sequencer,Phase 3 / 3,21,Q12,output,FIRE76
+SEQ3,Sequencer,Phase 3 / 3,22,Q11,output,FIRE75
+SEQ3,Sequencer,Phase 3 / 3,23,Q10,output,FIRE74
+SEQ3,Sequencer,Phase 3 / 3,24,Q9,output,FIRE73
+SEQ3,Sequencer,Phase 3 / 3,25,Q8,output,FIRE72
+SEQ3,Sequencer,Phase 3 / 3,26,Q7,output,FIRE71
+SEQ3,Sequencer,Phase 3 / 3,27,Q6,output,FIRE70
+SEQ3,Sequencer,Phase 3 / 3,28,Q5,output,FIRE69
+SEQ3,Sequencer,Phase 3 / 3,29,Q4,output,FIRE68
+SEQ3,Sequencer,Phase 3 / 3,30,Q3,output,FIRE67
+SEQ3,Sequencer,Phase 3 / 3,31,Q2,output,FIRE66
+SEQ3,Sequencer,Phase 3 / 3,32,Q1,output,FIRE65
+SEQ3,Sequencer,Phase 3 / 3,33,EN,input,ENABLE3
+SEQ3,Sequencer,Phase 3 / 3,34,VDD,power_in,LOGIC3
+SEQ3,Sequencer,Phase 3 / 3,35,GND,power_in,GND
+SEQ3,Sequencer,Phase 3 / 3,36,SYNC,input,FRAME
+SEQ3,Sequencer,Phase 3 / 3,37,GOOD,input,GOOD3
+SYNC1,FrameClock,768 slots/s,1,BUS,power_in,BUS
+SYNC1,FrameClock,768 slots/s,2,GND,power_in,GND
+SYNC1,FrameClock,768 slots/s,3,FRAME,output,FRAME
+TVS1,Clamp,Transient clamp,1,FUSED,power_in,FUSED
+TVS1,Clamp,Transient clamp,2,SRC_RET,power_in,SRC_RET
+WALL1,Wall,Wall pickup,1,MOTION,input,M_WALL1
+WALL1,Wall,Wall pickup,2,AC,output,AC_W1
+WALL1,Wall,Wall pickup,3,GND,power_in,GND
+WALL10,Wall,Wall pickup,1,MOTION,input,M_WALL10
+WALL10,Wall,Wall pickup,2,AC,output,AC_W10
+WALL10,Wall,Wall pickup,3,GND,power_in,GND
+WALL11,Wall,Wall pickup,1,MOTION,input,M_WALL11
+WALL11,Wall,Wall pickup,2,AC,output,AC_W11
+WALL11,Wall,Wall pickup,3,GND,power_in,GND
+WALL12,Wall,Wall pickup,1,MOTION,input,M_WALL12
+WALL12,Wall,Wall pickup,2,AC,output,AC_W12
+WALL12,Wall,Wall pickup,3,GND,power_in,GND
+WALL13,Wall,Wall pickup,1,MOTION,input,M_WALL13
+WALL13,Wall,Wall pickup,2,AC,output,AC_W13
+WALL13,Wall,Wall pickup,3,GND,power_in,GND
+WALL14,Wall,Wall pickup,1,MOTION,input,M_WALL14
+WALL14,Wall,Wall pickup,2,AC,output,AC_W14
+WALL14,Wall,Wall pickup,3,GND,power_in,GND
+WALL15,Wall,Wall pickup,1,MOTION,input,M_WALL15
+WALL15,Wall,Wall pickup,2,AC,output,AC_W15
+WALL15,Wall,Wall pickup,3,GND,power_in,GND
+WALL16,Wall,Wall pickup,1,MOTION,input,M_WALL16
+WALL16,Wall,Wall pickup,2,AC,output,AC_W16
+WALL16,Wall,Wall pickup,3,GND,power_in,GND
+WALL17,Wall,Wall pickup,1,MOTION,input,M_WALL17
+WALL17,Wall,Wall pickup,2,AC,output,AC_W17
+WALL17,Wall,Wall pickup,3,GND,power_in,GND
+WALL18,Wall,Wall pickup,1,MOTION,input,M_WALL18
+WALL18,Wall,Wall pickup,2,AC,output,AC_W18
+WALL18,Wall,Wall pickup,3,GND,power_in,GND
+WALL19,Wall,Wall pickup,1,MOTION,input,M_WALL19
+WALL19,Wall,Wall pickup,2,AC,output,AC_W19
+WALL19,Wall,Wall pickup,3,GND,power_in,GND
+WALL2,Wall,Wall pickup,1,MOTION,input,M_WALL2
+WALL2,Wall,Wall pickup,2,AC,output,AC_W2
+WALL2,Wall,Wall pickup,3,GND,power_in,GND
+WALL20,Wall,Wall pickup,1,MOTION,input,M_WALL20
+WALL20,Wall,Wall pickup,2,AC,output,AC_W20
+WALL20,Wall,Wall pickup,3,GND,power_in,GND
+WALL21,Wall,Wall pickup,1,MOTION,input,M_WALL21
+WALL21,Wall,Wall pickup,2,AC,output,AC_W21
+WALL21,Wall,Wall pickup,3,GND,power_in,GND
+WALL22,Wall,Wall pickup,1,MOTION,input,M_WALL22
+WALL22,Wall,Wall pickup,2,AC,output,AC_W22
+WALL22,Wall,Wall pickup,3,GND,power_in,GND
+WALL23,Wall,Wall pickup,1,MOTION,input,M_WALL23
+WALL23,Wall,Wall pickup,2,AC,output,AC_W23
+WALL23,Wall,Wall pickup,3,GND,power_in,GND
+WALL24,Wall,Wall pickup,1,MOTION,input,M_WALL24
+WALL24,Wall,Wall pickup,2,AC,output,AC_W24
+WALL24,Wall,Wall pickup,3,GND,power_in,GND
+WALL25,Wall,Wall pickup,1,MOTION,input,M_WALL25
+WALL25,Wall,Wall pickup,2,AC,output,AC_W25
+WALL25,Wall,Wall pickup,3,GND,power_in,GND
+WALL26,Wall,Wall pickup,1,MOTION,input,M_WALL26
+WALL26,Wall,Wall pickup,2,AC,output,AC_W26
+WALL26,Wall,Wall pickup,3,GND,power_in,GND
+WALL27,Wall,Wall pickup,1,MOTION,input,M_WALL27
+WALL27,Wall,Wall pickup,2,AC,output,AC_W27
+WALL27,Wall,Wall pickup,3,GND,power_in,GND
+WALL28,Wall,Wall pickup,1,MOTION,input,M_WALL28
+WALL28,Wall,Wall pickup,2,AC,output,AC_W28
+WALL28,Wall,Wall pickup,3,GND,power_in,GND
+WALL29,Wall,Wall pickup,1,MOTION,input,M_WALL29
+WALL29,Wall,Wall pickup,2,AC,output,AC_W29
+WALL29,Wall,Wall pickup,3,GND,power_in,GND
+WALL3,Wall,Wall pickup,1,MOTION,input,M_WALL3
+WALL3,Wall,Wall pickup,2,AC,output,AC_W3
+WALL3,Wall,Wall pickup,3,GND,power_in,GND
+WALL30,Wall,Wall pickup,1,MOTION,input,M_WALL30
+WALL30,Wall,Wall pickup,2,AC,output,AC_W30
+WALL30,Wall,Wall pickup,3,GND,power_in,GND
+WALL31,Wall,Wall pickup,1,MOTION,input,M_WALL31
+WALL31,Wall,Wall pickup,2,AC,output,AC_W31
+WALL31,Wall,Wall pickup,3,GND,power_in,GND
+WALL32,Wall,Wall pickup,1,MOTION,input,M_WALL32
+WALL32,Wall,Wall pickup,2,AC,output,AC_W32
+WALL32,Wall,Wall pickup,3,GND,power_in,GND
+WALL33,Wall,Wall pickup,1,MOTION,input,M_WALL33
+WALL33,Wall,Wall pickup,2,AC,output,AC_W33
+WALL33,Wall,Wall pickup,3,GND,power_in,GND
+WALL34,Wall,Wall pickup,1,MOTION,input,M_WALL34
+WALL34,Wall,Wall pickup,2,AC,output,AC_W34
+WALL34,Wall,Wall pickup,3,GND,power_in,GND
+WALL35,Wall,Wall pickup,1,MOTION,input,M_WALL35
+WALL35,Wall,Wall pickup,2,AC,output,AC_W35
+WALL35,Wall,Wall pickup,3,GND,power_in,GND
+WALL36,Wall,Wall pickup,1,MOTION,input,M_WALL36
+WALL36,Wall,Wall pickup,2,AC,output,AC_W36
+WALL36,Wall,Wall pickup,3,GND,power_in,GND
+WALL37,Wall,Wall pickup,1,MOTION,input,M_WALL37
+WALL37,Wall,Wall pickup,2,AC,output,AC_W37
+WALL37,Wall,Wall pickup,3,GND,power_in,GND
+WALL38,Wall,Wall pickup,1,MOTION,input,M_WALL38
+WALL38,Wall,Wall pickup,2,AC,output,AC_W38
+WALL38,Wall,Wall pickup,3,GND,power_in,GND
+WALL39,Wall,Wall pickup,1,MOTION,input,M_WALL39
+WALL39,Wall,Wall pickup,2,AC,output,AC_W39
+WALL39,Wall,Wall pickup,3,GND,power_in,GND
+WALL4,Wall,Wall pickup,1,MOTION,input,M_WALL4
+WALL4,Wall,Wall pickup,2,AC,output,AC_W4
+WALL4,Wall,Wall pickup,3,GND,power_in,GND
+WALL40,Wall,Wall pickup,1,MOTION,input,M_WALL40
+WALL40,Wall,Wall pickup,2,AC,output,AC_W40
+WALL40,Wall,Wall pickup,3,GND,power_in,GND
+WALL41,Wall,Wall pickup,1,MOTION,input,M_WALL41
+WALL41,Wall,Wall pickup,2,AC,output,AC_W41
+WALL41,Wall,Wall pickup,3,GND,power_in,GND
+WALL42,Wall,Wall pickup,1,MOTION,input,M_WALL42
+WALL42,Wall,Wall pickup,2,AC,output,AC_W42
+WALL42,Wall,Wall pickup,3,GND,power_in,GND
+WALL43,Wall,Wall pickup,1,MOTION,input,M_WALL43
+WALL43,Wall,Wall pickup,2,AC,output,AC_W43
+WALL43,Wall,Wall pickup,3,GND,power_in,GND
+WALL44,Wall,Wall pickup,1,MOTION,input,M_WALL44
+WALL44,Wall,Wall pickup,2,AC,output,AC_W44
+WALL44,Wall,Wall pickup,3,GND,power_in,GND
+WALL45,Wall,Wall pickup,1,MOTION,input,M_WALL45
+WALL45,Wall,Wall pickup,2,AC,output,AC_W45
+WALL45,Wall,Wall pickup,3,GND,power_in,GND
+WALL46,Wall,Wall pickup,1,MOTION,input,M_WALL46
+WALL46,Wall,Wall pickup,2,AC,output,AC_W46
+WALL46,Wall,Wall pickup,3,GND,power_in,GND
+WALL47,Wall,Wall pickup,1,MOTION,input,M_WALL47
+WALL47,Wall,Wall pickup,2,AC,output,AC_W47
+WALL47,Wall,Wall pickup,3,GND,power_in,GND
+WALL48,Wall,Wall pickup,1,MOTION,input,M_WALL48
+WALL48,Wall,Wall pickup,2,AC,output,AC_W48
+WALL48,Wall,Wall pickup,3,GND,power_in,GND
+WALL49,Wall,Wall pickup,1,MOTION,input,M_WALL49
+WALL49,Wall,Wall pickup,2,AC,output,AC_W49
+WALL49,Wall,Wall pickup,3,GND,power_in,GND
+WALL5,Wall,Wall pickup,1,MOTION,input,M_WALL5
+WALL5,Wall,Wall pickup,2,AC,output,AC_W5
+WALL5,Wall,Wall pickup,3,GND,power_in,GND
+WALL50,Wall,Wall pickup,1,MOTION,input,M_WALL50
+WALL50,Wall,Wall pickup,2,AC,output,AC_W50
+WALL50,Wall,Wall pickup,3,GND,power_in,GND
+WALL51,Wall,Wall pickup,1,MOTION,input,M_WALL51
+WALL51,Wall,Wall pickup,2,AC,output,AC_W51
+WALL51,Wall,Wall pickup,3,GND,power_in,GND
+WALL52,Wall,Wall pickup,1,MOTION,input,M_WALL52
+WALL52,Wall,Wall pickup,2,AC,output,AC_W52
+WALL52,Wall,Wall pickup,3,GND,power_in,GND
+WALL53,Wall,Wall pickup,1,MOTION,input,M_WALL53
+WALL53,Wall,Wall pickup,2,AC,output,AC_W53
+WALL53,Wall,Wall pickup,3,GND,power_in,GND
+WALL54,Wall,Wall pickup,1,MOTION,input,M_WALL54
+WALL54,Wall,Wall pickup,2,AC,output,AC_W54
+WALL54,Wall,Wall pickup,3,GND,power_in,GND
+WALL55,Wall,Wall pickup,1,MOTION,input,M_WALL55
+WALL55,Wall,Wall pickup,2,AC,output,AC_W55
+WALL55,Wall,Wall pickup,3,GND,power_in,GND
+WALL56,Wall,Wall pickup,1,MOTION,input,M_WALL56
+WALL56,Wall,Wall pickup,2,AC,output,AC_W56
+WALL56,Wall,Wall pickup,3,GND,power_in,GND
+WALL57,Wall,Wall pickup,1,MOTION,input,M_WALL57
+WALL57,Wall,Wall pickup,2,AC,output,AC_W57
+WALL57,Wall,Wall pickup,3,GND,power_in,GND
+WALL58,Wall,Wall pickup,1,MOTION,input,M_WALL58
+WALL58,Wall,Wall pickup,2,AC,output,AC_W58
+WALL58,Wall,Wall pickup,3,GND,power_in,GND
+WALL59,Wall,Wall pickup,1,MOTION,input,M_WALL59
+WALL59,Wall,Wall pickup,2,AC,output,AC_W59
+WALL59,Wall,Wall pickup,3,GND,power_in,GND
+WALL6,Wall,Wall pickup,1,MOTION,input,M_WALL6
+WALL6,Wall,Wall pickup,2,AC,output,AC_W6
+WALL6,Wall,Wall pickup,3,GND,power_in,GND
+WALL60,Wall,Wall pickup,1,MOTION,input,M_WALL60
+WALL60,Wall,Wall pickup,2,AC,output,AC_W60
+WALL60,Wall,Wall pickup,3,GND,power_in,GND
+WALL61,Wall,Wall pickup,1,MOTION,input,M_WALL61
+WALL61,Wall,Wall pickup,2,AC,output,AC_W61
+WALL61,Wall,Wall pickup,3,GND,power_in,GND
+WALL62,Wall,Wall pickup,1,MOTION,input,M_WALL62
+WALL62,Wall,Wall pickup,2,AC,output,AC_W62
+WALL62,Wall,Wall pickup,3,GND,power_in,GND
+WALL63,Wall,Wall pickup,1,MOTION,input,M_WALL63
+WALL63,Wall,Wall pickup,2,AC,output,AC_W63
+WALL63,Wall,Wall pickup,3,GND,power_in,GND
+WALL64,Wall,Wall pickup,1,MOTION,input,M_WALL64
+WALL64,Wall,Wall pickup,2,AC,output,AC_W64
+WALL64,Wall,Wall pickup,3,GND,power_in,GND
+WALL65,Wall,Wall pickup,1,MOTION,input,M_WALL65
+WALL65,Wall,Wall pickup,2,AC,output,AC_W65
+WALL65,Wall,Wall pickup,3,GND,power_in,GND
+WALL66,Wall,Wall pickup,1,MOTION,input,M_WALL66
+WALL66,Wall,Wall pickup,2,AC,output,AC_W66
+WALL66,Wall,Wall pickup,3,GND,power_in,GND
+WALL67,Wall,Wall pickup,1,MOTION,input,M_WALL67
+WALL67,Wall,Wall pickup,2,AC,output,AC_W67
+WALL67,Wall,Wall pickup,3,GND,power_in,GND
+WALL68,Wall,Wall pickup,1,MOTION,input,M_WALL68
+WALL68,Wall,Wall pickup,2,AC,output,AC_W68
+WALL68,Wall,Wall pickup,3,GND,power_in,GND
+WALL69,Wall,Wall pickup,1,MOTION,input,M_WALL69
+WALL69,Wall,Wall pickup,2,AC,output,AC_W69
+WALL69,Wall,Wall pickup,3,GND,power_in,GND
+WALL7,Wall,Wall pickup,1,MOTION,input,M_WALL7
+WALL7,Wall,Wall pickup,2,AC,output,AC_W7
+WALL7,Wall,Wall pickup,3,GND,power_in,GND
+WALL70,Wall,Wall pickup,1,MOTION,input,M_WALL70
+WALL70,Wall,Wall pickup,2,AC,output,AC_W70
+WALL70,Wall,Wall pickup,3,GND,power_in,GND
+WALL71,Wall,Wall pickup,1,MOTION,input,M_WALL71
+WALL71,Wall,Wall pickup,2,AC,output,AC_W71
+WALL71,Wall,Wall pickup,3,GND,power_in,GND
+WALL72,Wall,Wall pickup,1,MOTION,input,M_WALL72
+WALL72,Wall,Wall pickup,2,AC,output,AC_W72
+WALL72,Wall,Wall pickup,3,GND,power_in,GND
+WALL73,Wall,Wall pickup,1,MOTION,input,M_WALL73
+WALL73,Wall,Wall pickup,2,AC,output,AC_W73
+WALL73,Wall,Wall pickup,3,GND,power_in,GND
+WALL74,Wall,Wall pickup,1,MOTION,input,M_WALL74
+WALL74,Wall,Wall pickup,2,AC,output,AC_W74
+WALL74,Wall,Wall pickup,3,GND,power_in,GND
+WALL75,Wall,Wall pickup,1,MOTION,input,M_WALL75
+WALL75,Wall,Wall pickup,2,AC,output,AC_W75
+WALL75,Wall,Wall pickup,3,GND,power_in,GND
+WALL76,Wall,Wall pickup,1,MOTION,input,M_WALL76
+WALL76,Wall,Wall pickup,2,AC,output,AC_W76
+WALL76,Wall,Wall pickup,3,GND,power_in,GND
+WALL77,Wall,Wall pickup,1,MOTION,input,M_WALL77
+WALL77,Wall,Wall pickup,2,AC,output,AC_W77
+WALL77,Wall,Wall pickup,3,GND,power_in,GND
+WALL78,Wall,Wall pickup,1,MOTION,input,M_WALL78
+WALL78,Wall,Wall pickup,2,AC,output,AC_W78
+WALL78,Wall,Wall pickup,3,GND,power_in,GND
+WALL79,Wall,Wall pickup,1,MOTION,input,M_WALL79
+WALL79,Wall,Wall pickup,2,AC,output,AC_W79
+WALL79,Wall,Wall pickup,3,GND,power_in,GND
+WALL8,Wall,Wall pickup,1,MOTION,input,M_WALL8
+WALL8,Wall,Wall pickup,2,AC,output,AC_W8
+WALL8,Wall,Wall pickup,3,GND,power_in,GND
+WALL80,Wall,Wall pickup,1,MOTION,input,M_WALL80
+WALL80,Wall,Wall pickup,2,AC,output,AC_W80
+WALL80,Wall,Wall pickup,3,GND,power_in,GND
+WALL81,Wall,Wall pickup,1,MOTION,input,M_WALL81
+WALL81,Wall,Wall pickup,2,AC,output,AC_W81
+WALL81,Wall,Wall pickup,3,GND,power_in,GND
+WALL82,Wall,Wall pickup,1,MOTION,input,M_WALL82
+WALL82,Wall,Wall pickup,2,AC,output,AC_W82
+WALL82,Wall,Wall pickup,3,GND,power_in,GND
+WALL83,Wall,Wall pickup,1,MOTION,input,M_WALL83
+WALL83,Wall,Wall pickup,2,AC,output,AC_W83
+WALL83,Wall,Wall pickup,3,GND,power_in,GND
+WALL84,Wall,Wall pickup,1,MOTION,input,M_WALL84
+WALL84,Wall,Wall pickup,2,AC,output,AC_W84
+WALL84,Wall,Wall pickup,3,GND,power_in,GND
+WALL85,Wall,Wall pickup,1,MOTION,input,M_WALL85
+WALL85,Wall,Wall pickup,2,AC,output,AC_W85
+WALL85,Wall,Wall pickup,3,GND,power_in,GND
+WALL86,Wall,Wall pickup,1,MOTION,input,M_WALL86
+WALL86,Wall,Wall pickup,2,AC,output,AC_W86
+WALL86,Wall,Wall pickup,3,GND,power_in,GND
+WALL87,Wall,Wall pickup,1,MOTION,input,M_WALL87
+WALL87,Wall,Wall pickup,2,AC,output,AC_W87
+WALL87,Wall,Wall pickup,3,GND,power_in,GND
+WALL88,Wall,Wall pickup,1,MOTION,input,M_WALL88
+WALL88,Wall,Wall pickup,2,AC,output,AC_W88
+WALL88,Wall,Wall pickup,3,GND,power_in,GND
+WALL89,Wall,Wall pickup,1,MOTION,input,M_WALL89
+WALL89,Wall,Wall pickup,2,AC,output,AC_W89
+WALL89,Wall,Wall pickup,3,GND,power_in,GND
+WALL9,Wall,Wall pickup,1,MOTION,input,M_WALL9
+WALL9,Wall,Wall pickup,2,AC,output,AC_W9
+WALL9,Wall,Wall pickup,3,GND,power_in,GND
+WALL90,Wall,Wall pickup,1,MOTION,input,M_WALL90
+WALL90,Wall,Wall pickup,2,AC,output,AC_W90
+WALL90,Wall,Wall pickup,3,GND,power_in,GND
+WALL91,Wall,Wall pickup,1,MOTION,input,M_WALL91
+WALL91,Wall,Wall pickup,2,AC,output,AC_W91
+WALL91,Wall,Wall pickup,3,GND,power_in,GND
+WALL92,Wall,Wall pickup,1,MOTION,input,M_WALL92
+WALL92,Wall,Wall pickup,2,AC,output,AC_W92
+WALL92,Wall,Wall pickup,3,GND,power_in,GND
+WALL93,Wall,Wall pickup,1,MOTION,input,M_WALL93
+WALL93,Wall,Wall pickup,2,AC,output,AC_W93
+WALL93,Wall,Wall pickup,3,GND,power_in,GND
+WALL94,Wall,Wall pickup,1,MOTION,input,M_WALL94
+WALL94,Wall,Wall pickup,2,AC,output,AC_W94
+WALL94,Wall,Wall pickup,3,GND,power_in,GND
+WALL95,Wall,Wall pickup,1,MOTION,input,M_WALL95
+WALL95,Wall,Wall pickup,2,AC,output,AC_W95
+WALL95,Wall,Wall pickup,3,GND,power_in,GND
+WALL96,Wall,Wall pickup,1,MOTION,input,M_WALL96
+WALL96,Wall,Wall pickup,2,AC,output,AC_W96
+WALL96,Wall,Wall pickup,3,GND,power_in,GND

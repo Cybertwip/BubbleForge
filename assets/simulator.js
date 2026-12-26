@@ -414,9 +414,15 @@ async function expansionStudy() {
     $('expansionMach').textContent=fmt(p.mach,4);
     $('expansionPower').textContent=si(p.array_w,'W');
     $('expansionPower').classList.toggle('warning',atLimit);
+    // Same programmed pulse and repetition rate. The separate larger
+    // chamber study below has its own solved inputs and geometry.
+    const drive96=p.array_w*96/224;
+    $('expansionPower96').textContent=si(drive96,'W');
+    $('expansionPower96').classList.toggle('warning',drive96>=24);
     $('expansionFlags').textContent=[
       !p.peak?'Stopped before peak.':'',
-      p.array_w>24?'Drive alone exceeds 24 W.':atLimit?'Drive uses all 24 W before controls.':'Drive is below 24 W.',
+      drive96>24?'Both drives exceed 24 W.':p.array_w>24?'The 224-cell drive exceeds 24 W.':
+        atLimit?'The 224-cell drive uses all 24 W before controls.':'Both drives are below 24 W.',
       beyond?'The cavity reaches the 2 mm source position.':''
     ].filter(Boolean).join(' ');
     $('expansionFlags').classList.toggle('warning',atLimit||beyond||!p.peak);
@@ -484,6 +490,51 @@ expansionStudy().catch(()=>{
   $('expansionResults').hidden=true;
   $('expansionLoading').hidden=false;
   $('expansionLoading').textContent='Expansion data unavailable. The live simulator runs independently.';
+});
+
+// These trials solve a fixed first peak in the larger rack. Changing the
+// reference sweep above cannot alter the selected hardware design point.
+async function rackStudy() {
+  const response=await fetch('/research/expansion_targets.json');
+  if(!response.ok)throw Error('HTTP '+response.status);
+  const data=await response.json();
+  const selected=data.trials.find(t=>t.scale_m_s===data.selected_scale_m_s);
+  const peak=selected.first_peak;
+  $('rackGeometry').textContent='Source at '+Number(fmt(data.source_distance_m*1000,3))+
+    ' mm · Receiver at '+fmt(data.shell_radius_m*1000,3)+' mm';
+  $('rackTarget').textContent='Shaped pulse · '+fmt(data.target_m*1000,3)+' mm peak at 1 g';
+  $('rackSource').textContent=fmt(peak.source_j*1000,3)+' mJ';
+  $('rackPulse').textContent=fmt(peak.pulse_s*1e6,3)+' µs';
+  $('rackPower').textContent=fmt(selected.drive_w_96)+' W';
+  const table=$('chamberTrials').querySelector('tbody');
+  for(const trial of data.trials) {
+    const row=table.insertRow();
+    const point=trial.first_peak;
+    const windowButton=document.createElement('button');
+    windowButton.type='button';
+    windowButton.textContent=fmt(point.pulse_s*1e6,3);
+    windowButton.setAttribute('aria-label','Inspect '+windowButton.textContent+' µs pulse');
+    row.insertCell().append(windowButton);
+    for(const text of [fmt(point.source_j*1000,3),fmt(point.mach,4),
+                        fmt(trial.drive_w_96),fmt(trial.drive_w_224)])row.insertCell().textContent=text;
+    windowButton.addEventListener('click',()=>{
+      for(const other of table.rows) {
+        const active=other===row;
+        other.setAttribute('aria-current',String(active));
+        other.querySelector('button').setAttribute('aria-pressed',String(active));
+      }
+      $('trialReading').textContent=[trial===selected?'Rack design':'Alternate pulse',
+        'Injected heat '+fmt(point.heat_j*1000,3)+' mJ',
+        'Peak at '+fmt(point.time_s*1e6,1)+' µs',
+        'Cavity gain '+fmt(point.stored_j*1000,3)+' mJ',
+        'Center rise '+fmt(point.rise_m*1e9,1)+' nm'].join(' · ');
+    });
+  }
+  table.rows[data.trials.indexOf(selected)].querySelector('button').click();
+  $('chamberTrials').hidden=false;
+}
+rackStudy().catch(()=>{
+  $('rackTarget').textContent='Chamber trials unavailable';
 });
 
 // Probe profiles travel only with the initial or replacement operating point.

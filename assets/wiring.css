@@ -48,6 +48,15 @@ header { padding: 22px 4px }
 .hint, #totals, footer, #tiles, #jump { color: var(--soft); font-size: 12px }
 #totals { margin-left: 12px; margin-right: auto }
 .file { font-size: 13px; font-weight: 600 }
+.design-bar, #designs { display: flex; align-items: center }
+.design-bar { padding: 10px 14px; margin-bottom: 16px; gap: 10px 18px; flex-wrap: wrap;
+  border: 1px solid var(--line); background: var(--base); border-radius: 12px }
+#designs { gap: 4px; padding: 3px; border-radius: 9px; background: #101924 }
+#designs a, #rackDiagram { font-size: 13px; font-weight: 600 }
+#designs a { padding: 6px 12px; border-radius: 6px; text-align: center }
+#designs a:hover { background: #233849 }
+#designs a[aria-current] { color: #0e151e; background: var(--signal) }
+#rackDiagram { margin-left: auto }
 main { display: grid; grid-template-columns: clamp(245px, 22vw, 304px) minmax(0, 1fr); gap: 16px }
 .panel, aside {
   border-radius: 16px;
@@ -129,6 +138,10 @@ footer nav { flex-wrap: wrap; gap: 10px 22px; margin-bottom: 10px; font-weight: 
   h1 { font-size: 19px }
   .mark, .file { display: none }
   .button { margin-left: auto }
+  .design-bar { margin-bottom: 12px; padding: 9px 12px; gap: 7px 12px }
+  #designs { width: 100% }
+  #designs a { flex: 1; font-size: 12px; padding: 7px 4px }
+  #rackDiagram { margin-left: 0 }
   main { display: block }
   aside { position: static; margin-bottom: 12px }
   form { padding: 12px 14px; border-bottom: none }

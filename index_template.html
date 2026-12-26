@@ -14,10 +14,11 @@
   <header class="topbar">
     <div class="brand">
       <img class="mark" src="/assets/bubbleforge.svg" width="46" height="46" alt="">
-      <div><div class="eyebrow">Bubble Forge <i>/</i> v0.34.0</div><h1>Microbubble array</h1></div>
+      <div><div class="eyebrow">Bubble Forge <i>/</i> v0.35.0</div><h1>Microbubble array</h1></div>
     </div>
     <div class="health" id="health" role="status"><span class="health-dot"></span><span id="healthText">Connecting to solver</span></div>
     <div class="links">
+      <a href="/return5" id="return5Link">Return 5</a>
       <a href="/wiring" target="_blank" rel="noopener">Wiring explorer ↗</a>
       <a href="/docs/BubbleForge.pdf" target="_blank" rel="noopener">Schematic ↗</a>
       <a href="/docs/BubbleForge-3D.png" target="_blank" rel="noopener">3D board ↗</a>
@@ -128,7 +129,7 @@
     <section class="card" id="expansionStudy" aria-labelledby="expansionTitle">
       <div class="row field-header">
         <div>
-          <div class="eyebrow">First expansion <i>/</i> Separate from live run</div>
+          <div class="eyebrow">2 mm source <i>/</i> Separate from live run</div>
           <h2 id="expansionTitle">Plasma expansion study</h2>
         </div>
         <div class="field-probe">
@@ -149,7 +150,7 @@
               <label for="expansionEnergy">Planned plasma input <output id="expansionSource" for="expansionEnergy"></output></label>
               <div class="field-jumps">
                 <button type="button" id="expansionReset">Reset study</button>
-                <button type="button" id="expansionLimit">24 W limit</button>
+                <button type="button" id="expansionLimit" title="Set the 224-cell drive to 24 W at 8 Hz per cell">24 W limit</button>
                 <button type="button" id="expansionCapillary">Shaped · Bo ≈ 1</button>
               </div>
             </div>
@@ -178,7 +179,8 @@
               <div><dt>Heat injected</dt><dd id="expansionHeat"></dd></div>
               <div><dt>Cavity potential gain</dt><dd id="expansionStored"></dd></div>
               <div><dt>Max wall Mach</dt><dd id="expansionMach"></dd></div>
-              <div><dt>Array drive · 8 Hz</dt><dd id="expansionPower"></dd></div>
+              <div><dt>Drive · 224 cells at 8 Hz</dt><dd id="expansionPower"></dd></div>
+              <div><dt>Drive · 96 cells at 8 Hz</dt><dd id="expansionPower96"></dd></div>
             </dl>
             <p class="hint" id="expansionFlags"></p>
             <div class="eyebrow">Gravity at this radius</div>
@@ -193,10 +195,47 @@
         </div>
         <div class="field-note hint expansion-note">
           <span>This thermal model assumes a spherical bubble in unbounded water. Plasma ignition, deformation and collapse are outside this study.</span>
-          <span>Drive power assumes 224 cells at 8 Hz, plasma and wave inputs and 10% driver overhead. It excludes feed and controls.</span>
+          <span>Both drive estimates use the same shot at the 2 mm source. They include wave inputs and 10% driver overhead. Feed and controls are excluded.</span>
           <span>Cavity potential includes pressure, surface and cold gas energy. Hot gas is excluded. The study adds no electrical recovery to the live ledger.</span>
         </div>
       </div>
+      <section id="rack96" aria-labelledby="rackTitle">
+        <div class="rack-summary">
+          <div>
+            <div class="eyebrow">KiCad <i>/</i> Larger chamber</div>
+            <h3 id="rackTitle">96-cell expansion rack</h3>
+            <div class="hint">12 × 8 pods at 80 mm pitch · Three banks of 4 × 8</div>
+            <div class="hint" id="rackGeometry"></div>
+          </div>
+          <div id="rackPoint">
+            <div class="eyebrow" id="rackTarget">Loading chamber trials…</div>
+            <dl>
+              <div><dt>Plasma input</dt><dd id="rackSource">—</dd></div>
+              <div><dt>Pulse window</dt><dd id="rackPulse">—</dd></div>
+              <div><dt>Drive at 8 Hz</dt><dd id="rackPower">—</dd></div>
+            </dl>
+            <div class="hint">Drive excludes controls and feed losses. No recovery enters the live ledger.</div>
+          </div>
+          <nav aria-label="Expansion hardware">
+            <a href="/wiring?design=96#ref=CELL1" id="expansionWiring" target="_blank" rel="noopener">96-cell wiring ↗</a>
+            <a href="/docs/Expansion96.svg" target="_blank" rel="noopener">Rack diagram ↗</a>
+            <a href="/docs/BubbleForge96.pdf" target="_blank" rel="noopener">Schematic ↗</a>
+            <a href="/docs/BubbleForge96-3D.png" target="_blank" rel="noopener">3D board ↗</a>
+          </nav>
+        </div>
+        <details id="chamberTrials" hidden>
+          <summary>Compare six pulse windows at the same peak radius</summary>
+          <p class="hint">Select a window to inspect its first peak. The rack uses the minimum-input trial. All six cases assume the same unverified chamber.</p>
+          <table aria-label="Drive power at 8 Hz per cell in the larger chamber">
+            <thead><tr><th>Window<br>µs</th><th>Input<br>mJ</th><th>Max wall<br>Mach</th><th>96 cells<br>W</th><th>224 cells<br>W</th></tr></thead>
+            <tbody></tbody>
+          </table>
+          <div class="row hint">
+            <span id="trialReading" role="status"></span>
+            <a href="/research/expansion_targets.json" target="_blank" rel="noopener">Trial data · JSON ↗</a>
+          </div>
+        </details>
+      </section>
     </section>
     <section class="card" id="acousticField" aria-labelledby="fieldTitle" hidden>
       <div class="row field-header">
