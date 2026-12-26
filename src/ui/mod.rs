@@ -1,5 +1,6 @@
 //! Native Bubble Forge SIM instrument panel, using Vision's desktop controls.
 mod charts;
+mod field_view;
 mod knob;
 #[cfg(test)]
 mod tests;
@@ -29,6 +30,7 @@ const MIN_SIZE: [f32; 2] = [1100., 655.];
 #[derive(PartialEq, Eq, Clone, Copy)]
 enum Page {
     Cell,
+    Field,
     Energy,
     Feed,
     Wiring,
@@ -45,6 +47,8 @@ struct Panel {
     cell: u32,
     window_us: f64,
     cursor_us: f64,
+    map: Option<field_view::Map>,
+    field_probe: usize,
     study_milliohm: f64,
     copied: Option<Instant>,
 }
@@ -101,6 +105,8 @@ impl Panel {
             cell: 1,
             window_us: 80.,
             cursor_us: 0.,
+            map: None,
+            field_probe: 2,
             study_milliohm,
             copied: None,
         }
@@ -130,6 +136,7 @@ impl Panel {
             ui.add_space(13.);
             for (page, title) in [
                 (Page::Cell, "Cell model"),
+                (Page::Field, "Field"),
                 (Page::Energy, "Energy"),
                 (Page::Feed, "DC feed"),
                 (Page::Wiring, "Wiring"),
@@ -240,7 +247,15 @@ impl Panel {
                     &mut cols[1],
                     "TRACE WINDOW",
                     &mut self.window_us,
-                    20.0..=420.,
+                    20.0..=if self.page == Page::Field {
+                        self.sim.op().acoustic_field.probes[2]
+                            .samples
+                            .last()
+                            .unwrap()[0]
+                            * 1e6
+                    } else {
+                        420.
+                    },
                     " µs",
                     BLUE,
                 );
@@ -452,6 +467,8 @@ impl Panel {
                                     ui.set_width(ui.available_width());
                                     if self.page == Page::Cell {
                                         self.model(ui);
+                                    } else if self.page == Page::Field {
+                                        self.field(ui);
                                     } else if self.page == Page::Feed {
                                         if let Some(part) = charts::feed(
                                             ui,

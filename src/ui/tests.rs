@@ -52,9 +52,21 @@ fn transport_and_controls() {
     click(&mut panel, "Step");
     assert_eq!(panel.sim.snapshot().elapsed_s, 0.1);
     assert_eq!(panel.cursor_us, 1.);
+    assert_eq!(panel.sim.op().distribution.bus_w, 24);
+    click(&mut panel, "4 W");
     click(&mut panel, "24 W");
     assert_eq!(panel.sim.op().distribution.bus_w, 24);
     assert!(panel.sim.op().deficit_w < 1e-3);
+    click(&mut panel, "Field");
+    assert!(panel.page == Page::Field);
+    assert_eq!(panel.field_probe, 2);
+    click(&mut panel, "Peak pressure");
+    assert!((panel.cursor_us - 22.643).abs() < 0.01);
+    click(&mut panel, "2 mm");
+    assert_eq!(panel.field_probe, 0);
+    click(&mut panel, "Peak inward flux");
+    assert!(panel.sim.op().acoustic_field.probes[0].at(panel.cursor_us * 1e-6)[3] < -2.);
+    click(&mut panel, "Cell model");
     click(&mut panel, "72 W");
     click(&mut panel, "256 Hz");
     assert_eq!(panel.sim.op().rate_hz, 256);
@@ -102,6 +114,8 @@ fn previews() {
     std::fs::create_dir_all(&dest).unwrap();
     for (page, file, w, h) in [
         (Page::Cell, "Simulator", 1280, 880),
+        (Page::Field, "Field", 1280, 880),
+        (Page::Field, "FieldCompact", 1100, 655),
         (Page::Energy, "Energy", 1280, 880),
         (Page::Feed, "Feed", 1280, 880),
         (Page::Wiring, "Wiring", 1280, 880),
@@ -111,7 +125,7 @@ fn previews() {
         let mut panel = Panel::new(&ctx, Sim::new().unwrap(), Wiring::load().unwrap());
         panel.page = page;
         panel.sim.advance(48.0);
-        panel.cursor_us = 7.2;
+        panel.cursor_us = if page == Page::Field { 22.643 } else { 7.2 };
         let mut textures = HashMap::<TextureId, ColorImage>::new();
         let mut shapes = Vec::new();
         for _ in 0..3 {

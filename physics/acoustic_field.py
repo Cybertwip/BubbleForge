@@ -102,7 +102,10 @@ class Monopole:
         # Resolve pressure extrema inside solver steps, including the long
         # free-decay steps. Keep flux integration independent of UI sampling.
         extrema = self._source.derivative(2).roots(extrapolate=False)
-        t = np.union1d(self.time_s, extrema[np.isfinite(extrema)])
+        # The late DOP853 steps can span a sharp rebound. Subdivide before
+        # simplifying, so curvature between solver knots is visible in the UI.
+        grid = np.linspace(0., self.time_s[-1], 32769)
+        t = np.union1d(np.union1d(self.time_s, grid), extrema[np.isfinite(extrema)])
         # Avoid duplicate timestamps when a small delay is added, and
         # retain the endpoints on the closed interpolation interval.
         near = np.diff(t) <= 32*np.spacing(self.time_s[-1]+self.shell_m/self.c)

@@ -49,9 +49,9 @@ impl Probe {
         if i == 0 {
             return self.samples[0];
         }
-        let [a,b] = [self.samples[i-1],self.samples[i]];
-        let alpha = (t-a[0])/(b[0]-a[0]);
-        std::array::from_fn(|j| a[j] + alpha * (b[j]-a[j]))
+        let [a, b] = [self.samples[i - 1], self.samples[i]];
+        let alpha = (t - a[0]) / (b[0] - a[0]);
+        std::array::from_fn(|j| a[j] + alpha * (b[j] - a[j]))
     }
 }
 
@@ -66,25 +66,38 @@ impl AcousticField {
     pub fn validate(&self) -> Result<()> {
         let spec = &self.spectrum;
         ensure!(
-            self.c > 0. && self.rho > 0. && self.radiation_j > 0.
-            && self.extra_recovery_j == 0. && (0.0..1e-4).contains(&self.flux_error_fraction)
-            && self.shell_m == self.probes[2].radius_m
-            && self.probes.windows(2).all(|a| a[0].radius_m < a[1].radius_m)
-            && spec.peak_hz > 0. && spec.f95_hz < spec.nyquist_hz
-            && (spec.integrated_j/self.radiation_j - 1.).abs() < 1e-4,
+            self.c > 0.
+                && self.rho > 0.
+                && self.radiation_j > 0.
+                && self.extra_recovery_j == 0.
+                && (0.0..1e-4).contains(&self.flux_error_fraction)
+                && self.shell_m == self.probes[2].radius_m
+                && self
+                    .probes
+                    .windows(2)
+                    .all(|a| a[0].radius_m < a[1].radius_m)
+                && spec.peak_hz > 0.
+                && spec.f95_hz < spec.nyquist_hz
+                && (spec.integrated_j / self.radiation_j - 1.).abs() < 1e-4,
             "Invalid acoustic field or radiated spectrum"
         );
         let invariant = self.probes[0].peak_pa * self.probes[0].radius_m;
         for p in &self.probes {
             ensure!(
-                p.radius_m > 0. && p.peak_pa > 0. && p.peak_intensity_w_m2 > 0.
-                && (p.delay_s - p.radius_m/self.c).abs() < 1e-14
-                && (p.peak_pa * p.radius_m - invariant).abs() < 1e-9
-                && (p.outgoing_j - p.signed_j + p.reactive_delta_j).abs() < 1e-19
-                && (p.outgoing_j/self.radiation_j-1.).abs() <= self.flux_error_fraction + 1e-12
-                && p.samples.len() >= 2 && p.samples[0][0] == p.delay_s
-                && p.samples.windows(2).all(|a| a[0][0] < a[1][0])
-                && p.samples.iter().all(|s| (s[1]*s[2]-s[3]).abs() < 1e-10 && s[4] >= 0.),
+                p.radius_m > 0.
+                    && p.peak_pa > 0.
+                    && p.peak_intensity_w_m2 > 0.
+                    && (p.delay_s - p.radius_m / self.c).abs() < 1e-14
+                    && (p.peak_pa * p.radius_m - invariant).abs() < 1e-9
+                    && (p.outgoing_j - p.signed_j + p.reactive_delta_j).abs() < 1e-19
+                    && (p.outgoing_j / self.radiation_j - 1.).abs()
+                        <= self.flux_error_fraction + 1e-12
+                    && p.samples.len() >= 2
+                    && p.samples[0][0] == p.delay_s
+                    && p.samples.windows(2).all(|a| a[0][0] < a[1][0])
+                    && p.samples
+                        .iter()
+                        .all(|s| (s[1] * s[2] - s[3]).abs() < 1e-10 && s[4] >= 0.),
                 "Acoustic probe fails propagation or energy check"
             );
         }

@@ -1,7 +1,10 @@
 #![cfg_attr(all(windows, not(test)), windows_subsystem = "windows")]
 
 use anyhow::{Context, Result, bail, ensure};
-use bubbleforge::{sim::{Sim, DEFAULT_BUS_W}, wiring::Wiring};
+use bubbleforge::{
+    sim::{DEFAULT_BUS_W, Sim},
+    wiring::Wiring,
+};
 use std::{env, fs};
 
 const HELP: &str = "Bubble Forge SIM

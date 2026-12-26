@@ -173,8 +173,11 @@ impl Model {
         }
         for p in &self.profiles {
             p.acoustic_field.validate()?;
-            ensure!(p.shell_w <= self.cells as f64 * f64::from(p.rate_hz) * p.acoustic_field.radiation_j,
-                    "Recovered shell power exceeds radiated power");
+            ensure!(
+                p.shell_w
+                    <= self.cells as f64 * f64::from(p.rate_hz) * p.acoustic_field.radiation_j,
+                "Recovered shell power exceeds radiated power"
+            );
             let feed = &p.distribution;
             ensure!(
                 feed.pairs == 8
@@ -497,10 +500,10 @@ mod tests {
         assert_eq!(shell.at(0.99 * shell.delay_s)[1], 0.);
         assert!((shell.peak_pa - 751.33).abs() < 0.1);
         for sample in &shell.samples {
-            assert!((f.pressure(f.shell_m, sample[0])-sample[1]).abs() < 0.001 * shell.peak_pa);
+            assert!((f.pressure(f.shell_m, sample[0]) - sample[1]).abs() < 0.001 * shell.peak_pa);
         }
         sim.advance(361.65);
-        assert!((sim.snapshot().deficit_j-0.304436935).abs()<1e-7);
+        assert!((sim.snapshot().deficit_j - 0.304436935).abs() < 1e-7);
     }
     #[test]
     fn python_parity() {

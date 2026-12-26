@@ -1,8 +1,8 @@
-# Bubble Forge SIM · 0.32
+# Bubble Forge SIM · 0.33
 
-A 224-cell compression and recovery simulator with a native desktop app, a local web app and one wired KiCad project. Both apps follow the same DC source through the drivers, bubble motion, two passive receivers and finite storage.
+A 224-cell compression and recovery simulator with a native desktop app, a local web app and one wired KiCad project. Both apps follow the same DC source through the drivers, bubble motion, two passive receivers and finite storage. The web app, desktop app and batch command all start at **8 Hz per cell, 24 W total bus power, Low loss**.
 
-[Desktop preview](docs/Simulator.png) · [1 mW design study](docs/LossStudy.svg) · [Energy balance](docs/Energy.svg) · [DC distribution](docs/Feed.svg) · [Wiring explorer](docs/Wiring.png) · [Unified schematic](docs/BubbleForge.pdf) · [Board render](docs/BubbleForge-3D.png)
+[Desktop preview](docs/Simulator.png) · [Acoustic field](docs/Field.png) · [Equations and checks](docs/Acoustics.md) · [1 mW design study](docs/LossStudy.svg) · [Energy balance](docs/Energy.svg) · [DC distribution](docs/Feed.svg) · [Wiring explorer](docs/Wiring.png) · [Unified schematic](docs/BubbleForge.pdf) · [Board render](docs/BubbleForge-3D.png)
 
 ## Build the simulators
 
@@ -17,7 +17,7 @@ Run these commands from the repository root. The desktop UI uses Rust and eframe
 
 The web app requires [the Python dependencies](#start-the-web-app). Use `make_ui.py` for the current template. The similarly named `build_ui.py` updates an archived UI. Edit `src/ui/` for desktop changes, or `index_template.html`, `assets/simulator.js` and `assets/simulator.css` for web changes. Rebuilding the apps after a UI-only change can reuse the checked-in profiles.
 
-After changing the physics or energy model, run `python3 -B tools/export_sim.py`, `python3 -B tools/energy_diagram.py`, `python3 -B tools/feed_diagram.py` and `python3 -B tools/loss_study.py` before compiling the desktop binaries. See [reproduction and platform setup](#reproduce-and-check) for the cross-compiler requirements.
+After changing the physics or energy model, run `python3 -B tools/export_sim.py`, `python3 -B tools/energy_diagram.py`, `python3 -B tools/feed_diagram.py`, `python3 -B tools/loss_study.py` and `python3 -B tools/field_check.py` before compiling the desktop binaries. See [reproduction and platform setup](#reproduce-and-check) for the cross-compiler requirements.
 
 ## Start the desktop app
 
@@ -34,10 +34,11 @@ Extract the package for your platform from [dist](dist/). The three desktop buil
 
 1. Watch **Delivered now**. The shared PM1 capacitors charge before energy reaches the shared buffer. **Space** pauses or resumes. **Step** advances the ledger by 0.1 s and the event replay by 1 µs.
 2. Drag across **Event scope** to inspect a sample. Turn **Trace window** to see up to 420 µs of motion. Playback speed changes how fast simulation time passes. The event rate stays fixed.
-3. **Low loss** starts at 8 Hz and 72 W. Choose **24 W** for the sub-milliwatt study or **4 W** to test the fuse example with more margin. These settings reduce power delivered to the main load. **High return** trades greater drive power for faster charging. The menu also offers the earlier 1.40 µJ thermal setting on the new harvester. The three setting values are electrical input to the thermal branch in µJ, pulse width σ in µs and wall sheet impedance in Pa·s/m. Changing settings at the same rate preserves energy history. Changing rate or bus power starts a fresh run.
-4. Inspect **Energy** for the [power and storage ledger](docs/Energy.png). **Copy JSON** copies the selected profile, its event samples, the profile history and cumulative results.
-5. Open **DC feed** to trace the eight supply and return pairs. Drag **Shared resistance** to estimate losses at another resistance. Use **Fuse study** to try 23.2 mΩ. This separate calculation leaves the running ledger unchanged. Select **Probe FAN1** or **Probe HUB1** to inspect the actual pins.
-6. Select a cell and **Probe pins**. In **Wiring**, search for `CELL224`, `=M_WALL224` or `T32256` to trace the last chamber, its wall connection or its last shell tile.
+3. **Low loss** starts at 8 Hz and 24 W. Choose **72 W** for the original main load or **4 W** to test the fuse example with more margin. Reducing bus power reduces power delivered to the main load. **High return** trades greater drive power for faster charging. The menu also offers the earlier 1.40 µJ thermal setting on the new harvester. The three setting values are electrical input to the thermal branch in µJ, pulse width σ in µs and wall sheet impedance in Pa·s/m. Changing settings at the same rate preserves energy history. Changing rate or bus power starts a fresh run.
+4. Select **Field** to follow a pressure pulse from 2 mm to the receiver. Click **Peak pressure** or **Peak inward flux** to pause at that sample. Drag the chart to inspect the wave.
+5. Inspect **Energy** for the [power and storage ledger](docs/Energy.png). **Copy JSON** copies the selected profile, its event samples, the profile history and cumulative results.
+6. Open **DC feed** to trace the eight supply and return pairs. Drag **Shared resistance** to estimate losses at another resistance. Use **Fuse study** to try 23.2 mΩ. This separate calculation leaves the running ledger unchanged. Select **Probe FAN1** or **Probe HUB1** to inspect the actual pins.
+7. Select a cell and **Probe pins**. In **Wiring**, search for `CELL224`, `=M_WALL224` or `T32256` to trace the last chamber, its wall connection or its last shell tile.
 
 ## Start the web app
 
@@ -48,7 +49,15 @@ python3 -m pip install -r requirements-circuits.txt
 python3 server.py
 ```
 
-Open [72 W](http://127.0.0.1:8765/), [24 W](http://127.0.0.1:8765/?load=24), [4 W](http://127.0.0.1:8765/?load=4), [256 Hz](http://127.0.0.1:8765/?rate=256) or the [wiring explorer](http://127.0.0.1:8765/wiring). Each simulator tab owns its own timeline. Select a module and open **Pins** to follow its actual net. **Export JSON** saves the energy audit. The web app solves the selected event on demand. The export script runs both full sweeps and checks the selected presets. [Try the previous 8 Hz drive with the new feeder](http://127.0.0.1:8765/?baseline=1) in a separate tab.
+Open [24 W](http://127.0.0.1:8765/), [72 W](http://127.0.0.1:8765/?load=72), [4 W](http://127.0.0.1:8765/?load=4), [256 Hz](http://127.0.0.1:8765/?rate=256) or the [wiring explorer](http://127.0.0.1:8765/wiring). Each simulator tab owns its own timeline. Select a module and open **Pins** to follow its actual net. **Export JSON** saves the energy audit. The web app solves the selected event on demand. The export script runs both full sweeps and checks the selected presets. [Try the previous 8 Hz drive with the new feeder](http://127.0.0.1:8765/?baseline=1) in a separate tab.
+
+## Acoustic field
+
+The **Field** tab and the web **Acoustic field** link show one bubble’s emitted wave. Select 2 mm, 6 mm or the shell. The time axis includes propagation delay. The web inspector can hold a reading while the ledger runs. The desktop inspector pauses the simulation. Both JSON exports include SI units and full-event energy checks.
+
+![Desktop pressure map and pressure and flux traces](docs/Field.png)
+
+At the default shell radius of 12.033 mm, the modeled wave takes **8.130 µs** to travel from the center. Its strongest pressure excursion is **751 Pa** at **22.64 µs**. The event radiates **5.161 nJ** and the shell model rectifies **1.864 nJ** from that budget. Reversible fluid motion can briefly send energy inward. Counting outward crossings alone would overstate recovery. See the [field derivation and limits](docs/Acoustics.md) and the [independent wave propagation check](research/field_check.json).
 
 ## Recovery results
 
@@ -74,10 +83,10 @@ A separate short-bar study reduces each bar from 100 mm to 50 mm and doubles the
 
 | Mode and diagram | Event input | Contraction | PM1 startup | Pulse + controls | Useful return | Steady deficit |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| [8 Hz · Low loss](docs/Energy.svg) | 0.140 µJ | 15.37% | 8.986 s | 0.317 mW | 13.37 µW | 2.261 mW |
-| [8 Hz · High return](docs/EnergyHigh.svg) | 1.65 µJ | 25.01% | 0.712 s | 3.294 mW | 227.52 µW | 5.024 mW |
-| [256 Hz · Low loss](docs/Energy256.svg) | 0.36 µJ | 14.22% | 0.134 s | 22.750 mW | 1.222 mW | 23.485 mW |
-| [256 Hz · High return](docs/Energy256High.svg) | 1.65 µJ | 25.01% | 0.023 s | 104.121 mW | 7.290 mW | 98.788 mW |
+| [8 Hz · Low loss](docs/Energy-72W.svg) | 0.140 µJ | 15.37% | 8.986 s | 0.317 mW | 13.37 µW | 2.261 mW |
+| [8 Hz · High return](docs/EnergyHigh-72W.svg) | 1.65 µJ | 25.01% | 0.712 s | 3.294 mW | 227.52 µW | 5.024 mW |
+| [256 Hz · Low loss](docs/Energy256-72W.svg) | 0.36 µJ | 14.22% | 0.134 s | 22.750 mW | 1.222 mW | 23.485 mW |
+| [256 Hz · High return](docs/Energy256High-72W.svg) | 1.65 µJ | 25.01% | 0.023 s | 104.121 mW | 7.290 mW | 98.788 mW |
 
 The deficit is DC input minus direct load minus useful recovery. Lowering the bus setting reduces both source power and main load. No energy from the initial battery charge or an external harvester counts toward recovery.
 
@@ -89,7 +98,7 @@ The wall impedance sweep models mechanical loading. An electrical matching netwo
 
 ### What changed in the DC feed
 
-The [feeder diagram](docs/Feed.svg) follows J1, one common fuse, MON1 and the external harness from FAN1 to HUB1. The [conductor schedule](hardware/feeders.csv) gives both endpoints of each of the 16 bars. The [desktop study](docs/Feed.png) and the expandable web panel vary shared resistance from 0.5 to 30 mΩ without changing the live simulation.
+The [default feeder diagram](docs/Feed.svg) follows J1, one common fuse, MON1 and the external harness from FAN1 to HUB1. The [conductor schedule](hardware/feeders.csv) gives both endpoints of each of the 16 bars. The [desktop study](docs/Feed.png) and the expandable web panel vary shared resistance from 0.5 to 30 mΩ without changing the live simulation. The following component losses use the [72 W reference](docs/Feed-72W.svg).
 
 - **Copper** uses 100 mm long bars of 8 mm² cross section. At 60 °C the model uses 1.7241 × 10⁻⁸ Ω·m at 20 °C and a 0.00393 per °C temperature coefficient from the [NBS copper wire tables](https://nvlpubs.nist.gov/nistpubs/Legacy/circ/nbscircular31e2.pdf#page=52). Eight equal supply paths and eight equal return paths give 62.35 µΩ in total and 0.17711 mW of loss. Equal current sharing is an assumption.
 - **Shared resistance** of 0.5 mΩ for the fuse, contacts and junctions costs 1.42035 mW. The [DC solver](electronics/distribution.py) accounts for current drawn by the monitor ahead of the parallel sections. Only the copper resistance is divided by eight. The shared allowance is an aggressive, unmeasured design target. At **1 mΩ shared**, total low-loss deficit rises to **3.682 mW** at 72 W. At 10 mΩ it reaches 29.270 mW. A four-terminal resistance measurement of the complete path, including protection and contacts at temperature, is the key missing input.
@@ -121,14 +130,15 @@ python3 -B tools/export_sim.py
 python3 -B tools/energy_diagram.py
 python3 -B tools/feed_diagram.py
 python3 -B tools/loss_study.py
+python3 -B tools/field_check.py
 python3 -B -m unittest discover -s tests -v
 cargo test --release --locked
 cargo clippy --release --locked --all-targets -- -D warnings
 cargo run --release --locked -- --check
-cargo run --release --locked -- --run 361.65 --json reference.json
-cargo run --release --locked -- --run 361.65 --load 24 --json low.json
+cargo run --release --locked -- --run 361.65 --load 72 --json reference.json
+cargo run --release --locked -- --run 361.65 --json low.json
 cargo run --release --locked -- --run 361.65 --load 4 --json light.json
-cargo run --release --locked -- --run 640.81 --baseline --json baseline.json
+cargo run --release --locked -- --run 640.81 --load 72 --baseline --json baseline.json
 cargo run --release --locked -- --run 3600 --rate 256 --optimize --json result.json
 ```
 
@@ -142,7 +152,7 @@ To reproduce the three desktop archives and KiCad bundle on an Intel Mac, instal
 rustup target add x86_64-unknown-linux-gnu x86_64-pc-windows-gnu
 mkdir -p build
 BUBBLEFORGE_PREVIEWS=build cargo test --release --locked --target x86_64-apple-darwin
-cp build/Simulator.png build/Energy.png build/Feed.png build/Wiring.png docs/
+cp build/Simulator.png build/Field.png build/Energy.png build/Feed.png build/Wiring.png docs/
 sh tools/build.sh
 python3 tools/package.py
 (cd dist && shasum -a 256 -c SHA256SUMS)

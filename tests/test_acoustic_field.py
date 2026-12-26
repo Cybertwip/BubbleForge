@@ -77,6 +77,16 @@ class RetardedRadiation(unittest.TestCase):
             self.assertLess(spec['ka95'], .1)
             self.assertAlmostEqual(spec['integrated_j']/self.source.radiation_j, 1., delta=1e-5)
 
+    def test_display_traces_resolve_rebounds_between_adaptive_steps(self):
+        for p in self.profile['probes']:
+            samples = np.asarray(p['samples'])
+            times = np.linspace(0., self.case.duration_s, 65537) + p['delay_s']
+            fields = self.source.at(p['radius_m'], times)
+            for k, column in enumerate(self.profile['columns'][1:], start=1):
+                displayed = np.interp(times, samples[:, 0], samples[:, k])
+                actual = fields[column]
+                self.assertLess(max(abs(displayed-actual))/max(abs(actual)), .00055)
+
     def test_invalid_probes_and_unscreened_events(self):
         for r in (0, -1., .5*self.source.inner_m, .02, float('nan')):
             with self.assertRaises(ValueError):
