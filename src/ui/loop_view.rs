@@ -1,9 +1,9 @@
 //! Instrument views for the bidirectional transfer model.
 use super::{
-    return5::{GOLD, duration, energy, position},
+    recovery::{GOLD, duration, energy, position},
     theme::*,
 };
-use crate::return5::Study;
+use crate::recovery::Study;
 use eframe::egui::*;
 use std::f32::consts::{FRAC_PI_2, PI, TAU};
 

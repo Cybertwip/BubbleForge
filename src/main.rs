@@ -2,25 +2,25 @@
 
 use anyhow::{Context, Result, bail, ensure};
 use bubbleforge::{
-    return5::Study,
+    recovery::Study,
     sim::{DEFAULT_BUS_W, Sim},
     wiring::Wiring,
 };
 use std::{env, fs};
 
 const HELP: &str = "Bubble Forge SIM
-  bubbleforge [--board]                            Open the Return 5 Rev B model
+  bubbleforge [--board]                            Open the Bubble Forge Rev B model
   bubbleforge --array                              Open the 224-cell array
   bubbleforge --run SECONDS [--board | --loop 0..2 | --case 0..10 | --train 0..3] [--json FILE]
-                                                   Run Return 5 from precharge
+                                                   Run Bubble Forge from precharge
   bubbleforge --run SECONDS --array [--rate 8|256] [--load 72|24|4] [--optimize|--baseline] [--json FILE]
                                                    Run the array from cold start
   bubbleforge --expansion FILE                     Export plasma growth studies
-  bubbleforge --return5b FILE                      Export the Rev B component simulation
-  bubbleforge --return5 FILE                       Export isolated 5 V transfer trials
+  bubbleforge --bubbleforge FILE                   Export the Rev B component simulation
+  bubbleforge --comparisons FILE                   Export isolated 5 V transfer trials
   bubbleforge --check                              Check embedded studies and wiring
 
-Return 5 defaults to --board. Rev B includes the initially charged C1 and
+Bubble Forge defaults to --board. Rev B includes the initially charged C1 and
 floating control supply. It stops at the last full pulse above control cutoff.
 --loop 0 selects the ideal lossless limit. Loops 1 and 2 model 50 mΩ and 550 mΩ
 synchronous paths with leakage. No mode recharges from an external supply.
@@ -33,7 +33,7 @@ fn check() -> Result<()> {
     let study = Study::default();
     study.verify()?;
     println!(
-        "Return 5 checked. {} Rev B pulses, {} continuous loops, {} single cases and {} pulses across {} finite trains.",
+        "Bubble Forge checked. {} Rev B pulses, {} continuous loops, {} single cases and {} pulses across {} finite trains.",
         study.shot_count(),
         study.loop_count(),
         study.case_count(false),
@@ -83,12 +83,12 @@ fn main() -> Result<()> {
                 .with_context(|| format!("Missing value for {arg}"))
         };
         match arg.as_str() {
-            "--expansion" | "--return5" | "--return5b" => {
+            "--expansion" | "--comparisons" | "--bubbleforge" => {
                 let path = next()?;
                 ensure!(env::args().len() == 3, "Use {arg} FILE alone");
                 let data: &[u8] = match arg.as_str() {
-                    "--return5" => include_bytes!("../assets/return5.json"),
-                    "--return5b" => include_bytes!("../assets/return5b.json"),
+                    "--comparisons" => include_bytes!("../assets/comparisons.json"),
+                    "--bubbleforge" => include_bytes!("../assets/bubbleforge.json"),
                     _ => include_bytes!("../assets/expansion.json"),
                 };
                 fs::write(path, data)?;
@@ -144,7 +144,7 @@ fn main() -> Result<()> {
     let report = if array {
         ensure!(
             study_case.is_none(),
-            "Return 5 options conflict with array controls"
+            "Circuit options conflict with array controls"
         );
         ensure!(
             matches!(rate, 8 | 256),

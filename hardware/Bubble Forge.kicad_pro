@@ -1,0 +1,42 @@
+{
+  "meta": {
+    "version": 1,
+    "filename": "Bubble Forge.kicad_pro"
+  },
+  "board": {
+    "design_settings": {
+      "drc_exclusions": [],
+      "rules": {
+        "min_clearance": 0.2,
+        "min_track_width": 0.2
+      },
+      "track_widths": [
+        0,
+        0.32,
+        0.45,
+        0.6,
+        0.8,
+        1.2,
+        1.5
+      ]
+    }
+  },
+  "net_settings": {
+    "classes": [
+      {
+        "name": "Default",
+        "clearance": 0.2,
+        "track_width": 0.8
+      }
+    ],
+    "meta": {
+      "version": 4
+    }
+  },
+  "sheets": [
+    [
+      "d1b2b546-be03-5e05-b8f0-ed546205a769",
+      "Root"
+    ]
+  ]
+}

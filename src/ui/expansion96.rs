@@ -57,7 +57,7 @@ impl Default for Design {
             serde_json::from_str(include_str!("../../research/expansion_targets.json"))
                 .expect("expanded chamber report");
         let power: Power =
-            serde_json::from_str(include_str!("../../hardware/expansion96/power.json"))
+            serde_json::from_str(include_str!("../../research/arrays/96/power.json"))
                 .expect("expanded chamber power budget");
         let ceilings = report
             .trials

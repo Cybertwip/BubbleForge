@@ -1,7 +1,7 @@
-//! The default desktop app owns one Return 5 simulation. Playback uses
+//! The default desktop app owns one Bubble Forge simulation. Playback uses
 //! separate time scales for the LC transients and the slow leakage intervals.
-use super::{Panel, knob, load_logo, loop_view::retention_plot, reading, return5::*, theme::*};
-use crate::return5::Study;
+use super::{Panel, knob, load_logo, loop_view::retention_plot, reading, recovery::*, theme::*};
+use crate::recovery::Study;
 use eframe::egui::*;
 use std::time::{Duration, Instant};
 
@@ -80,7 +80,6 @@ impl App {
                     .size(if compact { 22. } else { 26. })
                     .strong(),
             );
-            ui.label(RichText::new("Return 5").color(MINT).size(20.));
             ui.add_space(if compact { 6. } else { 18. });
             if ui
                 .selectable_label(!self.wiring && self.sim.is_board(), "Rev B")
@@ -265,7 +264,7 @@ impl App {
                     c.name.clone()
                 }
             };
-            ComboBox::from_id_salt(("return5-case", train))
+            ComboBox::from_id_salt(("recovery-case", train))
                 .width(ui.available_width())
                 .selected_text(name(index))
                 .show_ui(ui, |ui| {
@@ -502,7 +501,7 @@ impl App {
                     } else if self.sim.is_loop(){
                         "Theoretical switch model. One 5 V precharge, no added power. Controller and switch drive energy excluded."
                     } else {
-                        "Rev A diode circuit. One 5 V precharge. Pulse totals include clearing C2. External charging and selector work are excluded."
+                        "Diode comparison. One 5 V precharge. Pulse totals include clearing C2. External charging and selector work are excluded."
                     });
                 });
             });

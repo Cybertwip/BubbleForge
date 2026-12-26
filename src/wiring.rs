@@ -3,10 +3,10 @@
 use anyhow::{Context, Result, ensure};
 use std::collections::BTreeMap;
 
-const CONNECTIONS: &str = include_str!("../hardware/connections.csv");
-const TILES: &str = include_str!("../hardware/tiles.csv");
-const EXPANSION_CONNECTIONS: &str = include_str!("../hardware/expansion96/connections.csv");
-const EXPANSION_TILES: &str = include_str!("../hardware/expansion96/tiles.csv");
+const CONNECTIONS: &str = include_str!("../research/arrays/224/connections.csv");
+const TILES: &str = include_str!("../research/arrays/224/tiles.csv");
+const EXPANSION_CONNECTIONS: &str = include_str!("../research/arrays/96/connections.csv");
+const EXPANSION_TILES: &str = include_str!("../research/arrays/96/tiles.csv");
 const TILES_PER_SHELL: usize = 144;
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]

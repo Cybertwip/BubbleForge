@@ -164,8 +164,8 @@ fn previews() {
         (Page::Cell, "Screenshot", 1466, 782),
         (Page::Cell, "MainTrain", 1100, 655),
         (Page::Cell, "LowLoss", 1466, 782),
-        (Page::Cell, "RevA", 1280, 880),
-        (Page::Cell, "Return5BWiring", 1280, 880),
+        (Page::Cell, "Diode", 1280, 880),
+        (Page::Cell, "BubbleForgeWiring", 1280, 880),
         (Page::Expansion, "Expansion", 1280, 880),
         (Page::Expansion, "ExpansionCapillary", 1280, 880),
         (Page::Expansion, "ExpansionCompact", 1100, 655),
@@ -175,8 +175,8 @@ fn previews() {
         (Page::Field, "FieldCompact", 1100, 655),
         (Page::Energy, "Energy", 1280, 880),
         (Page::Feed, "Feed", 1280, 880),
-        (Page::Cell, "Return5", 1280, 880),
-        (Page::Cell, "Return5Compact", 1100, 655),
+        (Page::Cell, "PulseTrain", 1280, 880),
+        (Page::Cell, "PulseTrainCompact", 1100, 655),
         (Page::Wiring, "Wiring", 1280, 880),
         (Page::Wiring, "Wiring96", 1280, 880),
         (Page::Cell, "Compact", 1100, 655),
@@ -190,14 +190,14 @@ fn previews() {
             "Simulator"
                 | "Screenshot"
                 | "LowLoss"
-                | "RevA"
+                | "Diode"
                 | "MainTrain"
-                | "Return5"
-                | "Return5Compact"
-                | "Return5BWiring"
+                | "PulseTrain"
+                | "PulseTrainCompact"
+                | "BubbleForgeWiring"
         );
-        board.wiring = file == "Return5BWiring";
-        if file == "RevA" {
+        board.wiring = file == "BubbleForgeWiring";
+        if file == "Diode" {
             board.running = false;
             board.sim.select(false, 0).unwrap();
         } else if file == "LowLoss" {
@@ -206,12 +206,12 @@ fn previews() {
         } else if file == "Screenshot" {
             board.sim.set_shot(3).unwrap();
         }
-        if matches!(file, "MainTrain" | "Return5") {
+        if matches!(file, "MainTrain" | "PulseTrain") {
             board.running = false;
             board.sim.select(true, 0).unwrap();
             board.sim.set_shot(5).unwrap();
         }
-        return5::seek(
+        recovery::seek(
             &mut board.sim,
             if file == "Simulator" { 0.49 } else { 2.49 },
         );
@@ -365,8 +365,13 @@ fn primary_controls_and_ledger_follow_one_finite_tank() {
         };
         pump(&mut panel, vec![]);
         let start = pump(&mut panel, vec![]);
+        let mut brand_labels = 0;
         for shape in &start.shapes {
             if let Shape::Text(t) = &shape.shape {
+                if t.galley.text().contains("Bubble Forge") {
+                    assert_eq!(t.galley.text(), "Bubble Forge SIM");
+                    brand_labels += 1;
+                }
                 assert!(
                     ![
                         "Cell model",
@@ -379,6 +384,7 @@ fn primary_controls_and_ledger_follow_one_finite_tank() {
                 );
             }
         }
+        assert_eq!(brand_labels, 1);
         for title in [
             "Rev B",
             "Theory",
@@ -411,7 +417,7 @@ fn primary_controls_and_ledger_follow_one_finite_tank() {
         assert!(panel.sim.sample()[1] < 5.);
         click(&mut panel, "Single pulse");
         for item in [
-            "Return 5",
+            "Bubble Forge SIM",
             "72.73 %",
             "35.43 µJ",
             "25.77 µJ",
@@ -455,7 +461,7 @@ fn primary_controls_and_ledger_follow_one_finite_tank() {
         assert!(panel.sim.finished());
         locate(&mut panel, "Replay");
         click(&mut panel, "Wiring");
-        locate(&mut panel, "Return 5 wiring");
+        locate(&mut panel, "Board wiring");
         locate(&mut panel, "Q1.3 D");
         click(&mut panel, "Back to simulation");
         assert!(panel.sim.finished());
@@ -470,16 +476,16 @@ fn primary_controls_and_ledger_follow_one_finite_tank() {
 
 #[test]
 fn scope_maps_each_phase_and_stops_after_last_pulse() {
-    let mut sim = crate::return5::Study::default();
+    let mut sim = crate::recovery::Study::default();
     assert!(sim.is_board());
     for p in [0.1, 0.9, 1.5, 2.2, 3.4, 4.] {
-        return5::seek(&mut sim, p);
-        assert!((return5::position(&sim) - p).abs() < 1e-9);
+        recovery::seek(&mut sim, p);
+        assert!((recovery::position(&sim) - p).abs() < 1e-9);
     }
-    return5::advance_replay(&mut sim, 500.);
+    recovery::advance_replay(&mut sim, 500.);
     assert!(sim.is_idle());
     let last = sim.sample();
-    return5::advance_replay(&mut sim, 500.);
+    recovery::advance_replay(&mut sim, 500.);
     assert_eq!(sim.sample(), last);
     for train in [false, true] {
         for i in 0..sim.case_count(train) {
@@ -487,15 +493,15 @@ fn scope_maps_each_phase_and_stops_after_last_pulse() {
             for shot in 1..=sim.shot_count() {
                 sim.set_shot(shot).unwrap();
                 for p in [0.01, 0.52, 1., 1.5, 2., 2.98, 3.] {
-                    return5::seek(&mut sim, p);
-                    assert!((return5::position(&sim) - p).abs() < 1e-9);
+                    recovery::seek(&mut sim, p);
+                    assert!((recovery::position(&sim) - p).abs() < 1e-9);
                 }
             }
             sim.reset();
-            return5::advance_replay(&mut sim, 1000.);
+            recovery::advance_replay(&mut sim, 1000.);
             assert!(sim.finished());
             let energy = sim.summary().remaining_j;
-            return5::advance_replay(&mut sim, 100.);
+            recovery::advance_replay(&mut sim, 100.);
             assert_eq!(sim.summary().remaining_j, energy);
         }
     }
@@ -507,9 +513,9 @@ fn continuous_replay_takes_large_steps_without_restarting() {
     let mut app = dashboard::App::new(&ctx);
     for mode in 0..app.sim.loop_count() {
         app.sim.select_loop(mode).unwrap();
-        return5::advance_replay(&mut app.sim, 1.92 * 1_000_000. + 0.24);
+        recovery::advance_replay(&mut app.sim, 1.92 * 1_000_000. + 0.24);
         assert_eq!(app.sim.shot(), 1_000_001);
-        assert!((return5::position(&app.sim) - 0.5).abs() < 1e-7);
+        assert!((recovery::position(&app.sim) - 0.5).abs() < 1e-7);
         assert_eq!(app.sim.summary().sent_j == 0., mode != 0);
         for _ in 0..3 {
             app.last_frame = Instant::now() - Duration::from_millis(12);
