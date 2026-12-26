@@ -1,0 +1,53 @@
+Return 5 Rev B - independent switched-circuit check of the first complete pulse
+* J1, J2 and J3 open. Initial conditions at first clock edge.
+* Stand-in switch/TVS models for nominal timing, no manufacturer subcircuits.
+C1 tank 0 8u IC=5
+C2 load 0 1u IC=0
+R1 load 0 1Meg
+R2 tank 0 1Meg
+* Rseries includes winding, AC loss, routing and both capacitor ESR estimates.
+Rseries tank winding 0.160
+L1 winding sw 100u IC=0
+D1a tvs tank clamp
+D1b tvs sw clamp
+.model clamp D(IS=2n N=1.25 RS=.04 BV=8.66 IBV=1m)
+* Q1 and Q2 common-source pair. Resistances at Vgs near 4.5 V.
+SQ1 sw fret gate fret channel
+SQ2 load fret gate fret channel
+.model channel SW(Ron=.032 Roff=1e10 Vt=1.80 Vh=.001)
+Coss1 sw fret 75p
+Coss2 load fret 75p
+Cgate gate fret 2.66667n IC=0
+* Floating timer. The independent clock only controls the driver switches.
+* Energy used to charge the gate comes from the isolated reservoir.
+C3 vctrl fret 1u IC=5
+C4 vctrl fret 100n IC=5
+C5 vctrl fret 100n IC=5
+R3 vctrl div 1Meg
+R4 div fret 280k
+R8 vctrl oe 100k
+* LTC6990 quiescent, SET (R5 = 365k), dynamic, and TLV803E active draw.
+Bcontrol vctrl fret I=50u+1.75/365k+250n+V(vctrl,fret)*(1/480k+69p/58.40u)
+Vclock timing 0 PULSE(0 1 10n 1n 1n 29.199u 58.40u)
+SU1h vctrl out timing 0 driver
+SU1l out fret 0 timing sink
+.model driver SW(Ron=30 Roff=1e12 Vt=.5 Vh=0)
+.model sink SW(Ron=30 Roff=1e12 Vt=-.5 Vh=0)
+R6 out gate 270
+R7 gate fret 100k
+* Numerical DC reference only.
+Rref fret 0 1T
+.options reltol=1e-6 abstol=1e-12 method=gear
+.tran 5n 116.80u 0 5n uic
+.meas tran trough find v(tank) at=58.40u
+.meas tran final find v(tank) at=116.79u
+.meas tran residual find v(load) at=116.79u
+.meas tran supply find v(vctrl) at=116.79u
+.meas tran common find v(fret) at=116.79u
+.meas tran control param='supply-common'
+.meas tran peak max i(L1)
+.meas tran sent param='4e-6*(25-trough*trough)'
+.meas tran returned param='4e-6*(final*final-trough*trough)'
+.meas tran loss param='115e-6-4e-6*final*final-5e-7*residual*residual-6e-7*control*control'
+.meas tran fraction param='returned/sent'
+.end

@@ -34,7 +34,7 @@ fn boundaries(sim: &Study) -> [f64; 5] {
 }
 
 fn width(sim: &Study) -> usize {
-    if sim.is_train() || sim.is_loop() {
+    if sim.is_train() || sim.is_loop() || sim.is_board() {
         4
     } else {
         3
@@ -66,7 +66,7 @@ pub(super) fn seek(sim: &mut Study, p: f64) {
 pub(super) fn advance_replay(sim: &mut Study, dt: f64) {
     let phases = width(sim) as f64;
     let p = position(sim)
-        + dt / if sim.is_train() || sim.is_loop() {
+        + dt / if sim.is_train() || sim.is_loop() || sim.is_board() {
             0.48
         } else {
             1.6
@@ -87,12 +87,21 @@ pub(super) fn losses(ui: &mut Ui, sim: &Study) {
     let c = sim.cycle();
     let s = sim.summary();
     heading(ui, "Pulse loss", &energy(s.loss_j));
-    let items = [
-        ("Diodes", c.diode_j, PEACH),
-        ("Resistance", c.conduction_j, GOLD),
-        ("C2 reset", c.reset_j, BLUE),
-        ("Leakage", c.hold_loss_j + (c.final_j - s.remaining_j), MINT),
-    ];
+    let items = if sim.is_board() {
+        [
+            ("Path", c.conduction_j, GOLD),
+            ("Switch + TVS", sim.commutation_loss_j(), PEACH),
+            ("Control", sim.pulse_control_loss_j(), BLUE),
+            ("Bleeders", c.hold_loss_j, MINT),
+        ]
+    } else {
+        [
+            ("Diodes", c.diode_j, PEACH),
+            ("Resistance", c.conduction_j, GOLD),
+            ("C2 reset", c.reset_j, BLUE),
+            ("Leakage", c.hold_loss_j + (c.final_j - s.remaining_j), MINT),
+        ]
+    };
     let (bar, _) = ui.allocate_exact_size(vec2(ui.available_width(), 8.), Sense::hover());
     let mut left = bar.left();
     for (_, v, color) in items {
@@ -119,7 +128,7 @@ pub(super) fn losses(ui: &mut Ui, sim: &Study) {
 }
 
 pub(super) fn circuit(ui: &mut Ui, sim: &Study, room: f32) {
-    if sim.is_loop() {
+    if sim.is_loop() || sim.is_board() {
         super::loop_view::transfer(ui, sim, room);
         return;
     }
@@ -340,7 +349,7 @@ pub(super) fn scope(ui: &mut Ui, sim: &mut Study, room: f32) -> bool {
     let (area, response) = ui.allocate_exact_size(
         vec2(
             ui.available_width(),
-            if sim.is_loop() {
+            if sim.is_loop() || sim.is_board() {
                 141. + room * 0.53
             } else {
                 158. + room * 0.57
@@ -391,7 +400,12 @@ pub(super) fn scope(ui: &mut Ui, sim: &mut Study, room: f32) -> bool {
         text(
             pos2(mid, area.top() + 13.),
             Align2::CENTER_CENTER,
-            ["SEND", "HOLD", "RECLAIM", "RESET"][k],
+            [
+                "SEND",
+                "HOLD",
+                "RECLAIM",
+                if sim.is_board() { "REST" } else { "RESET" },
+            ][k],
             color,
         );
         text(
@@ -455,12 +469,14 @@ pub(super) fn scope(ui: &mut Ui, sim: &mut Study, room: f32) -> bool {
     changed
 }
 
-pub(super) fn wiring(ui: &mut Ui, board: &mut Option<TextureHandle>) {
+pub(super) fn wiring(ui: &mut Ui, board: &mut Option<TextureHandle>, rev_b: bool) {
     let mut nets = BTreeMap::<_, Vec<String>>::new();
-    for row in include_str!("../../hardware/return5/connections.csv")
-        .lines()
-        .skip(1)
-    {
+    let pins = if rev_b {
+        include_str!("../../hardware/return5b/connections.csv")
+    } else {
+        include_str!("../../hardware/return5/connections.csv")
+    };
+    for row in pins.lines().skip(1) {
         let pin: Vec<_> = row.split(',').collect();
         let suffix = match pin[4] {
             "K" => " K",
@@ -473,7 +489,7 @@ pub(super) fn wiring(ui: &mut Ui, board: &mut Option<TextureHandle>) {
     }
     ui.columns(2,|cols|{
         compact_card(&mut cols[0],|ui|{
-            heading(ui,"Return 5 wiring","12 PARTS    /    22 PINS");
+            heading(ui,"Return 5 wiring",if rev_b {"REV B    /    27 PARTS    /    56 PINS"} else {"12 PARTS    /    22 PINS"});
             for (net,pins) in nets {
                 ui.separator();
                 ui.horizontal_wrapped(|ui|{
@@ -481,12 +497,13 @@ pub(super) fn wiring(ui: &mut Ui, board: &mut Option<TextureHandle>) {
                     for pin in pins {ui.monospace(pin);}
                 });
             }
-            ui.colored_label(GRAY,"A = anode     K = cathode     TP3 = common return");
+            ui.colored_label(GRAY, if rev_b {"TP3 = GND   ·   TP4 = FRET   ·   Keep returns separate"} else {"A = anode     K = cathode     TP3 = common return"});
         });
         compact_card(&mut cols[1],|ui|{
             heading(ui,"Board assembly","KICAD    /    UNVERIFIED");
             let texture=board.get_or_insert_with(||{
-                let data=eframe::icon_data::from_png_bytes(include_bytes!("../../docs/Return5-3D.png")).expect("Return 5 render");
+                let bytes:&[u8]=if rev_b {include_bytes!("../../docs/Return5B-3D.png")} else {include_bytes!("../../docs/Return5-3D.png")};
+                let data=eframe::icon_data::from_png_bytes(bytes).expect("Return 5 render");
                 ui.ctx().load_texture("Return5-PCB",ColorImage::from_rgba_unmultiplied([data.width as usize,data.height as usize],&data.rgba),TextureOptions::LINEAR)
             });
             ui.vertical_centered(|ui|{
@@ -498,6 +515,33 @@ pub(super) fn wiring(ui: &mut Ui, board: &mut Option<TextureHandle>) {
         });
     });
     compact_card(ui, |ui| {
+        if rev_b {
+            heading(ui, "Timed transfer", "REV B    /    NO RECHARGE");
+            ui.columns(4, |cols| {
+                for (col, (title, text)) in cols.iter_mut().zip([
+                    (
+                        "01  SEND",
+                        "Q1 and Q2 close. C1 transfers charge through L1 to C2.",
+                    ),
+                    (
+                        "02  HOLD",
+                        "U1 drives the gates low. D1 limits the voltage across L1.",
+                    ),
+                    (
+                        "03  RECLAIM",
+                        "The next gate pulse connects C2 to C1 through the same switches.",
+                    ),
+                    (
+                        "04  REST",
+                        "C2 retains charge. U2 monitors the floating control reservoir.",
+                    ),
+                ]) {
+                    label(col, title);
+                    col.label(text);
+                }
+            });
+            return;
+        }
         heading(ui, "Selector sequence", "J1 DISCONNECTED AFTER PRECHARGE");
         ui.columns(4, |cols| {
             for (col, (title, description)) in cols.iter_mut().zip([

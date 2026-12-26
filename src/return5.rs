@@ -1,5 +1,6 @@
-//! Return 5 transfers from one finite precharge. Continuous synchronous loops
-//! use a linear recurrence. Fixed-drop diode cases need individual solutions.
+//! Return 5 transfers from a finite precharge. The Rev B board carries both
+//! capacitor voltages and its floating controller supply between pulses.
+//! Only the theoretical continuous loops use a linear recurrence.
 use anyhow::{Result, ensure};
 use serde::{Deserialize, Serialize};
 use serde_json::json;
@@ -63,6 +64,81 @@ struct Sequence {
 }
 
 #[derive(Deserialize)]
+struct Board {
+    initial_j: f64,
+    external_replenishment_j: f64,
+    ctrl_f: f64,
+    cutoff_v: f64,
+    next_control_v: f64,
+    stop_reason: String,
+    // The fourth interval is open-switch rest. C2 is never forcibly reset.
+    reset_s: f64,
+    events: Vec<BoardEvent>,
+}
+
+#[derive(Deserialize)]
+struct BoardEvent {
+    cycle: Cycle,
+    control_v: Vec<f64>,
+    clamp_j: f64,
+    switching_j: f64,
+    conduction_s: [f64; 2],
+    load_j: f64,
+    loss_j: f64,
+    remaining_j: f64,
+    control_loss_j: f64,
+}
+
+impl BoardEvent {
+    // Sample the component solver, including short clamp transients, on its
+    // own nonuniform time grid. The diode equations do not apply to Rev B.
+    fn sample(&self, t: f64) -> (Sample, f64) {
+        let trace = &self.cycle.trace;
+        let k = trace.partition_point(|p| p[0] < t);
+        if k == trace.len() {
+            return (trace[k - 1], self.control_v[k - 1]);
+        }
+        if k == 0 || trace[k][0] == t {
+            return (trace[k], self.control_v[k]);
+        }
+        let (a, b) = (trace[k - 1], trace[k]);
+        let weight = (t - a[0]) / (b[0] - a[0]);
+        let lerp = |x: f64, y: f64| x + weight * (y - x);
+        let mut tank = lerp(a[1], b[1]);
+        let mut load = lerp(a[2], b[2]);
+        let mut amps = lerp(a[3], b[3]);
+        // During conduction, linear interpolation of voltages and current
+        // alone invents an energy dip between solver points. Keep interpolated
+        // net charge, and scale the differential LC state to match interpolated
+        // energy. The clamp tail instead has a linear ramp down to zero amps.
+        if b[3] != 0. {
+            let c = &self.cycle;
+            let sum = c.tank_f + c.load_f;
+            let diff = tank - load;
+            let oscillating =
+                c.tank_f * c.load_f / sum * diff.powi(2) + c.inductance_h * amps.powi(2);
+            if oscillating > 0. {
+                let gap = c.tank_f * (b[1] - a[1]).powi(2)
+                    + c.load_f * (b[2] - a[2]).powi(2)
+                    + c.inductance_h * (b[3] - a[3]).powi(2);
+                let scale = (1. + weight * (1. - weight) * gap / oscillating).sqrt();
+                tank += c.load_f / sum * (scale - 1.) * diff;
+                load -= c.tank_f / sum * (scale - 1.) * diff;
+                amps *= scale;
+            }
+        }
+        (
+            [t, tank, load, amps],
+            lerp(self.control_v[k - 1], self.control_v[k]),
+        )
+    }
+}
+
+static BOARD: LazyLock<Board> = LazyLock::new(|| {
+    serde_json::from_str(include_str!("../assets/return5b.json")).expect("Return 5 Rev B pulses")
+});
+
+#[derive(Deserialize)]
 struct Loop {
     name: String,
     ideal: bool,
@@ -113,8 +189,9 @@ static LIBRARY: LazyLock<Library> = LazyLock::new(|| {
     }
 });
 
-/// Settled result for the selected pulse, including C2 clearing. The initial
-/// energy and cumulative loss refer to the entire run, not just this pulse.
+/// Settled result for the selected pulse. Sent and returned energies refer
+/// to C1. On Rev B, losses and remaining energy include C2 and the control
+/// reservoir. The initial energy and cumulative loss refer to the entire run.
 #[derive(Clone, Copy, Serialize)]
 pub struct Summary {
     pub sent_j: f64,
@@ -209,6 +286,7 @@ impl Cycle {
 #[derive(Clone, Copy, Default, PartialEq)]
 enum Mode {
     #[default]
+    Board,
     Loop,
     Single,
     Train,
@@ -225,6 +303,71 @@ pub struct Study {
 }
 
 impl Study {
+    pub fn select_board(&mut self) {
+        *self = Self::default();
+    }
+
+    pub fn is_board(&self) -> bool {
+        self.mode == Mode::Board
+    }
+
+    /// The solver ends at the last full pulse above the controller cutoff.
+    pub fn is_idle(&self) -> bool {
+        self.is_board() && self.finished()
+    }
+
+    fn board_event(&self) -> Option<&'static BoardEvent> {
+        self.is_board().then(|| &BOARD.events[self.pulse])
+    }
+
+    pub fn control_v(&self) -> f64 {
+        self.board_event()
+            .map_or(0., |event| event.sample(self.time).1)
+    }
+
+    pub fn control_f(&self) -> f64 {
+        if self.is_board() { BOARD.ctrl_f } else { 0. }
+    }
+
+    pub fn cutoff_v(&self) -> f64 {
+        if self.is_board() { BOARD.cutoff_v } else { 0. }
+    }
+
+    /// Total drawn from the floating supply up to the cursor.
+    pub fn control_loss_j(&self) -> f64 {
+        if !self.is_board() {
+            return 0.;
+        }
+        let start = BOARD.events[0].control_v[0];
+        0.5 * BOARD.ctrl_f * (start.powi(2) - self.control_v().powi(2))
+    }
+
+    /// Draw for the entire selected pulse, including both gate closures.
+    pub fn pulse_control_loss_j(&self) -> f64 {
+        self.board_event().map_or(0., |event| event.control_loss_j)
+    }
+
+    /// Loss in the clamp path and switch capacitance over the full pulse.
+    pub fn commutation_loss_j(&self) -> f64 {
+        self.board_event()
+            .map_or(0., |event| event.clamp_j + event.switching_j)
+    }
+
+    /// The gate crosses its switching threshold after the U1 edge. The first
+    /// stored point after each rising edge marks the start of conduction.
+    pub fn switch_closed(&self) -> bool {
+        let Some(event) = self.board_event() else {
+            return matches!(self.phase(), "Send" | "Reclaim");
+        };
+        let c = &event.cycle;
+        let period = c.half_s + c.hold_s;
+        let phase = usize::from(self.time >= period);
+        let edge = phase as f64 * period;
+        let index = c.trace.partition_point(|sample| sample[0] <= edge);
+        let on = c.trace[index][0];
+        (on..on + event.conduction_s[phase]).contains(&self.time)
+    }
+
     pub fn loop_count(&self) -> usize {
         LIBRARY.loops.len()
     }
@@ -312,6 +455,7 @@ impl Study {
     /// summary() for readings at the selected pulse.
     pub fn cycle(&self) -> &'static Cycle {
         match self.mode {
+            Mode::Board => &BOARD.events[self.pulse].cycle,
             Mode::Loop => &LIBRARY.loops[self.index].cycle,
             Mode::Train => &LIBRARY.trains[self.index].events[self.pulse].cycle,
             Mode::Single => &LIBRARY.singles[self.index],
@@ -329,6 +473,7 @@ impl Study {
     }
     pub fn shot_count(&self) -> usize {
         match self.mode {
+            Mode::Board => BOARD.events.len(),
             Mode::Loop => usize::MAX,
             Mode::Single => 1,
             Mode::Train => LIBRARY.trains[self.index].events.len(),
@@ -351,6 +496,7 @@ impl Study {
 
     pub fn reset_s(&self) -> f64 {
         match self.mode {
+            Mode::Board => BOARD.reset_s,
             Mode::Loop => LIBRARY.loops[self.index].reset_s,
             Mode::Train => LIBRARY.trains[self.index].reset_s,
             Mode::Single => 0.,
@@ -387,34 +533,25 @@ impl Study {
             return;
         }
         let duration = self.duration_s();
-        let mut t = self.time + seconds;
-        if self.is_loop() {
-            // Split an arbitrarily long interval without replaying each pulse.
-            // Preserve exact boundaries when seconds was formed as N * period.
-            let ratio = t / duration;
-            let nearest = ratio.round();
-            let whole = if nearest * duration == t {
-                nearest
-            } else {
-                ratio.floor()
-            };
-            self.pulse = self
-                .pulse
-                .saturating_add(whole as usize)
-                .min(usize::MAX - 1);
-            self.time = (t - whole * duration).clamp(0., duration);
-            return;
-        }
-        if self.elapsed_s() + seconds >= self.total_duration_s() {
+        let t = self.time + seconds;
+        // Preserve exact boundaries when seconds was formed as N * period.
+        let ratio = t / duration;
+        let nearest = ratio.round();
+        let whole = if nearest * duration == t {
+            nearest
+        } else {
+            ratio.floor()
+        };
+        let pulse = self.pulse.saturating_add(whole as usize);
+        if !self.is_loop()
+            && (pulse >= self.shot_count() || self.elapsed_s() + seconds >= self.total_duration_s())
+        {
             self.pulse = self.shot_count() - 1;
             self.time = duration;
             return;
         }
-        while t >= duration && self.shot() < self.shot_count() {
-            t -= duration;
-            self.pulse += 1;
-        }
-        self.time = t.min(duration);
+        self.pulse = pulse.min(usize::MAX - 1);
+        self.time = (t - whole * duration).clamp(0., duration);
     }
 
     pub fn finished(&self) -> bool {
@@ -429,6 +566,10 @@ impl Study {
             "Hold"
         } else if self.time < c.end_s() {
             "Reclaim"
+        } else if self.is_idle() {
+            "Idle"
+        } else if self.is_board() {
+            "Rest"
         } else if self.time < self.duration_s() {
             "Reset"
         } else {
@@ -437,6 +578,9 @@ impl Study {
     }
 
     pub fn sample(&self) -> Sample {
+        if let Some(event) = self.board_event() {
+            return event.sample(self.time).0;
+        }
         let c = self.cycle();
         let scale = self.amplitude();
         if self.time < c.end_s() {
@@ -484,8 +628,16 @@ impl Study {
                 cumulative_loss_j: c.initial_j - left,
             };
         }
-        let (initial, returned, loss, left, fraction) = if let Some(run) = self.sequence() {
-            let e = &run.events[shot - 1];
+        let (initial, returned, loss, left, fraction) = if let Some(e) = cursor.board_event() {
+            (
+                BOARD.initial_j,
+                c.returned_j,
+                e.loss_j,
+                e.remaining_j,
+                c.fraction,
+            )
+        } else if let Some(run) = cursor.sequence() {
+            let e = &run.events[cursor.pulse];
             (
                 run.initial_j,
                 e.net_regained_j,
@@ -516,21 +668,24 @@ impl Study {
         // the rounded voltage can otherwise report loss before the first shot.
         let tank = if t == 0. {
             c.initial_j
-        } else if t >= self.duration_s() {
+        } else if !self.is_board() && t >= self.duration_s() {
             settled.remaining_j
         } else {
             0.5 * c.tank_f * v1.powi(2)
         };
         let load = 0.5 * c.load_f * v2.powi(2);
         let inductor = 0.5 * c.inductance_h * i.powi(2);
-        let remaining = if self.is_ideal() {
+        let control_v = self.control_v();
+        let control = 0.5 * self.control_f() * control_v.powi(2);
+        let remaining = if self.is_ideal() || self.elapsed_s() == 0. {
             // The sum of three rounded, independently sampled field energies
             // can differ from the conserved energy by a few ULPs.
             settled.initial_j
         } else {
-            tank + load + inductor
+            tank + load + inductor + control
         };
         let mode = match self.mode {
+            Mode::Board => "board",
             Mode::Loop => "loop",
             Mode::Train => "train",
             Mode::Single => "single",
@@ -538,6 +693,13 @@ impl Study {
         serde_json::to_string_pretty(&json!({
             "version":env!("CARGO_PKG_VERSION"), "model":"return5",
             "mode":mode, "target_fraction":1.,
+            "board":self.board_event().map(|e| json!({
+                "ctrl_f":BOARD.ctrl_f,"cutoff_v":BOARD.cutoff_v,
+                "control_v":e.control_v,"control_loss_j":e.control_loss_j,
+                "clamp_j":e.clamp_j, "switching_j":e.switching_j,
+                "conduction_s":e.conduction_s,"next_control_v":BOARD.next_control_v,
+                "stop_reason":BOARD.stop_reason,"reset_s":BOARD.reset_s
+            })),
             "loop":self.continuous().map(|run| json!({
                 "name":run.name,"ideal":run.ideal,"retention":run.retention
             })),
@@ -551,8 +713,11 @@ impl Study {
                 "time_s":t, "elapsed_s":self.elapsed_s(), "duration_s":self.duration_s(),
                 "total_duration_s":(!self.is_loop()).then(|| self.total_duration_s()),
                 "phase":self.phase(), "finished":self.finished(),
+                "switch_closed":self.switch_closed(),
                 "tank_v":v1, "load_v":v2, "current_a":i,
-                "tank_j":tank, "load_j":load, "inductor_j":inductor
+                "tank_j":tank, "load_j":load, "inductor_j":inductor,
+                "control_v":control_v, "control_j":control,
+                "control_loss_j":self.control_loss_j()
             }
         }))
         .expect("finite Return 5 state")
@@ -560,6 +725,118 @@ impl Study {
 }
 
 const ENERGY_EPS: f64 = 1e-15;
+
+impl Board {
+    fn verify(&self) -> Result<()> {
+        ensure!(
+            !self.events.is_empty()
+                && self.ctrl_f > 0.
+                && self.cutoff_v > 0.
+                && self.reset_s > 0.
+                && self.external_replenishment_j == 0.
+                && self.next_control_v <= self.cutoff_v,
+            "Missing Rev B supply or pulses"
+        );
+        let base = &self.events[0].cycle;
+        let mut previous_end = [5., 0., 0., 5.];
+        let mut remaining = self.initial_j;
+        for (index, event) in self.events.iter().enumerate() {
+            let shot = index + 1;
+            let c = &event.cycle;
+            ensure!(
+                c.trace.len() >= 4
+                    && c.trace.len() == event.control_v.len()
+                    && c.trace[0][0] == 0.
+                    && c.half_s == base.half_s
+                    && c.hold_s == base.hold_s
+                    && c.half_s > 0.
+                    && c.hold_s > 0.
+                    && c.tank_f == base.tank_f
+                    && c.tank_f > 0.
+                    && c.load_f == base.load_f
+                    && c.load_f > 0.
+                    && c.inductance_h == base.inductance_h
+                    && c.inductance_h > 0.
+                    && c.resistance_ohm > 0.
+                    && c.diode_v == 0.
+                    && c.reset_j == 0.,
+                "Invalid Rev B components or trace on pulse {shot}"
+            );
+            let [_, tank, load, amps] = c.trace[0];
+            let start = event.control_v[0];
+            ensure!(
+                [tank, load, amps, start]
+                    .into_iter()
+                    .zip(previous_end)
+                    .all(|(a, b)| (a - b).abs() < 1e-12),
+                "Discontinuous Rev B state on pulse {shot}"
+            );
+            let mut previous_time = -1.;
+            let mut previous_ctrl = start;
+            let mut stored = remaining;
+            for (&[time, v1, v2, i], &ctrl) in c.trace.iter().zip(&event.control_v) {
+                let energy = 0.5
+                    * (c.tank_f * v1.powi(2)
+                        + c.load_f * v2.powi(2)
+                        + c.inductance_h * i.powi(2)
+                        + self.ctrl_f * ctrl.powi(2));
+                ensure!(
+                    time > previous_time
+                        && ctrl <= previous_ctrl
+                        && ctrl >= self.cutoff_v
+                        && energy <= stored + ENERGY_EPS,
+                    "Invalid time, voltage or energy on Rev B pulse {shot} at {time} s"
+                );
+                previous_time = time;
+                previous_ctrl = ctrl;
+                stored = energy;
+                previous_end = [v1, v2, i, ctrl];
+            }
+            let [end, end_load, amps, control] = previous_end;
+            let sent_tank = event.sample(c.half_s + c.hold_s).0[1];
+            ensure!(
+                (previous_time - c.end_s() - self.reset_s).abs() < 1e-14
+                    && amps == 0.
+                    && (end - c.tank_final_v).abs() < 1e-12
+                    && event.loss_j > event.control_loss_j
+                    && event.control_loss_j > 0.
+                    && event.clamp_j >= 0.
+                    && event.switching_j >= 0.
+                    && event
+                        .conduction_s
+                        .iter()
+                        .all(|&s| s > 0. && s < c.half_s + c.hold_s)
+                    && c.sent_j > 0.
+                    && (c.returned_j / c.sent_j - c.fraction).abs() < 1e-12,
+                "Invalid Rev B result for pulse {shot}"
+            );
+            for residual in [
+                remaining
+                    - 0.5
+                        * (c.tank_f * tank.powi(2)
+                            + c.load_f * load.powi(2)
+                            + self.ctrl_f * start.powi(2)),
+                c.initial_j - 0.5 * c.tank_f * tank.powi(2),
+                c.initial_j - c.sent_j - 0.5 * c.tank_f * sent_tank.powi(2),
+                c.final_j - 0.5 * c.tank_f * end.powi(2),
+                c.initial_j - c.final_j - c.sent_j + c.returned_j,
+                c.loss_j - c.conduction_j - c.hold_loss_j - event.clamp_j - event.switching_j,
+                event.loss_j - c.loss_j - event.control_loss_j,
+                event.load_j - 0.5 * c.load_f * end_load.powi(2),
+                event.control_loss_j - 0.5 * self.ctrl_f * (start.powi(2) - control.powi(2)),
+                event.remaining_j - stored,
+                remaining - event.loss_j - stored,
+            ] {
+                ensure!(
+                    residual.abs() < ENERGY_EPS,
+                    "Rev B pulse {shot} imbalance of {residual} J"
+                );
+            }
+            remaining = stored;
+        }
+        Ok(())
+    }
+}
 
 impl Cycle {
     fn verify(&self) -> Result<()> {
@@ -625,6 +902,7 @@ impl Study {
     /// Cross-check every embedded waveform, settled pulse and train boundary.
     pub fn verify(&self) -> Result<()> {
         use anyhow::Context;
+        BOARD.verify()?;
         let mut cursor = self.clone();
         for (i, c) in LIBRARY.singles.iter().enumerate() {
             ensure!(
@@ -762,8 +1040,108 @@ mod tests {
     }
 
     #[test]
+    fn board_is_default_and_keeps_all_three_capacitor_states() -> Result<()> {
+        let mut s = Study::default();
+        assert!(s.is_board() && !s.is_ideal() && !s.is_loop());
+        let start = snapshot(&s);
+        assert_eq!(start["mode"], "board");
+        assert_eq!(start["cumulative_loss_j"], 0.);
+        assert_eq!(start["cursor"]["control_v"], 5.);
+        assert_eq!(start["hardware_validated"], false);
+        let summary = s.summary();
+        let c = s.cycle();
+        assert!((summary.initial_j - c.initial_j - 0.5 * s.control_f() * 25.).abs() < ENERGY_EPS);
+        assert!(summary.fraction < 1. && summary.loss_j > 0.);
+        assert!((summary.loss_j - c.loss_j - s.pulse_control_loss_j()).abs() < ENERGY_EPS);
+        assert!(
+            (c.loss_j - c.conduction_j - c.hold_loss_j - s.commutation_loss_j()).abs() < ENERGY_EPS
+        );
+        assert!(!s.switch_closed());
+        for t in [c.half_s / 2., c.half_s + c.hold_s + c.half_s / 2.] {
+            s.seek_s(t);
+            assert!(s.switch_closed());
+            assert_eq!(s.sample()[3].is_sign_positive(), t < c.half_s);
+            assert!(s.control_loss_j() > 0.);
+        }
+        s.seek_s(c.half_s + c.hold_s);
+        assert!(!s.switch_closed());
+        assert_eq!(s.phase(), "Reclaim");
+        s.seek_s(s.duration_s());
+        let [_, v1, v2, i] = s.sample();
+        let ctrl = s.control_v();
+        assert_eq!(s.phase(), "Rest");
+        assert!(v2 > 0. && i == 0. && ctrl < 5.);
+        assert!((s.control_loss_j() - s.pulse_control_loss_j()).abs() < ENERGY_EPS);
+        s.set_shot(2)?;
+        assert_eq!(s.sample(), [0., v1, v2, i]);
+        assert_eq!(s.control_v(), ctrl);
+        let next = snapshot(&s);
+        assert!((next["remaining_j"].as_f64().unwrap() - summary.remaining_j).abs() < ENERGY_EPS);
+        assert!((next["cumulative_loss_j"].as_f64().unwrap() - summary.loss_j).abs() < ENERGY_EPS);
+        Ok(())
+    }
+
+    #[test]
+    fn board_interpolation_preserves_charge_and_monotonic_energy() {
+        let mut previous = BOARD.initial_j;
+        for event in &BOARD.events {
+            let c = &event.cycle;
+            let charge = |[_, v1, v2, _]: Sample| c.tank_f * v1 + c.load_f * v2;
+            for pair in c.trace.windows(2) {
+                let (a, b) = (pair[0], pair[1]);
+                for w in [0., 0.25, 0.5, 0.75, 1.] {
+                    let t = a[0] + w * (b[0] - a[0]);
+                    let (point, ctrl) = event.sample(t);
+                    let [_, tank, load, amps] = point;
+                    let expected = (1. - w) * charge(a) + w * charge(b);
+                    assert!((charge(point) - expected).abs() < 1e-18);
+                    let stored = 0.5
+                        * (c.tank_f * tank.powi(2)
+                            + c.load_f * load.powi(2)
+                            + c.inductance_h * amps.powi(2)
+                            + BOARD.ctrl_f * ctrl.powi(2));
+                    assert!(stored <= previous + ENERGY_EPS);
+                    previous = stored;
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn board_stops_before_supervisor_threshold_without_restarting() -> Result<()> {
+        let mut s = Study::default();
+        let count = s.shot_count();
+        assert!(count > 1);
+        assert!(s.set_shot(count + 1).is_err());
+        s.advance(s.duration_s() * (count - 1) as f64);
+        assert_eq!((s.shot(), s.time_s()), (count, 0.));
+        assert!(!s.finished());
+        s.advance(s.duration_s());
+        assert!(s.finished() && s.is_idle() && !s.switch_closed());
+        assert_eq!(s.phase(), "Idle");
+        assert!(s.control_v() >= s.cutoff_v() && BOARD.next_control_v < s.cutoff_v());
+        let end = snapshot(&s);
+        assert_eq!(end["external_replenishment_j"], 0.);
+        assert!(
+            (end["remaining_j"].as_f64().unwrap() - s.summary().remaining_j).abs() < ENERGY_EPS
+        );
+        let loss: f64 = (1..=count).map(|shot| s.summary_at(shot).loss_j).sum();
+        // The RK4 integral and endpoint energies accumulate separate roundoff.
+        assert!((loss - s.summary().cumulative_loss_j).abs() < 1e-14);
+        s.advance(1e9);
+        assert_eq!(snapshot(&s), end);
+        s.select_loop(0)?;
+        assert!(s.is_ideal() && !s.is_board() && s.control_v() == 0.);
+        s.select_board();
+        assert_eq!(s.control_v(), 5.);
+        assert_eq!(s.elapsed_s(), 0.);
+        Ok(())
+    }
+
+    #[test]
     fn ideal_loop_conserves_field_energy_without_resetting_the_clock() -> Result<()> {
         let mut s = Study::default();
+        s.select_loop(0)?;
         assert!(s.is_loop() && s.is_ideal() && !s.is_train());
         assert_eq!(s.loop_count(), 3);
         assert!(s.select_loop(3).is_err());

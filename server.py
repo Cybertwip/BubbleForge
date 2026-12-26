@@ -1,4 +1,4 @@
-"""BubbleForge v0.37.0 Return 5 simulator and array archive.
+"""BubbleForge v0.38.0 Return 5 simulator and array archive.
 
 Return 5 uses solved waveforms. Array sessions start only on explicit
 requests from the archive. Binds localhost only.
@@ -14,7 +14,8 @@ ROOT=Path(__file__).resolve().parent
 STUDY_FILES = {
     f'/hardware/{project}/{name}': ROOT / 'hardware' / project / name
     for project, files in [('expansion96', ('connections.csv', 'tiles.csv', 'BOM.csv', 'power.json', 'harness.csv', 'schedule.csv')),
-                           ('return5', ('connections.csv', 'BOM.csv'))]
+                           ('return5', ('connections.csv', 'BOM.csv')),
+                           ('return5b', ('connections.csv', 'BOM.csv'))]
     for name in files
 }
 STUDY_FILES['/research/expansion_targets.json'] = ROOT / 'research' / 'expansion_targets.json'
@@ -37,7 +38,7 @@ class Handler(SimpleHTTPRequestHandler):
         # checkout. Only serve the web UI and its design artifacts.
         target = Path(self.translate_path(self.path)).resolve()
         route = urllib.parse.unquote(urllib.parse.urlsplit(self.path).path)
-        if route.startswith(('/hardware/expansion96/', '/hardware/return5/', '/research/')):
+        if route.startswith(('/hardware/expansion96/', '/hardware/return5/', '/hardware/return5b/', '/research/')):
             allowed = STUDY_FILES.get(route) == target
         else:
             allowed = (target in (ROOT, ROOT / 'index.html') or
@@ -131,5 +132,5 @@ if __name__=='__main__':
     parser=argparse.ArgumentParser()
     parser.add_argument('--port',type=int,default=8765)
     port=parser.parse_args().port
-    print(f'BubbleForge v0.37.0 | http://127.0.0.1:{port}',flush=True)
+    print(f'BubbleForge v0.38.0 | http://127.0.0.1:{port}',flush=True)
     ThreadingHTTPServer(('127.0.0.1',port),Handler).serve_forever()

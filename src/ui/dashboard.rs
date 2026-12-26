@@ -23,7 +23,7 @@ pub(super) fn compact_card(ui: &mut Ui, body: impl FnOnce(&mut Ui)) {
 pub(super) struct App {
     pub(super) sim: Study,
     logo: TextureHandle,
-    board: Option<TextureHandle>,
+    boards: [Option<TextureHandle>; 2],
     pub(super) wiring: bool,
     pub(super) running: bool,
     pub(super) last_frame: Instant,
@@ -37,7 +37,7 @@ impl App {
         Self {
             sim: Study::default(),
             logo: load_logo(ctx),
-            board: None,
+            boards: [None, None],
             wiring: false,
             running: true,
             last_frame: Instant::now(),
@@ -55,7 +55,7 @@ impl App {
 
     fn step(&mut self) {
         self.running = false;
-        if self.sim.is_loop() || self.sim.is_train() {
+        if self.sim.is_board() || self.sim.is_loop() || self.sim.is_train() {
             if self.sim.shot() < self.sim.shot_count() {
                 self.sim.set_shot(self.sim.shot() + 1).unwrap();
             } else {
@@ -83,7 +83,17 @@ impl App {
             ui.label(RichText::new("Return 5").color(MINT).size(20.));
             ui.add_space(if compact { 6. } else { 18. });
             if ui
-                .selectable_label(!self.wiring && self.sim.is_loop(), "Continuous")
+                .selectable_label(!self.wiring && self.sim.is_board(), "Rev B")
+                .clicked()
+            {
+                if !self.sim.is_board() {
+                    self.sim.select_board();
+                    self.running = true;
+                }
+                self.wiring = false;
+            }
+            if ui
+                .selectable_label(!self.wiring && self.sim.is_loop(), "Theory")
                 .clicked()
             {
                 if !self.sim.is_loop() {
@@ -95,12 +105,15 @@ impl App {
             for (train, title) in [(false, "Single pulse"), (true, "Pulse train")] {
                 if ui
                     .selectable_label(
-                        !self.wiring && !self.sim.is_loop() && self.sim.is_train() == train,
+                        !self.wiring
+                            && !self.sim.is_board()
+                            && !self.sim.is_loop()
+                            && self.sim.is_train() == train,
                         title,
                     )
                     .clicked()
                 {
-                    if self.sim.is_loop() || self.sim.is_train() != train {
+                    if self.sim.is_board() || self.sim.is_loop() || self.sim.is_train() != train {
                         self.sim.select(train, 0).unwrap();
                         self.running = false;
                     }
@@ -128,7 +141,7 @@ impl App {
                 }
                 if ui
                     .add_enabled(!self.sim.finished(), button("Step", LINE, 65.))
-                    .on_hover_text(if self.sim.is_loop() {
+                    .on_hover_text(if self.sim.is_loop() || self.sim.is_board() {
                         "Pause at the start of the next pulse"
                     } else if self.sim.is_train() {
                         "Next pulse, or finish the last reset"
@@ -139,7 +152,9 @@ impl App {
                 {
                     self.step();
                 }
-                let (status, action) = if self.sim.finished() {
+                let (status, action) = if self.sim.is_idle() {
+                    ("RUN LIMIT", "Replay")
+                } else if self.sim.finished() {
                     ("COMPLETE", "Replay")
                 } else if self.running {
                     ("RUNNING", "Pause")
@@ -169,7 +184,7 @@ impl App {
         let s = sim.summary();
         let count = if sim.is_loop() {
             ("PULSE", sim.shot().to_string(), INK)
-        } else if sim.is_train() {
+        } else if sim.is_train() || sim.is_board() {
             (
                 "PULSE",
                 format!("{} / {}", sim.shot(), sim.shot_count()),
@@ -212,13 +227,21 @@ impl App {
                     energy(s.loss_j),
                     if sim.is_ideal() { INK } else { PEACH },
                 ),
-                ("C1 AFTER PULSE", energy(s.remaining_j), BLUE),
+                (
+                    if sim.is_board() {
+                        "TOTAL AFTER PULSE"
+                    } else {
+                        "C1 AFTER PULSE"
+                    },
+                    energy(s.remaining_j),
+                    BLUE,
+                ),
             ],
         );
     }
 
     fn settings(&mut self, ui: &mut Ui) {
-        if self.sim.is_loop() {
+        if self.sim.is_loop() || self.sim.is_board() {
             self.loop_controls(ui);
             return;
         }
@@ -255,18 +278,7 @@ impl App {
                 self.running = false;
             }
             if train {
-                let mut pulse = self.sim.shot();
-                ui.horizontal(|ui| {
-                    ui.spacing_mut().slider_width = ui.available_width() - 83.;
-                    if ui
-                        .add(Slider::new(&mut pulse, 1..=self.sim.shot_count()).show_value(false))
-                        .changed()
-                    {
-                        self.sim.set_shot(pulse).unwrap();
-                        self.running = false;
-                    }
-                    ui.monospace(format!("{} / {}", pulse, self.sim.shot_count()));
-                });
+                self.pulse_slider(ui);
             }
             let c = self.sim.cycle();
             reading(
@@ -290,30 +302,50 @@ impl App {
         });
     }
 
+    fn pulse_slider(&mut self, ui: &mut Ui) {
+        let mut pulse = self.sim.shot();
+        ui.horizontal(|ui| {
+            ui.spacing_mut().slider_width = ui.available_width() - 83.;
+            if ui
+                .add(Slider::new(&mut pulse, 1..=self.sim.shot_count()).show_value(false))
+                .changed()
+            {
+                self.sim.set_shot(pulse).unwrap();
+                self.running = false;
+            }
+            ui.monospace(format!("{} / {}", pulse, self.sim.shot_count()));
+        });
+    }
+
     fn loop_controls(&mut self, ui: &mut Ui) {
         compact_card(ui, |ui| {
             ui.spacing_mut().item_spacing.y = 3.;
-            heading(
-                ui,
-                "Closed loop",
-                if self.sim.is_ideal() {
-                    "IDEAL MODEL"
-                } else {
-                    "SWITCH MODEL"
-                },
-            );
-            let mut index = self.sim.case_index();
-            ComboBox::from_id_salt("loop-type")
-                .width(ui.available_width())
-                .selected_text(self.sim.loop_name(index))
-                .show_ui(ui, |ui| {
-                    for i in 0..self.sim.loop_count() {
-                        ui.selectable_value(&mut index, i, self.sim.loop_name(i));
-                    }
-                });
-            if index != self.sim.case_index() {
-                self.sim.select_loop(index).unwrap();
-                self.copied = None;
+            if self.sim.is_board() {
+                heading(ui, "Rev B circuit", "LTC6990");
+                self.pulse_slider(ui);
+            } else {
+                heading(
+                    ui,
+                    "Closed loop",
+                    if self.sim.is_ideal() {
+                        "IDEAL MODEL"
+                    } else {
+                        "SWITCH MODEL"
+                    },
+                );
+                let mut index = self.sim.case_index();
+                ComboBox::from_id_salt("loop-type")
+                    .width(ui.available_width())
+                    .selected_text(self.sim.loop_name(index))
+                    .show_ui(ui, |ui| {
+                        for i in 0..self.sim.loop_count() {
+                            ui.selectable_value(&mut index, i, self.sim.loop_name(i));
+                        }
+                    });
+                if index != self.sim.case_index() {
+                    self.sim.select_loop(index).unwrap();
+                    self.copied = None;
+                }
             }
             ui.columns(2, |cols| {
                 knob::show(
@@ -347,7 +379,9 @@ impl App {
                 ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                     label(
                         ui,
-                        if self.sim.is_ideal() {
+                        if self.sim.is_board() {
+                            "BLEED   1 MΩ"
+                        } else if self.sim.is_ideal() {
                             "LEAKAGE   OFF"
                         } else {
                             "LEAKAGE   10 MΩ"
@@ -361,7 +395,7 @@ impl App {
     fn storage(&mut self, ui: &mut Ui) {
         compact_card(ui, |ui| {
             let sim = &self.sim;
-            if sim.is_loop() && ui.ctx().screen_rect().height() < 820. {
+            if sim.is_board() || (sim.is_loop() && ui.ctx().screen_rect().height() < 820.) {
                 ui.spacing_mut().interact_size.y = 21.;
                 ui.spacing_mut().item_spacing.y = 3.;
             }
@@ -373,16 +407,20 @@ impl App {
                 c.load_f * v2 * v2 / 2.,
                 c.inductance_h * i * i / 2.,
             ];
+            let controller = 0.5 * sim.control_f() * sim.control_v().powi(2);
             let stored = if sim.is_ideal() {
                 s.initial_j
             } else {
-                tank + load + coil
+                tank + load + coil + controller
             };
             heading(ui, "Stored energy", "AT CURSOR");
             reading(ui, "Precharge", energy(s.initial_j), INK);
             reading(ui, "C1 tank", energy(tank), BLUE);
             reading(ui, "C2 load", energy(load), MINT);
             reading(ui, "L1 field", energy(coil), GOLD);
+            if sim.is_board() {
+                reading(ui, "C3–C5 control", energy(controller), INK);
+            }
             let fraction = (stored / s.initial_j).clamp(0., 1.);
             ui.add(
                 ProgressBar::new(fraction as f32)
@@ -434,7 +472,8 @@ impl App {
                         if self.sim.is_loop(){
                             ui.colored_label(GOLD,"Rev A uses J2 and two diodes. The continuous study substitutes a timed bidirectional switch.");
                         }
-                        wiring(ui,&mut self.board);
+                        let rev_b = self.sim.is_board();
+                        wiring(ui,&mut self.boards[usize::from(rev_b)],rev_b);
                         return;
                     }
                     let room=(h-655.-if h>=800. {18.} else {0.}).clamp(0.,380.);
@@ -459,7 +498,9 @@ impl App {
                         });
                     });
                     if room<94. {compact_card(ui,|ui|show_detail(ui,&self.sim));}
-                    ui.colored_label(GRAY, if self.sim.is_loop(){
+                    ui.colored_label(GRAY, if self.sim.is_board(){
+                        "Rev B estimate. C1 and the floating controller start at 5 V. The run ends before the next pulse would cross the controller cutoff."
+                    } else if self.sim.is_loop(){
                         "Theoretical switch model. One 5 V precharge, no added power. Controller and switch drive energy excluded."
                     } else {
                         "Rev A diode circuit. One 5 V precharge. Pulse totals include clearing C2. External charging and selector work are excluded."

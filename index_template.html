@@ -15,10 +15,11 @@
   <header class="topbar">
     <div class="brand">
       <img class="mark" src="/assets/bubbleforge.svg" width="46" height="46" alt="">
-      <div><div class="eyebrow">Bubble Forge SIM <i>/</i> v0.37.0</div><h1>Return 5</h1></div>
+      <div><div class="eyebrow">Bubble Forge SIM <i>/</i> v0.38.0</div><h1>Return 5</h1></div>
     </div>
     <div class="field-window" role="group" aria-label="Simulation mode">
-      <button type="button" id="return5Continuous" aria-pressed="true">Continuous</button>
+      <button type="button" id="return5Continuous" aria-pressed="true">Rev B</button>
+      <button type="button" id="return5Theory" aria-pressed="false">Theory</button>
       <button type="button" id="return5Single" aria-pressed="false">Single pulse</button>
       <button type="button" id="return5Sequence" aria-pressed="false">Pulse train</button>
     </div>
@@ -43,8 +44,8 @@
       </div>
 
     <section class="card summary" aria-label="Selected pulse results">
-      <div class="result" title="Net C1 return divided by energy sent, including reset losses">
-        <div><span>Recovery</span><strong id="return5Fraction"></strong></div>
+      <div class="result" title="Net energy returned to C1 divided by energy sent from C1. The Rev B pulse loss also includes the controller.">
+        <div><span>C1 recovery</span><strong id="return5Fraction"></strong></div>
         <div class="scale">
           <div><span id="return5Bar"></span></div>
           <span id="return5Comparison"></span>
@@ -54,7 +55,7 @@
         <div><dt>Sent from C1</dt><dd id="return5Sent"></dd></div>
         <div><dt>Recovered</dt><dd id="return5Returned"></dd></div>
         <div><dt>Pulse loss</dt><dd id="return5Loss"></dd></div>
-        <div><dt>C1 after pulse</dt><dd id="return5End"></dd></div>
+        <div><dt id="return5EndLabel">Total after pulse</dt><dd id="return5End"></dd></div>
       </dl>
     </section>
 
@@ -95,7 +96,7 @@
               <g class="labels">
                 <text x="103" y="20" id="return5L1"></text>
                 <text x="103" y="86" id="return5Current"></text>
-                <text class="timed" x="332" y="20">Timed switch</text>
+                <text class="timed" x="332" y="20" id="return5Switch">Q1 + Q2</text>
                 <text class="timed" x="332" y="86" id="return5Contact"></text>
                 <g class="diodes">
                 <text x="219" y="94">J2</text>
@@ -117,7 +118,7 @@
           </div>
         </div>
         <div class="row hint conditions">
-          <span id="return5Conditions"></span><span>J1 disconnected</span>
+          <span id="return5Conditions"></span><span id="return5Disconnected">J1 + J2 disconnected</span>
         </div>
       </div>
       <div class="scope">
@@ -139,6 +140,10 @@
 
     <aside class="card storage" aria-label="Energy ledger">
       <div class="parameters">
+        <div id="return5Driver">
+          <div class="row"><h2>Gate drive</h2><output id="return5ControlV"></output></div>
+          <div class="level" title="Control voltage above cutoff"><div id="return5ControlBar"></div></div>
+        </div>
         <div class="choice">
           <label for="return5Loop" id="return5LoopLabel">Loop model</label>
           <select id="return5Loop"></select>
@@ -157,6 +162,7 @@
         <div><dt>C1 tank</dt><dd id="return5TankJ"></dd></div>
         <div><dt>C2 load</dt><dd id="return5LoadJ"></dd></div>
         <div><dt>L1 magnetic field</dt><dd id="return5FieldJ"></dd></div>
+        <div><dt>C3–C5 control</dt><dd id="return5ControlJ"></dd></div>
         <div><dt>Cumulative loss</dt><dd id="return5Cumulative"></dd></div>
       </dl>
       <div class="comparison" id="return5Models">
@@ -167,33 +173,42 @@
       <dl class="losses">
         <div><dt>Diode drops</dt><dd id="return5Diode"></dd></div>
         <div><dt>Series resistance</dt><dd id="return5Series"></dd></div>
-        <div><dt>Hold leakage</dt><dd id="return5Leak"></dd></div>
+        <div><dt id="return5LeakLabel">Hold leakage</dt><dd id="return5Leak"></dd></div>
+        <div><dt>D1 clamp</dt><dd id="return5Clamp"></dd></div>
+        <div><dt>Switching</dt><dd id="return5Switching"></dd></div>
+        <div><dt>Gate drive + control</dt><dd id="return5ControlLoss"></dd></div>
         <div><dt>C2 reset</dt><dd id="return5Residual"></dd></div>
         <div id="return5ResetRow"><dt>Reset leakage</dt><dd id="return5ResetLoss"></dd></div>
       </dl>
     </aside>
 
     <div class="resources">
-      <span class="hint">Rev A · Diode circuit</span>
+      <span id="return5Design" class="hint">Rev B · MOSFET pair</span>
       <nav class="links" aria-label="Design files">
       <a href="#wiring" id="return5Wiring">Wiring</a>
-      <a href="/docs/Return5.pdf" target="_blank" rel="noopener">Schematic ↗</a>
-      <a href="/docs/Return5-3D.png" target="_blank" rel="noopener">3D board ↗</a>
+      <a id="return5Drawing" href="/docs/Return5B.pdf" target="_blank" rel="noopener">Schematic ↗</a>
+      <a id="return5Render" href="/docs/Return5B-3D.png" target="_blank" rel="noopener">3D board ↗</a>
       <button type="button" id="return5Export" disabled>Export JSON ↓</button>
       </nav>
     </div>
     <details class="card wiring" id="wiring">
-      <summary>Rev A wiring <span class="hint">12 parts · 7 nets · 22 pins</span></summary>
+      <summary><b id="return5Revision">Rev B wiring</b> <span class="hint" id="return5PinCount"></span></summary>
       <div class="hardware">
         <div>
           <h2>KiCad pin map</h2>
           <dl id="return5Nets"></dl>
           <nav class="row downloads" aria-label="Hardware downloads">
-            <a href="/hardware/return5/BOM.csv" download="Return5-BOM.csv">Bill of materials ↓</a>
-            <a href="/hardware/return5/connections.csv" download="Return5-connections.csv">All 22 pins ↓</a>
+            <a id="return5Bom" href="/hardware/return5b/BOM.csv" download="Return5B-BOM.csv">Bill of materials ↓</a>
+            <a id="return5Pins" href="/hardware/return5b/connections.csv" download="Return5B-connections.csv">Pin map ↓</a>
           </nav>
         </div>
-        <div>
+        <div id="return5BoardNotes">
+          <h2>Timed switch</h2>
+          <p>J1 precharges C1. A separate floating 5 V precharge on J2 supplies the controller through C3–C5. Both sources are disconnected during the simulation. J3 inhibits U1 while fitted.</p>
+          <p>U1 drives Q1 and Q2 together. Each transfer alternates with an open interval. D1 clamps residual inductor current and C2 carries its charge into the next pulse. The trace ends at the last full pulse above the U2 threshold.</p>
+          <p>TP1 and TP2 reference TP3 (GND). TP5 references TP4 (FRET). Keep FRET isolated from GND, including through instruments. Peak load voltage can exceed 5 V. Timing, voltage limits and losses still need bench validation.</p>
+        </div>
+        <div id="return5DiodeNotes" hidden>
           <h2>Switch sequence</h2>
           <p>J1 precharges C1 to 5 V. Disconnect both J1 leads before transfer. Measure TP1 (tank) and TP2 (load) relative to TP3 (ground). The load voltage can exceed 5 V.</p>
           <p>J2 uses a break-before-make selector. Close pins 1–2 to send via D1, open to hold, then close 2–3 to reclaim via D2. Each throw stays closed until current reaches zero. Open J2 before shorting J3 to discharge C2 through R1. Remove the shunt before sending again.</p>
@@ -203,7 +218,7 @@
     </details>
   </main>
   <footer class="row">
-    <span>Simulation only · Precharge and switching costs excluded · Rev A hardware applies to Single pulse and Pulse train</span>
+    <span id="return5Disclaimer">Simulation only · Both precharged stores included · Charging losses outside the board excluded</span>
   </footer>
 </div>
 </body>

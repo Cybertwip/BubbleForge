@@ -1,0 +1,57 @@
+reference,model,value,pin,function,type,net
+C1,Device:C,10uF,1,~,passive,TANK
+C1,Device:C,10uF,2,~,passive,GND
+C2,Device:C,1uF,1,~,passive,LOAD
+C2,Device:C,1uF,2,~,passive,GND
+C3,Device:C,1uF,1,~,passive,VCTRL
+C3,Device:C,1uF,2,~,passive,FRET
+C4,Device:C,100nF,1,~,passive,VCTRL
+C4,Device:C,100nF,2,~,passive,FRET
+C5,Device:C,100nF,1,~,passive,VCTRL
+C5,Device:C,100nF,2,~,passive,FRET
+D1,Device:D_TVS,SMAJ8.0CA,1,A1,passive,TANK
+D1,Device:D_TVS,SMAJ8.0CA,2,A2,passive,SW
+J1,Connector_Generic:Conn_01x02,TANK 5V,1,Pin_1,passive,TANK
+J1,Connector_Generic:Conn_01x02,TANK 5V,2,Pin_2,passive,GND
+J2,Return5B:Precharge,CTRL 5V,1,+,power_out,VCTRL
+J2,Return5B:Precharge,CTRL 5V,2,−,power_out,FRET
+J3,Connector_Generic:Conn_01x02,INHIBIT,1,Pin_1,passive,OE
+J3,Connector_Generic:Conn_01x02,INHIBIT,2,Pin_2,passive,FRET
+L1,Device:L,100uH,1,1,passive,TANK
+L1,Device:L,100uH,2,2,passive,SW
+Q1,Transistor_FET:Q_NMOS_GSD,AO3400A,1,G,input,GATE
+Q1,Transistor_FET:Q_NMOS_GSD,AO3400A,2,S,passive,FRET
+Q1,Transistor_FET:Q_NMOS_GSD,AO3400A,3,D,passive,SW
+Q2,Transistor_FET:Q_NMOS_GSD,AO3400A,1,G,input,GATE
+Q2,Transistor_FET:Q_NMOS_GSD,AO3400A,2,S,passive,FRET
+Q2,Transistor_FET:Q_NMOS_GSD,AO3400A,3,D,passive,LOAD
+R1,Device:R,1M,1,~,passive,LOAD
+R1,Device:R,1M,2,~,passive,GND
+R2,Device:R,1M,1,~,passive,TANK
+R2,Device:R,1M,2,~,passive,GND
+R3,Device:R,1M,1,~,passive,VCTRL
+R3,Device:R,1M,2,~,passive,DIV
+R4,Device:R,280k,1,~,passive,DIV
+R4,Device:R,280k,2,~,passive,FRET
+R5,Device:R,365k,1,~,passive,SET
+R5,Device:R,365k,2,~,passive,FRET
+R6,Device:R,270Ω,1,~,passive,OUT
+R6,Device:R,270Ω,2,~,passive,GATE
+R7,Device:R,100k,1,~,passive,GATE
+R7,Device:R,100k,2,~,passive,FRET
+R8,Device:R,100k,1,~,passive,VCTRL
+R8,Device:R,100k,2,~,passive,OE
+TP1,Connector:TestPoint,TANK,1,1,passive,TANK
+TP2,Connector:TestPoint,LOAD,1,1,passive,LOAD
+TP3,Connector:TestPoint,GND,1,1,passive,GND
+TP4,Connector:TestPoint,FRET,1,1,passive,FRET
+TP5,Connector:TestPoint,GATE,1,1,passive,GATE
+U1,Return5B:LTC6990CS6,LTC6990CS6,1,OE,input,OE
+U1,Return5B:LTC6990CS6,LTC6990CS6,2,GND,power_in,FRET
+U1,Return5B:LTC6990CS6,LTC6990CS6,3,SET,passive,SET
+U1,Return5B:LTC6990CS6,LTC6990CS6,4,DIV,input,DIV
+U1,Return5B:LTC6990CS6,LTC6990CS6,5,V+,power_in,VCTRL
+U1,Return5B:LTC6990CS6,LTC6990CS6,6,OUT,output,OUT
+U2,Return5B:TLV803EB29DBZ,TLV803EB29DBZ,1,GND,power_in,FRET
+U2,Return5B:TLV803EB29DBZ,TLV803EB29DBZ,2,~{RESET},open_collector,OE
+U2,Return5B:TLV803EB29DBZ,TLV803EB29DBZ,3,VDD,power_in,VCTRL

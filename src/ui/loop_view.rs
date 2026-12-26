@@ -112,7 +112,7 @@ pub(super) fn transfer(ui: &mut Ui, sim: &Study, room: f32) {
     let c = sim.cycle();
     let [_, v1, v2, current] = sim.sample();
     let phase = sim.phase();
-    let connected = matches!(phase, "Send" | "Reclaim");
+    let connected = sim.switch_closed();
     let live = match phase {
         "Send" => BLUE,
         "Reclaim" => MINT,
@@ -131,7 +131,7 @@ pub(super) fn transfer(ui: &mut Ui, sim: &Study, room: f32) {
         vec2(ui.available_width(), 157. + room * 0.415),
         Sense::hover(),
     );
-    res.on_hover_text("The rings show the energy in C1 and C2 as shares of the initial charge. The inductor stores the difference during transfer.");
+    res.on_hover_text("Each ring shows capacitor energy on a 100 µJ scale. L1 stores magnetic energy during transfer.");
     let p = ui.painter_at(area);
     p.rect_filled(area, 9, BACK);
     let y = area.center().y;
@@ -190,7 +190,7 @@ pub(super) fn transfer(ui: &mut Ui, sim: &Study, room: f32) {
             Stroke::new(width as f32, tint.gamma_multiply(opacity)),
         ));
     }
-    if current.abs() > 1e-10 {
+    if connected && current.abs() > 1e-10 {
         let dir = if current > 0. { 1. } else { -1. };
         let progress = position(sim).fract() as f32;
         charge_markers(
@@ -232,7 +232,7 @@ pub(super) fn transfer(ui: &mut Ui, sim: &Study, room: f32) {
         ),
         (
             gate,
-            "SWITCH".into(),
+            if sim.is_board() { "Q1 + Q2" } else { "SWITCH" }.into(),
             if connected { "Closed" } else { "Open" }.into(),
             tint,
         ),
@@ -253,7 +253,16 @@ pub(super) fn transfer(ui: &mut Ui, sim: &Study, room: f32) {
         );
     }
     ui.horizontal(|ui| {
-        if sim.summary().sent_j < 1e-12 {
+        if sim.is_board() {
+            ui.colored_label(
+                if sim.is_idle() { PEACH } else { BLUE },
+                format!(
+                    "Control   {:.3} V    /    {:.2} V cutoff",
+                    sim.control_v(),
+                    sim.cutoff_v()
+                ),
+            );
+        } else if sim.summary().sent_j < 1e-12 {
             ui.colored_label(PEACH, "Tank depleted   ·   Less than 1 pJ sent per pulse");
         } else if sim.is_ideal() {
             ui.colored_label(MINT, "Ideal limit   ·   Zero resistance and leakage");
@@ -266,7 +275,14 @@ pub(super) fn transfer(ui: &mut Ui, sim: &Study, room: f32) {
             );
         }
         ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-            label(ui, "5 V PRECHARGE    /    J1 OPEN");
+            label(
+                ui,
+                if sim.is_board() {
+                    "J1 + J2 OPEN    /    C2 RETAINED"
+                } else {
+                    "5 V PRECHARGE    /    J1 OPEN"
+                },
+            );
         });
     });
 }

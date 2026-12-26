@@ -8,7 +8,7 @@ h2,.choice label {font-size:17px;line-height:1.3;letter-spacing:-.35px;font-weig
 .summary,.wiring,.resources,.sequence {grid-column:1/-1}
 button:disabled {cursor:default}
 .field-window {border:1px solid #253444;padding:4px}
-.field-window button {font-size:13px;padding:7px 15px}
+.field-window button {font-size:13px;padding:7px 12px;white-space:nowrap}
 #return5Export,.field-window [aria-pressed=true] {color:#8fffdc;background:#1c4847}
 #return5Export:hover,.field-window button:hover {background:#2c6064}
 .health {display:flex;margin-left:auto;min-width:70px;font:600 11px system-ui;letter-spacing:.7px;text-transform:uppercase}
@@ -49,7 +49,7 @@ button:disabled {cursor:default}
 .scene[data-phase=Send] {--phase:var(--blue)}
 .scene[data-phase=Hold] {--phase:var(--gold)}
 .scene[data-phase=Reclaim] {--phase:var(--mint)}
-.scene[data-phase=Reset] {--phase:#bbafff}
+.scene[data-phase=Reset],.scene[data-phase=Rest] {--phase:var(--lilac)}
 .scene-top {display:grid;grid-template-columns:1fr auto 1fr;gap:10px}
 .phase {display:flex;align-items:center;gap:12px;font:600 12px var(--digits);color:var(--phase)}
 #return5Phase {text-transform:uppercase;letter-spacing:1px;border-radius:6px;background:color-mix(in srgb,var(--phase) 11%,transparent);padding:6px 10px}
@@ -66,7 +66,7 @@ button:disabled {cursor:default}
 #return5Current {fill:var(--gold)}
 #return5Contact {fill:var(--phase)}
 .loop .diodes,.layout:not(.loop) .timed {display:none}
-[data-phase=Send] :is(#coil,#send,#d1,#contact,#switch),[data-phase=Reclaim] :is(#coil,#reclaim,#d2,#contact,#switch) {stroke:var(--phase);filter:drop-shadow(0 0 4px color-mix(in srgb,var(--phase) 40%,transparent))}
+[data-phase=Send][data-closed=true] :is(#coil,#send,#d1,#contact),[data-phase=Reclaim][data-closed=true] :is(#coil,#reclaim,#d2,#contact),.loop [data-closed=true] :is(#coil,#switch) {stroke:var(--phase);filter:drop-shadow(0 0 4px color-mix(in srgb,var(--phase) 40%,transparent))}
 [data-phase=Send] .send,[data-phase=Reclaim] .reclaim {fill:var(--phase)}
 .flow {fill:none;stroke:white;stroke-width:3.4;stroke-linecap:round;stroke-dasharray:1 29;filter:drop-shadow(0 0 4px var(--phase))}
 .capacitor {position:relative;display:grid;justify-items:center;align-content:center;flex:none;width:clamp(157px,21vh,204px);aspect-ratio:1;font-size:13px;font-weight:600;background:radial-gradient(circle at center,color-mix(in srgb,currentColor 10%,#0e1824) 33%,#0b1828 59%,transparent 60%)}
@@ -91,6 +91,12 @@ button:disabled {cursor:default}
 .storage {padding:15px 20px;display:flex;flex-direction:column}
 .parameters {padding-bottom:14px;margin-bottom:14px;border-bottom:1px solid var(--line)}
 #return5Boundary {margin:8px 0 0;text-wrap:pretty}
+#return5ControlV {font:600 17px var(--digits)}
+#return5ControlV,#return5ControlBar,#return5ControlJ {color:var(--lilac)}
+.board .parameters {padding-bottom:10px;margin-bottom:10px}
+.board .storage dl {margin-block:6px}
+.board .storage dl:last-child {margin-bottom:0}
+.board .loss-title {padding-block:9px}
 .remaining {align-items:baseline;margin:3px 0 1px;gap:8px}
 .remaining strong {font-size:31px;line-height:1.25;font-weight:650;color:var(--mint);letter-spacing:-1px}
 #return5Period {text-transform:none;letter-spacing:0;font:550 12px var(--digits)}
@@ -131,7 +137,7 @@ footer.row {padding:2px 3px 5px;font-size:11px}
   .train #return5Chart {height:162px}
   .train .capacitor {width:142px}
 }
-@media(max-width:1150px) {
+@media(max-width:1220px) {
   .topbar {gap:12px}
   .session {gap:6px}
   .session button,.field-window button {padding:7px 9px;font-size:12px;min-width:0}
@@ -144,7 +150,7 @@ footer.row {padding:2px 3px 5px;font-size:11px}
   .summary {gap:12px}
   .summary dl>div {padding-left:12px}
 }
-@media(max-width:990px) {
+@media(max-width:1030px) {
   .topbar {display:grid;grid-template-columns:1fr auto;gap:10px 12px}
   .field-window {grid-row:2;justify-self:start}
   .session {grid-row:2}
@@ -155,7 +161,7 @@ footer.row {padding:2px 3px 5px;font-size:11px}
   .links {flex-wrap:wrap}
   .parameters {order:-1}
 }
-@media(max-width:690px) {
+@media(max-width:750px) {
   .topbar {grid-template-columns:1fr auto}
   .session,.field-window {grid-column:1/-1;width:100%;justify-self:stretch}
   .session {grid-row:3}

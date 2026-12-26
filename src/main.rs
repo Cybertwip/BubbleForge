@@ -9,18 +9,21 @@ use bubbleforge::{
 use std::{env, fs};
 
 const HELP: &str = "Bubble Forge SIM
-  bubbleforge                                      Open Return 5
+  bubbleforge [--board]                            Open the Return 5 Rev B model
   bubbleforge --array                              Open the 224-cell array
-  bubbleforge --run SECONDS [--loop 0..2 | --case 0..10 | --train 0..3] [--json FILE]
-                                                   Run Return 5 from one 5 V precharge
+  bubbleforge --run SECONDS [--board | --loop 0..2 | --case 0..10 | --train 0..3] [--json FILE]
+                                                   Run Return 5 from precharge
   bubbleforge --run SECONDS --array [--rate 8|256] [--load 72|24|4] [--optimize|--baseline] [--json FILE]
                                                    Run the array from cold start
   bubbleforge --expansion FILE                     Export plasma growth studies
+  bubbleforge --return5b FILE                      Export the Rev B component simulation
   bubbleforge --return5 FILE                       Export isolated 5 V transfer trials
   bubbleforge --check                              Check embedded studies and wiring
 
-Return 5 defaults to --loop 0, the ideal lossless limit. Loops 1 and 2 model
-50 mΩ and 550 mΩ synchronous paths with leakage. Continuous loops never recharge C1.
+Return 5 defaults to --board. Rev B includes the initially charged C1 and
+floating control supply. It stops at the last full pulse above control cutoff.
+--loop 0 selects the ideal lossless limit. Loops 1 and 2 model 50 mΩ and 550 mΩ
+synchronous paths with leakage. No mode recharges from an external supply.
 Finite single cases 0–4 select component conditions and 5–10 select hold delays.
 Train indices 0–3 select holds of 50 µs, 250 ms, 1 s and 2 s.
 Array controls also select --array. The array defaults to Low loss, 8 Hz and 24 W.
@@ -30,7 +33,8 @@ fn check() -> Result<()> {
     let study = Study::default();
     study.verify()?;
     println!(
-        "Return 5 checked. {} continuous loops, {} single cases and {} pulses across {} finite trains.",
+        "Return 5 checked. {} Rev B pulses, {} continuous loops, {} single cases and {} pulses across {} finite trains.",
+        study.shot_count(),
         study.loop_count(),
         study.case_count(false),
         study.train_event_count(),
@@ -50,12 +54,17 @@ fn check() -> Result<()> {
 
 fn main() -> Result<()> {
     let mut args = env::args().skip(1).peekable();
-    if args.len() == 0 || (args.len() == 1 && args.peek().is_some_and(|s| s == "--array")) {
+    if args.len() == 0
+        || (args.len() == 1
+            && args
+                .peek()
+                .is_some_and(|s| matches!(s.as_str(), "--array" | "--board")))
+    {
         #[cfg(feature = "desktop")]
-        return if args.len() == 0 {
-            bubbleforge::ui::run()
-        } else {
+        return if args.peek().is_some_and(|s| s == "--array") {
             bubbleforge::ui::run_array()
+        } else {
+            bubbleforge::ui::run()
         };
         #[cfg(not(feature = "desktop"))]
         bail!("{HELP}");
@@ -74,13 +83,13 @@ fn main() -> Result<()> {
                 .with_context(|| format!("Missing value for {arg}"))
         };
         match arg.as_str() {
-            "--expansion" | "--return5" => {
+            "--expansion" | "--return5" | "--return5b" => {
                 let path = next()?;
                 ensure!(env::args().len() == 3, "Use {arg} FILE alone");
-                let data: &[u8] = if arg == "--return5" {
-                    include_bytes!("../assets/return5.json")
-                } else {
-                    include_bytes!("../assets/expansion.json")
+                let data: &[u8] = match arg.as_str() {
+                    "--return5" => include_bytes!("../assets/return5.json"),
+                    "--return5b" => include_bytes!("../assets/return5b.json"),
+                    _ => include_bytes!("../assets/expansion.json"),
                 };
                 fs::write(path, data)?;
                 return Ok(());
@@ -93,9 +102,16 @@ fn main() -> Result<()> {
                 println!("{HELP}");
                 return Ok(());
             }
-            "--case" | "--train" | "--loop" => {
-                ensure!(study_case.is_none(), "Select one --loop, --case or --train");
-                let index = next()?.parse::<usize>()?;
+            "--board" | "--case" | "--train" | "--loop" => {
+                ensure!(
+                    study_case.is_none(),
+                    "Select one --board, --loop, --case or --train"
+                );
+                let index = if arg == "--board" {
+                    0
+                } else {
+                    next()?.parse::<usize>()?
+                };
                 study_case = Some((arg, index));
             }
             "--array" => array = true,
@@ -151,10 +167,10 @@ fn main() -> Result<()> {
     } else {
         let mut study = Study::default();
         if let Some((mode, index)) = study_case {
-            if mode == "--loop" {
-                study.select_loop(index)?;
-            } else {
-                study.select(mode == "--train", index)?;
+            match mode.as_str() {
+                "--board" => study.select_board(),
+                "--loop" => study.select_loop(index)?,
+                _ => study.select(mode == "--train", index)?,
             }
         }
         ensure!(

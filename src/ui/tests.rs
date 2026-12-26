@@ -166,6 +166,7 @@ fn previews() {
         (Page::Cell, "LowLoss", 1466, 782),
         (Page::Cell, "RevA", 1280, 880),
         (Page::Cell, "Return5Wiring", 1280, 880),
+        (Page::Cell, "Return5BWiring", 1280, 880),
         (Page::Expansion, "Expansion", 1280, 880),
         (Page::Expansion, "ExpansionCapillary", 1280, 880),
         (Page::Expansion, "ExpansionCompact", 1100, 655),
@@ -195,16 +196,17 @@ fn previews() {
                 | "Return5"
                 | "Return5Compact"
                 | "Return5Wiring"
+                | "Return5BWiring"
         );
-        board.wiring = file == "Return5Wiring";
+        board.wiring = matches!(file, "Return5Wiring" | "Return5BWiring");
         if matches!(file, "RevA" | "Return5Wiring") {
             board.running = false;
             board.sim.select(false, 0).unwrap();
         } else if file == "LowLoss" {
             board.sim.select_loop(1).unwrap();
             board.sim.set_shot(49).unwrap();
-        } else if board.sim.is_loop() {
-            board.sim.set_shot(129).unwrap();
+        } else if file == "Screenshot" {
+            board.sim.set_shot(3).unwrap();
         }
         if matches!(file, "MainTrain" | "Return5") {
             board.running = false;
@@ -380,9 +382,11 @@ fn primary_controls_and_ledger_follow_one_finite_tank() {
             }
         }
         for title in [
-            "Continuous",
-            "Ideal limit",
-            "100.00 %",
+            "Rev B",
+            "Theory",
+            "96.33 %",
+            "115.00 µJ",
+            "C3–C5 control",
             "PLAYBACK",
             "PULSE CURSOR",
             "Pause",
@@ -391,10 +395,16 @@ fn primary_controls_and_ledger_follow_one_finite_tank() {
         ] {
             locate(&mut panel, title);
         }
-        assert!(panel.running && panel.sim.is_ideal());
+        assert!(panel.running && panel.sim.is_board() && !panel.sim.is_ideal());
         click(&mut panel, "Pause");
         click(&mut panel, "Step");
         assert_eq!(panel.sim.shot(), 2);
+        assert!(panel.sim.control_v() < 5.);
+        click(&mut panel, "Wiring");
+        locate(&mut panel, "FRET");
+        locate(&mut panel, "Q2.2");
+        click(&mut panel, "Theory");
+        locate(&mut panel, "100.00 %");
         click(&mut panel, "Ideal limit");
         pump(&mut panel, vec![]);
         click(&mut panel, "Low loss");
@@ -463,6 +473,16 @@ fn primary_controls_and_ledger_follow_one_finite_tank() {
 #[test]
 fn scope_maps_each_phase_and_stops_after_last_pulse() {
     let mut sim = crate::return5::Study::default();
+    assert!(sim.is_board());
+    for p in [0.1, 0.9, 1.5, 2.2, 3.4, 4.] {
+        return5::seek(&mut sim, p);
+        assert!((return5::position(&sim) - p).abs() < 1e-9);
+    }
+    return5::advance_replay(&mut sim, 500.);
+    assert!(sim.is_idle());
+    let last = sim.sample();
+    return5::advance_replay(&mut sim, 500.);
+    assert_eq!(sim.sample(), last);
     for train in [false, true] {
         for i in 0..sim.case_count(train) {
             sim.select(train, i).unwrap();
