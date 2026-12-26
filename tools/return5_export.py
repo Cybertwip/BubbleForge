@@ -1,4 +1,4 @@
-"""Validate and export the two standalone Return 5 review boards."""
+"""Validate and export the active Rev B review board."""
 import csv
 from pathlib import Path
 import os
@@ -13,10 +13,23 @@ ROOT = Path(__file__).resolve().parents[1]
 CLI = os.getenv('KICAD_CLI') or shutil.which('kicad-cli') or '/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli'
 
 
-def export(rev_b=False):
-    name = 'Return5B' if rev_b else 'Return5'
-    hw = ROOT/'hardware'/name.lower()
-    pin_count, part_count = (56, 27) if rev_b else (22, 12)
+HARDWARE = [
+    'hardware/return5b/'+item for item in (
+        'README.md', 'connections.csv', 'BOM.csv', 'Return5B.kicad_pro',
+        'Return5B.kicad_pcb', 'Return5B.kicad_sch', 'Return5B.kicad_sym', 'sym-lib-table')
+]
+SUPPORT = [
+    'docs/Return5B.pdf', 'docs/Return5B-3D.png', 'docs/Simulator.png', 'docs/Return5BWiring.png',
+    'tools/return5b.py', 'tools/return5b_board.py', 'tools/return5_export.py',
+    'assets/return5b.json', 'tests/test_return5b.py', 'circuits/Return5B.cir',
+    'research/return5b_corners.csv'
+]
+
+
+def export():
+    name = 'Return5B'
+    hw = ROOT/'hardware'/'return5b'
+    pin_count, part_count = 56, 27
     dist = ROOT/'dist'
     dist.mkdir(exist_ok=True)
     target = dist/f'{name}-Prototype.zip'
@@ -55,33 +68,14 @@ def export(rev_b=False):
         with zipfile.ZipFile(target,'w',zipfile.ZIP_DEFLATED) as z:
             for item in sorted(temp.iterdir()):
                 z.write(item,item.name)
-            files = ['README.md', 'connections.csv', 'BOM.csv', name+'.kicad_pro',
-                     name+'.kicad_pcb', name+'.kicad_sch']
-            if rev_b:
-                files += [name+'.kicad_sym', 'sym-lib-table']
-            for item in files:
-                z.write(hw/item, (hw/item).relative_to(ROOT))
-            common = [f'docs/{name}.pdf', f'docs/{name}-3D.png', 'tools/return5_board.py',
-                      'tools/return5_export.py', 'docs/Return5.md']
-            if rev_b:
-                extras = ['docs/Simulator.png', 'docs/Return5BWiring.png', 'tools/return5b.py',
-                          'tools/return5b_board.py', 'assets/return5b.json', 'tests/test_return5b.py',
-                          'circuits/Return5B.cir', 'research/return5b_corners.csv']
-                intro = ('Return 5, revision B. Unbuilt switched recovery prototype.\n'
-                         'Read hardware/return5b/README.md before reviewing the layout.\n'
-                         'J1 and J2 use separate floating precharges. Never bond FRET to GND.\n'
-                         'Simulation only. Timing, device stress and cutoff need bench validation.\n')
-            else:
-                extras = ['docs/Return5.png','docs/Return5Wiring.png','docs/Return5RevA.png',
-                          'docs/Return5LowLoss.png', 'tools/return5_measure.py','tools/return5.py',
-                          'tools/return5_sequence.py','research/return5_sequence.json',
-                          'circuits/Return5.cir','assets/return5.json','tests/test_return5.py']
-                intro = ('Return 5, revision A. Unbuilt 5 V passive test PCB.\n'
-                         'Review docs/Return5.md and hardware/return5/README.md first.\n'
-                         'The board uses diodes and requires an external selector.\n')
-            for item in common + extras:
-                z.write(ROOT/item,item)
-            z.writestr('READ-ME-FIRST.txt', intro + 'No connection to the plasma apparatus.\n')
+            for item in HARDWARE + SUPPORT:
+                z.write(ROOT/item, item)
+            z.writestr('READ-ME-FIRST.txt',
+                       'Return 5, revision B. Unbuilt switched recovery prototype.\n'
+                       'Read hardware/return5b/README.md before reviewing the layout.\n'
+                       'J1 and J2 use separate precharges. Never bond FRET to GND.\n'
+                       'Simulation only. Timing, device stress and cutoff need bench validation.\n'
+                       'No connection to the plasma apparatus.\n')
     with zipfile.ZipFile(target) as z:
         if z.testzip():
             raise ValueError('Archive integrity failure')
@@ -89,10 +83,4 @@ def export(rev_b=False):
 
 
 if __name__=='__main__':
-    import argparse
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--revision', choices=('a', 'b', 'both'), default='both')
-    revision = parser.parse_args().revision
-    for letter in ('a', 'b'):
-        if revision in (letter, 'both'):
-            print(export(rev_b=letter=='b'))
+    print(export())

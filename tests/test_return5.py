@@ -1,4 +1,3 @@
-import csv
 import json
 from math import exp, isclose
 from pathlib import Path
@@ -98,16 +97,6 @@ class ReturnTest(unittest.TestCase):
                      dict(inductance=0),dict(resistance=100)):
             with self.assertRaises(ValueError):
                 cycle(**case)
-
-    def test_actual_pin_polarity(self):
-        with (ROOT/'hardware/return5/connections.csv').open() as csv_file:
-            nets = {r['reference']+'.'+r['pin']:r['net'] for r in csv.DictReader(csv_file)}
-        for ref,targets in {'C1':'TANK GND','C2':'LOAD GND','J1':'TANK GND',
-                'J2':'SEND COM RECLAIM','J3':'LOAD RESET','L1':'TANK COM','D1':'LOAD SEND',
-                'D2':'RECLAIM LOAD','R1':'RESET GND','TP1':'TANK','TP2':'LOAD','TP3':'GND'}.items():
-            for n,net in enumerate(targets.split(),1):
-                self.assertEqual(nets.pop(f'{ref}.{n}'),net)
-        self.assertFalse(nets)
 
     @unittest.skipUnless(shutil.which('ngspice'),'ngspice unavailable')
     def test_exponential_diode(self):

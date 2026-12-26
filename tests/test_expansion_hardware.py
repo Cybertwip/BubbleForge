@@ -7,6 +7,7 @@ import unittest
 from collections import defaultdict
 
 from tools.expansion_hardware import design
+from tools.expansion_rack import pod_center
 
 HW = Path(__file__).resolve().parents[1]/'hardware'/'expansion96'
 
@@ -68,21 +69,18 @@ class ExpansionHardwareTest(unittest.TestCase):
             self.assertEqual([site[k] for k in ('tile','shell','index')],list(tile.values())[:3])
             self.assertEqual(tile['positive'],self.by_port[tile['shell'],'AC'])
 
-    def test_models_registered_in_rack_coordinates(self):
-        board = (HW/'BubbleForge96.kicad_pcb').read_text()
-        locations = {}
-        for fp in board.split('(footprint "')[1:]:
-            if not re.search('Expansion(Pod|Frame)[.]wrl',fp):
-                continue
-            x,y = map(float,re.search(r'\(at ([-.\d]+) ([-.\d]+)\)',fp).groups())
-            ref = re.search(r'"Reference" "(\w+)"',fp)[1]
-            dx,dy,z = map(float,re.search(r'Expansion(?:Pod|Frame).wrl" \(offset \(xyz ([^)]*)',fp)[1].split())
-            locations[ref] = (x+dx,-y+dy,z)
-        self.assertEqual(len(locations),97)
-        for r in read('chambers'):
-            offset = locations[r['cell']]
-            for k,a,b in zip('xyz',offset,locations['J1']):
-                self.assertAlmostEqual(a-b,float(r[k+'_mm']),5)
+    def test_scheduled_channels_registered_in_rack_coordinates(self):
+        chambers = read('chambers')
+        schedule = {row['cell']:row for row in read('schedule')}
+        self.assertCountEqual((row['cell'] for row in chambers), schedule.keys())
+        for row in chambers:
+            index = int(row['cell'].removeprefix('CELL'))
+            center = tuple(float(row[k+'_mm']) for k in 'xyz')
+            self.assertEqual(center, pod_center(index))
+            slot = schedule[row['cell']]
+            for key in ('bank', 'driver'):
+                self.assertEqual(row[key], slot[key])
+            self.assertEqual(self.by_port[row['rectifier'], 'DC'], slot['rectified'])
 
     def test_budget(self):
         d = json.loads((HW/'power.json').read_text())

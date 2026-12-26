@@ -23,7 +23,7 @@ pub(super) fn compact_card(ui: &mut Ui, body: impl FnOnce(&mut Ui)) {
 pub(super) struct App {
     pub(super) sim: Study,
     logo: TextureHandle,
-    boards: [Option<TextureHandle>; 2],
+    board: Option<TextureHandle>,
     pub(super) wiring: bool,
     pub(super) running: bool,
     pub(super) last_frame: Instant,
@@ -37,7 +37,7 @@ impl App {
         Self {
             sim: Study::default(),
             logo: load_logo(ctx),
-            boards: [None, None],
+            board: None,
             wiring: false,
             running: true,
             last_frame: Instant::now(),
@@ -469,11 +469,10 @@ impl App {
                 ScrollArea::vertical().id_salt(self.wiring).auto_shrink([false,false]).show(ui,|ui|{
                     ui.add_space(2.);
                     if self.wiring {
-                        if self.sim.is_loop(){
-                            ui.colored_label(GOLD,"Rev A uses J2 and two diodes. The continuous study substitutes a timed bidirectional switch.");
+                        if !self.sim.is_board() {
+                            ui.colored_label(GOLD, "Wiring shows Rev B. The selected comparison uses a different circuit.");
                         }
-                        let rev_b = self.sim.is_board();
-                        wiring(ui,&mut self.boards[usize::from(rev_b)],rev_b);
+                        wiring(ui, &mut self.board);
                         return;
                     }
                     let room=(h-655.-if h>=800. {18.} else {0.}).clamp(0.,380.);

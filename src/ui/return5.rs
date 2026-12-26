@@ -469,18 +469,15 @@ pub(super) fn scope(ui: &mut Ui, sim: &mut Study, room: f32) -> bool {
     changed
 }
 
-pub(super) fn wiring(ui: &mut Ui, board: &mut Option<TextureHandle>, rev_b: bool) {
+pub(super) fn wiring(ui: &mut Ui, board: &mut Option<TextureHandle>) {
     let mut nets = BTreeMap::<_, Vec<String>>::new();
-    let pins = if rev_b {
-        include_str!("../../hardware/return5b/connections.csv")
-    } else {
-        include_str!("../../hardware/return5/connections.csv")
-    };
+    let pins = include_str!("../../hardware/return5b/connections.csv");
     for row in pins.lines().skip(1) {
         let pin: Vec<_> = row.split(',').collect();
         let suffix = match pin[4] {
-            "K" => " K",
-            "A" => " A",
+            "G" => " G",
+            "S" => " S",
+            "D" => " D",
             _ => "",
         };
         nets.entry(pin[6])
@@ -489,7 +486,7 @@ pub(super) fn wiring(ui: &mut Ui, board: &mut Option<TextureHandle>, rev_b: bool
     }
     ui.columns(2,|cols|{
         compact_card(&mut cols[0],|ui|{
-            heading(ui,"Return 5 wiring",if rev_b {"REV B    /    27 PARTS    /    56 PINS"} else {"12 PARTS    /    22 PINS"});
+            heading(ui,"Return 5 wiring","REV B    /    27 PARTS    /    56 PINS");
             for (net,pins) in nets {
                 ui.separator();
                 ui.horizontal_wrapped(|ui|{
@@ -497,12 +494,12 @@ pub(super) fn wiring(ui: &mut Ui, board: &mut Option<TextureHandle>, rev_b: bool
                     for pin in pins {ui.monospace(pin);}
                 });
             }
-            ui.colored_label(GRAY, if rev_b {"TP3 = GND   ·   TP4 = FRET   ·   Keep returns separate"} else {"A = anode     K = cathode     TP3 = common return"});
+            ui.colored_label(GRAY, "TP3 = GND   ·   TP4 = FRET   ·   Keep returns separate");
         });
         compact_card(&mut cols[1],|ui|{
             heading(ui,"Board assembly","KICAD    /    UNVERIFIED");
             let texture=board.get_or_insert_with(||{
-                let bytes:&[u8]=if rev_b {include_bytes!("../../docs/Return5B-3D.png")} else {include_bytes!("../../docs/Return5-3D.png")};
+                let bytes:&[u8]=include_bytes!("../../docs/Return5B-3D.png");
                 let data=eframe::icon_data::from_png_bytes(bytes).expect("Return 5 render");
                 ui.ctx().load_texture("Return5-PCB",ColorImage::from_rgba_unmultiplied([data.width as usize,data.height as usize],&data.rgba),TextureOptions::LINEAR)
             });
@@ -515,55 +512,28 @@ pub(super) fn wiring(ui: &mut Ui, board: &mut Option<TextureHandle>, rev_b: bool
         });
     });
     compact_card(ui, |ui| {
-        if rev_b {
-            heading(ui, "Timed transfer", "REV B    /    NO RECHARGE");
-            ui.columns(4, |cols| {
-                for (col, (title, text)) in cols.iter_mut().zip([
-                    (
-                        "01  SEND",
-                        "Q1 and Q2 close. C1 transfers charge through L1 to C2.",
-                    ),
-                    (
-                        "02  HOLD",
-                        "U1 drives the gates low. D1 limits the voltage across L1.",
-                    ),
-                    (
-                        "03  RECLAIM",
-                        "The next gate pulse connects C2 to C1 through the same switches.",
-                    ),
-                    (
-                        "04  REST",
-                        "C2 retains charge. U2 monitors the floating control reservoir.",
-                    ),
-                ]) {
-                    label(col, title);
-                    col.label(text);
-                }
-            });
-            return;
-        }
-        heading(ui, "Selector sequence", "J1 DISCONNECTED AFTER PRECHARGE");
+        heading(ui, "Timed transfer", "REV B    /    NO RECHARGE");
         ui.columns(4, |cols| {
-            for (col, (title, description)) in cols.iter_mut().zip([
+            for (col, (title, text)) in cols.iter_mut().zip([
                 (
                     "01  SEND",
-                    "J2 pins 1–2. L1 and D1 carry charge to the C2 load.",
+                    "Q1 and Q2 close. C1 transfers charge through L1 to C2.",
                 ),
                 (
                     "02  HOLD",
-                    "Open J2 at zero current. The tank and load leak during the hold.",
+                    "U1 drives the gates low. D1 limits the voltage across L1.",
                 ),
                 (
                     "03  RECLAIM",
-                    "J2 pins 2–3. D2 allows charge back to C1 until current stops.",
+                    "The next gate pulse connects C2 to C1 through the same switches.",
                 ),
                 (
-                    "04  RESET",
-                    "Open J2. Close J3 to clear C2 through R1. Reopen J3 before sending.",
+                    "04  REST",
+                    "C2 retains charge. U2 monitors the floating control reservoir.",
                 ),
             ]) {
                 label(col, title);
-                col.label(description);
+                col.label(text);
             }
         });
     });

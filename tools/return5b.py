@@ -4,10 +4,62 @@ The state is defined when OE is released, after precharging and oscillator
 startup. No source terms after that instant. See hardware/return5b/README.md
 for device limits, approximations and the end-of-validity criterion.
 """
-from dataclasses import asdict, dataclass
+import csv
+from dataclasses import asdict, dataclass, replace
 import json
 import math
 from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def board_parameters(directory=ROOT / "hardware" / "return5b"):
+    """Bind the solver to the routed design. Reject unsupported topologies."""
+    with (directory / "connections.csv").open(newline="") as f:
+        pins = list(csv.DictReader(f))
+    nets = {(r["reference"], int(r["pin"])): r["net"] for r in pins}
+    required = {
+        "C1": "TANK GND", "C2": "LOAD GND", "C3": "VCTRL FRET",
+        "C4": "VCTRL FRET", "C5": "VCTRL FRET", "L1": "TANK SW",
+        "D1": "TANK SW", "Q1": "GATE FRET SW", "Q2": "GATE FRET LOAD",
+        "U1": "OE FRET SET DIV VCTRL OUT", "U2": "FRET OE VCTRL",
+        "R1": "LOAD GND", "R2": "TANK GND", "R3": "VCTRL DIV",
+        "R4": "DIV FRET", "R5": "SET FRET", "R6": "OUT GATE",
+        "R7": "GATE FRET", "R8": "VCTRL OE",
+        "J1": "TANK GND", "J2": "VCTRL FRET", "J3": "OE FRET",
+        "TP1": "TANK", "TP2": "LOAD", "TP3": "GND", "TP4": "FRET", "TP5": "GATE",
+    }
+    expected = {(ref, i): net for ref, group in required.items()
+                for i, net in enumerate(group.split(), 1)}
+    if nets != expected or len(nets) != len(pins):
+        raise ValueError("Rev B connectivity changed, review the circuit equations")
+    with (directory / "BOM.csv").open(newline="") as f:
+        parts = {ref: row for row in csv.DictReader(f) for ref in row["References"].split()}
+    devices = {"C1": "C1210C106K3RACTU", "L1": "SRP2313AA-101M", "D1": "SMAJ8.0CA",
+               "Q1": "AO3400A", "Q2": "AO3400A", "U1": "LTC6990CS6#TRMPBF",
+               "U2": "TLV803EB29DBZR"}
+    if parts.keys() != required.keys() or any(parts[r]["MPN"] != v for r, v in devices.items()):
+        raise ValueError("Unsupported Rev B device substitution")
+    if any(r["value"] != parts[r["reference"]]["Value"] for r in pins
+           if not r["reference"].startswith(("J", "TP"))):
+        raise ValueError("Board and BOM disagree")
+
+    def value(ref):
+        text = parts[ref]["Value"]
+        for suffix, scale in (("Ω", 1), ("k", 1e3), ("M", 1e6),
+                              ("uF", 1e-6), ("nF", 1e-9), ("uH", 1e-6)):
+            if text.endswith(suffix):
+                return float(text.removesuffix(suffix)) * scale
+        raise ValueError(f"Unknown {ref} value {text}")
+
+    divider = value("R3") + value("R4")
+    if (value("R1") != value("R2") or abs(value("R4")/divider - .21875) > .015
+            or not 50e3 <= value("R5") <= 800e3):
+        raise ValueError("Unsupported bleeders or timer configuration")
+    return Circuit(tank_f=.8 * value("C1"), load_f=value("C2"),
+                   ctrl_f=sum(value(ref) for ref in ("C3", "C4", "C5")),
+                   inductance_h=value("L1"), bleed_ohm=value("R1"), divider_ohm=divider,
+                   set_ohm=value("R5"), gate_ohm=value("R6"), pull_ohm=value("R7"))
 
 
 @dataclass(frozen=True)
@@ -189,9 +241,28 @@ def simulate(p=Circuit()):
                 events=events)
 
 
+def sweep(p):
+    """First-cycle sensitivity grid, not a statistical tolerance guarantee."""
+    for l in (.8, 1., 1.2):
+        for c in (.9, 1., 1.1):
+            for r in (365e3, 374e3):
+                test = replace(p, inductance_h=p.inductance_h*l, load_f=p.load_f*c, set_ohm=r)
+                event, _ = pulse(test, (p.precharge_v, 0., p.precharge_v))
+                yield [round(test.inductance_h*1e6), round(test.load_f*1e6, 2), int(r/1e3),
+                       round(event["cycle"]["fraction"]*100, 4), round(event["loss_j"]*1e6, 6),
+                       round(event["clamp_j"]*1e6, 6)]
+
+
 if __name__ == "__main__":
-    doc = simulate()
-    target = Path(__file__).resolve().parents[1] / "assets" / "return5b.json"
+    board = board_parameters()
+    doc = simulate(board)
+    target = ROOT / "assets" / "return5b.json"
     target.write_text(json.dumps(doc, allow_nan=False, separators=(',', ':')) + "\n")
+    corners = ROOT / "research" / "return5b_corners.csv"
+    corners.parent.mkdir(parents=True, exist_ok=True)
+    with corners.open("w", newline="") as f:
+        writer = csv.writer(f, lineterminator="\n")
+        writer.writerow(["L1_uH", "C2_uF", "R5_kohm", "return_percent", "loss_uJ", "clamp_uJ"])
+        writer.writerows(sweep(board))
     print(f"{target.name}: {len(doc['events'])} complete cycles")
 

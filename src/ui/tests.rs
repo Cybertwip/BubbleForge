@@ -165,7 +165,6 @@ fn previews() {
         (Page::Cell, "MainTrain", 1100, 655),
         (Page::Cell, "LowLoss", 1466, 782),
         (Page::Cell, "RevA", 1280, 880),
-        (Page::Cell, "Return5Wiring", 1280, 880),
         (Page::Cell, "Return5BWiring", 1280, 880),
         (Page::Expansion, "Expansion", 1280, 880),
         (Page::Expansion, "ExpansionCapillary", 1280, 880),
@@ -195,11 +194,10 @@ fn previews() {
                 | "MainTrain"
                 | "Return5"
                 | "Return5Compact"
-                | "Return5Wiring"
                 | "Return5BWiring"
         );
-        board.wiring = matches!(file, "Return5Wiring" | "Return5BWiring");
-        if matches!(file, "RevA" | "Return5Wiring") {
+        board.wiring = file == "Return5BWiring";
+        if file == "RevA" {
             board.running = false;
             board.sim.select(false, 0).unwrap();
         } else if file == "LowLoss" {
@@ -402,7 +400,7 @@ fn primary_controls_and_ledger_follow_one_finite_tank() {
         assert!(panel.sim.control_v() < 5.);
         click(&mut panel, "Wiring");
         locate(&mut panel, "FRET");
-        locate(&mut panel, "Q2.2");
+        locate(&mut panel, "Q2.2 S");
         click(&mut panel, "Theory");
         locate(&mut panel, "100.00 %");
         click(&mut panel, "Ideal limit");
@@ -458,7 +456,7 @@ fn primary_controls_and_ledger_follow_one_finite_tank() {
         locate(&mut panel, "Replay");
         click(&mut panel, "Wiring");
         locate(&mut panel, "Return 5 wiring");
-        locate(&mut panel, "D1.1 K");
+        locate(&mut panel, "Q1.3 D");
         click(&mut panel, "Back to simulation");
         assert!(panel.sim.finished());
         click(&mut panel, "Hold  50.00 µs");

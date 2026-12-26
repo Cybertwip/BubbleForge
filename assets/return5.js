@@ -27,7 +27,7 @@ let sendPeak, reclaimPeak, maxV, maxI, switchWindows;
 const caseIndex = () => mode==='board' ? 0 : Number($(mode==='loop' ? 'Loop' : mode==='train' ? 'Train' : 'Case').value);
 
 // Evaluate the same damped half-cycle as tools/return5.py between trace
-// samples. Clamping forward drive lets a depleted pulse leave D2 off.
+// samples. A depleted pulse may never forward-bias the return diode.
 function transfer(v1, v2, direction, t) {
   const {tank_f:c1, load_f:c2, inductance_h:l, diode_v:vf, resistance_ohm:r} = cycle;
   const drive = direction * Math.max(0, direction*(v1-v2)-vf);
@@ -123,7 +123,7 @@ function prepareScope() {
   sendPeak = trace.reduce((a,b)=>a[3]>b[3]?a:b);
   reclaimPeak = trace.reduce((a,b)=>a[3]<b[3]?a:b);
   $('Reclaim').disabled = reclaimPeak[3] >= 0;
-  set('Reclaim', $('Reclaim').disabled && !loop && !board ? 'D2 off' : 'Reclaim peak');
+  set('Reclaim', $('Reclaim').disabled && !loop && !board ? 'Diode off' : 'Reclaim peak');
   // The scope stays on the original range as the tank runs down.
   const source = board ? hardware.events[0].cycle : loop?.cycle || cycle;
   maxV = Math.ceil(Math.max(...source.trace.map(row=>Math.max(row[1],row[2]))));
@@ -251,9 +251,9 @@ function seek(x) {
     set('Contact', closed ? 'Closed' : 'Open');
     flow.setAttribute('d', closed && Math.abs(a)>1e-8 ? coil+'H510' : '');
   } else {
-    set('Path',send ? 'C1 → L1 → D1 → C2' : reclaim ?
-      ($('Reclaim').disabled ? 'D2 off · no current' : 'C2 → D2 → L1 → C1') :
-      phase==='Reset' ? 'J3 closed · C2 → R1' : phase==='Complete' ? 'Open · C2 cleared' : 'Both throws open');
+    set('Path',send ? 'C1 → L1 → diode → C2' : reclaim ?
+      ($('Reclaim').disabled ? 'Return diode off' : 'C2 → diode → L1 → C1') :
+      phase==='Reset' ? 'C2 discharge' : phase==='Complete' ? 'Open · C2 cleared' : 'Both throws open');
     selector.setAttribute('d','M206 53L'+(send?'255 23':reclaim?'255 83':'252 53'));
     flow.setAttribute('d', Math.abs(a)<1e-8 ? '' : coil+(send?'L255 23H456V53H510':'L255 83H456V53H510'));
   }
@@ -320,8 +320,8 @@ function showSummary() {
     : loop ? loop.ideal
     ? 'Theoretical limit. No resistance, leakage or switch losses. One precharge runs indefinitely.'
     : 'Simulated switch with resistance and leakage. C1 drains on every pulse, with no top-up.'
-    : train ? 'Rev A diodes. Each pulse starts with the charge left after the '+duration(run.reset_s)+' reset.'
-    : 'Rev A diodes. The pulse totals include clearing C2 at the end of reclaim.');
+    : train ? 'Diode model. Each pulse starts with the charge left after the '+duration(run.reset_s)+' reset.'
+    : 'Diode model. The pulse totals include clearing C2 at the end of reclaim.');
 }
 
 function updateURL() {
@@ -396,12 +396,14 @@ function selectMode(next,n=1) {
   set('EndLabel',board?'Total after pulse':'C1 after pulse');
   for (const id of ['TankShare','LoadShare']) $(id).title='Percentage of initial C1 energy';
   set('Switch',board?'Q1 + Q2':'Timed switch');
-  set('Disconnected',board?'J1 + J2 disconnected':'J1 disconnected');
+  set('SceneTitle',board?'Charge transfer':'Comparison');
+  set('Disconnected',board?'J1 + J2 disconnected':loop?'Theoretical switch':'Diode model');
+  set('Disclaimer',board ? 'Simulation only · Both precharged stores included · Charging losses outside the board excluded'
+    : 'Comparison only · Design files and wiring apply to the Rev B model');
   $('Replay').hidden=Boolean(loop);
   $('Shot').max=String(count || 1);
   $('Step').title=run?'Advance to the next pulse':'Advance one twentieth of the displayed scope';
   if (train) set('Stop','First return ≤ 50% at pulse '+run.first_missed_target+' · Stops at nonpositive net return');
-  showHardware(board);
   selectShot(n);
   if (board) set('Stop','Last full pulse before cutoff · '+duration(count*total));
   if (loop) updateURL();
@@ -462,11 +464,10 @@ function exportJSON() {
   setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 }
 
-async function pins(url) {
-  const response=await fetch(url);
+async function pins() {
+  const response=await fetch($('Pins').href);
   if (!response.ok) throw new Error('Pin map unavailable');
   const lines=(await response.text()).trim().split(/\r?\n/);
-  if ($('Pins').href!==url) return;
   if (lines.shift()!=='reference,model,value,pin,function,type,net' || lines.length===0)
     throw new Error('Unexpected pin map');
   const nets=new Map(), parts=new Set();
@@ -486,30 +487,6 @@ async function pins(url) {
     row.append(dt,dd);
     $('Nets').append(row);
   }
-}
-
-function showHardware(revB) {
-  const name=revB?'Return5B':'Return5', dir='/hardware/'+name.toLowerCase()+'/';
-  set('Design',revB?'Rev B · MOSFET pair':'Rev A · Diode circuit');
-  set('Revision',revB?'Rev B wiring':'Rev A wiring');
-  set('Disclaimer',board ? 'Simulation only · Both precharged stores included · Charging losses outside the board excluded'
-    : loop ? 'Theoretical switch study · See Rev B for the modeled circuit and control losses'
-    : 'Rev A simulation only · Precharge and mechanical switching costs excluded');
-  $('BoardNotes').hidden=!revB;
-  $('DiodeNotes').hidden=revB;
-  $('Drawing').href='/docs/'+name+'.pdf';
-  $('Render').href='/docs/'+name+'-3D.png';
-  $('Bom').href=dir+'BOM.csv';
-  $('Bom').download=name+'-BOM.csv';
-  $('Pins').href=dir+'connections.csv';
-  $('Pins').download=name+'-connections.csv';
-  set('Pins','Pin map ↓');
-  set('PinCount','');
-  set('Nets','Loading…');
-  const url=$('Pins').href;
-  pins(url).catch(()=>{
-    if ($('Pins').href===url) set('Nets','Pin map unavailable. Check the schematic for connections.');
-  });
 }
 
 async function init() {
@@ -533,7 +510,7 @@ async function init() {
     ['Rev B · MOSFET pair',hardware.events[0].cycle.fraction,'#c3aaff','board',0],
     [loops[1].name,loops[1].fraction,inks[1],'loop',1],
     [loops[2].name,loops[2].fraction,inks[0],'loop',2],
-    ['Rev A · Single pulse',singles[0].fraction,inks[2],'single',0]
+    ['Diode · Single pulse',singles[0].fraction,inks[2],'single',0]
   ]) {
     const button=document.createElement('button');
     button.type='button';
@@ -596,6 +573,8 @@ async function init() {
   $('Export').disabled=false;
   $('Export').onclick=exportJSON;
   $('Wiring').onclick=()=>{wiring.open=true;};
+  set('Nets','Loading…');
+  pins().catch(()=>set('Nets','Pin map unavailable. Check the schematic for connections.'));
   if (location.hash==='#wiring') {wiring.open=true; wiring.scrollIntoView();}
   function inspect(e) {jump((e.clientX-chart.getBoundingClientRect().left-plot.left)/plot.width);}
   chart.onpointerdown=e=>{chart.setPointerCapture(e.pointerId);inspect(e);};

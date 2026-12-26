@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Generate the editable BubbleForge sheet. Grid units are 25 mil (0.635 mm).
-Adapted from Vision's KiCad module generator. Routes are shared by both views.
-Run build_hardware.py to regenerate all KiCad and CSV artifacts.
+Adapted from Vision's KiCad module generator. Run build_hardware.py to
+regenerate the archived schematic, symbols and CSV schedules.
 """
 
 from collections import defaultdict
@@ -471,7 +471,7 @@ note(34, BOTTOM - 18, "M_ PORTS     /     MECHANICAL DOMAINS", 2.5)
 note(
     450,
     BOTTOM - 18,
-    "Board alignment pads test continuity only. No energy is recovered through a copper surrogate.",
+    "M_ nets represent mechanical coupling between chambers and receivers.",
     2.1,
 )
 note(

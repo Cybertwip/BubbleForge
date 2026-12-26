@@ -7587,7 +7587,7 @@
 (instances (project "BubbleForge" (path "/424f1f7f-d40a-515c-bd4e-1a0b86f5a7c7" (reference "BR224") (unit 1)))))
 (polyline (pts (xy 20.3200 847.0900) (xy 1502.4100 847.0900)) (stroke (width 0.16) (type default) (color 54 106 121 1)) (fill (type none)) (uuid 33f77049-43ba-5a14-bc8b-76ed85da7d2f))
 (text "M_ PORTS     /     MECHANICAL DOMAINS" (at 21.5900 854.7100 0) (effects (font (size 1.25 1.25)) (justify left) ) (uuid 51111538-b713-5f06-93c4-e0fae1d5db9b))
-(text "Board alignment pads test continuity only. No energy is recovered through a copper surrogate." (at 285.7500 854.7100 0) (effects (font (size 1.05 1.05)) (justify left) ) (uuid 3d43daf4-4aa7-5cfe-8db3-b8747c5fe0ec))
+(text "M_ nets represent mechanical coupling between chambers and receivers." (at 285.7500 854.7100 0) (effects (font (size 1.05 1.05)) (justify left) ) (uuid 3d43daf4-4aa7-5cfe-8db3-b8747c5fe0ec))
 (text "GND is the shared electrical return. Cell independence assumes acoustic isolation." (at 825.5000 854.7100 0) (effects (font (size 1.05 1.05)) (justify left) ) (uuid ec4e5527-09b9-5d81-9fe3-2c7603e9a46d))
 (wire (pts (xy 149.8600 204.4700) (xy 157.4800 204.4700)) (stroke (width 0.085) (type default)) (uuid 577c6adf-22e9-5ebf-a420-d3ef3d887079))
 (wire (pts (xy 162.5600 196.8500) (xy 157.4800 196.8500)) (stroke (width 0.085) (type default)) (uuid 7fa030e6-c208-5147-a96d-2fd771ebc3ee))

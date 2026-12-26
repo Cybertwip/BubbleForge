@@ -62,7 +62,7 @@
     <section class="card traces" aria-label="Transfer replay">
       <div class="scene" id="return5Circuit">
         <div class="row scene-top">
-          <h2>Charge transfer</h2>
+          <h2 id="return5SceneTitle">Charge transfer</h2>
           <div class="phase"><span id="return5Phase"></span><span id="return5Path"></span></div>
           <span class="pulse-count">Pulse <output id="return5Pulse">1</output></span>
         </div>
@@ -99,9 +99,8 @@
                 <text class="timed" x="332" y="20" id="return5Switch">Q1 + Q2</text>
                 <text class="timed" x="332" y="86" id="return5Contact"></text>
                 <g class="diodes">
-                <text x="219" y="94">J2</text>
-                <text x="354" y="47" class="send">D1 · SEND</text>
-                <text x="354" y="66" class="reclaim">D2 · RECLAIM</text>
+                <text x="354" y="47" class="send">SEND</text>
+                <text x="354" y="66" class="reclaim">RECLAIM</text>
                 </g>
               </g>
             </svg>
@@ -184,8 +183,8 @@
 
     <div class="resources">
       <span id="return5Design" class="hint">Rev B · MOSFET pair</span>
-      <nav class="links" aria-label="Design files">
-      <a href="#wiring" id="return5Wiring">Wiring</a>
+      <nav class="links" aria-label="Rev B design files">
+      <a href="#wiring" id="return5Wiring">Rev B wiring</a>
       <a id="return5Drawing" href="/docs/Return5B.pdf" target="_blank" rel="noopener">Schematic ↗</a>
       <a id="return5Render" href="/docs/Return5B-3D.png" target="_blank" rel="noopener">3D board ↗</a>
       <button type="button" id="return5Export" disabled>Export JSON ↓</button>
@@ -207,12 +206,6 @@
           <p>J1 precharges C1. A separate floating 5 V precharge on J2 supplies the controller through C3–C5. Both sources are disconnected during the simulation. J3 inhibits U1 while fitted.</p>
           <p>U1 drives Q1 and Q2 together. Each transfer alternates with an open interval. D1 clamps residual inductor current and C2 carries its charge into the next pulse. The trace ends at the last full pulse above the U2 threshold.</p>
           <p>TP1 and TP2 reference TP3 (GND). TP5 references TP4 (FRET). Keep FRET isolated from GND, including through instruments. Peak load voltage can exceed 5 V. Timing, voltage limits and losses still need bench validation.</p>
-        </div>
-        <div id="return5DiodeNotes" hidden>
-          <h2>Switch sequence</h2>
-          <p>J1 precharges C1 to 5 V. Disconnect both J1 leads before transfer. Measure TP1 (tank) and TP2 (load) relative to TP3 (ground). The load voltage can exceed 5 V.</p>
-          <p>J2 uses a break-before-make selector. Close pins 1–2 to send via D1, open to hold, then close 2–3 to reclaim via D2. Each throw stays closed until current reaches zero. Open J2 before shorting J3 to discharge C2 through R1. Remove the shunt before sending again.</p>
-          <p>Pin 1 on each diode is the cathode (K). The reference assumes 8 µF effective capacitance for the nominal 10 µF tank. Contact bounce, switching times and bias need bench validation.</p>
         </div>
       </div>
     </details>

@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Check the committed KiCad project independently of the generator, then plot it."""
+"""Check the archived array schematic independently of the generator and plot it."""
 
 import csv
 import os
 import sys
-from collections import Counter, defaultdict
+from collections import Counter
 from pathlib import Path
 import re
 import shutil
@@ -19,7 +19,6 @@ if EXPANSION:
     HW /= "expansion96"
 NAME = "BubbleForge96" if EXPANSION else "BubbleForge"
 SHEET = HW / f"{NAME}.kicad_sch"
-PCB = HW / f"{NAME}.kicad_pcb"
 KICAD = (
     os.getenv("KICAD_CLI")
     or shutil.which("kicad-cli")
@@ -138,88 +137,13 @@ def verify_sheet(scratch):
         f.write(sheet[pos:])
     require(groups(doc) == groups(export_nets(stripped, scratch)), "A connection depends on a label")
     print("Wire continuity verified with every label removed.")
-    return parts, nets
-
-
-def point(x, y):
-    return round(float(x) * 1000), round(float(y) * 1000)
-
-
-def verify_board(scratch, parts, nets):
-    board = read_design(PCB)
-    run(
-        PCB,
-        scratch / "drc.rpt",
-        "pcb",
-        "drc",
-        "--schematic-parity",
-        "--severity-all",
-        "--exit-code-violations",
-    )
-    placed = set()
-    pads = {}
-    for start, end in spans(board, "footprint"):
-        block = board[start:end]
-        ref = re.search(r'property\s+"Reference"\s+"([^"]+)"', block)[1]
-        require(ref in parts and ref not in placed, f"Unexpected placement {ref}")
-        placed.add(ref)
-        model = parts[ref][0]
-        require((HW / "BubbleForge.pretty" / (model + ".kicad_mod")).is_file(), f"Missing footprint {model}")
-        expected = [model] + (["MechanicalOverlay"] if ref == "J1" else [])
-        if EXPANSION and ref == "J1":
-            expected.append("ExpansionFrame")
-        if EXPANSION and ref.startswith("CELL"):
-            expected.append("ExpansionPod")
-        if ref == "FAN1":
-            expected.append("FeederOverlay")
-        models = re.findall(r'\(model\s+"\$\{KIPRJMOD\}/BubbleForge.3dshapes/([^"]+)\.wrl"', block)
-        require(sorted(models) == sorted(expected), f"Wrong 3D model on {ref}")
-        for name in models:
-            require((HW / "BubbleForge.3dshapes" / (name + ".wrl")).is_file(), f"Missing 3D model {name}")
-        x, y = point(*re.search(r"\(at\s+([-.\d]+)\s+([-.\d]+)\)", block).groups())
-        for pin, dx, dy in re.findall(
-            r'\(pad\s+"(\d+)"\s+smd\s+circle\s+\(at\s+([-.\d]+)\s+([-.\d]+)\)', block
-        ):
-            u, v = point(dx, dy)
-            pads[ref, pin] = x + u, y + v
-    require(placed == parts.keys(), "Missing PCB placement")
-    print("DRC and schematic parity clean. Footprints and 3D assignments present.")
-
-    # Mechanical paths have their own graphics, independent of the copper continuity traces.
-    graph = defaultdict(set)
-    for start, end in spans(board, "gr_line"):
-        line = board[start:end]
-        if re.search(r'\(layer\s+"User.1"\)', line):
-            a, b = [point(x, y) for x, y in re.findall(r"\((?:start|end)\s+([-.\d]+)\s+([-.\d]+)\)", line)]
-            graph[a].add(b)
-            graph[b].add(a)
-    used = set()
-    guides = [net for net in nets if net.get("name").removeprefix("/").startswith("M_")]
-    for net in guides:
-        name = net.get("name")
-        a, b = [pads[n.get("ref"), n.get("pin")] for n in net.findall("node")]
-        require(len(graph[a]) == len(graph[b]) == 1, f"Missing guide endpoint on {name}")
-        stack = [a]
-        seen = set()
-        while stack:
-            p = stack.pop()
-            require(len(graph[p]) <= 2, f"Branch on {name}")
-            seen.add(p)
-            stack.extend(graph[p] - seen)
-        require(b in seen and not used.intersection(seen), f"Discontinuous or shared guide on {name}")
-        used.update(seen)
-    require(
-        guides and len(pads) == 2 * len(guides) and used == graph.keys(), "Orphan mechanical guide or pad"
-    )
-    print(f"Traced {len(guides)} independent mechanical guides on User.1.")
 
 
 def main():
     require(shutil.which(KICAD), "KiCad CLI not found. Set KICAD_CLI to the KiCad 9 executable.")
     with tempfile.TemporaryDirectory(prefix="bubbleforge-check-") as tmp:
         scratch = Path(tmp)
-        parts, nets = verify_sheet(scratch)
-        verify_board(scratch, parts, nets)
+        verify_sheet(scratch)
         pdf = scratch / f"{NAME}.pdf"
         # Over 1,100 symbols otherwise generate over 10,000 popups, beyond
         # the page annotation limit in some PDF readers.

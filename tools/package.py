@@ -136,10 +136,9 @@ def web():
     paths = [
         "server.py", "index.html", "assets/bubbleforge.svg", "assets/simulator.css",
         "assets/return5.css", "assets/return5.js", "assets/return5.json",
-        "research/return5_sequence.json", "docs/Return5.pdf", "docs/Return5-3D.png",
+        "research/return5_sequence.json",
         "assets/return5b.json", "docs/Return5B.pdf", "docs/Return5B-3D.png",
         "hardware/return5b/connections.csv", "hardware/return5b/BOM.csv",
-        "hardware/return5/connections.csv", "hardware/return5/BOM.csv",
     ]
     start = BUILD / "web-start.txt"
     start.write_text(
@@ -156,84 +155,19 @@ def web():
 
 
 def kicad():
-    paths = [
-        "docs/BubbleForge.pdf",
-        "docs/BubbleForge96.pdf",
-        "docs/BubbleForge96-3D.png",
-        "docs/Expansion96-Assembly.png",
-        "docs/Expansion96.svg",
-        "docs/Expansion96.md",
-        "docs/Expansion96.png",
-        "docs/Wiring96.png",
-        "docs/Return5B.pdf", "docs/Return5B-3D.png", "docs/Return5BWiring.png",
-        "assets/return5b.json", "tools/return5b.py", "tools/return5b_board.py",
-        "circuits/Return5B.cir", "tests/test_return5b.py", "research/return5b_corners.csv",
-        "docs/Return5.pdf",
-        "docs/Return5-3D.png",
-        "docs/Return5.png",
-        "docs/Return5LowLoss.png",
-        "docs/Return5RevA.png",
-        "docs/Return5Wiring.png",
-        "docs/Array.md",
-        "docs/Dashboard.png",
-        "docs/DashboardWeb.png",
-        "docs/Return5.md",
-        "assets/return5.json",
-        "circuits/Return5.cir",
-        "tools/return5.py",
-        "tools/return5_sequence.py",
-        "research/return5_sequence.json",
-        "tools/return5_board.py",
-        "tools/return5_export.py",
-        "tools/return5_measure.py",
-        "tools/expansion_diagram.py",
-        "tools/expansion_hardware.py",
-        "tools/expansion_rack.py",
-        "physics/__init__.py",
-        "physics/receiver.py",
-        "tests/test_expansion_hardware.py",
-        "tests/test_expansion_rack.py",
-        "tests/test_return5.py",
-        "docs/BubbleForge-3D.png",
-        *(p.relative_to(ROOT) for prefix in ("Energy", "Feed")
-          for p in sorted((ROOT / "docs").glob(prefix + "*.svg"))),
-        "research/expansion_targets.json",
-        "docs/Expansion.png",
-        "docs/ExpansionCapillary.png",
-        "docs/Expansion.md",
-        "assets/expansion.json",
-        "docs/Field.png",
-        "docs/Acoustics.md",
-        "research/field_check.json",
-        "docs/Feed.png",
-        "README.md",
-        "tools/check_hardware.py",
-        "tools/build_hardware.py",
-        "tools/forge_sheet.py",
-        "tools/forge_models.py",
-        "tools/render_hardware.sh",
-    ]
-    for rel in ["docs/Simulator.png", "docs/Wiring.png", "docs/Energy.png", "research/array_v032.json", "research/loss_study.json", "docs/LossStudy.svg", "README_v030.md"]:
-        if (ROOT / rel).is_file():
-            paths.append(rel)
-    for p in sorted((ROOT / "hardware").rglob("*")):
-        if p.is_file() and (
-            p.suffix
-            in {".kicad_sym", ".kicad_sch", ".kicad_pcb", ".kicad_pro", ".kicad_mod", ".wrl", ".csv", ".scad"}
-            or p.name in {"fp-lib-table", "sym-lib-table", "power.json", "README.md"}
-        ):
-            paths.append(p.relative_to(ROOT))
-    return zip_files("KiCad", [(ROOT / rel, rel) for rel in paths])
+    # An allowlist keeps archived array studies and local backups out of releases.
+    from return5_export import HARDWARE, SUPPORT
+    return zip_files("KiCad", [(ROOT / rel, rel) for rel in HARDWARE + SUPPORT])
 
 
 def main():
     BUILD.mkdir(exist_ok=True)
     DIST.mkdir(exist_ok=True)
     archives = [mac(), windows(), linux(), web(), kicad()]
-    # Export only the two standalone low-voltage boards.
+    # Export only the active Return 5 board.
     from return5_export import CLI, export
     if shutil.which(CLI):
-        archives.extend((export(), export(rev_b=True)))
+        archives.append(export())
     else:
         print("KiCad CLI unavailable. Skipping optional Return 5 prototype export.")
     with (DIST / "SHA256SUMS").open("w", encoding="ascii", newline="\n") as f:
