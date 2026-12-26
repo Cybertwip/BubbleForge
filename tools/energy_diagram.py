@@ -1,4 +1,4 @@
-"""Render the four screened energy ledgers as printable, self-contained SVGs."""
+"""Render both drives at each screened clock and bus power as standalone SVGs."""
 from math import isclose
 from pathlib import Path
 import sys
@@ -6,8 +6,36 @@ from xml.sax.saxutils import escape
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from expando import STUDY_RATES_HZ, low_loss_point, high_return_point
+from expando import BUS_LOADS_W, STUDY_RATES_HZ, at_bus_load, high_return_point, low_loss_point
 from live_runtime import LiveSession
+
+
+def diagram_cases(name):
+    """Both diagram sets use the same URL suffixes and 24 W, 8 Hz default."""
+    for rate in STUDY_RATES_HZ:
+        clock = '' if rate == 8 else str(rate)
+        for drive, solve in [('', low_loss_point), ('High', high_return_point)]:
+            point = solve(rate)
+            for watts in BUS_LOADS_W:
+                load = '' if watts == 24 else f'-{watts}W'
+                path = ROOT / 'docs' / f'{name}{clock}{drive}{load}.svg'
+                yield path, at_bus_load(point, watts)
+
+
+def start_diagram(op, title, description):
+    drive = {'low_loss': 'LOW LOSS', 'high_return': 'HIGH RETURN'}[op['profile_mode']]
+    rate = op['bubble_array']['repetition_hz_per_cell']
+    operating = f"{op['converter_output_W']:g} W BUS    /    {drive}    /    {rate:g} Hz PER CELL"
+    return [f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1130" role="img" aria-labelledby="title desc">
+<title id="title">Bubble Forge · {escape(title)} · {operating}</title>
+<desc id="desc">{escape(description)}</desc>
+<style>
+text {{font-family:Arial,Helvetica,sans-serif;font-variant-numeric:tabular-nums}}
+@media print {{svg {{width:100%}}}}
+</style>
+<rect width="1600" height="1130" fill="#fbfaff"/>
+<rect x="36" y="26" width="1528" height="112" rx="16" fill="#322052"/>
+<text x="62" y="63" font-size="18" fill="#d6c4ff" font-weight="700">BUBBLE FORGE    /    {operating}    /    SIMULATION</text>''']
 
 
 def steady(op):
@@ -61,14 +89,9 @@ def render(op):
     pulse, raw = s['pulse_power_W'], s['receiver_raw_W']
     managed = s['current_managed_recovery_W']
     delivery = s['current_storage_or_aux_delivery_W']
-    out = ['''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1130" role="img" aria-labelledby="title desc">
-<title id="title">Bubble Forge · Steady-state energy balance</title>
-<desc id="desc">The DC bus powers a through-load and a pulsed array. Separate wall and shell receivers recover part of each pulse. Total useful power falls short of DC input.</desc>
-<style>
-text {font-family:Arial,Helvetica,sans-serif;font-variant-numeric:tabular-nums}
-@media print {svg {width:100%}}
-</style>
-<rect width="1600" height="1130" fill="#fbfaff"/>''']
+    out = start_diagram(op, 'Steady-state energy balance',
+                        'The DC bus powers a through-load and a pulsed array. Separate wall and shell '
+                        'receivers recover part of each pulse. Total useful power falls short of DC input.')
 
     def text(x, y, value, size=19, color=MUTED, weight=400, align='start'):
         out.append(f'<text x="{x}" y="{y}" font-size="{size}" fill="{color}" '
@@ -97,9 +120,6 @@ text {font-family:Arial,Helvetica,sans-serif;font-variant-numeric:tabular-nums}
                    f'stroke-linejoin="round" marker-end="url(#arrow{color[1:]})"/>')
 
     # Keep the through-load visibly separate from the bubble recovery path.
-    box(36, 26, 1528, 112, '#322052')
-    mode = 'LOW LOSS' if op.get('profile_mode') == 'low_loss' else 'HIGH RETURN'
-    text(62, 63, f"BUBBLE FORGE    /    {mode}    /    {a['repetition_hz_per_cell']:g} Hz    /    SIMULATION", 18, '#d6c4ff', 700)
     text(62, 112, 'Where the input power goes', 42, '#fff', 700)
     text(1535, 66, 'NET AT THE DC TERMINALS', 18, '#ecdeff', 700, 'end')
     text(1535, 111, '−' + mw(-s['current_net_balance_W']), 41, '#ffd3bc', 700, 'end')
@@ -140,9 +160,9 @@ text {font-family:Arial,Helvetica,sans-serif;font-variant-numeric:tabular-nums}
         arrow(f'M382 640 H410 V{y + 43} H434')
         arrow(f'M720 {y + 43} H748 V640 H772')
     card(776, 568, 346, 'BR   /   Rectified total', uw(raw),
-         'Wall and shell combined',
+         'Seven collectors feed OR1',
          f"{100 * raw / pulse:.3f}% of pulse power")
-    card(1178, 568, 374, 'PM   /   Managed output', uw(managed),
+    card(1178, 568, 374, 'PM1   /   Pooled output', uw(managed),
          f"{uw(raw - managed)} lost to resistance,",
          'conversion, bias and triggering')
     arrow('M1122 640 H1174')
@@ -166,7 +186,7 @@ text {font-family:Arial,Helvetica,sans-serif;font-variant-numeric:tabular-nums}
 
     box(48, 960, 1504, 140, '#f0ebfc')
     text(70, 996, f"Main load + useful return = {s['main_load_W'] + delivery:.8f} W", 23, PURPLE, 700)
-    text(70, 1029, f"The banks first consume {startup['total_reserve_J'] * 1e3:.5f} mJ over "
+    text(70, 1029, f"The shared PMIC first consumes {startup['total_reserve_J'] * 1e3:.5f} mJ over "
          f"{startup['delay_s']:.3f} s. Delivery begins after C1 reaches {startup['buffer_hold_V']:.2f} V.")
     text(70, 1056, 'Steady rates assume isolated cells, receiver coupling and electronic efficiencies that have yet to be measured.')
     text(70, 1083, 'The initial battery charge contributes no power. Displayed values are rounded.')
@@ -177,10 +197,6 @@ text {font-family:Arial,Helvetica,sans-serif;font-variant-numeric:tabular-nums}
 
 
 if __name__ == '__main__':
-    for rate in STUDY_RATES_HZ:
-        stem = 'Energy' if rate == 8 else f'Energy{rate}'
-        for high in (False, True):
-            path = ROOT / 'docs' / (stem + ('High' if high else '') + '.svg')
-            op = high_return_point(rate) if high else low_loss_point(rate)
-            path.write_text(render(op), encoding='utf-8')
-            print(path)
+    for path, op in diagram_cases('Energy'):
+        path.write_text(render(op), encoding='utf-8')
+        print(path)

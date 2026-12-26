@@ -10,6 +10,7 @@ import math,threading,time,uuid
 from functools import lru_cache
 from circuit_validation import Circuit,simulate
 from physics.forced_compression import CompressionCase,simulate_compression
+from physics.acoustic_field import probe_profile
 from physics.active_wave import LOCKED_WAVEFORM
 from electronics.microsystem import DEFAULT_MICROSYSTEM, Microsystem
 # Explicit unmeasured recovery-electronics assumptions; intentionally no
@@ -44,11 +45,11 @@ def buffer_threshold(op):
     return CHARGER_THRESHOLD_J
 
 
-def validate_operating_point(circuit=DESIGN_CIRCUIT,compression=DESIGN_COMPRESSION, *, _electrical=None, microsystem=DEFAULT_MICROSYSTEM):
+def validate_operating_point(circuit=DESIGN_CIRCUIT,compression=DESIGN_COMPRESSION, *, _electrical=None, microsystem=DEFAULT_MICROSYSTEM, field=False):
     electrical=_electrical if _electrical is not None else simulate(circuit,cycles=160,steps=360,window=80)
     if electrical['violations']:
         raise ValueError('Switched-circuit operating point invalid: '+', '.join(electrical['violations']))
-    bubble=simulate_compression(compression)
+    bubble=simulate_compression(compression, _field_projection=probe_profile if field else None)
     if not bubble['valid']:
         raise ValueError('Compression trajectory outside physical screening: '+bubble.get('warning',bubble['status']))
     input_w=electrical['energy']['source_W'];output_w=electrical['energy']['load_W']
@@ -247,7 +248,7 @@ class LiveSession:
                    'previous_loss_pct':before,'candidate_loss_pct':after,
                    'candidate_recovery_pct':100*self._useful_recovery_rate(operating)/operating['input_W'],
                    'applied':applied})
-            return applied,self._snapshot()
+            return applied,self._snapshot(include_field=True)
 
     def export_profiles(self):
         """Copy a loss- and source-auditable profile report under the lock."""
@@ -267,12 +268,12 @@ class LiveSession:
                     'target_recovery_pct':.01 if self.operating.get('bubble_array') else None,
                     'profile_history':list(self.profiles),
                     'optimization_attempts':list(self.optimization_attempts),
-                    'cumulative_accounting':self._snapshot(),
+                    'cumulative_accounting':self._snapshot(include_field=True),
                     'startup_policy':'For the direct array only, rectified power first pays the ESR loss and the entire CIN and STORE startup cost. R1 and R2 dissipate power. Only C1, battery increase and accepted auxiliary delivery earn recovery credit.',
                     'cumulative_break_even_policy':
                       'Net break-even occurs only when total useful delivery plus net storage change exceeds all historical source energy. Idle accumulation cannot erase proportional converter losses. Ideal 100% pulse recapture is an upper bound, not a physical prediction.'}
 
-    def advance(self,speed=None):
+    def advance(self,speed=None, *, include_field=False):
         with self._lock:
             if speed is not None and (isinstance(speed,bool) or not isinstance(speed,(int,float))
                                       or not math.isfinite(speed) or not .1<=speed<=32):
@@ -280,7 +281,7 @@ class LiveSession:
             self._advance_to_now()
             if speed is not None:
                 self.speed=float(speed)
-            return self._snapshot()
+            return self._snapshot(include_field=include_field)
     def set_operating(self,operating):
         with self._lock:
             self._advance_to_now()
@@ -382,7 +383,7 @@ class LiveSession:
             delivered=min(remaining_input*CHARGER_ETA,load_demand*available_time)
             self.recovered_load_j+=delivered
             self.manager_loss_j+=charger_input-battery_added-delivered
-    def _snapshot(self):
+    def _snapshot(self, *, include_field=False):
         op=self.operating;T=self.sim_seconds
         source=self.source_energy_j
         load=self.main_load_energy_j+self.buffer_load_j+self.recovered_load_j
@@ -582,6 +583,7 @@ class LiveSession:
                     'wall_mach_max':op['bubble']['max_wall_mach'],
                     'shock_resolved':False},
           'event_duration_s':op['bubble']['duration_s'],
+          **({'acoustic_field':op['bubble']['acoustic_field']} if include_field and 'acoustic_field' in op['bubble'] else {}),
           'event_trajectory':op['bubble']['trajectory'],
           'reference_circuit':{'vbus_V':op['circuit']['vin_V'],
                     'pwm_Hz':op['circuit']['frequency_Hz'],

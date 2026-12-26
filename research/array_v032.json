@@ -1,0 +1,1579 @@
+{
+  "hardware_validated": false,
+  "source_boundary": "J1 compatible DC terminals",
+  "historical_v030_published_steady_return_uW": 55.87,
+  "v030_excitation_under_new_startup_screen": {
+    "screen_passed": false,
+    "hardware_verified": false,
+    "pmic_count": 7,
+    "input_after_esr_W_pooled": 7.879944051998051e-05,
+    "minimum_input_W_pooled": 0.000105,
+    "minimum_voltage_V": 0.7,
+    "input_voltage_V_assumed": 1.0,
+    "reserve_J_per_pmic": 0.00020962,
+    "total_reserve_J": 0.00146734,
+    "input_cap_F": 4.7e-06,
+    "storage_cap_F": 4.7e-06,
+    "startup_efficiency_assumed": 0.05,
+    "delay_s": null,
+    "buffer_hold_V": 2.1
+  },
+  "studies": [
+    {
+      "found": true,
+      "tested": 18,
+      "trials": [
+        {
+          "plasma_uJ": 1.4,
+          "width_us": 1.1,
+          "impedance_pa_s_m": 2400.0,
+          "contraction_pct": 26.069188517899466,
+          "useful_recovery_W": 0.000195181713583808,
+          "peak_radius_ratio": 1.6525294147257985,
+          "loss_pct": 0.00702223560604041
+        },
+        {
+          "plasma_uJ": 1.4,
+          "width_us": 1.1,
+          "impedance_pa_s_m": 3000.0,
+          "contraction_pct": 23.510864246611295,
+          "useful_recovery_W": 0.0001959285371581993,
+          "peak_radius_ratio": 1.6439967813444114,
+          "loss_pct": 0.007021198379275037
+        },
+        {
+          "plasma_uJ": 1.4,
+          "width_us": 1.25,
+          "impedance_pa_s_m": 2400.0,
+          "contraction_pct": 26.51970923050737,
+          "useful_recovery_W": 0.00020088606025822213,
+          "peak_radius_ratio": 1.6550957314121966,
+          "loss_pct": 0.007014313117714448
+        },
+        {
+          "plasma_uJ": 1.4,
+          "width_us": 1.25,
+          "impedance_pa_s_m": 3000.0,
+          "contraction_pct": 23.887069215839695,
+          "useful_recovery_W": 0.00020159574007692642,
+          "peak_radius_ratio": 1.6463812839450764,
+          "loss_pct": 0.0070133274780961406
+        },
+        {
+          "plasma_uJ": 1.4,
+          "width_us": 1.4,
+          "impedance_pa_s_m": 2400.0,
+          "rejected": "Compression trajectory outside physical screening: outside_screen_no_recovery_credit"
+        },
+        {
+          "plasma_uJ": 1.4,
+          "width_us": 1.4,
+          "impedance_pa_s_m": 3000.0,
+          "rejected": "Compression trajectory outside physical screening: outside_screen_no_recovery_credit"
+        },
+        {
+          "plasma_uJ": 1.5,
+          "width_us": 1.1,
+          "impedance_pa_s_m": 2400.0,
+          "contraction_pct": 27.2070244284887,
+          "useful_recovery_W": 0.0002161213351448783,
+          "peak_radius_ratio": 1.6816847285608658,
+          "loss_pct": 0.006993153588968804
+        },
+        {
+          "plasma_uJ": 1.5,
+          "width_us": 1.1,
+          "impedance_pa_s_m": 3000.0,
+          "contraction_pct": 24.614585905558815,
+          "useful_recovery_W": 0.0002168605884182999,
+          "peak_radius_ratio": 1.672723530091382,
+          "loss_pct": 0.00699212687622449
+        },
+        {
+          "plasma_uJ": 1.5,
+          "width_us": 1.25,
+          "impedance_pa_s_m": 2400.0,
+          "rejected": "Compression trajectory outside physical screening: outside_screen_no_recovery_credit"
+        },
+        {
+          "plasma_uJ": 1.5,
+          "width_us": 1.25,
+          "impedance_pa_s_m": 3000.0,
+          "rejected": "Compression trajectory outside physical screening: outside_screen_no_recovery_credit"
+        },
+        {
+          "plasma_uJ": 1.5,
+          "width_us": 1.4,
+          "impedance_pa_s_m": 2400.0,
+          "rejected": "Compression trajectory outside physical screening: outside_screen_no_recovery_credit"
+        },
+        {
+          "plasma_uJ": 1.5,
+          "width_us": 1.4,
+          "impedance_pa_s_m": 3000.0,
+          "rejected": "Compression trajectory outside physical screening: outside_screen_no_recovery_credit"
+        },
+        {
+          "plasma_uJ": 1.55,
+          "width_us": 1.1,
+          "impedance_pa_s_m": 2400.0,
+          "contraction_pct": 27.75813528561245,
+          "useful_recovery_W": 0.00022679584926031356,
+          "peak_radius_ratio": 1.6958061716630681,
+          "loss_pct": 0.006978328277974965
+        },
+        {
+          "plasma_uJ": 1.55,
+          "width_us": 1.1,
+          "impedance_pa_s_m": 3000.0,
+          "contraction_pct": 25.007508354027564,
+          "useful_recovery_W": 0.0002275176017680927,
+          "peak_radius_ratio": 1.6866339848783152,
+          "loss_pct": 0.006977325871188792
+        },
+        {
+          "plasma_uJ": 1.55,
+          "width_us": 1.25,
+          "impedance_pa_s_m": 2400.0,
+          "rejected": "Compression trajectory outside physical screening: outside_screen_no_recovery_credit"
+        },
+        {
+          "plasma_uJ": 1.55,
+          "width_us": 1.25,
+          "impedance_pa_s_m": 3000.0,
+          "rejected": "Compression trajectory outside physical screening: outside_screen_no_recovery_credit"
+        },
+        {
+          "plasma_uJ": 1.55,
+          "width_us": 1.4,
+          "impedance_pa_s_m": 2400.0,
+          "rejected": "Compression trajectory outside physical screening: outside_screen_no_recovery_credit"
+        },
+        {
+          "plasma_uJ": 1.55,
+          "width_us": 1.4,
+          "impedance_pa_s_m": 3000.0,
+          "rejected": "Compression trajectory outside physical screening: outside_screen_no_recovery_credit"
+        }
+      ],
+      "useful_recovery_W": 0.0002275176017680927,
+      "instantaneous_loss_pct": 0.006977325871188792,
+      "recovery_pct": 0.0003159880783620213,
+      "target_0p01_recovery_met": false,
+      "target_0p01_loss_met": true,
+      "cell_count": 224,
+      "compression_depth_pct": 25.007508354027564,
+      "wall_impedance_pa_s_m": 3000.0,
+      "converter_loss_floor_pct": 0.002718623697373075,
+      "repetition_hz_per_cell": 8,
+      "source_boundary": "Compatible DC source terminals; upstream conversion excluded",
+      "upstream_loss_budget_W": 0.00217660220067728,
+      "event": {
+        "input_J": 1.65e-06,
+        "sinks_J": {
+          "wave_drive_and_transport": 9.500005858970772e-08,
+          "unabsorbed_field": 3.369660472932142e-09,
+          "plasma_escape_and_nonthermal": 6.936250000000007e-07,
+          "cooling": 5.397792218375102e-07,
+          "viscosity": 7.636673215826067e-09,
+          "uncollected_sound": 2.7449910600127143e-08,
+          "wall_conversion": 1.1887253704089149e-07,
+          "uncredited_final_state": 6.881080879026331e-12
+        },
+        "rectified_J": 1.6429050554361611e-07,
+        "ode_residual_J": -3.044838149053461e-11
+      },
+      "startup": {
+        "screen_passed": true,
+        "hardware_verified": false,
+        "pmic_count": 1,
+        "input_after_esr_W_pooled": 0.0002942352331032166,
+        "minimum_input_W_pooled": 1.5e-05,
+        "minimum_voltage_V": 0.7,
+        "input_voltage_V_assumed": 1.0,
+        "reserve_J_per_pmic": 0.00020962,
+        "total_reserve_J": 0.00020962,
+        "input_cap_F": 4.7e-06,
+        "storage_cap_F": 4.7e-06,
+        "startup_efficiency_assumed": 0.05,
+        "delay_s": 0.7124231785201132,
+        "buffer_hold_V": 2.1
+      },
+      "excitation": {
+        "radius_m": 7.4e-05,
+        "liquid_pressure_pa": 88477.0,
+        "pulse_energy_j": 5.0000000000000044e-08,
+        "active_wave_source_j": 5e-08,
+        "plasma_source_j": 1.55e-06,
+        "active_wave_fraction": 0.05,
+        "active_rise_s": 8e-08,
+        "active_decay_s": 2.3e-07,
+        "active_spacing_s": 3.8e-07,
+        "active_delay_s": 0.0,
+        "wave_fraction": 0.05,
+        "source_distance_m": 0.002,
+        "receiver_gap_m": 0.012,
+        "pulse_sigma_s": 1.1e-06,
+        "tensile_fraction": 0.3,
+        "repetition_hz": 8,
+        "liquid_density": 998.0,
+        "liquid_sound_speed_m_s": 1480.0,
+        "viscosity_pa_s": 0.001,
+        "surface_tension_n_m": 0.072,
+        "vapor_pressure_pa": 2339.0,
+        "gamma": 1.4,
+        "duration_s": 0.00042,
+        "steps_per_sigma": 8,
+        "plasma_confinement_fraction": 0.85,
+        "plasma_thermalization_fraction": 0.65,
+        "plasma_cooling_time_s": 1.8e-05,
+        "wall_coverage_fraction": 0.55,
+        "wall_impedance_pa_s_m": 3000.0,
+        "wall_electromechanical_fraction": 0.62,
+        "wall_rectifier_efficiency": 0.88
+      },
+      "reference": [
+        {
+          "elapsed_s": 0.05,
+          "source_j": 3.6000978731139073,
+          "recovered_j": 0.0,
+          "battery_delta_j": 0.0,
+          "buffer_v": 0.0,
+          "auxiliary_j": 0.0,
+          "deficit_j": 0.00026256644037747634,
+          "delivery_w": 0.0,
+          "full": false
+        },
+        {
+          "elapsed_s": 1.0,
+          "source_j": 72.00195746227814,
+          "recovered_j": 6.889203167926172e-05,
+          "battery_delta_j": 4.684203167926171e-05,
+          "buffer_v": 2.1,
+          "auxiliary_j": 0.0,
+          "deficit_j": 0.005182436775868382,
+          "delivery_w": 0.0002275176017680927,
+          "full": false
+        },
+        {
+          "elapsed_s": 10.0,
+          "source_j": 720.0195746227814,
+          "recovered_j": 0.002116550447583414,
+          "battery_delta_j": 0.002094500447583414,
+          "buffer_v": 2.1,
+          "auxiliary_j": 0.0,
+          "deficit_j": 0.05039673762780694,
+          "delivery_w": 0.0002275176017680927,
+          "full": false
+        },
+        {
+          "elapsed_s": 3600.0,
+          "source_j": 259207.0468642013,
+          "recovered_j": 0.8189047407950499,
+          "battery_delta_j": 0.8188826907950499,
+          "buffer_v": 2.1,
+          "auxiliary_j": 0.0,
+          "deficit_j": 18.08587896634708,
+          "delivery_w": 0.0002275176017680927,
+          "full": false
+        },
+        {
+          "elapsed_s": 4000000.0,
+          "source_j": 288007829.8491126,
+          "recovered_j": 910.0702484468009,
+          "battery_delta_j": 133.20000000000002,
+          "buffer_v": 2.1,
+          "auxiliary_j": 776.8702263968008,
+          "deficit_j": 20095.244981765747,
+          "delivery_w": 0.0002275176017680927,
+          "full": true
+        }
+      ],
+      "main_load_W": 71.9967061334706,
+      "input_W": 72.00195746227814,
+      "pulse_W": 0.0029568000000000003,
+      "controls_W": 0.00033706652940340915,
+      "deficit_W": 0.005023811205777881,
+      "low_loss": {
+        "trials": [
+          {
+            "radius_um": 32,
+            "thermal_nJ": 138,
+            "impedance_pa_s_m": 1800,
+            "contraction_pct": 18.175124201817418,
+            "peak_radius_ratio": 1.7945483210459705,
+            "pooled_input_W": 2.3876700619254025e-05,
+            "useful_recovery_W": 1.3799181839520308e-05,
+            "deficit_W": 0.002261017625702859,
+            "rejected": "Excursion outside design margin"
+          },
+          {
+            "radius_um": 32,
+            "thermal_nJ": 138,
+            "impedance_pa_s_m": 2200,
+            "contraction_pct": 15.650622593596374,
+            "peak_radius_ratio": 1.787513689305054,
+            "pooled_input_W": 2.4253370137324446e-05,
+            "useful_recovery_W": 1.4096939093554976e-05,
+            "deficit_W": 0.002260719868448824,
+            "rejected": "Excursion outside design margin"
+          },
+          {
+            "radius_um": 32,
+            "thermal_nJ": 138,
+            "impedance_pa_s_m": 2600,
+            "contraction_pct": 13.48347880342663,
+            "peak_radius_ratio": 1.780618119150146,
+            "pooled_input_W": 2.4503811362355878e-05,
+            "useful_recovery_W": 1.4294912881942321e-05,
+            "deficit_W": 0.002260521894660437,
+            "rejected": "Excursion outside design margin"
+          },
+          {
+            "radius_um": 32,
+            "thermal_nJ": 138,
+            "impedance_pa_s_m": 3000,
+            "contraction_pct": 11.32747367055873,
+            "peak_radius_ratio": 1.773858253581577,
+            "pooled_input_W": 2.46740150068165e-05,
+            "useful_recovery_W": 1.4429458862888443e-05,
+            "deficit_W": 0.0022603873486794906,
+            "rejected": "Excursion outside design margin"
+          },
+          {
+            "radius_um": 33,
+            "thermal_nJ": 138,
+            "impedance_pa_s_m": 1800,
+            "contraction_pct": 17.634022328434686,
+            "peak_radius_ratio": 1.7487770530796163,
+            "pooled_input_W": 2.2972212464886545e-05,
+            "useful_recovery_W": 1.3084183953492815e-05,
+            "deficit_W": 0.0022617326235888865
+          },
+          {
+            "radius_um": 33,
+            "thermal_nJ": 138,
+            "impedance_pa_s_m": 2200,
+            "contraction_pct": 15.373543636424147,
+            "peak_radius_ratio": 1.7421539693659263,
+            "pooled_input_W": 2.3327490777484433e-05,
+            "useful_recovery_W": 1.3365031459601444e-05,
+            "deficit_W": 0.0022614517760827777
+          },
+          {
+            "radius_um": 33,
+            "thermal_nJ": 138,
+            "impedance_pa_s_m": 2600,
+            "contraction_pct": 13.208915794675825,
+            "peak_radius_ratio": 1.7356615885831435,
+            "pooled_input_W": 2.356372733766973e-05,
+            "useful_recovery_W": 1.3551776460427922e-05,
+            "deficit_W": 0.0022612650310819514,
+            "rejected": "Excursion outside design margin"
+          },
+          {
+            "radius_um": 33,
+            "thermal_nJ": 138,
+            "impedance_pa_s_m": 3000,
+            "contraction_pct": 11.155580898136764,
+            "peak_radius_ratio": 1.729296082926451,
+            "pooled_input_W": 2.3724266281917016e-05,
+            "useful_recovery_W": 1.36786824958554e-05,
+            "deficit_W": 0.0022611381250465237,
+            "rejected": "Excursion outside design margin"
+          },
+          {
+            "radius_um": 34,
+            "thermal_nJ": 138,
+            "impedance_pa_s_m": 1800,
+            "contraction_pct": 17.133290365283184,
+            "peak_radius_ratio": 1.7061605724694757,
+            "pooled_input_W": 2.2087428722505858e-05,
+            "useful_recovery_W": 1.238476240514088e-05,
+            "deficit_W": 0.002262432045137238
+          },
+          {
+            "radius_um": 34,
+            "thermal_nJ": 138,
+            "impedance_pa_s_m": 2200,
+            "contraction_pct": 15.003469271333426,
+            "peak_radius_ratio": 1.6999207633223365,
+            "pooled_input_W": 2.242290650006155e-05,
+            "useful_recovery_W": 1.2649957588298653e-05,
+            "deficit_W": 0.0022621668499540806
+          },
+          {
+            "radius_um": 34,
+            "thermal_nJ": 138,
+            "impedance_pa_s_m": 2600,
+            "contraction_pct": 12.903195738984575,
+            "peak_radius_ratio": 1.6938032739051405,
+            "pooled_input_W": 2.2646078118290712e-05,
+            "useful_recovery_W": 1.2826374752508807e-05,
+            "deficit_W": 0.0022619904327898705,
+            "rejected": "Excursion outside design margin"
+          },
+          {
+            "radius_um": 34,
+            "thermal_nJ": 138,
+            "impedance_pa_s_m": 3000,
+            "contraction_pct": 10.99202734754936,
+            "peak_radius_ratio": 1.6878052309521059,
+            "pooled_input_W": 2.2797820533539652e-05,
+            "useful_recovery_W": 1.2946327131763096e-05,
+            "deficit_W": 0.002261870480410616,
+            "rejected": "Excursion outside design margin"
+          },
+          {
+            "radius_um": 35,
+            "thermal_nJ": 138,
+            "impedance_pa_s_m": 1800,
+            "contraction_pct": 16.68136956602583,
+            "peak_radius_ratio": 1.666435019114921,
+            "pooled_input_W": 2.122460164109802e-05,
+            "useful_recovery_W": 1.1702697597287986e-05,
+            "deficit_W": 0.0022631141099450913
+          },
+          {
+            "radius_um": 35,
+            "thermal_nJ": 138,
+            "impedance_pa_s_m": 2200,
+            "contraction_pct": 14.596927175957985,
+            "peak_radius_ratio": 1.6605518325916482,
+            "pooled_input_W": 2.154171590757594e-05,
+            "useful_recovery_W": 1.1953376424938782e-05,
+            "deficit_W": 0.0022628634311174403
+          },
+          {
+            "radius_um": 35,
+            "thermal_nJ": 138,
+            "impedance_pa_s_m": 2600,
+            "contraction_pct": 12.588985886087123,
+            "peak_radius_ratio": 1.6547835418105878,
+            "pooled_input_W": 2.175281317179452e-05,
+            "useful_recovery_W": 1.2120248812303567e-05,
+            "deficit_W": 0.0022626965587300755,
+            "rejected": "Excursion outside design margin"
+          },
+          {
+            "radius_um": 35,
+            "thermal_nJ": 138,
+            "impedance_pa_s_m": 3000,
+            "contraction_pct": 10.77734262260639,
+            "peak_radius_ratio": 1.649127100440237,
+            "pooled_input_W": 2.1896465871554643e-05,
+            "useful_recovery_W": 1.2233806271463945e-05,
+            "deficit_W": 0.002262583001270915,
+            "rejected": "Excursion outside design margin"
+          }
+        ],
+        "event": {
+          "input_J": 1.4e-07,
+          "sinks_J": {
+            "wave_drive_and_transport": 1.9000000786059786e-09,
+            "unabsorbed_field": 1.944311009030196e-10,
+            "plasma_escape_and_nonthermal": 6.175500000000001e-08,
+            "cooling": 4.8817779497484215e-08,
+            "viscosity": 1.7305362629340698e-09,
+            "uncollected_sound": 3.296147576945848e-09,
+            "wall_conversion": 9.289314852755072e-09,
+            "uncredited_final_state": 8.883439984858584e-17
+          },
+          "rectified_J": 1.3018180369811123e-08,
+          "ode_residual_J": -1.3898282737176101e-12
+        },
+        "startup": {
+          "screen_passed": true,
+          "hardware_verified": false,
+          "pmic_count": 1,
+          "input_after_esr_W_pooled": 2.3327490777484433e-05,
+          "minimum_input_W_pooled": 1.5e-05,
+          "minimum_voltage_V": 0.7,
+          "input_voltage_V_assumed": 1.0,
+          "reserve_J_per_pmic": 0.00020962,
+          "total_reserve_J": 0.00020962,
+          "input_cap_F": 4.7e-06,
+          "storage_cap_F": 4.7e-06,
+          "startup_efficiency_assumed": 0.05,
+          "delay_s": 8.985964328504807,
+          "buffer_hold_V": 2.1
+        },
+        "excitation": {
+          "radius_m": 3.2999999999999996e-05,
+          "liquid_pressure_pa": 88477.0,
+          "pulse_energy_j": 1e-09,
+          "active_wave_source_j": 1e-09,
+          "plasma_source_j": 1.3800000000000002e-07,
+          "active_wave_fraction": 0.05,
+          "active_rise_s": 8e-08,
+          "active_decay_s": 2.3e-07,
+          "active_spacing_s": 3.8e-07,
+          "active_delay_s": 0.0,
+          "wave_fraction": 0.05,
+          "source_distance_m": 0.002,
+          "receiver_gap_m": 0.012,
+          "pulse_sigma_s": 4.5e-07,
+          "tensile_fraction": 0.3,
+          "repetition_hz": 8,
+          "liquid_density": 998.0,
+          "liquid_sound_speed_m_s": 1480.0,
+          "viscosity_pa_s": 0.001,
+          "surface_tension_n_m": 0.072,
+          "vapor_pressure_pa": 2339.0,
+          "gamma": 1.4,
+          "duration_s": 0.00042,
+          "steps_per_sigma": 8,
+          "plasma_confinement_fraction": 0.85,
+          "plasma_thermalization_fraction": 0.65,
+          "plasma_cooling_time_s": 1.8e-05,
+          "wall_coverage_fraction": 0.55,
+          "wall_impedance_pa_s_m": 2200.0,
+          "wall_electromechanical_fraction": 0.62,
+          "wall_rectifier_efficiency": 0.88
+        },
+        "reference": [
+          {
+            "elapsed_s": 0.05,
+            "source_j": 3.6000978731139073,
+            "recovered_j": 0.0,
+            "battery_delta_j": 0.0,
+            "buffer_v": 0.0,
+            "auxiliary_j": 0.0,
+            "deficit_j": 0.00011374084037729659,
+            "delivery_w": 0.0,
+            "full": false
+          },
+          {
+            "elapsed_s": 1.0,
+            "source_j": 72.00195746227814,
+            "recovered_j": 0.0,
+            "battery_delta_j": 0.0,
+            "buffer_v": 0.0,
+            "auxiliary_j": 0.0,
+            "deficit_j": 0.002274816807542379,
+            "delivery_w": 0.0,
+            "full": false
+          },
+          {
+            "elapsed_s": 10.0,
+            "source_j": 720.0195746227814,
+            "recovered_j": 1.8523651905901225e-05,
+            "battery_delta_j": 0.0,
+            "buffer_v": 1.9247676174489856,
+            "auxiliary_j": 0.0,
+            "deficit_j": 0.022729644423634454,
+            "delivery_w": 0.0,
+            "full": false
+          },
+          {
+            "elapsed_s": 3600.0,
+            "source_j": 259207.0468642013,
+            "recovered_j": 0.047999582089475974,
+            "battery_delta_j": 0.04797753208947597,
+            "buffer_v": 2.1,
+            "auxiliary_j": 0.0,
+            "deficit_j": 8.141340925038094,
+            "delivery_w": 1.3365031459601444e-05,
+            "full": false
+          },
+          {
+            "elapsed_s": 4000000.0,
+            "source_j": 288007829.8491126,
+            "recovered_j": 53.46001130724069,
+            "battery_delta_j": 53.45998925724069,
+            "buffer_v": 2.1,
+            "auxiliary_j": 0.0,
+            "deficit_j": 9045.807218909264,
+            "delivery_w": 1.3365031459601444e-05,
+            "full": false
+          }
+        ],
+        "useful_recovery_W": 1.3365031459601444e-05,
+        "deficit_W": 0.0022614517760827777
+      },
+      "load_cases": [
+        {
+          "bus_W": 72,
+          "checkpoints": [
+            {
+              "elapsed_s": 0.05,
+              "source_j": 3.6000978731139073,
+              "recovered_j": 0.0,
+              "battery_delta_j": 0.0,
+              "buffer_v": 0.0,
+              "auxiliary_j": 0.0,
+              "deficit_j": 0.00011374084037729659,
+              "delivery_w": 0.0,
+              "full": false
+            },
+            {
+              "elapsed_s": 1.0,
+              "source_j": 72.00195746227814,
+              "recovered_j": 0.0,
+              "battery_delta_j": 0.0,
+              "buffer_v": 0.0,
+              "auxiliary_j": 0.0,
+              "deficit_j": 0.002274816807542379,
+              "delivery_w": 0.0,
+              "full": false
+            },
+            {
+              "elapsed_s": 10.0,
+              "source_j": 720.0195746227814,
+              "recovered_j": 1.8523651905901225e-05,
+              "battery_delta_j": 0.0,
+              "buffer_v": 1.9247676174489856,
+              "auxiliary_j": 0.0,
+              "deficit_j": 0.022729644423634454,
+              "delivery_w": 0.0,
+              "full": false
+            },
+            {
+              "elapsed_s": 3600.0,
+              "source_j": 259207.0468642013,
+              "recovered_j": 0.047999582089475974,
+              "battery_delta_j": 0.04797753208947597,
+              "buffer_v": 2.1,
+              "auxiliary_j": 0.0,
+              "deficit_j": 8.141340925038094,
+              "delivery_w": 1.3365031459601444e-05,
+              "full": false
+            },
+            {
+              "elapsed_s": 4000000.0,
+              "source_j": 288007829.8491126,
+              "recovered_j": 53.46001130724069,
+              "battery_delta_j": 53.45998925724069,
+              "buffer_v": 2.1,
+              "auxiliary_j": 0.0,
+              "deficit_j": 9045.807218909264,
+              "delivery_w": 1.3365031459601444e-05,
+              "full": false
+            }
+          ]
+        },
+        {
+          "bus_W": 24,
+          "checkpoints": [
+            {
+              "elapsed_s": 0.05,
+              "source_j": 1.2000268746857126,
+              "recovered_j": 0.0,
+              "battery_delta_j": 0.0,
+              "buffer_v": 0.0,
+              "auxiliary_j": 0.0,
+              "deficit_j": 4.2742412182716905e-05,
+              "delivery_w": 0.0,
+              "full": false
+            },
+            {
+              "elapsed_s": 1.0,
+              "source_j": 24.000537493714248,
+              "recovered_j": 0.0,
+              "battery_delta_j": 0.0,
+              "buffer_v": 0.0,
+              "auxiliary_j": 0.0,
+              "deficit_j": 0.0008548482436516736,
+              "delivery_w": 0.0,
+              "full": false
+            },
+            {
+              "elapsed_s": 10.0,
+              "source_j": 240.0053749371425,
+              "recovered_j": 1.8523651905901225e-05,
+              "battery_delta_j": 0.0,
+              "buffer_v": 1.9247676174489856,
+              "auxiliary_j": 0.0,
+              "deficit_j": 0.00852995878466345,
+              "delivery_w": 0.0,
+              "full": false
+            },
+            {
+              "elapsed_s": 3600.0,
+              "source_j": 86401.9349773713,
+              "recovered_j": 0.047999582089475974,
+              "battery_delta_j": 0.04797753208947597,
+              "buffer_v": 2.1,
+              "auxiliary_j": 0.0,
+              "deficit_j": 3.0294540950853843,
+              "delivery_w": 1.3365031459601444e-05,
+              "full": false
+            },
+            {
+              "elapsed_s": 4000000.0,
+              "source_j": 96002149.974857,
+              "recovered_j": 53.46001130724069,
+              "battery_delta_j": 53.45998925724069,
+              "buffer_v": 2.1,
+              "auxiliary_j": 0.0,
+              "deficit_j": 3365.932963296771,
+              "delivery_w": 1.3365031459601444e-05,
+              "full": false
+            }
+          ]
+        },
+        {
+          "bus_W": 4,
+          "checkpoints": [
+            {
+              "elapsed_s": 0.05,
+              "source_j": 0.20001824654888767,
+              "recovered_j": 0.0,
+              "battery_delta_j": 0.0,
+              "buffer_v": 0.0,
+              "auxiliary_j": 0.0,
+              "deficit_j": 3.411427535782163e-05,
+              "delivery_w": 0.0,
+              "full": false
+            },
+            {
+              "elapsed_s": 1.0,
+              "source_j": 4.000364930977753,
+              "recovered_j": 0.0,
+              "battery_delta_j": 0.0,
+              "buffer_v": 0.0,
+              "auxiliary_j": 0.0,
+              "deficit_j": 0.0006822855071559886,
+              "delivery_w": 0.0,
+              "full": false
+            },
+            {
+              "elapsed_s": 10.0,
+              "source_j": 40.00364930977753,
+              "recovered_j": 1.8523651905901225e-05,
+              "battery_delta_j": 0.0,
+              "buffer_v": 1.9247676174489856,
+              "auxiliary_j": 0.0,
+              "deficit_j": 0.0068043314196515325,
+              "delivery_w": 0.0,
+              "full": false
+            },
+            {
+              "elapsed_s": 3600.0,
+              "source_j": 14401.31375151991,
+              "recovered_j": 0.047999582089475974,
+              "battery_delta_j": 0.04797753208947597,
+              "buffer_v": 2.1,
+              "auxiliary_j": 0.0,
+              "deficit_j": 2.408228243672056,
+              "delivery_w": 1.3365031459601444e-05,
+              "full": false
+            },
+            {
+              "elapsed_s": 4000000.0,
+              "source_j": 16001459.723911012,
+              "recovered_j": 53.46001130724069,
+              "battery_delta_j": 53.45998925724069,
+              "buffer_v": 2.1,
+              "auxiliary_j": 0.0,
+              "deficit_j": 2675.6820173170418,
+              "delivery_w": 1.3365031459601444e-05,
+              "full": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "found": true,
+      "tested": 18,
+      "trials": [
+        {
+          "plasma_uJ": 1.4,
+          "width_us": 1.1,
+          "impedance_pa_s_m": 2400.0,
+          "contraction_pct": 26.069188517899466,
+          "useful_recovery_W": 0.006290593370016476,
+          "peak_radius_ratio": 1.6525294147257985,
+          "loss_pct": 0.1385901424830122
+        },
+        {
+          "plasma_uJ": 1.4,
+          "width_us": 1.1,
+          "impedance_pa_s_m": 3000.0,
+          "contraction_pct": 23.510864246611295,
+          "useful_recovery_W": 0.006313738461327305,
+          "peak_radius_ratio": 1.6439967813444114,
+          "loss_pct": 0.13855799739678598
+        },
+        {
+          "plasma_uJ": 1.4,
+          "width_us": 1.25,
+          "impedance_pa_s_m": 2400.0,
+          "contraction_pct": 26.51970923050737,
+          "useful_recovery_W": 0.006467307736659803,
+          "peak_radius_ratio": 1.6550957314121966,
+          "loss_pct": 0.13834471253517236
+        },
+        {
+          "plasma_uJ": 1.4,
+          "width_us": 1.25,
+          "impedance_pa_s_m": 3000.0,
+          "contraction_pct": 23.887069215839695,
+          "useful_recovery_W": 0.006489281374576426,
+          "peak_radius_ratio": 1.6463812839450764,
+          "loss_pct": 0.1383141944233167
+        },
+        {
+          "plasma_uJ": 1.4,
+          "width_us": 1.4,
+          "impedance_pa_s_m": 2400.0,
+          "rejected": "Compression trajectory outside physical screening: outside_screen_no_recovery_credit"
+        },
+        {
+          "plasma_uJ": 1.4,
+          "width_us": 1.4,
+          "impedance_pa_s_m": 3000.0,
+          "rejected": "Compression trajectory outside physical screening: outside_screen_no_recovery_credit"
+        },
+        {
+          "plasma_uJ": 1.5,
+          "width_us": 1.1,
+          "impedance_pa_s_m": 2400.0,
+          "contraction_pct": 27.2070244284887,
+          "useful_recovery_W": 0.006938476515699486,
+          "peak_radius_ratio": 1.6816847285608658,
+          "loss_pct": 0.13769032924387573
+        },
+        {
+          "plasma_uJ": 1.5,
+          "width_us": 1.1,
+          "impedance_pa_s_m": 3000.0,
+          "contraction_pct": 24.614585905558815,
+          "useful_recovery_W": 0.006961309055438761,
+          "peak_radius_ratio": 1.672723530091382,
+          "loss_pct": 0.13765861824525286
+        },
+        {
+          "plasma_uJ": 1.5,
+          "width_us": 1.25,
+          "impedance_pa_s_m": 2400.0,
+          "rejected": "Compression trajectory outside physical screening: outside_screen_no_recovery_credit"
+        },
+        {
+          "plasma_uJ": 1.5,
+          "width_us": 1.25,
+          "impedance_pa_s_m": 3000.0,
+          "rejected": "Compression trajectory outside physical screening: outside_screen_no_recovery_credit"
+        },
+        {
+          "plasma_uJ": 1.5,
+          "width_us": 1.4,
+          "impedance_pa_s_m": 2400.0,
+          "rejected": "Compression trajectory outside physical screening: outside_screen_no_recovery_credit"
+        },
+        {
+          "plasma_uJ": 1.5,
+          "width_us": 1.4,
+          "impedance_pa_s_m": 3000.0,
+          "rejected": "Compression trajectory outside physical screening: outside_screen_no_recovery_credit"
+        },
+        {
+          "plasma_uJ": 1.55,
+          "width_us": 1.1,
+          "impedance_pa_s_m": 2400.0,
+          "contraction_pct": 27.75813528561245,
+          "useful_recovery_W": 0.007267901939685539,
+          "peak_radius_ratio": 1.6958061716630681,
+          "loss_pct": 0.13723280637144736
+        },
+        {
+          "plasma_uJ": 1.55,
+          "width_us": 1.1,
+          "impedance_pa_s_m": 3000.0,
+          "contraction_pct": 25.007508354027564,
+          "useful_recovery_W": 0.007290155177021015,
+          "peak_radius_ratio": 1.6866339848783152,
+          "loss_pct": 0.13720189993762277
+        },
+        {
+          "plasma_uJ": 1.55,
+          "width_us": 1.25,
+          "impedance_pa_s_m": 2400.0,
+          "rejected": "Compression trajectory outside physical screening: outside_screen_no_recovery_credit"
+        },
+        {
+          "plasma_uJ": 1.55,
+          "width_us": 1.25,
+          "impedance_pa_s_m": 3000.0,
+          "rejected": "Compression trajectory outside physical screening: outside_screen_no_recovery_credit"
+        },
+        {
+          "plasma_uJ": 1.55,
+          "width_us": 1.4,
+          "impedance_pa_s_m": 2400.0,
+          "rejected": "Compression trajectory outside physical screening: outside_screen_no_recovery_credit"
+        },
+        {
+          "plasma_uJ": 1.55,
+          "width_us": 1.4,
+          "impedance_pa_s_m": 3000.0,
+          "rejected": "Compression trajectory outside physical screening: outside_screen_no_recovery_credit"
+        }
+      ],
+      "useful_recovery_W": 0.007290155177021015,
+      "instantaneous_loss_pct": 0.13720189993762277,
+      "recovery_pct": 0.010124940257131662,
+      "target_0p01_recovery_met": true,
+      "target_0p01_loss_met": false,
+      "cell_count": 224,
+      "compression_depth_pct": 25.007508354027564,
+      "wall_impedance_pa_s_m": 3000.0,
+      "converter_loss_floor_pct": 0.002718623697373075,
+      "repetition_hz_per_cell": 256,
+      "source_boundary": "Compatible DC source terminals; upstream conversion excluded",
+      "upstream_loss_budget_W": 0.0,
+      "event": {
+        "input_J": 1.65e-06,
+        "sinks_J": {
+          "wave_drive_and_transport": 9.500005858970772e-08,
+          "unabsorbed_field": 3.369660472932142e-09,
+          "plasma_escape_and_nonthermal": 6.936250000000007e-07,
+          "cooling": 5.397792218375102e-07,
+          "viscosity": 7.636673215826067e-09,
+          "uncollected_sound": 2.7449910600127143e-08,
+          "wall_conversion": 1.1887253704089149e-07,
+          "uncredited_final_state": 6.881080879026331e-12
+        },
+        "rectified_J": 1.6429050554361611e-07,
+        "ode_residual_J": -3.044838149053461e-11
+      },
+      "startup": {
+        "screen_passed": true,
+        "hardware_verified": false,
+        "pmic_count": 1,
+        "input_after_esr_W_pooled": 0.009243561451006976,
+        "minimum_input_W_pooled": 1.5e-05,
+        "minimum_voltage_V": 0.7,
+        "input_voltage_V_assumed": 1.0,
+        "reserve_J_per_pmic": 0.00020962,
+        "total_reserve_J": 0.00020962,
+        "input_cap_F": 4.7e-06,
+        "storage_cap_F": 4.7e-06,
+        "startup_efficiency_assumed": 0.05,
+        "delay_s": 0.02267740644242316,
+        "buffer_hold_V": 2.1
+      },
+      "excitation": {
+        "radius_m": 7.4e-05,
+        "liquid_pressure_pa": 88477.0,
+        "pulse_energy_j": 5.0000000000000044e-08,
+        "active_wave_source_j": 5e-08,
+        "plasma_source_j": 1.55e-06,
+        "active_wave_fraction": 0.05,
+        "active_rise_s": 8e-08,
+        "active_decay_s": 2.3e-07,
+        "active_spacing_s": 3.8e-07,
+        "active_delay_s": 0.0,
+        "wave_fraction": 0.05,
+        "source_distance_m": 0.002,
+        "receiver_gap_m": 0.012,
+        "pulse_sigma_s": 1.1e-06,
+        "tensile_fraction": 0.3,
+        "repetition_hz": 256,
+        "liquid_density": 998.0,
+        "liquid_sound_speed_m_s": 1480.0,
+        "viscosity_pa_s": 0.001,
+        "surface_tension_n_m": 0.072,
+        "vapor_pressure_pa": 2339.0,
+        "gamma": 1.4,
+        "duration_s": 0.00042,
+        "steps_per_sigma": 8,
+        "plasma_confinement_fraction": 0.85,
+        "plasma_thermalization_fraction": 0.65,
+        "plasma_cooling_time_s": 1.8e-05,
+        "wall_coverage_fraction": 0.55,
+        "wall_impedance_pa_s_m": 3000.0,
+        "wall_electromechanical_fraction": 0.62,
+        "wall_rectifier_efficiency": 0.88
+      },
+      "reference": [
+        {
+          "elapsed_s": 0.05,
+          "source_j": 3.6000978731139073,
+          "recovered_j": 0.00020249836011199552,
+          "battery_delta_j": 0.0001804483601119955,
+          "buffer_v": 2.1,
+          "auxiliary_j": 2.303929616531697e-20,
+          "deficit_j": 0.005101412080265266,
+          "delivery_w": 0.007290155177021015,
+          "full": false
+        },
+        {
+          "elapsed_s": 1.0,
+          "source_j": 72.00195746227814,
+          "recovered_j": 0.007128145778283361,
+          "battery_delta_j": 0.007106095778283361,
+          "buffer_v": 2.1,
+          "auxiliary_j": 2.303929616531697e-20,
+          "deficit_j": 0.0989500630292639,
+          "delivery_w": 0.007290155177021015,
+          "full": false
+        },
+        {
+          "elapsed_s": 10.0,
+          "source_j": 720.0195746227814,
+          "recovered_j": 0.07273954237148128,
+          "battery_delta_j": 0.07271749237148128,
+          "buffer_v": 2.1,
+          "auxiliary_j": 2.303929616531697e-20,
+          "deficit_j": 0.9880425457039337,
+          "delivery_w": 0.007290155177021015,
+          "full": false
+        },
+        {
+          "elapsed_s": 3600.0,
+          "source_j": 259207.0468642013,
+          "recovered_j": 26.244396627876924,
+          "battery_delta_j": 26.244374577876926,
+          "buffer_v": 2.1,
+          "auxiliary_j": 2.303929616531697e-20,
+          "deficit_j": 355.6371550792537,
+          "delivery_w": 0.007290155177021015,
+          "full": false
+        },
+        {
+          "elapsed_s": 4000000.0,
+          "source_j": 288007829.8491126,
+          "recovered_j": 29160.62054607466,
+          "battery_delta_j": 133.20000000000002,
+          "buffer_v": 2.1,
+          "auxiliary_j": 29027.42052402466,
+          "deficit_j": 395152.21468418837,
+          "delivery_w": 0.007290155177021015,
+          "full": true
+        }
+      ],
+      "main_load_W": 71.8958792534706,
+      "input_W": 72.00195746227814,
+      "pulse_W": 0.09461760000000001,
+      "controls_W": 0.00950314652940341,
+      "deficit_W": 0.09878805363052458,
+      "low_loss": {
+        "trials": [
+          {
+            "radius_um": 52,
+            "thermal_nJ": 280,
+            "impedance_pa_s_m": 3000,
+            "contraction_pct": 12.361797178040668,
+            "peak_radius_ratio": 1.4561448133759267,
+            "pooled_input_W": 0.0011532019983486988,
+            "useful_recovery_W": 0.0008947260296946466,
+            "deficit_W": 0.020027642777852184,
+            "rejected": "Excursion outside design margin"
+          },
+          {
+            "radius_um": 52,
+            "thermal_nJ": 300,
+            "impedance_pa_s_m": 3000,
+            "contraction_pct": 12.937015263606554,
+            "peak_radius_ratio": 1.4791185817562493,
+            "pooled_input_W": 0.001287019684460221,
+            "useful_recovery_W": 0.0010005089105658048,
+            "deficit_W": 0.021183427896984904,
+            "rejected": "Excursion outside design margin"
+          },
+          {
+            "radius_um": 52,
+            "thermal_nJ": 320,
+            "impedance_pa_s_m": 3000,
+            "contraction_pct": 13.650091873358061,
+            "peak_radius_ratio": 1.5014021665656403,
+            "pooled_input_W": 0.001425241945257685,
+            "useful_recovery_W": 0.0011097736077262,
+            "deficit_W": 0.022335731199814173,
+            "rejected": "Excursion outside design margin"
+          },
+          {
+            "radius_um": 52,
+            "thermal_nJ": 340,
+            "impedance_pa_s_m": 3000,
+            "contraction_pct": 14.219630908077574,
+            "peak_radius_ratio": 1.5230402564986047,
+            "pooled_input_W": 0.0015676100354901214,
+            "useful_recovery_W": 0.0012223155830549412,
+            "deficit_W": 0.023484757224489308
+          },
+          {
+            "radius_um": 52,
+            "thermal_nJ": 360,
+            "impedance_pa_s_m": 3000,
+            "contraction_pct": 14.829530810229684,
+            "peak_radius_ratio": 1.544076682944751,
+            "pooled_input_W": 0.0017138873919245892,
+            "useful_recovery_W": 0.001337947833316388,
+            "deficit_W": 0.02463069297423174
+          },
+          {
+            "radius_um": 52,
+            "thermal_nJ": 380,
+            "impedance_pa_s_m": 3000,
+            "contraction_pct": 15.440890274567277,
+            "peak_radius_ratio": 1.5645571309239934,
+            "pooled_input_W": 0.001863858721122191,
+            "useful_recovery_W": 0.001456500169047092,
+            "deficit_W": 0.02577370863850491
+          },
+          {
+            "radius_um": 53,
+            "thermal_nJ": 280,
+            "impedance_pa_s_m": 3000,
+            "contraction_pct": 12.038869319905155,
+            "peak_radius_ratio": 1.4368489986827844,
+            "pooled_input_W": 0.001113793663080398,
+            "useful_recovery_W": 0.0008635737406650548,
+            "deficit_W": 0.020058795066881775,
+            "rejected": "Excursion outside design margin"
+          },
+          {
+            "radius_um": 53,
+            "thermal_nJ": 300,
+            "impedance_pa_s_m": 3000,
+            "contraction_pct": 12.636904458377874,
+            "peak_radius_ratio": 1.4590764110950187,
+            "pooled_input_W": 0.0012440038669053776,
+            "useful_recovery_W": 0.0009665049067887012,
+            "deficit_W": 0.02121743190076201,
+            "rejected": "Excursion outside design margin"
+          },
+          {
+            "radius_um": 53,
+            "thermal_nJ": 320,
+            "impedance_pa_s_m": 3000,
+            "contraction_pct": 13.275943027343507,
+            "peak_radius_ratio": 1.480642582895569,
+            "pooled_input_W": 0.001378609433305366,
+            "useful_recovery_W": 0.001072910607027892,
+            "deficit_W": 0.02237259420051248,
+            "rejected": "Excursion outside design margin"
+          },
+          {
+            "radius_um": 53,
+            "thermal_nJ": 340,
+            "impedance_pa_s_m": 3000,
+            "contraction_pct": 13.89737189334973,
+            "peak_radius_ratio": 1.5015945910283777,
+            "pooled_input_W": 0.001517357818049583,
+            "useful_recovery_W": 0.0011825912051681956,
+            "deficit_W": 0.023524481602376055,
+            "rejected": "Excursion outside design margin"
+          },
+          {
+            "radius_um": 53,
+            "thermal_nJ": 360,
+            "impedance_pa_s_m": 3000,
+            "contraction_pct": 14.419443262076504,
+            "peak_radius_ratio": 1.5219800875708718,
+            "pooled_input_W": 0.0016600192746344107,
+            "useful_recovery_W": 0.0012953650865985017,
+            "deficit_W": 0.024673275720949624
+          },
+          {
+            "radius_um": 53,
+            "thermal_nJ": 380,
+            "impedance_pa_s_m": 3000,
+            "contraction_pct": 15.0769335438509,
+            "peak_radius_ratio": 1.5418381310331082,
+            "pooled_input_W": 0.0018063828766302268,
+            "useful_recovery_W": 0.0014110655139761945,
+            "deficit_W": 0.02581914329357581
+          },
+          {
+            "radius_um": 54,
+            "thermal_nJ": 280,
+            "impedance_pa_s_m": 3000,
+            "contraction_pct": 11.687471296489571,
+            "peak_radius_ratio": 1.4184976968951317,
+            "pooled_input_W": 0.0010756498877829818,
+            "useful_recovery_W": 0.0008334210862924474,
+            "deficit_W": 0.020088947721254385,
+            "rejected": "Excursion outside design margin"
+          },
+          {
+            "radius_um": 54,
+            "thermal_nJ": 300,
+            "impedance_pa_s_m": 3000,
+            "contraction_pct": 12.334094659431216,
+            "peak_radius_ratio": 1.4399980075303225,
+            "pooled_input_W": 0.001202316995273717,
+            "useful_recovery_W": 0.0009335514347638735,
+            "deficit_W": 0.021250385372786836,
+            "rejected": "Excursion outside design margin"
+          },
+          {
+            "radius_um": 54,
+            "thermal_nJ": 320,
+            "impedance_pa_s_m": 3000,
+            "contraction_pct": 12.88093711686228,
+            "peak_radius_ratio": 1.4608712810867546,
+            "pooled_input_W": 0.0013333653794587535,
+            "useful_recovery_W": 0.0010371451824621447,
+            "deficit_W": 0.022408359625078228,
+            "rejected": "Excursion outside design margin"
+          },
+          {
+            "radius_um": 54,
+            "thermal_nJ": 340,
+            "impedance_pa_s_m": 3000,
+            "contraction_pct": 13.549902432674354,
+            "peak_radius_ratio": 1.4811672102066828,
+            "pooled_input_W": 0.0014685492478661466,
+            "useful_recovery_W": 0.001144008030438189,
+            "deficit_W": 0.02356306477710606,
+            "rejected": "Excursion outside design margin"
+          },
+          {
+            "radius_um": 54,
+            "thermal_nJ": 360,
+            "impedance_pa_s_m": 3000,
+            "contraction_pct": 14.063618848348113,
+            "peak_radius_ratio": 1.5009255056958888,
+            "pooled_input_W": 0.0016076439690136627,
+            "useful_recovery_W": 0.0012539624075053005,
+            "deficit_W": 0.024714678400042826
+          },
+          {
+            "radius_um": 54,
+            "thermal_nJ": 380,
+            "impedance_pa_s_m": 3000,
+            "contraction_pct": 14.695013848451977,
+            "peak_radius_ratio": 1.520178893790305,
+            "pooled_input_W": 0.0017504434763745819,
+            "useful_recovery_W": 0.001366845418074107,
+            "deficit_W": 0.025863363389477895
+          }
+        ],
+        "event": {
+          "input_J": 3.6000000000000005e-07,
+          "sinks_J": {
+            "wave_drive_and_transport": 1.900000401158201e-08,
+            "unabsorbed_field": 5.698994745051992e-10,
+            "plasma_escape_and_nonthermal": 1.5215000000000013e-07,
+            "cooling": 1.3424381666239638e-07,
+            "viscosity": 1.8496189383492208e-09,
+            "uncollected_sound": 4.568211153403218e-09,
+            "wall_conversion": 2.0198124795613276e-08,
+            "uncredited_final_state": 8.675206465644081e-15
+          },
+          "rectified_J": 2.7423198584069574e-08,
+          "ode_residual_J": -2.8822951254143593e-12
+        },
+        "startup": {
+          "screen_passed": true,
+          "hardware_verified": false,
+          "pmic_count": 1,
+          "input_after_esr_W_pooled": 0.0015676100354901214,
+          "minimum_input_W_pooled": 1.5e-05,
+          "minimum_voltage_V": 0.7,
+          "input_voltage_V_assumed": 1.0,
+          "reserve_J_per_pmic": 0.00020962,
+          "total_reserve_J": 0.00020962,
+          "input_cap_F": 4.7e-06,
+          "storage_cap_F": 4.7e-06,
+          "startup_efficiency_assumed": 0.05,
+          "delay_s": 0.1337194807728194,
+          "buffer_hold_V": 2.1
+        },
+        "excitation": {
+          "radius_m": 5.2e-05,
+          "liquid_pressure_pa": 88477.0,
+          "pulse_energy_j": 1e-08,
+          "active_wave_source_j": 1e-08,
+          "plasma_source_j": 3.4000000000000003e-07,
+          "active_wave_fraction": 0.05,
+          "active_rise_s": 8e-08,
+          "active_decay_s": 2.3e-07,
+          "active_spacing_s": 3.8e-07,
+          "active_delay_s": 0.0,
+          "wave_fraction": 0.05,
+          "source_distance_m": 0.002,
+          "receiver_gap_m": 0.012,
+          "pulse_sigma_s": 8e-07,
+          "tensile_fraction": 0.3,
+          "repetition_hz": 256,
+          "liquid_density": 998.0,
+          "liquid_sound_speed_m_s": 1480.0,
+          "viscosity_pa_s": 0.001,
+          "surface_tension_n_m": 0.072,
+          "vapor_pressure_pa": 2339.0,
+          "gamma": 1.4,
+          "duration_s": 0.00042,
+          "steps_per_sigma": 8,
+          "plasma_confinement_fraction": 0.85,
+          "plasma_thermalization_fraction": 0.65,
+          "plasma_cooling_time_s": 1.8e-05,
+          "wall_coverage_fraction": 0.55,
+          "wall_impedance_pa_s_m": 3000.0,
+          "wall_electromechanical_fraction": 0.62,
+          "wall_rectifier_efficiency": 0.88
+        },
+        "reference": [
+          {
+            "elapsed_s": 0.05,
+            "source_j": 3.6000978731139073,
+            "recovered_j": 0.0,
+            "battery_delta_j": 0.0,
+            "buffer_v": 0.0,
+            "auxiliary_j": 0.0,
+            "deficit_j": 0.0012353536403773013,
+            "delivery_w": 0.0,
+            "full": false
+          },
+          {
+            "elapsed_s": 1.0,
+            "source_j": 72.00195746227814,
+            "recovered_j": 0.0010622049307346159,
+            "battery_delta_j": 0.0010401549307346158,
+            "buffer_v": 2.1,
+            "auxiliary_j": 0.0,
+            "deficit_j": 0.023644867876811304,
+            "delivery_w": 0.0012223155830549412,
+            "full": false
+          },
+          {
+            "elapsed_s": 10.0,
+            "source_j": 720.0195746227814,
+            "recovered_j": 0.012063045178239199,
+            "battery_delta_j": 0.0120409951782392,
+            "buffer_v": 2.1,
+            "auxiliary_j": 0.0,
+            "deficit_j": 0.23500768289727603,
+            "delivery_w": 0.0012223155830549412,
+            "full": false
+          },
+          {
+            "elapsed_s": 3600.0,
+            "source_j": 259207.0468642013,
+            "recovered_j": 4.400175988345483,
+            "battery_delta_j": 4.400153938345483,
+            "buffer_v": 2.1,
+            "auxiliary_j": 0.0,
+            "deficit_j": 84.5452861188096,
+            "delivery_w": 0.0012223155830549412,
+            "full": false
+          },
+          {
+            "elapsed_s": 4000000.0,
+            "source_j": 288007829.8491126,
+            "recovered_j": 4889.262172109112,
+            "battery_delta_j": 133.20000000000002,
+            "buffer_v": 2.1,
+            "auxiliary_j": 4756.062150059112,
+            "deficit_j": 93939.02905803919,
+            "delivery_w": 0.0012223155830549412,
+            "full": true
+          }
+        ],
+        "useful_recovery_W": 0.0012223155830549412,
+        "deficit_W": 0.023484757224489308
+      },
+      "load_cases": [
+        {
+          "bus_W": 72,
+          "checkpoints": [
+            {
+              "elapsed_s": 0.05,
+              "source_j": 3.6000978731139073,
+              "recovered_j": 0.0,
+              "battery_delta_j": 0.0,
+              "buffer_v": 0.0,
+              "auxiliary_j": 0.0,
+              "deficit_j": 0.0012353536403773013,
+              "delivery_w": 0.0,
+              "full": false
+            },
+            {
+              "elapsed_s": 1.0,
+              "source_j": 72.00195746227814,
+              "recovered_j": 0.0010622049307346159,
+              "battery_delta_j": 0.0010401549307346158,
+              "buffer_v": 2.1,
+              "auxiliary_j": 0.0,
+              "deficit_j": 0.023644867876811304,
+              "delivery_w": 0.0012223155830549412,
+              "full": false
+            },
+            {
+              "elapsed_s": 10.0,
+              "source_j": 720.0195746227814,
+              "recovered_j": 0.012063045178239199,
+              "battery_delta_j": 0.0120409951782392,
+              "buffer_v": 2.1,
+              "auxiliary_j": 0.0,
+              "deficit_j": 0.23500768289727603,
+              "delivery_w": 0.0012223155830549412,
+              "full": false
+            },
+            {
+              "elapsed_s": 3600.0,
+              "source_j": 259207.0468642013,
+              "recovered_j": 4.400175988345483,
+              "battery_delta_j": 4.400153938345483,
+              "buffer_v": 2.1,
+              "auxiliary_j": 0.0,
+              "deficit_j": 84.5452861188096,
+              "delivery_w": 0.0012223155830549412,
+              "full": false
+            },
+            {
+              "elapsed_s": 4000000.0,
+              "source_j": 288007829.8491126,
+              "recovered_j": 4889.262172109112,
+              "battery_delta_j": 133.20000000000002,
+              "buffer_v": 2.1,
+              "auxiliary_j": 4756.062150059112,
+              "deficit_j": 93939.02905803919,
+              "delivery_w": 0.0012223155830549412,
+              "full": true
+            }
+          ]
+        },
+        {
+          "bus_W": 24,
+          "checkpoints": [
+            {
+              "elapsed_s": 0.05,
+              "source_j": 1.2000268746857126,
+              "recovered_j": 0.0,
+              "battery_delta_j": 0.0,
+              "buffer_v": 0.0,
+              "auxiliary_j": 0.0,
+              "deficit_j": 0.0011643552121827216,
+              "delivery_w": 0.0,
+              "full": false
+            },
+            {
+              "elapsed_s": 1.0,
+              "source_j": 24.000537493714248,
+              "recovered_j": 0.0010622049307346159,
+              "battery_delta_j": 0.0010401549307346158,
+              "buffer_v": 2.1,
+              "auxiliary_j": 0.0,
+              "deficit_j": 0.0222248993129206,
+              "delivery_w": 0.0012223155830549412,
+              "full": false
+            },
+            {
+              "elapsed_s": 10.0,
+              "source_j": 240.0053749371425,
+              "recovered_j": 0.012063045178239199,
+              "battery_delta_j": 0.0120409951782392,
+              "buffer_v": 2.1,
+              "auxiliary_j": 0.0,
+              "deficit_j": 0.22080799725833344,
+              "delivery_w": 0.0012223155830549412,
+              "full": false
+            },
+            {
+              "elapsed_s": 3600.0,
+              "source_j": 86401.9349773713,
+              "recovered_j": 4.400175988345483,
+              "battery_delta_j": 4.400153938345483,
+              "buffer_v": 2.1,
+              "auxiliary_j": 0.0,
+              "deficit_j": 79.43339928882779,
+              "delivery_w": 0.0012223155830549412,
+              "full": false
+            },
+            {
+              "elapsed_s": 4000000.0,
+              "source_j": 96002149.974857,
+              "recovered_j": 4889.262172109112,
+              "battery_delta_j": 133.20000000000002,
+              "buffer_v": 2.1,
+              "auxiliary_j": 4756.062150059112,
+              "deficit_j": 88259.1548025161,
+              "delivery_w": 0.0012223155830549412,
+              "full": true
+            }
+          ]
+        },
+        {
+          "bus_W": 4,
+          "checkpoints": [
+            {
+              "elapsed_s": 0.05,
+              "source_j": 0.20001824654888767,
+              "recovered_j": 0.0,
+              "battery_delta_j": 0.0,
+              "buffer_v": 0.0,
+              "auxiliary_j": 0.0,
+              "deficit_j": 0.0011557270753578264,
+              "delivery_w": 0.0,
+              "full": false
+            },
+            {
+              "elapsed_s": 1.0,
+              "source_j": 4.000364930977753,
+              "recovered_j": 0.0010622049307346159,
+              "battery_delta_j": 0.0010401549307346158,
+              "buffer_v": 2.1,
+              "auxiliary_j": 0.0,
+              "deficit_j": 0.02205233657642136,
+              "delivery_w": 0.0012223155830549412,
+              "full": false
+            },
+            {
+              "elapsed_s": 10.0,
+              "source_j": 40.00364930977753,
+              "recovered_j": 0.012063045178239199,
+              "battery_delta_j": 0.0120409951782392,
+              "buffer_v": 2.1,
+              "auxiliary_j": 0.0,
+              "deficit_j": 0.21908236989332153,
+              "delivery_w": 0.0012223155830549412,
+              "full": false
+            },
+            {
+              "elapsed_s": 3600.0,
+              "source_j": 14401.31375151991,
+              "recovered_j": 4.400175988345483,
+              "battery_delta_j": 4.400153938345483,
+              "buffer_v": 2.1,
+              "auxiliary_j": 0.0,
+              "deficit_j": 78.81217343741446,
+              "delivery_w": 0.0012223155830549412,
+              "full": false
+            },
+            {
+              "elapsed_s": 4000000.0,
+              "source_j": 16001459.723911012,
+              "recovered_j": 4889.262172109112,
+              "battery_delta_j": 133.20000000000002,
+              "buffer_v": 2.1,
+              "auxiliary_j": 4756.062150059112,
+              "deficit_j": 87568.90385651588,
+              "delivery_w": 0.0012223155830549412,
+              "full": true
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "distribution": {
+    "pairs": 8,
+    "length_mm": 100.0,
+    "area_mm2": 8.0,
+    "copper_degC": 60.0,
+    "common_ohm": 0.0005,
+    "monitor": {
+      "divider_ohm": 9974900.0,
+      "nominal_W": 0.00022567906725881964,
+      "estimate_W": 0.00030557070946828795,
+      "budget_W": 0.00031,
+      "tvs_allowance_W": 5e-05
+    },
+    "single_bar_ohm": 0.000249391065,
+    "parallel_ohm": 6.234776625e-05,
+    "path_ohm": 0.00056234776625,
+    "source_A": 1.6854390791731775,
+    "lane_A": 0.21067883150508085,
+    "source_W": 72.00195746227814,
+    "output_V": 42.719052197624094,
+    "common_W": 0.0014203524448020643,
+    "parallel_W": 0.00017710983334386576,
+    "bias_W": 0.00036,
+    "loss_W": 0.001957462278141975
+  }
+}

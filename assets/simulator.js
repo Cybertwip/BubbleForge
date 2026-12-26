@@ -5,11 +5,11 @@ const canvas = $('scene'), ctx = canvas.getContext('2d');
 const query = new URLSearchParams(location.search);
 const rate = query.get('rate')==='256' ? 256 : 8;
 const requestedW = Number(query.get('load'));
-const loadW = [4,24,72].includes(requestedW) ? requestedW : 72;
+const loadW = [4,24,72].includes(requestedW) ? requestedW : 24;
 const baseline = query.get('baseline')==='1';
 function runUrl(watts,hz) {
   const params = new URLSearchParams();
-  if(watts!==72)params.set('load',watts);
+  if(watts!==24)params.set('load',watts);
   if(hz!==8)params.set('rate',hz);
   if(baseline)params.set('baseline','1');
   const search=params.toString();
@@ -177,7 +177,7 @@ function drawBubble(p,t){
    const bubble=state.bubble;
    phase=micros<1.5 && bubble.plasma_source_j>0?'Thermal injection'
      :micros<bubble.maximum_radius_time_s*1e6?'Expansion'
-     :micros<bubble.minimum_radius_time_s*1e6?'Compression':'Damped oscillation';
+     :micros<bubble.minimum_radius_time_s*1e6?'Forced compression':'Damped oscillation';
  }
  $('phase').textContent=state?phase:'Preparing event';
  const r=22*size*radius/equil;
@@ -405,11 +405,13 @@ function update(s) {
   $('optimize').setAttribute('aria-pressed',String(s.profile_mode==='high_return'));
   const high=s.profile_mode==='high_return';
   $('pulse').textContent=fmt(s.event_budget.input_J*1e6,3)+' µJ per shot';
-  const reference=s.converter_output_W===72?'':' · 72 W reference';
-  $('flow').hidden=s.profile_mode==='baseline';
-  $('flow').href='/docs/Energy'+(rate===256?'256':'')+(high?'High':'')+'.svg';
-  $('flow').textContent=rate+' Hz · '+(high?'High return':'Low loss')+' diagram'+reference+' ↗';
-  $('feedDiagram').textContent='Feed diagram'+reference+' ↗';
+  const watts=s.converter_output_W;
+  const suffix=(rate===256?'256':'')+(high?'High':'')+(watts===24?'':'-'+watts+'W')+'.svg';
+  $('flow').hidden=$('feedDiagram').hidden=s.profile_mode==='baseline';
+  $('flow').href='/docs/Energy'+suffix;
+  $('flow').textContent=watts+' W · '+rate+' Hz · '+(high?'High return':'Low loss')+' diagram ↗';
+  $('feedDiagram').href='/docs/Feed'+suffix;
+  $('feedDiagram').textContent=watts+' W · '+rate+' Hz · Feed diagram ↗';
   inspect(selected);notice(s.running?'Simulating':'Paused');
 }
 async function api(path,data){const response=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});let json;try{json=await response.json()}catch{throw Error('Python backend returned invalid JSON')}if(!response.ok)throw Error(json.error||`HTTP ${response.status}`);return json;}

@@ -93,6 +93,7 @@ class PairedFeed(DirectFeed):
 
 DIRECT_FEED = PairedFeed()
 BUS_LOADS_W = (72, 24, 4)
+DEFAULT_BUS_W = 24
 DIRECT_BANKS = 7
 MIN_SCREENED_RATE_HZ = 8.
 STUDY_RATES_HZ = (8, 256)
@@ -113,7 +114,7 @@ ARRAY_CASE = replace(EXPANDO_COMPRESSION, radius_m=74e-6, repetition_hz=MIN_SCRE
 def _cell(case, feed):
     # The scaled copy below only replaces top-level fields. Never mutate
     # the cached event or its nested waveform data.
-    return validate_operating_point(feed, case, _electrical=feed.electrical())
+    return validate_operating_point(feed, case, _electrical=feed.electrical(), field=True)
 
 
 def direct_array(case, *, microsystem=DEFAULT_MICROSYSTEM, feed=DIRECT_FEED, pooled=True):

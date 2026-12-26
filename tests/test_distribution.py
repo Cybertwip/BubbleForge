@@ -39,9 +39,9 @@ class DistributionTests(unittest.TestCase):
     def test_matched_elapsed_time_without_sacrificing_return(self):
         prior_case = replace(low_drive_case(8, 53, 610), pulse_energy_j=10e-9,
                              active_wave_source_j=10e-9)
-        old = cold_run(direct_array(prior_case, feed=PREVIOUS_FEED))
-        feed_only = cold_run(direct_array(prior_case))
-        current = cold_run(low_loss_point())
+        old = cold_run(direct_array(prior_case, feed=PREVIOUS_FEED, pooled=False))
+        feed_only = cold_run(direct_array(prior_case, pooled=False))
+        current = cold_run(direct_array(low_drive_case(8, 53, 610), pooled=False))
         self.assertAlmostEqual(-old['cumulative_net_balance_J'], 1.6437, places=4)
         self.assertAlmostEqual(old['cumulative_useful_recovery_J'], .028580, places=6)
         self.assertEqual(old['cumulative_useful_recovery_J'], feed_only['cumulative_useful_recovery_J'])

@@ -35,7 +35,7 @@ def profile(op, tuned, low_loss=False):
     useful = LiveSession._useful_recovery_rate(op)
     return dict(
         rate_hz=int(c['repetition_hz']), tuned=tuned, low_loss=low_loss,
-        distribution={**op['distribution'], 'bus_w':op['converter_output_W']},
+        distribution={**op['distribution'], 'bus_w':int(op['converter_output_W'])},
         pmic_count=op['microsystem']['pmic_count'],
         pooled_input_w=op['startup']['input_after_esr_W_pooled'],
         source_w=op['input_W'], main_load_w=op['main_load_W'],
@@ -50,6 +50,7 @@ def profile(op, tuned, low_loss=False):
         plasma_uj=c['plasma_source_j']*1e6, pressure_uj=c['pulse_energy_j']*1e6,
         wave_uj=c['active_wave_source_j']*1e6, width_us=c['pulse_sigma_s']*1e6,
         wall_impedance=c['wall_impedance_pa_s_m'], startup_s=op['startup']['delay_s'],
+        acoustic_field=b['acoustic_field'],
         samples=[dict(time_us=t['time_s']*1e6, radius_um=t['radius_um'],
                       pressure_pa=t['pressure_pa'], plasma_pa=t['plasma_pressure_pa'])
                  for t in b['trajectory']],

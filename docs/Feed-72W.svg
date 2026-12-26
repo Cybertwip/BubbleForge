@@ -1,0 +1,265 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1130" role="img" aria-labelledby="title desc">
+<title id="title">Bubble Forge · Paired DC feeder · 72 W BUS    /    LOW LOSS    /    8 Hz PER CELL</title>
+<desc id="desc">J1 supplies the load through a fuse, monitored feed and eight parallel copper pairs. The arrows show conventional current. Equal sharing and common contact resistance require measurement. A table shows how shared resistance changes the voltage drop and loss between J1 and HUB1.</desc>
+<style>
+text {font-family:Arial,Helvetica,sans-serif;font-variant-numeric:tabular-nums}
+@media print {svg {width:100%}}
+</style>
+<rect width="1600" height="1130" fill="#fbfaff"/>
+<rect x="36" y="26" width="1528" height="112" rx="16" fill="#322052"/>
+<text x="62" y="63" font-size="18" fill="#d6c4ff" font-weight="700">BUBBLE FORGE    /    72 W BUS    /    LOW LOSS    /    8 Hz PER CELL    /    SIMULATION</text>
+<text x="62" y="112" font-size="42" fill="#fff" font-weight="700" text-anchor="start">Eight parallel DC feeder pairs</text>
+<text x="1535" y="66" font-size="18" fill="#ecdeff" font-weight="700" text-anchor="end">DISTRIBUTION LOSS   /   J1 TO HUB1</text>
+<text x="1535" y="111" font-size="41" fill="#ffd3bc" font-weight="700" text-anchor="end">1.95746 mW</text>
+<rect x="48" y="162" width="1504" height="495" rx="16" fill="#fff" stroke="#cdc0e6" stroke-width="2"/>
+<text x="72" y="200" font-size="18" fill="#6543aa" font-weight="700" text-anchor="start">J1   /   External DC input</text>
+<text x="72" y="242" font-size="32" fill="#271944" font-weight="700" text-anchor="start">72.00195746 W</text>
+<text x="72" y="274" font-size="19" fill="#574e6d" font-weight="400" text-anchor="start">42.72 V   ·   1.685439 A</text>
+<text x="1156" y="200" font-size="18" fill="#6543aa" font-weight="700" text-anchor="start">HUB1   /   DC bus output</text>
+<text x="1156" y="242" font-size="32" fill="#271944" font-weight="700" text-anchor="start">72.00000000 W</text>
+<text x="1156" y="274" font-size="19" fill="#574e6d" font-weight="400" text-anchor="start">42.719052 V   ·   1.685431 A</text>
+<path d="M114 338 L470 338" stroke="#6543aa" stroke-width="3"/>
+<path d="M114 480 L470 480" stroke="#087065" stroke-width="3"/>
+<rect x="72" y="314" width="42" height="190" rx="10" fill="#f0ebfc" stroke="#cdc0e6" stroke-width="2"/>
+<text x="93" y="344" font-size="17" fill="#6543aa" font-weight="700" text-anchor="middle">1</text>
+<text x="93" y="415" font-size="19" fill="#271944" font-weight="700" text-anchor="middle">J1</text>
+<text x="93" y="486" font-size="17" fill="#087065" font-weight="700" text-anchor="middle">2</text>
+<text x="143" y="320" font-size="17" fill="#6543aa" font-weight="700" text-anchor="middle">VIN</text>
+<rect x="166" y="318" width="50" height="40" rx="8" fill="#f0ebfc" stroke="#cdc0e6" stroke-width="2"/>
+<text x="191" y="344" font-size="17" fill="#271944" font-weight="700" text-anchor="middle">F1</text>
+<text x="257" y="320" font-size="17" fill="#6543aa" font-weight="700" text-anchor="middle">FUSED</text>
+<path d="M257 338 L257 410" stroke="#6543aa" stroke-width="3"/>
+<path d="M257 410 L257 480" stroke="#087065" stroke-width="3"/>
+<rect x="220" y="389" width="74" height="42" rx="8" fill="#fff5ef" stroke="#e6b196" stroke-width="2"/>
+<text x="257" y="416" font-size="17" fill="#ae4229" font-weight="700" text-anchor="middle">TVS1</text>
+<circle cx="257" cy="338" r="4.5" fill="#6543aa"/>
+<circle cx="257" cy="480" r="4.5" fill="#087065"/>
+<rect x="308" y="312" width="102" height="126" rx="10" fill="#f0ebfc" stroke="#cdc0e6" stroke-width="2"/>
+<path d="M308 338 L410 338" stroke="#6543aa" stroke-width="3"/>
+<path d="M359 338 L359 358" stroke="#6543aa" stroke-width="3"/>
+<circle cx="359" cy="338" r="4.5" fill="#6543aa"/>
+<text x="359" y="383" font-size="19" fill="#271944" font-weight="700" text-anchor="middle">MON1</text>
+<text x="359" y="411" font-size="17" fill="#6543aa" font-weight="700" text-anchor="middle">TPS37</text>
+<path d="M359 438 L359 480" stroke="#087065" stroke-width="3"/>
+<circle cx="359" cy="480" r="4.5" fill="#087065"/>
+<text x="440" y="320" font-size="17" fill="#6543aa" font-weight="700" text-anchor="middle">HOT</text>
+<path d="M456 338 l-12 -7 v14 Z" fill="#6543aa"/>
+<path d="M133 480 l12 -7 v14 Z" fill="#087065"/>
+<text x="288" y="509" font-size="17" fill="#087065" font-weight="700" text-anchor="middle">SRC_RET</text>
+<text x="72" y="557" font-size="19" fill="#6543aa" font-weight="700" text-anchor="start">MON1   /   Monitored pass-through</text>
+<text x="72" y="588" font-size="19" fill="#574e6d" font-weight="400" text-anchor="start">The TPS37 senses the fused supply.</text>
+<text x="72" y="619" font-size="19" fill="#574e6d" font-weight="400" text-anchor="start">Upstream conversion is excluded.</text>
+<text x="522" y="200" font-size="19" fill="#6543aa" font-weight="700" text-anchor="middle">FAN1</text>
+<text x="1078" y="200" font-size="19" fill="#6543aa" font-weight="700" text-anchor="middle">HUB1</text>
+<text x="800" y="200" font-size="21" fill="#271944" font-weight="700" text-anchor="middle">210.679 mA per pair</text>
+<rect x="470" y="215" width="104" height="384" rx="11" fill="#f0ebfc" stroke="#cdc0e6" stroke-width="2"/>
+<text x="492" y="344" font-size="17" fill="#6543aa" font-weight="700" text-anchor="middle">1</text>
+<text x="492" y="486" font-size="17" fill="#087065" font-weight="700" text-anchor="middle">2</text>
+<rect x="1026" y="215" width="104" height="384" rx="11" fill="#f0ebfc" stroke="#cdc0e6" stroke-width="2"/>
+<text x="1108" y="344" font-size="17" fill="#6543aa" font-weight="700" text-anchor="middle">17</text>
+<text x="1108" y="486" font-size="17" fill="#087065" font-weight="700" text-anchor="middle">18</text>
+<text x="550" y="235" font-size="17" fill="#6543aa" font-weight="700" text-anchor="middle">3</text>
+<text x="1050" y="235" font-size="17" fill="#6543aa" font-weight="700" text-anchor="middle">1</text>
+<path d="M574 229 L756 229" stroke="#6543aa" stroke-width="3"/>
+<path d="M844 229 L1026 229" stroke="#6543aa" stroke-width="3"/>
+<circle cx="574" cy="229" r="4.5" fill="#6543aa"/>
+<circle cx="1026" cy="229" r="4.5" fill="#6543aa"/>
+<path d="M946 229 l-12 -7 v14 Z" fill="#6543aa"/>
+<text x="800" y="235" font-size="17" fill="#6543aa" font-weight="700" text-anchor="middle">SUP1</text>
+<text x="550" y="255" font-size="17" fill="#087065" font-weight="700" text-anchor="middle">4</text>
+<text x="1050" y="255" font-size="17" fill="#087065" font-weight="700" text-anchor="middle">2</text>
+<path d="M574 249 L756 249" stroke="#087065" stroke-width="3"/>
+<path d="M844 249 L1026 249" stroke="#087065" stroke-width="3"/>
+<circle cx="574" cy="249" r="4.5" fill="#087065"/>
+<circle cx="1026" cy="249" r="4.5" fill="#087065"/>
+<path d="M654 249 l12 -7 v14 Z" fill="#087065"/>
+<text x="800" y="255" font-size="17" fill="#087065" font-weight="700" text-anchor="middle">RET1</text>
+<rect x="575" y="263" width="450" height="48" rx="0" fill="#f8f7fc" stroke="none" stroke-width="2"/>
+<text x="550" y="283" font-size="17" fill="#6543aa" font-weight="700" text-anchor="middle">5</text>
+<text x="1050" y="283" font-size="17" fill="#6543aa" font-weight="700" text-anchor="middle">3</text>
+<path d="M574 277 L756 277" stroke="#6543aa" stroke-width="3"/>
+<path d="M844 277 L1026 277" stroke="#6543aa" stroke-width="3"/>
+<circle cx="574" cy="277" r="4.5" fill="#6543aa"/>
+<circle cx="1026" cy="277" r="4.5" fill="#6543aa"/>
+<path d="M946 277 l-12 -7 v14 Z" fill="#6543aa"/>
+<text x="800" y="283" font-size="17" fill="#6543aa" font-weight="700" text-anchor="middle">SUP2</text>
+<text x="550" y="303" font-size="17" fill="#087065" font-weight="700" text-anchor="middle">6</text>
+<text x="1050" y="303" font-size="17" fill="#087065" font-weight="700" text-anchor="middle">4</text>
+<path d="M574 297 L756 297" stroke="#087065" stroke-width="3"/>
+<path d="M844 297 L1026 297" stroke="#087065" stroke-width="3"/>
+<circle cx="574" cy="297" r="4.5" fill="#087065"/>
+<circle cx="1026" cy="297" r="4.5" fill="#087065"/>
+<path d="M654 297 l12 -7 v14 Z" fill="#087065"/>
+<text x="800" y="303" font-size="17" fill="#087065" font-weight="700" text-anchor="middle">RET2</text>
+<text x="550" y="331" font-size="17" fill="#6543aa" font-weight="700" text-anchor="middle">7</text>
+<text x="1050" y="331" font-size="17" fill="#6543aa" font-weight="700" text-anchor="middle">5</text>
+<path d="M574 325 L756 325" stroke="#6543aa" stroke-width="3"/>
+<path d="M844 325 L1026 325" stroke="#6543aa" stroke-width="3"/>
+<circle cx="574" cy="325" r="4.5" fill="#6543aa"/>
+<circle cx="1026" cy="325" r="4.5" fill="#6543aa"/>
+<path d="M946 325 l-12 -7 v14 Z" fill="#6543aa"/>
+<text x="800" y="331" font-size="17" fill="#6543aa" font-weight="700" text-anchor="middle">SUP3</text>
+<text x="550" y="351" font-size="17" fill="#087065" font-weight="700" text-anchor="middle">8</text>
+<text x="1050" y="351" font-size="17" fill="#087065" font-weight="700" text-anchor="middle">6</text>
+<path d="M574 345 L756 345" stroke="#087065" stroke-width="3"/>
+<path d="M844 345 L1026 345" stroke="#087065" stroke-width="3"/>
+<circle cx="574" cy="345" r="4.5" fill="#087065"/>
+<circle cx="1026" cy="345" r="4.5" fill="#087065"/>
+<path d="M654 345 l12 -7 v14 Z" fill="#087065"/>
+<text x="800" y="351" font-size="17" fill="#087065" font-weight="700" text-anchor="middle">RET3</text>
+<rect x="575" y="359" width="450" height="48" rx="0" fill="#f8f7fc" stroke="none" stroke-width="2"/>
+<text x="550" y="379" font-size="17" fill="#6543aa" font-weight="700" text-anchor="middle">9</text>
+<text x="1050" y="379" font-size="17" fill="#6543aa" font-weight="700" text-anchor="middle">7</text>
+<path d="M574 373 L756 373" stroke="#6543aa" stroke-width="3"/>
+<path d="M844 373 L1026 373" stroke="#6543aa" stroke-width="3"/>
+<circle cx="574" cy="373" r="4.5" fill="#6543aa"/>
+<circle cx="1026" cy="373" r="4.5" fill="#6543aa"/>
+<path d="M946 373 l-12 -7 v14 Z" fill="#6543aa"/>
+<text x="800" y="379" font-size="17" fill="#6543aa" font-weight="700" text-anchor="middle">SUP4</text>
+<text x="550" y="399" font-size="17" fill="#087065" font-weight="700" text-anchor="middle">10</text>
+<text x="1050" y="399" font-size="17" fill="#087065" font-weight="700" text-anchor="middle">8</text>
+<path d="M574 393 L756 393" stroke="#087065" stroke-width="3"/>
+<path d="M844 393 L1026 393" stroke="#087065" stroke-width="3"/>
+<circle cx="574" cy="393" r="4.5" fill="#087065"/>
+<circle cx="1026" cy="393" r="4.5" fill="#087065"/>
+<path d="M654 393 l12 -7 v14 Z" fill="#087065"/>
+<text x="800" y="399" font-size="17" fill="#087065" font-weight="700" text-anchor="middle">RET4</text>
+<text x="550" y="427" font-size="17" fill="#6543aa" font-weight="700" text-anchor="middle">11</text>
+<text x="1050" y="427" font-size="17" fill="#6543aa" font-weight="700" text-anchor="middle">9</text>
+<path d="M574 421 L756 421" stroke="#6543aa" stroke-width="3"/>
+<path d="M844 421 L1026 421" stroke="#6543aa" stroke-width="3"/>
+<circle cx="574" cy="421" r="4.5" fill="#6543aa"/>
+<circle cx="1026" cy="421" r="4.5" fill="#6543aa"/>
+<path d="M946 421 l-12 -7 v14 Z" fill="#6543aa"/>
+<text x="800" y="427" font-size="17" fill="#6543aa" font-weight="700" text-anchor="middle">SUP5</text>
+<text x="550" y="447" font-size="17" fill="#087065" font-weight="700" text-anchor="middle">12</text>
+<text x="1050" y="447" font-size="17" fill="#087065" font-weight="700" text-anchor="middle">10</text>
+<path d="M574 441 L756 441" stroke="#087065" stroke-width="3"/>
+<path d="M844 441 L1026 441" stroke="#087065" stroke-width="3"/>
+<circle cx="574" cy="441" r="4.5" fill="#087065"/>
+<circle cx="1026" cy="441" r="4.5" fill="#087065"/>
+<path d="M654 441 l12 -7 v14 Z" fill="#087065"/>
+<text x="800" y="447" font-size="17" fill="#087065" font-weight="700" text-anchor="middle">RET5</text>
+<rect x="575" y="455" width="450" height="48" rx="0" fill="#f8f7fc" stroke="none" stroke-width="2"/>
+<text x="550" y="475" font-size="17" fill="#6543aa" font-weight="700" text-anchor="middle">13</text>
+<text x="1050" y="475" font-size="17" fill="#6543aa" font-weight="700" text-anchor="middle">11</text>
+<path d="M574 469 L756 469" stroke="#6543aa" stroke-width="3"/>
+<path d="M844 469 L1026 469" stroke="#6543aa" stroke-width="3"/>
+<circle cx="574" cy="469" r="4.5" fill="#6543aa"/>
+<circle cx="1026" cy="469" r="4.5" fill="#6543aa"/>
+<path d="M946 469 l-12 -7 v14 Z" fill="#6543aa"/>
+<text x="800" y="475" font-size="17" fill="#6543aa" font-weight="700" text-anchor="middle">SUP6</text>
+<text x="550" y="495" font-size="17" fill="#087065" font-weight="700" text-anchor="middle">14</text>
+<text x="1050" y="495" font-size="17" fill="#087065" font-weight="700" text-anchor="middle">12</text>
+<path d="M574 489 L756 489" stroke="#087065" stroke-width="3"/>
+<path d="M844 489 L1026 489" stroke="#087065" stroke-width="3"/>
+<circle cx="574" cy="489" r="4.5" fill="#087065"/>
+<circle cx="1026" cy="489" r="4.5" fill="#087065"/>
+<path d="M654 489 l12 -7 v14 Z" fill="#087065"/>
+<text x="800" y="495" font-size="17" fill="#087065" font-weight="700" text-anchor="middle">RET6</text>
+<text x="550" y="523" font-size="17" fill="#6543aa" font-weight="700" text-anchor="middle">15</text>
+<text x="1050" y="523" font-size="17" fill="#6543aa" font-weight="700" text-anchor="middle">13</text>
+<path d="M574 517 L756 517" stroke="#6543aa" stroke-width="3"/>
+<path d="M844 517 L1026 517" stroke="#6543aa" stroke-width="3"/>
+<circle cx="574" cy="517" r="4.5" fill="#6543aa"/>
+<circle cx="1026" cy="517" r="4.5" fill="#6543aa"/>
+<path d="M946 517 l-12 -7 v14 Z" fill="#6543aa"/>
+<text x="800" y="523" font-size="17" fill="#6543aa" font-weight="700" text-anchor="middle">SUP7</text>
+<text x="550" y="543" font-size="17" fill="#087065" font-weight="700" text-anchor="middle">16</text>
+<text x="1050" y="543" font-size="17" fill="#087065" font-weight="700" text-anchor="middle">14</text>
+<path d="M574 537 L756 537" stroke="#087065" stroke-width="3"/>
+<path d="M844 537 L1026 537" stroke="#087065" stroke-width="3"/>
+<circle cx="574" cy="537" r="4.5" fill="#087065"/>
+<circle cx="1026" cy="537" r="4.5" fill="#087065"/>
+<path d="M654 537 l12 -7 v14 Z" fill="#087065"/>
+<text x="800" y="543" font-size="17" fill="#087065" font-weight="700" text-anchor="middle">RET7</text>
+<rect x="575" y="551" width="450" height="48" rx="0" fill="#f8f7fc" stroke="none" stroke-width="2"/>
+<text x="550" y="571" font-size="17" fill="#6543aa" font-weight="700" text-anchor="middle">17</text>
+<text x="1050" y="571" font-size="17" fill="#6543aa" font-weight="700" text-anchor="middle">15</text>
+<path d="M574 565 L756 565" stroke="#6543aa" stroke-width="3"/>
+<path d="M844 565 L1026 565" stroke="#6543aa" stroke-width="3"/>
+<circle cx="574" cy="565" r="4.5" fill="#6543aa"/>
+<circle cx="1026" cy="565" r="4.5" fill="#6543aa"/>
+<path d="M946 565 l-12 -7 v14 Z" fill="#6543aa"/>
+<text x="800" y="571" font-size="17" fill="#6543aa" font-weight="700" text-anchor="middle">SUP8</text>
+<text x="550" y="591" font-size="17" fill="#087065" font-weight="700" text-anchor="middle">18</text>
+<text x="1050" y="591" font-size="17" fill="#087065" font-weight="700" text-anchor="middle">16</text>
+<path d="M574 585 L756 585" stroke="#087065" stroke-width="3"/>
+<path d="M844 585 L1026 585" stroke="#087065" stroke-width="3"/>
+<circle cx="574" cy="585" r="4.5" fill="#087065"/>
+<circle cx="1026" cy="585" r="4.5" fill="#087065"/>
+<path d="M654 585 l12 -7 v14 Z" fill="#087065"/>
+<text x="800" y="591" font-size="17" fill="#087065" font-weight="700" text-anchor="middle">RET8</text>
+<text x="800" y="634" font-size="18" fill="#574e6d" font-weight="700" text-anchor="middle">Each copper bar   /   100 × 4 × 2 mm   /   60 °C</text>
+<path d="M1130 338 L1436 338" stroke="#6543aa" stroke-width="3"/>
+<path d="M1130 480 L1436 480" stroke="#087065" stroke-width="3"/>
+<text x="1180" y="320" font-size="17" fill="#6543aa" font-weight="700" text-anchor="middle">BUS</text>
+<text x="1180" y="509" font-size="17" fill="#087065" font-weight="700" text-anchor="middle">GND</text>
+<path d="M1205 338 l-12 -7 v14 Z" fill="#6543aa"/>
+<path d="M1149 480 l12 -7 v14 Z" fill="#087065"/>
+<path d="M1246 338 L1246 367" stroke="#6543aa" stroke-width="3"/>
+<path d="M1246 451 L1246 480" stroke="#087065" stroke-width="3"/>
+<rect x="1158" y="367" width="176" height="84" rx="10" fill="#f0ebfc" stroke="#cdc0e6" stroke-width="2"/>
+<text x="1246" y="399" font-size="18" fill="#6543aa" font-weight="700" text-anchor="middle">LOAD1</text>
+<text x="1246" y="430" font-size="20" fill="#271944" font-weight="700" text-anchor="middle">71.999683 W</text>
+<path d="M1436 338 L1436 367" stroke="#6543aa" stroke-width="3"/>
+<path d="M1436 451 L1436 480" stroke="#087065" stroke-width="3"/>
+<rect x="1348" y="367" width="176" height="84" rx="10" fill="#f0ebfc" stroke="#cdc0e6" stroke-width="2"/>
+<text x="1436" y="399" font-size="18" fill="#6543aa" font-weight="700" text-anchor="middle">224 cells</text>
+<text x="1436" y="430" font-size="20" fill="#271944" font-weight="700" text-anchor="middle">0.31735 mW</text>
+<circle cx="1246" cy="338" r="4.5" fill="#6543aa"/>
+<circle cx="1246" cy="480" r="4.5" fill="#087065"/>
+<text x="1156" y="557" font-size="19" fill="#6543aa" font-weight="700" text-anchor="start">Array draw includes control power</text>
+<text x="1156" y="588" font-size="19" fill="#574e6d" font-weight="400" text-anchor="start">LOAD1 receives power from the bus.</text>
+<text x="1156" y="619" font-size="19" fill="#574e6d" font-weight="400" text-anchor="start">Recovery is accounted for separately.</text>
+<rect x="48" y="681" width="740" height="322" rx="16" fill="#fff" stroke="#cdc0e6" stroke-width="2"/>
+<text x="72" y="723" font-size="25" fill="#271944" font-weight="700" text-anchor="start">Distribution loss by component</text>
+<rect x="72" y="747" width="502.121" height="20" rx="0" fill="#ae4229" stroke="none" stroke-width="2"/>
+<rect x="72" y="788" width="16" height="16" rx="4" fill="#ae4229" stroke="none" stroke-width="2"/>
+<text x="102" y="803" font-size="19" fill="#271944" font-weight="700" text-anchor="start">Shared path</text>
+<text x="277" y="803" font-size="19" fill="#574e6d" font-weight="400" text-anchor="start">0.500 mΩ assumed</text>
+<text x="764" y="803" font-size="19" fill="#ae4229" font-weight="700" text-anchor="end">1.42035 mW</text>
+<rect x="574.121" y="747" width="62.612" height="20" rx="0" fill="#6543aa" stroke="none" stroke-width="2"/>
+<rect x="72" y="829" width="16" height="16" rx="4" fill="#6543aa" stroke="none" stroke-width="2"/>
+<text x="102" y="844" font-size="19" fill="#271944" font-weight="700" text-anchor="start">Copper pairs</text>
+<text x="277" y="844" font-size="19" fill="#574e6d" font-weight="400" text-anchor="start">0.06235 mΩ combined</text>
+<text x="764" y="844" font-size="19" fill="#6543aa" font-weight="700" text-anchor="end">0.17711 mW</text>
+<rect x="636.733" y="747" width="109.591" height="20" rx="0" fill="#087065" stroke="none" stroke-width="2"/>
+<rect x="72" y="870" width="16" height="16" rx="4" fill="#087065" stroke="none" stroke-width="2"/>
+<text x="102" y="885" font-size="19" fill="#271944" font-weight="700" text-anchor="start">MON1</text>
+<text x="277" y="885" font-size="19" fill="#574e6d" font-weight="400" text-anchor="start">Supervisor and divider</text>
+<text x="764" y="885" font-size="19" fill="#087065" font-weight="700" text-anchor="end">0.31000 mW</text>
+<rect x="746.324" y="747" width="17.676" height="20" rx="0" fill="#806f98" stroke="none" stroke-width="2"/>
+<rect x="72" y="911" width="16" height="16" rx="4" fill="#806f98" stroke="none" stroke-width="2"/>
+<text x="102" y="926" font-size="19" fill="#271944" font-weight="700" text-anchor="start">TVS1</text>
+<text x="277" y="926" font-size="19" fill="#574e6d" font-weight="400" text-anchor="start">Leakage allowance</text>
+<text x="764" y="926" font-size="19" fill="#806f98" font-weight="700" text-anchor="end">0.05000 mW</text>
+<text x="72" y="975" font-size="19" fill="#6543aa" font-weight="700" text-anchor="start">Copper only   /   2 × 0.24939 mΩ ÷ 8 = 0.06235 mΩ</text>
+<rect x="812" y="681" width="740" height="322" rx="16" fill="#fff" stroke="#cdc0e6" stroke-width="2"/>
+<text x="836" y="723" font-size="25" fill="#271944" font-weight="700" text-anchor="start">Sensitivity to shared resistance</text>
+<text x="960" y="765" font-size="18" fill="#574e6d" font-weight="700" text-anchor="end">Shared R</text>
+<text x="1135" y="765" font-size="18" fill="#574e6d" font-weight="700" text-anchor="end">Total R</text>
+<text x="1312" y="765" font-size="18" fill="#574e6d" font-weight="700" text-anchor="end">Bus drop</text>
+<text x="1528" y="765" font-size="18" fill="#574e6d" font-weight="700" text-anchor="end">Feeder loss</text>
+<text x="960" y="803" font-size="19" fill="#271944" font-weight="400" text-anchor="end">0.250 mΩ</text>
+<text x="1135" y="803" font-size="19" fill="#271944" font-weight="400" text-anchor="end">0.31235 mΩ</text>
+<text x="1312" y="803" font-size="19" fill="#271944" font-weight="400" text-anchor="end">0.52644 mV</text>
+<text x="1528" y="803" font-size="19" fill="#271944" font-weight="400" text-anchor="end">1.24727 mW</text>
+<rect x="827" y="817" width="710" height="37" rx="7" fill="#fff0e6" stroke="none" stroke-width="2"/>
+<text x="960" y="844" font-size="19" fill="#ae4229" font-weight="700" text-anchor="end">0.500 mΩ</text>
+<text x="1135" y="844" font-size="19" fill="#ae4229" font-weight="700" text-anchor="end">0.56235 mΩ</text>
+<text x="1312" y="844" font-size="19" fill="#ae4229" font-weight="700" text-anchor="end">0.94780 mV</text>
+<text x="1528" y="844" font-size="19" fill="#ae4229" font-weight="700" text-anchor="end">1.95746 mW</text>
+<text x="960" y="885" font-size="19" fill="#271944" font-weight="400" text-anchor="end">1.000 mΩ</text>
+<text x="1135" y="885" font-size="19" fill="#271944" font-weight="400" text-anchor="end">1.06235 mΩ</text>
+<text x="1312" y="885" font-size="19" fill="#271944" font-weight="400" text-anchor="end">1.79056 mV</text>
+<text x="1528" y="885" font-size="19" fill="#271944" font-weight="400" text-anchor="end">3.37793 mW</text>
+<text x="960" y="926" font-size="19" fill="#271944" font-weight="400" text-anchor="end">2.000 mΩ</text>
+<text x="1135" y="926" font-size="19" fill="#271944" font-weight="400" text-anchor="end">2.06235 mΩ</text>
+<text x="1312" y="926" font-size="19" fill="#271944" font-weight="400" text-anchor="end">3.47617 mV</text>
+<text x="1528" y="926" font-size="19" fill="#271944" font-weight="400" text-anchor="end">6.21921 mW</text>
+<text x="836" y="975" font-size="19" fill="#ae4229" font-weight="700" text-anchor="start">Highlighted row is the model assumption at 72 W bus output.</text>
+<rect x="48" y="1024" width="1504" height="80" rx="16" fill="#f0ebfc" stroke="none" stroke-width="2"/>
+<text x="72" y="1057" font-size="20" fill="#6543aa" font-weight="700" text-anchor="start">Equal current sharing assumes matched supply and return paths. Measure the current in each bar under load.</text>
+<text x="72" y="1086" font-size="19" fill="#574e6d" font-weight="400" text-anchor="start">The shared 0.5 mΩ is unverified. Measure the combined fuse, hub and contact resistance with a four-wire test at operating temperature.</text>
+</svg>

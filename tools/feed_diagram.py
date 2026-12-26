@@ -9,8 +9,7 @@ from xml.sax.saxutils import escape
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from electronics.distribution import FEEDER
-from expando import low_loss_point
-from tools.energy_diagram import INK, MUTED, PURPLE, RUST, TEAL, mw
+from tools.energy_diagram import INK, MUTED, PURPLE, RUST, TEAL, diagram_cases, mw, start_diagram
 
 
 def read_rows(name):
@@ -56,8 +55,6 @@ def harness(feed):
 
 
 def render(op):
-    if op['profile_mode'] != 'low_loss':
-        raise ValueError('Expected the low-loss operating point')
     vin, bus = op['circuit']['vin_V'], op['converter_output_W']
     feed = FEEDER.solve(vin, bus)
     if feed != op['distribution'] or not isclose(feed['source_W'], op['input_W'], rel_tol=1e-12):
@@ -67,16 +64,11 @@ def render(op):
     array = op['bubble_array']
     main = op['main_load_W']
     load_a = feed['lane_A'] * feed['pairs']
-    out = ['''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1130" role="img" aria-labelledby="title desc">
-<title id="title">Bubble Forge · Paired DC feeder</title>
-<desc id="desc">J1 supplies the load through a fuse, monitored feed and eight parallel copper pairs.
-The arrows show conventional current. Equal sharing and common contact resistance require measurement.
-A table shows how shared resistance changes the voltage drop and loss between J1 and HUB1.</desc>
-<style>
-text {font-family:Arial,Helvetica,sans-serif;font-variant-numeric:tabular-nums}
-@media print {svg {width:100%}}
-</style>
-<rect width="1600" height="1130" fill="#fbfaff"/>''']
+    out = start_diagram(op, 'Paired DC feeder',
+                        'J1 supplies the load through a fuse, monitored feed and eight parallel copper pairs. '
+                        'The arrows show conventional current. Equal sharing and common contact resistance '
+                        'require measurement. A table shows how shared resistance changes the voltage drop '
+                        'and loss between J1 and HUB1.')
 
     def text(x, y, label, size=19, color=MUTED, weight=400, align='start'):
         out.append(f'<text x="{x}" y="{y}" font-size="{size}" fill="{color}" '
@@ -99,9 +91,6 @@ text {font-family:Arial,Helvetica,sans-serif;font-variant-numeric:tabular-nums}
     def label(x, y, name, color=PURPLE, size=17):
         text(x, y, name, size, color, 700, 'middle')
 
-    box(36, 26, 1528, 112, '#322052')
-    text(62, 63, f"BUBBLE FORGE    /    LOW LOSS    /    {array['repetition_hz_per_cell']:g} Hz    /    SIMULATION",
-         18, '#d6c4ff', 700)
     text(62, 112, 'Eight parallel DC feeder pairs', 42, '#fff', 700)
     text(1535, 66, 'DISTRIBUTION LOSS   /   J1 TO HUB1', 18, '#ecdeff', 700, 'end')
     text(1535, 111, mw(feed['loss_W']), 41, '#ffd3bc', 700, 'end')
@@ -207,7 +196,8 @@ text {font-family:Arial,Helvetica,sans-serif;font-variant-numeric:tabular-nums}
     for i, (color, name, note, loss) in enumerate(losses):
         y = 803 + 41 * i
         width = 692 * loss / feed['loss_W']
-        box(round(x, 3), 747, round(width - 2, 3), 20, color, radius=3)
+        # At 4 W, the copper contribution is only about one pixel wide.
+        box(round(x, 3), 747, round(width, 3), 20, color, radius=0)
         x += width
         box(72, y - 15, 16, 16, color, radius=4)
         text(102, y, name, 19, INK, 700)
@@ -238,6 +228,6 @@ text {font-family:Arial,Helvetica,sans-serif;font-variant-numeric:tabular-nums}
 
 
 if __name__ == '__main__':
-    path = ROOT / 'docs' / 'Feed.svg'
-    path.write_text(render(low_loss_point(8)), encoding='utf-8')
-    print(path)
+    for path, op in diagram_cases('Feed'):
+        path.write_text(render(op), encoding='utf-8')
+        print(path)

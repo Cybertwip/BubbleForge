@@ -1,4 +1,4 @@
-"""BubbleForge v0.32: continuous simulator and wiring explorer.
+"""BubbleForge v0.33: continuous simulator and wiring explorer.
 
 No legacy study endpoints, flat-efficiency predictions, browser-generated
 energy data, or historical tabbed UI. Binds localhost only.
@@ -7,7 +7,7 @@ from http.server import ThreadingHTTPServer,SimpleHTTPRequestHandler
 from pathlib import Path
 import json,threading,traceback,urllib.parse,time
 from live_runtime import LiveSession
-from expando import (STUDY_RATES_HZ, at_bus_load, design_expando_operating_point, high_return_point,
+from expando import (DEFAULT_BUS_W, STUDY_RATES_HZ, at_bus_load, design_expando_operating_point, high_return_point,
                      low_loss_point, optimize_expando)
 
 ROOT=Path(__file__).resolve().parent
@@ -56,7 +56,7 @@ class Handler(SimpleHTTPRequestHandler):
                 if type(req.get('baseline',False)) is not bool:
                     raise ValueError('Expected a boolean baseline flag')
                 op = design_expando_operating_point(rate) if req.get('baseline') else low_loss_point(rate)
-                session=LiveSession(operating=at_bus_load(op, req.get('load_w',72)))
+                session=LiveSession(operating=at_bus_load(op, req.get('load_w', DEFAULT_BUS_W)))
                 with GUARD:
                     # Retain active sessions; retire only those without requests for 24h.
                     if len(SESSIONS)>150:
@@ -64,7 +64,7 @@ class Handler(SimpleHTTPRequestHandler):
                         for key,s in list(SESSIONS.items()):
                             if s._last<cutoff:del SESSIONS[key]
                     SESSIONS[session.id]=session
-                return self.send_json(session.advance())
+                return self.send_json(session.advance(include_field=True))
             allowed={'session','speed'} if path=='/api/live/tick' else ({'session','running'} if path=='/api/live/run' else {'session'})
             if path == '/api/live/optimize':
                 allowed.add('objective')
@@ -111,5 +111,5 @@ if __name__=='__main__':
     parser=argparse.ArgumentParser()
     parser.add_argument('--port',type=int,default=8765)
     port=parser.parse_args().port
-    print(f'BubbleForge v0.32 | http://127.0.0.1:{port}',flush=True)
+    print(f'BubbleForge v0.33 | http://127.0.0.1:{port}',flush=True)
     ThreadingHTTPServer(('127.0.0.1',port),Handler).serve_forever()

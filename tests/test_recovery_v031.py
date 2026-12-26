@@ -27,7 +27,7 @@ class RecoveryTests(unittest.TestCase):
         cls.op = design_expando_operating_point()
 
     def test_cold_start_needs_voltage_and_power(self):
-        old = direct_array(replace(EXPANDO_COMPRESSION, repetition_hz=8))
+        old = direct_array(replace(EXPANDO_COMPRESSION, repetition_hz=8),pooled=False)
         weak = direct_array(ARRAY_CASE, microsystem=replace(
             DEFAULT_MICROSYSTEM, harvester_dc_voltage_assumed_v=.5))
         for op in (old, weak):
@@ -105,8 +105,8 @@ class RecoveryTests(unittest.TestCase):
             self.assertAlmostEqual(preset['deficit_w'], min(
                 t['deficit_W'] for t in trials if 'rejected' not in t), delta=1e-8)
             bank = low['startup']
-            self.assertGreaterEqual(bank['input_after_esr_W_per_bank'],
-                                    STARTUP_MARGIN * bank['minimum_input_W_per_bank'])
+            self.assertGreaterEqual(bank['input_after_esr_W_pooled'],
+                                    STARTUP_MARGIN * bank['minimum_input_W_pooled'])
             self.assertEqual(low['bubble_array']['total_event_rate_hz'], 224*rate)
             s = run(low, [640.81])
             before = run(design_expando_operating_point(rate), [640.81])
@@ -117,8 +117,8 @@ class RecoveryTests(unittest.TestCase):
             self.assertAlmostEqual(-s['cumulative_net_balance_J'],
                 s['cumulative_converter_loss_energy_J'] + s['cumulative_array_loss_J'], delta=1e-9)
             if rate == 8:
-                self.assertAlmostEqual(-before['cumulative_net_balance_J'], 3.24442, places=4)
-                self.assertAlmostEqual(-s['cumulative_net_balance_J'], 2.00245, places=4)
+                self.assertAlmostEqual(-before['cumulative_net_balance_J'], 3.24019, places=4)
+                self.assertAlmostEqual(-s['cumulative_net_balance_J'], 1.44928, places=4)
 
     def test_switch_to_high_return_is_explicit_and_does_not_reset_loss(self):
         clock = [0.]

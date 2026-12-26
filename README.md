@@ -1,8 +1,8 @@
-# Bubble Forge SIM · 0.31
+# Bubble Forge SIM · 0.32
 
 A 224-cell compression and recovery simulator with a native desktop app, a local web app and one wired KiCad project. Both apps follow the same DC source through the drivers, bubble motion, two passive receivers and finite storage.
 
-[Desktop preview](docs/Simulator.png) · [Energy balance](docs/Energy.svg) · [DC distribution](docs/Feed.svg) · [Wiring explorer](docs/Wiring.png) · [Unified schematic](docs/BubbleForge.pdf) · [Board render](docs/BubbleForge-3D.png)
+[Desktop preview](docs/Simulator.png) · [1 mW design study](docs/LossStudy.svg) · [Energy balance](docs/Energy.svg) · [DC distribution](docs/Feed.svg) · [Wiring explorer](docs/Wiring.png) · [Unified schematic](docs/BubbleForge.pdf) · [Board render](docs/BubbleForge-3D.png)
 
 ## Build the simulators
 
@@ -17,7 +17,7 @@ Run these commands from the repository root. The desktop UI uses Rust and eframe
 
 The web app requires [the Python dependencies](#start-the-web-app). Use `make_ui.py` for the current template. The similarly named `build_ui.py` updates an archived UI. Edit `src/ui/` for desktop changes, or `index_template.html`, `assets/simulator.js` and `assets/simulator.css` for web changes. Rebuilding the apps after a UI-only change can reuse the checked-in profiles.
 
-After changing the physics or energy model, run `python3 -B tools/export_sim.py`, `python3 -B tools/energy_diagram.py` and `python3 -B tools/feed_diagram.py` before compiling the desktop binaries. See [reproduction and platform setup](#reproduce-and-check) for the cross-compiler requirements.
+After changing the physics or energy model, run `python3 -B tools/export_sim.py`, `python3 -B tools/energy_diagram.py`, `python3 -B tools/feed_diagram.py` and `python3 -B tools/loss_study.py` before compiling the desktop binaries. See [reproduction and platform setup](#reproduce-and-check) for the cross-compiler requirements.
 
 ## Start the desktop app
 
@@ -32,11 +32,11 @@ Extract the package for your platform from [dist](dist/). The three desktop buil
 
 ![Desktop cell simulator](docs/Simulator.png)
 
-1. Watch **Delivered now**. The bank capacitors charge before energy reaches the shared buffer. **Space** pauses or resumes. **Step** advances the ledger by 0.1 s and the event replay by 1 µs.
+1. Watch **Delivered now**. The shared PM1 capacitors charge before energy reaches the shared buffer. **Space** pauses or resumes. **Step** advances the ledger by 0.1 s and the event replay by 1 µs.
 2. Drag across **Event scope** to inspect a sample. Turn **Trace window** to see up to 420 µs of motion. Playback speed changes how fast simulation time passes. The event rate stays fixed.
-3. **Low loss** starts automatically. **High return** trades greater drive power for faster charging. The menu also offers the original 1.40 µJ thermal baseline and other screened settings. The three setting values are electrical input to the thermal branch in µJ, pulse width σ in µs and wall sheet impedance in Pa·s/m. Changing settings at the same rate preserves energy history. Changing rate starts a fresh run.
+3. **Low loss** starts at 8 Hz and 72 W. Choose **24 W** for the sub-milliwatt study or **4 W** to test the fuse example with more margin. These settings reduce power delivered to the main load. **High return** trades greater drive power for faster charging. The menu also offers the earlier 1.40 µJ thermal setting on the new harvester. The three setting values are electrical input to the thermal branch in µJ, pulse width σ in µs and wall sheet impedance in Pa·s/m. Changing settings at the same rate preserves energy history. Changing rate or bus power starts a fresh run.
 4. Inspect **Energy** for the [power and storage ledger](docs/Energy.png). **Copy JSON** copies the selected profile, its event samples, the profile history and cumulative results.
-5. Open **DC feed** to trace the eight supply and return pairs. Drag **Shared resistance** to estimate losses at another resistance. This separate calculation leaves the running ledger unchanged. Select **Probe FAN1** or **Probe HUB1** to inspect the actual pins.
+5. Open **DC feed** to trace the eight supply and return pairs. Drag **Shared resistance** to estimate losses at another resistance. Use **Fuse study** to try 23.2 mΩ. This separate calculation leaves the running ledger unchanged. Select **Probe FAN1** or **Probe HUB1** to inspect the actual pins.
 6. Select a cell and **Probe pins**. In **Wiring**, search for `CELL224`, `=M_WALL224` or `T32256` to trace the last chamber, its wall connection or its last shell tile.
 
 ## Start the web app
@@ -48,51 +48,65 @@ python3 -m pip install -r requirements-circuits.txt
 python3 server.py
 ```
 
-Open [8 Hz](http://127.0.0.1:8765/), [256 Hz](http://127.0.0.1:8765/?rate=256) or the [wiring explorer](http://127.0.0.1:8765/wiring). Each simulator tab owns its own timeline. Select a module and open **Pins** to follow its actual net. **Export JSON** saves the energy audit. The web app solves the selected event on demand. The export script runs both full sweeps and checks the selected presets. [Try the previous 8 Hz drive with the new feeder](http://127.0.0.1:8765/?baseline=1) in a separate tab.
+Open [72 W](http://127.0.0.1:8765/), [24 W](http://127.0.0.1:8765/?load=24), [4 W](http://127.0.0.1:8765/?load=4), [256 Hz](http://127.0.0.1:8765/?rate=256) or the [wiring explorer](http://127.0.0.1:8765/wiring). Each simulator tab owns its own timeline. Select a module and open **Pins** to follow its actual net. **Export JSON** saves the energy audit. The web app solves the selected event on demand. The export script runs both full sweeps and checks the selected presets. [Try the previous 8 Hz drive with the new feeder](http://127.0.0.1:8765/?baseline=1) in a separate tab.
 
 ## Recovery results
 
-**At 361.65 s the revised 8 Hz model loses 1.13056 J, down 31.2% from 1.64370 J.** Both runs start cold at 50% battery and drive all 224 cells at 1,792 events per second in total. The 42.72 V source still supplies a 72 W bus. No independent energy source is added.
+**At 8 Hz the revised model loses 0.8415 mW at 24 W and 2.2615 mW at the original 72 W.** The bus setting changes the power available to the main load. The source voltage, 224 cells, 1,792 events per second and seven supervisors stay fixed. All figures are simulations. See the [loss diagram](docs/LossStudy.svg), [numerical study](research/loss_study.json) and [full sweeps](research/array_v032.json).
 
-| 8 Hz cold run | Feed and monitor | Array deficit | Useful recovery | Total deficit |
-| --- | ---: | ---: | ---: | ---: |
-| Previous 1 mΩ feed and 630 nJ pulse | 1.20819 J | 0.43550 J | 28.580 mJ | 1.64370 J |
-| Revised feed, same 630 nJ pulse | 0.70792 J | 0.43550 J | 28.580 mJ | 1.14342 J |
-| Revised feed and 612 nJ pulse | 0.70792 J | 0.42264 J | 28.609 mJ | **1.13056 J** |
+| HUB1 power | Main load | Steady loss, 0.5 mΩ shared | Steady loss, 23.2 mΩ shared | Deficit after 361.65 s, 0.5 mΩ |
+| ---: | ---: | ---: | ---: | ---: |
+| 72 W | 71.999683 W | 2.2615 mW | 66.8641 mW | 0.81797 J |
+| 24 W | 23.999683 W | **0.8415 mW** | 8.0107 mW | 0.30444 J |
+| 4 W | 3.999683 W | **0.6689 mW** | **0.8680 mW** | 0.24203 J |
 
-The revised feed accounts for 0.50027 J of the reduction. The smaller pulse saves another 0.01286 J. The difference in recovered energy is tiny compared with the uncertainty of the receiver assumptions. The model leaves more energy for the main load. The [matched-run test](tests/test_distribution.py) compares all three cases. The older 640.81 s run with the 1.65 µJ setting and original feed lost 4.13086 J. At that duration today's default loses 2.00245 J and recovers 51.485 mJ.
+The 0.5 mΩ figure is an aggressive, unmeasured allowance for the complete shared path. The second column of losses instead assumes 0.5 mΩ for contacts and hubs plus 22.7 mΩ for one fuse. The latter value is nominal cold resistance from the 3 A row of the [Littelfuse 451/453 data sheet, page 2](https://www.littelfuse.com/assetdocs/fuse-451-and-453-datasheet?assetguid=533cd5cc-956c-4243-867f-6ab5a62f6ba1#page=2). The example illustrates sensitivity. Fuse suitability, heating and fault interruption require separate qualification.
 
-| Mode and diagram | Event input | Contraction | Bank startup | Pulse + controls | Useful return | Total steady deficit |
+**Charging tradeoff.** At 361.65 seconds the new 72 W model loses 27.6% less energy than the previous 1.13056 J run. It recovers 4.719 mJ versus the previous 28.609 mJ. All three new bus settings return the same 13.365 µW after startup. Shared PM1 reduces the input needed to start, so the cell drivers can spend less energy per shot. A positive deficit continues to accumulate. A closed loop cannot return more energy than it receives, by [conservation of energy](https://www.nasa.gov/aeronautics/aeronautics-stem/bga/first-law-conservation-of-energy/).
+
+### The 72 W limit
+
+The array draws 317.35 µW and returns 13.37 µW. That leaves less than 696.01 µW for all distribution and monitoring losses combined. The installed feeder alone loses 1,957.46 µW. With its current copper geometry, a 72 W result below 1 mW would require less than about 56 µΩ in the entire common path, including the fuse. No verified assembly meeting that budget was identified.
+
+A separate short-bar study reduces each bar from 100 mm to 50 mm and doubles the cross-section to 16 mm². With an additional assumption of 100 µΩ total common resistance, the calculation gives **0.9923 mW**, just 7.7 µW below the target. This is a conditional limit study. The shipped board, wiring schedule and live ledger retain the reference geometry and protection.
+
+### Mode comparison at 72 W
+
+| Mode and diagram | Event input | Contraction | PM1 startup | Pulse + controls | Useful return | Steady deficit |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| [8 Hz · Low loss](docs/Energy.svg) | 0.612 µJ | 20.92% | 12.574 s | 1.248 mW | 81.95 µW | **3.123 mW** |
-| [8 Hz · High return](docs/EnergyHigh.svg) | 1.65 µJ | 25.01% | 4.984 s | 3.294 mW | 222.41 µW | 5.029 mW |
-| [256 Hz · Low loss](docs/Energy256.svg) | 0.36 µJ | 14.22% | 0.934 s | 22.750 mW | 1.220 mW | **23.487 mW** |
-| [256 Hz · High return](docs/Energy256High.svg) | 1.65 µJ | 25.01% | 0.156 s | 104.121 mW | 7.405 mW | 98.673 mW |
+| [8 Hz · Low loss](docs/Energy.svg) | 0.140 µJ | 15.37% | 8.986 s | 0.317 mW | 13.37 µW | 2.261 mW |
+| [8 Hz · High return](docs/EnergyHigh.svg) | 1.65 µJ | 25.01% | 0.712 s | 3.294 mW | 227.52 µW | 5.024 mW |
+| [256 Hz · Low loss](docs/Energy256.svg) | 0.36 µJ | 14.22% | 0.134 s | 22.750 mW | 1.222 mW | 23.485 mW |
+| [256 Hz · High return](docs/Energy256High.svg) | 1.65 µJ | 25.01% | 0.023 s | 104.121 mW | 7.290 mW | 98.788 mW |
 
-The deficit is DC input minus direct load minus useful recovery. Input is 72.001957 W in every mode. At 8 Hz in Low loss the main load receives 71.998752 W. Even perfect return of every pulse would leave 2.109 mW of feed, control and driver losses at that setting. Running longer accumulates those losses. A closed loop cannot return more energy than it receives, by [conservation of energy](https://www.nasa.gov/aeronautics/aeronautics-stem/bga/first-law-conservation-of-energy/).
+The deficit is DC input minus direct load minus useful recovery. Lowering the bus setting reduces both source power and main load. No energy from the initial battery charge or an external harvester counts toward recovery.
 
-The 8 Hz profiles meet the earlier 0.01% maximum loss target. Only 256 Hz High return meets the separate goal of returning 0.01% of terminal power through the receiver path. See the [sweeps and checkpoints](research/array_v031.json) and [historical README](README_v030.md).
+### Resonant driver and impedance study
+
+The 8 Hz low-loss pulse allocates 138 nJ to the thermal proxy and 1 nJ to each wave driver. Only residual reactive energy in the driver can be recycled. Even counting all wave and transport losses as eligible gives an upper bound of about 3.4 µW. Using 56% as a sensitivity point from a [low-frequency piezoelectric bimorph study](https://www3.ntu.edu.sg/home/d.campolo/pdf/2003_IEEE_UFFC.pdf#page=1) gives at most 1.91 µW before extra switching and idle losses. The live model credits zero additional recycling. The [study script](tools/loss_study.py) compares the possible savings with added overhead.
+
+The wall impedance sweep models mechanical loading. An electrical matching network would require the loaded transducer impedance across the pulse spectrum, as described in this [ultrasonic transducer matching study](https://pmc.ncbi.nlm.nih.gov/articles/PMC9696025/). Compare signed supply energy through complete ring-down at equal delivered pressure before crediting a regenerative driver.
 
 ### What changed in the DC feed
 
-The [feeder diagram](docs/Feed.svg) follows J1, one common fuse, MON1 and the external harness from FAN1 to HUB1. The [conductor schedule](hardware/feeders.csv) gives both endpoints of each of the 16 bars. The [desktop study](docs/Feed.png) and the expandable web panel vary shared resistance from 0.5 to 10 mΩ without changing the live simulation.
+The [feeder diagram](docs/Feed.svg) follows J1, one common fuse, MON1 and the external harness from FAN1 to HUB1. The [conductor schedule](hardware/feeders.csv) gives both endpoints of each of the 16 bars. The [desktop study](docs/Feed.png) and the expandable web panel vary shared resistance from 0.5 to 30 mΩ without changing the live simulation.
 
 - **Copper** uses 100 mm long bars of 8 mm² cross section. At 60 °C the model uses 1.7241 × 10⁻⁸ Ω·m at 20 °C and a 0.00393 per °C temperature coefficient from the [NBS copper wire tables](https://nvlpubs.nist.gov/nistpubs/Legacy/circ/nbscircular31e2.pdf#page=52). Eight equal supply paths and eight equal return paths give 62.35 µΩ in total and 0.17711 mW of loss. Equal current sharing is an assumption.
-- **Shared resistance** of 0.5 mΩ for the fuse, contacts and junctions costs 1.42035 mW. The [DC solver](electronics/distribution.py) accounts for current drawn by the monitor ahead of the parallel sections. Only the copper resistance is divided by eight. The shared allowance is an aggressive, unmeasured design target. At **1 mΩ shared**, total low-loss deficit rises to **4.544 mW**. At 10 mΩ it reaches 30.131 mW. A four-terminal resistance measurement of the complete path, including protection and contacts at temperature, is the key missing input.
+- **Shared resistance** of 0.5 mΩ for the fuse, contacts and junctions costs 1.42035 mW. The [DC solver](electronics/distribution.py) accounts for current drawn by the monitor ahead of the parallel sections. Only the copper resistance is divided by eight. The shared allowance is an aggressive, unmeasured design target. At **1 mΩ shared**, total low-loss deficit rises to **3.682 mW** at 72 W. At 10 mΩ it reaches 29.270 mW. A four-terminal resistance measurement of the complete path, including protection and contacts at temperature, is the key missing input.
 - **Monitoring** uses the adjustable 0.8 V [TI TPS37 data sheet, §7.5](https://www.ti.com/lit/ds/symlink/tps37.pdf#page=7) as a screening reference. The 9.9749 MΩ assumed divider, 2.6 µA supply current allowance, two 100 nA input allowances and output leakage give an estimated 305.6 µW. The simulation debits 310 µW plus a separate 50 µW assumed clamp leakage. The monitor is a voltage detector. A switch, fault handling, divider accuracy, transient response and fault-state consumption are unqualified.
 
 ### What the simulation counts
 
 - **Source**. The calculation starts at an assumed compatible 42.72 V DC input. It debits the shared and parallel path losses, a 0.36 mW monitoring and leakage budget, seven control rails, a 10 µW power path and a 10% driver overhead. Generation and upstream regulation are outside this boundary.
-- **Low loss** uses a smaller equilibrium gas volume and a 0.8 µs pulse width. The 8 Hz preset uses a 53 µm radius and 610 nJ thermal injection. The 256 Hz preset uses 52 µm and 340 nJ. Preparation and the cosine train each receive 1 nJ at 8 Hz and 10 nJ at 256 Hz. The search ranks 18 candidates at each rate by total loss, with a chosen 10% margin above the 15 µW startup threshold. Four pass at 8 Hz and seven at 256 Hz. This is a finite design study. A change in equilibrium radius assumes the next independent event can start at that gas fill. No dynamic resizing hardware is modeled.
+- **Low loss** at 8 Hz uses a 33 µm equilibrium radius, 0.45 µs pressure width and 2,200 Pa·s/m wall impedance. The solver tests four radii and four impedances at a fixed 140 nJ per event. Six of 16 pass. The 256 Hz preset uses 52 µm, 0.8 µs, 340 nJ of thermal input and two 10 nJ acoustic inputs. Seven of 18 candidates pass. Both searches require 10% margin above the pooled startup power screen. The sub-millisecond cell trajectory assumes a fresh equilibrium gas fill for each independent event. Fill adjustment costs remain unmeasured.
 - **High return** uses a 74 µm radius and 1.65 µJ per event. The best split funds preparation and compression with 0.05 µJ, a finite-bandwidth cosine train with 0.05 µJ and a thermal injection proxy with 1.55 µJ. Both studies solve radial motion under load, requiring at least 14% contraction and a maximum radius of 1.75 times equilibrium. Confinement, thermalization and pressure conversion are hypotheses. Plasma ignition and shocks are unresolved.
 - **Recovery**. The wall impedance opposes wall motion. The receiver shell samples outgoing sound. Each tile gets a fraction of the same field. Only the two rectified streams enter a bank. The event audit lists the uncollected field, heat, damping, final internal state and signed numerical residual separately.
-- **Startup**. Each bank must pass both the voltage and post-resistance power screens. The model uses 0.7 V and 15 µW with a 5% startup efficiency estimate, informed by the [TI BQ25570 data sheet, sections 6.5 and 8.1.1](https://www.ti.com/lit/ds/symlink/bq25570.pdf). It reserves the input cost for 4.7 µF each at the assumed 1 V input and 2.1 V storage rail. Average power and an assumed clamped source voltage cannot establish hardware startup.
+- **Startup** pools the seven isolated collector outputs through OR1 ahead of one CIN1, L1, PM1 and COUT1. The 2 Ω aggregation model is evaluated at the full pooled current. One PMIC bias and one startup reserve are charged, with all seven control rails and all event triggers still debited. The 8 Hz case provides 23.33 µW after resistance at an assumed 1 V. The 0.7 V and 15 µW startup screen and 5% startup efficiency estimate draw on the [TI BQ25570 data sheet, §§6.5, 7.4 and 8.1.1](https://www.ti.com/lit/ds/symlink/bq25570.pdf). The full input cost for both local capacitors is debited before any output reaches C1. Actual clamping, aggregation, reverse leakage and conversion efficiency require measurements.
 - **Storage**. The shared 10 µF capacitor is integrated analytically up to 2.1 V. Both resistive paths dissipate power. At regulation, the model assumes 85% conversion to the 20 mAh, 3.7 V equivalent battery, then to a 10 mW maximum auxiliary demand. Initial charge receives zero credit. Cumulative recovery includes the shared capacitor's stored energy, the battery increase and accepted auxiliary delivery.
 
 ## Wiring and physical limits
 
-The [single sheet](hardware/BubbleForge.kicad_sch) and [routed carrier](hardware/BubbleForge.kicad_pcb) contain **1,211 functional components, 2,097 nets and 5,671 pins**. All seven 32-cell banks share J1 and the protected bus. The [pin map](hardware/connections.csv), [grouped BOM](hardware/BOM.csv), [placements](hardware/parts.csv) and [32,256 tile connections](hardware/tiles.csv) describe this installation. Each RX is a 144-channel module. Its internal tiles share the shell terminals. The old buck-converter studies and `circuits/BOM.csv` are historical.
+The [single sheet](hardware/BubbleForge.kicad_sch) and [routed carrier](hardware/BubbleForge.kicad_pcb) contain **1,187 functional components, 2,086 nets and 5,612 pins**. All seven 32-cell banks share J1 and the protected bus. The [pin map](hardware/connections.csv), [grouped BOM](hardware/BOM.csv), [placements](hardware/parts.csv) and [32,256 tile connections](hardware/tiles.csv) describe this installation. Each RX is a 144-channel module. Its internal tiles share the shell terminals. The old buck-converter studies and `circuits/BOM.csv` are historical.
 
 The 448 mechanical paths appear on User.1 and in the 3D overlay. The corresponding isolated copper traces let KiCad check the endpoints. They carry no mechanical energy. Open the board in PCB Editor and choose **View → 3D Viewer**.
 
@@ -106,11 +120,14 @@ The Python solver integrates each candidate event and the bank power budgets. Th
 python3 -B tools/export_sim.py
 python3 -B tools/energy_diagram.py
 python3 -B tools/feed_diagram.py
+python3 -B tools/loss_study.py
 python3 -B -m unittest discover -s tests -v
 cargo test --release --locked
 cargo clippy --release --locked --all-targets -- -D warnings
 cargo run --release --locked -- --check
-cargo run --release --locked -- --run 361.65 --json low.json
+cargo run --release --locked -- --run 361.65 --json reference.json
+cargo run --release --locked -- --run 361.65 --load 24 --json low.json
+cargo run --release --locked -- --run 361.65 --load 4 --json light.json
 cargo run --release --locked -- --run 640.81 --baseline --json baseline.json
 cargo run --release --locked -- --run 3600 --rate 256 --optimize --json result.json
 ```

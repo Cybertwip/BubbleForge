@@ -73,7 +73,8 @@ class CompressionCase:
             raise ValueError('compression case outside first-order spherical screening domain')
 
 
-def simulate_compression(s:CompressionCase=CompressionCase(), *, _comparison_waveform=None)->dict:
+def simulate_compression(s:CompressionCase=CompressionCase(), *, _comparison_waveform=None,
+                         _field_projection=None)->dict:
     """Solve with the production-locked waveform, or a research-only comparator."""
     s.check()
     plasma=prepare_capture(PlasmaCapture(source_energy_j=s.plasma_source_j,
@@ -264,7 +265,7 @@ def simulate_compression(s:CompressionCase=CompressionCase(), *, _comparison_wav
                 'base_pressure_pa':float(pressure(float(times[-1]))),
                 'active_wave_pressure_pa':float(active_pressure(float(times[-1]))),
                 'plasma_pressure_pa':float((plasma['gamma']-1)*plasma_remaining/(4*pi*radii[-1]**3/3))})
-        return {'valid':valid,'status':'screened_weakly_compressible' if valid else 'outside_screen_no_recovery_credit',
+        result={'valid':valid,'status':'screened_weakly_compressible' if valid else 'outside_screen_no_recovery_credit',
                 'radius_m':r0,'initial_radius_m':r0,'precompression_max_radius_m':pre_r,
                 'minimum_radius_m':rmin,'maximum_radius_m':rmax,
                 'minimum_radius_time_s':float(times[imin]),'maximum_radius_time_s':float(times[imax]),
@@ -320,3 +321,9 @@ def simulate_compression(s:CompressionCase=CompressionCase(), *, _comparison_wav
                 'plasma_thermalized_j':plasma['thermalized_energy_j'],
                 'receiver_rectified_j':0.,'wall_receiver_rectified_j':0.,'trajectory':[],
                 'shock_resolved':False,'plasma_ignition_verified':False}
+    if valid and _field_projection is not None:
+        # Re-evaluate the loaded wall equation at the adaptive knots. Differencing
+        # the sparse display trajectory would lose the short pressure fronts.
+        acceleration = np.fromiter((rhs(t, y)[1] for t, y in zip(times, values.T)), float)
+        result['acoustic_field'] = _field_projection(s, times, radii, speeds, acceleration, acoustic)
+    return result

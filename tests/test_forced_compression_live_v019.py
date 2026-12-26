@@ -129,8 +129,9 @@ class LongRunningModel(unittest.TestCase):
 class MinimalUiContract(unittest.TestCase):
     def test_feed_study_speed_operating_modes_and_footer_controls(self):
         html=(ROOT/'index.html').read_text()
-        self.assertEqual(html.count('<input '),2)
-        self.assertEqual(html.count('<button '),5)
+        for name in ('acousticField', 'fieldRadius', 'fieldMap', 'fieldTime', 'fieldFollow'):
+            self.assertEqual(html.count(f'id="{name}"'), 1)
+        self.assertIn('id="fuseExample"',html)
         self.assertIn('id="commonR"',html)
         self.assertIn('id="resetFeed"',html)
         self.assertIn('id="feedDeficit"',html)
@@ -139,7 +140,7 @@ class MinimalUiContract(unittest.TestCase):
         self.assertIn('id="optimize"',html)
         self.assertIn('id="dumpProfiles"',html)
         self.assertIn('id="playPause"',html)
-        self.assertEqual(html.count('<nav'),1)
+        self.assertIn('<nav id="loads"',html)
         self.assertIn('<nav id="pairMap"',html)
     def test_purple_not_pulsing_graphic(self):
         js=(ROOT/'assets/simulator.js').read_text()

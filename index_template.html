@@ -14,7 +14,7 @@
   <header class="topbar">
     <div class="brand">
       <img class="mark" src="/assets/bubbleforge.svg" width="46" height="46" alt="">
-      <div><div class="eyebrow">Bubble Forge <i>/</i> v0.32</div><h1>Microbubble array</h1></div>
+      <div><div class="eyebrow">Bubble Forge <i>/</i> v0.33.0</div><h1>Microbubble array</h1></div>
     </div>
     <div class="health" id="health" role="status"><span class="health-dot"></span><span id="healthText">Connecting to solver</span></div>
     <div class="links">
@@ -27,8 +27,8 @@
     <nav id="loads" class="card" aria-label="Start a new bus power run">
       <span class="eyebrow">Bus power</span>
       <div class="choices">
-        <a href="/" data-load="72">72 W</a>
-        <a href="/?load=24" data-load="24">24 W</a>
+        <a href="/?load=72" data-load="72">72 W</a>
+        <a href="/" data-load="24">24 W</a>
         <a href="/?load=4" data-load="4">4 W</a>
       </div>
       <span class="hint">Each selection starts a new run. Lower power cuts feed loss and delivers less power to the main load.</span>
@@ -39,7 +39,11 @@
         <span class="state" id="phase">Preparing expansion</span>
       </div>
       <div class="stage"><canvas id="scene" aria-label="Paired DC feed from FAN1 to HUB1, representative cell with funded driver, wall and acoustic pickups, bank collector, shared PMIC and storage. Select a component or use the selector below."></canvas></div>
-      <div class="scene-foot"><span>Drag to orbit · Scroll to zoom</span><span>1 of 224 cells · 7 collectors → PM1 · Schematic scale</span></div>
+      <div class="scene-foot">
+        <span>Drag to orbit · Scroll to zoom</span>
+        <a href="#acousticField" id="fieldLink" hidden>Acoustic field ↓</a>
+        <span>1 of 224 cells · 7 collectors → PM1 · Schematic scale</span>
+      </div>
       <div class="probe">
         <div><label class="eyebrow" for="probeTitle">Inspect</label><select id="probeTitle"></select></div>
         <span id="probeValue"></span><a id="probeLink" href="/wiring#ref=CELL1" target="_blank" rel="noopener">Pins ↗</a>
@@ -68,7 +72,7 @@
         </dl>
         <div id="lossTarget" class="hint"></div>
         <div id="breakEven" class="hint"></div>
-        <a class="inline" id="flow" href="/docs/Energy.svg" target="_blank" rel="noopener">8 Hz · Low loss diagram ↗</a>
+        <a class="inline" id="flow" href="/docs/Energy.svg" target="_blank" rel="noopener">24 W · 8 Hz · Low loss diagram ↗</a>
         <a class="inline" id="lossStudy" href="/docs/LossStudy.svg" target="_blank" rel="noopener">72 W loss study · Shorter bars ↗</a>
         <details id="feedStudy" hidden>
           <summary>DC feed study <span id="pairCount"></span></summary>
@@ -117,6 +121,68 @@
       <div><div class="eyebrow">Deficit to date</div><strong id="cumulativeDeficit">—</strong><div class="hint" id="splitLoss"></div></div>
       <div class="ledger-state"><div class="eyebrow">Power path</div><strong id="startup">—</strong></div>
       <div class="session"><button type="button" id="dumpProfiles" disabled>Export JSON</button><button type="button" id="playPause" disabled aria-pressed="false">Pause</button></div>
+    </section>
+    <section class="card" id="acousticField" aria-labelledby="fieldTitle" hidden>
+      <div class="row field-header">
+        <div>
+          <div class="eyebrow">Cell 01 <i>/</i> One pulse</div>
+          <h2 id="fieldTitle">Emitted acoustic field</h2>
+        </div>
+        <div class="field-probe">
+          <label for="fieldRadius">Probe radius</label>
+          <select id="fieldRadius"></select>
+        </div>
+        <div class="field-window" role="group" aria-label="Waveform time window">
+          <button type="button" id="fieldZoom" aria-pressed="true">First 80 µs</button>
+          <button type="button" id="fieldFull" aria-pressed="false">Full event</button>
+        </div>
+      </div>
+      <div class="field-body">
+        <div class="field-view">
+          <div class="row field-key">
+            <span>Pressure by radius · mm</span>
+            <span class="field-scale">Negative <span></span> Positive</span>
+          </div>
+          <div class="field-chart">
+            <canvas id="fieldMap" aria-label="Pressure map and aligned traces for acoustic pressure and signed radial flux. Choose a radius and arrival time to inspect a sample."></canvas>
+            <div id="fieldCursor" aria-hidden="true"><span></span><span></span><span></span></div>
+          </div>
+          <div class="field-scrub">
+            <label for="fieldTime">Arrival time <span id="fieldAt"></span></label>
+            <input type="range" id="fieldTime" min="0" max="80" step="0.01" value="0" aria-describedby="fieldHint">
+            <button type="button" id="fieldFollow" aria-pressed="true">Follow event</button>
+          </div>
+          <div id="fieldHint" class="hint">Drag the chart to hold a sample. The map snaps to the closest probe. The simulation keeps its own clock.</div>
+        </div>
+        <div class="field-values">
+          <div class="row">
+            <span class="eyebrow">Probe reading</span>
+            <span id="fieldStatus" class="tag">Following event</span>
+          </div>
+          <dl>
+            <div><dt>Pressure</dt><dd id="fieldPressure">—</dd></div>
+            <div><dt>Signed local flux</dt><dd id="fieldFlux">—</dd></div>
+            <div><dt>Radial velocity</dt><dd id="fieldVelocity">—</dd></div>
+            <div><dt>Energy density</dt><dd id="fieldDensity">—</dd></div>
+          </dl>
+          <p class="hint">Positive flux flows outward. Negative flux means the water carries energy inward at this instant.</p>
+          <div class="eyebrow">Whole event</div>
+          <dl>
+            <div><dt>Travel time</dt><dd id="fieldDelay">—</dd></div>
+            <div><dt>Peak |pressure|</dt><dd id="fieldPeak">—</dd></div>
+            <div><dt>Peak |flux|</dt><dd id="fieldPeakFlux">—</dd></div>
+            <div><dt>Radiated energy</dt><dd id="fieldEnergy">—</dd></div>
+          </dl>
+          <div class="field-jumps">
+            <button type="button" id="fieldPeakTime">Peak pressure</button>
+            <button type="button" id="fieldInward">Peak inward flux</button>
+          </div>
+        </div>
+      </div>
+      <div class="field-note hint">
+        <span id="fieldModel"></span>
+        <span>The map uses a square-root color scale. The receiver accounts for attenuation separately. This view adds no energy to the ledger.</span>
+      </div>
     </section>
   </main>
   <footer>Simulation only · Unmeasured coupling and component losses · Upstream DC supply excluded</footer>
