@@ -74,7 +74,7 @@ PARTS = {
                   nets=("VCTRL", "FRET"), placement=(4, 44, 0),
                   grid=(22, 103, 0), caption=(22, 97)),
     "J3": replace(base.PARTS["J1"], value="INHIBIT", nets=("OE", "FRET"),
-                  placement=(17, 39.05, 0), grid=(100, 106, 0), caption=(100, 100)),
+                  placement=(18.1, 39.05, 0), grid=(100, 106, 0), caption=(100, 100)),
     "L1": Part(
         "Device:L", "100uH", "Inductor_SMD:L_Bourns_SRP2313AA",
         "Bourns", "SRP2313AA-101M", "±20%, 40 mΩ max DCR at 25 °C",
@@ -95,7 +95,7 @@ PARTS = {
     "TP2": probe("LOAD", 56, 11, 174, 37),
     "TP3": probe("GND", 11, 31, 102, 62),
     "TP4": probe("FRET", 56, 33, 131, 37),
-    "TP5": probe("GATE", 40, 28, 157, 57),
+    "TP5": probe("GATE", 40.7, 30, 157, 57),
     "U1": Part(
         "Return5B:LTC6990CS6", "LTC6990CS6", "Package_TO_SOT_SMD:TSOT-23-6",
         "Analog Devices", "LTC6990CS6#TRMPBF", "TimerBlox oscillator, S6 TSOT-23-6",
@@ -325,7 +325,7 @@ def schematic():
 # Reference positions relative to the component centre in local coordinates.
 REF_OFFSETS = {
     "J1":(0,5.1), "J2":(0,-2.7), "J3":(0,-2.7),
-    "C1":(0,2.65), "C2":(2.5,3.2), "C3":(2.5,-3.1),
+    "C1":(4.1,0), "C2":(2.5,3.2), "C3":(2.5,-3.1),
     "C4":(0,-1.9),"C5":(0,-1.9),
     "R1":(0,-2.1),"R2":(0,2),"R3":(0,-1.9),"R4":(0,-1.9),
     "R5":(0,-1.9),"R6":(0,2),"R7":(0,-1.9),"R8":(0,2),
@@ -461,4 +461,145 @@ def board():
             items.append(
                 f'(segment (start {board_xy(*a)}) (end {board_xy(*b)}) (width {width}) (layer "{layer}") (net {NETS[name]}) (uuid "{uid((name,a,b,layer))}"))'
             )
+
+
+    def via(net,x,y):
+        items.append(f'(via (at {board_xy(x,y)}) (size 0.8) (drill 0.4) (layers "F.Cu" "B.Cu") (net {NETS[net]}) (uuid "{uid(("via",net,x,y))}"))')
+
+    silk(15,3.2,"RETURN 5",2.05,True)
+    silk(48,3.2,"TIMED LC TRANSFER   /   B",1.1)
+    stripe(2.5,5.7,63.5,5.7)
+    silk(10,11.85,"TANK",1,True)
+    silk(8,15,"+5V",0.9)
+    silk(8,17.54,"GND",0.9)
+    silk(11,34.05,"GND",1,True)
+    silk(56,13.95,"LOAD",1,True)
+    silk(41,27.1,"GATE",0.95,True)
+    silk(56,35.85,"FRET",1,True)
+    silk(50.5,8.1,"BIDIRECTIONAL SWITCH",0.93)
+    silk(8.5,39,"+5V CTRL",0.86)
+    silk(8.5,47.1,"FRET",0.85)
+    silk(18.1,34.5,"INHIBIT",0.9)
+    silk(21.5,39.05,"OE",0.8)
+    silk(21.5,41.59,"RET",0.8)
+    silk(59,40.2,"17.12 kHz",1.1,True)
+    silk(59,42.65,"365k SET",0.92)
+    stripe(2.5,49,63.5,49)
+    silk(33,51.8,"ISOLATE FRET    /    REMOVE J1 + J2 BEFORE RUN",0.98)
+
+    # Power loop and local clamp. The load capacitor is never reset.
+    route("TANK",(4,15),(10,15),(16.875,15),width=1.2)
+    route("TANK",(10,9),(10,15),(11,16),(11,22),(16.875,22),width=1.2)
+    route("TANK",(7,22.5625),(10.4375,22.5625),(11,22),width=0.45)
+    route("TANK",(16.875,27),(23.875,34),(24,34),width=1.2)
+    route("SW",(35.125,27),(28.125,34),(28,34),width=1.2)
+    route("SW",(35.125,19.0625),(44,19.0625),width=1.2)
+    route("LOAD",(50.5,19.0625),(54.0625,19.0625),(56,21),width=1.2)
+    route("LOAD",(56,11),(56,21),(59.4125,21),(61,22.5875),width=0.6)
+    route("GND",(61,24.4125),(59.4125,26),(56,26),width=0.6)
+    route("GND",(7,24.3875),(10.4375,24.3875),(11,24.95),width=0.45)
+    route("GND",(11,24.95),(11,26.8),(11,31),width=1.2)
+    via("GND",11,26.8)
+    via("GND",11.95,26.8)
+    route("GND",(11,26.8),(11.95,26.8),width=1.2)
+    route("GND",(4,17.54),(4,24.8),(6,26.8),(11,26.8),(11.95,26.8),
+          (55.2,26.8),(56,26),layer="B.Cu",width=1.5)
+
+    # Short common-source connection and gate fanout.
+    for x in (44.95,51.45):
+        via("FRET",x,22.55)
+        route("FRET",(x,20.9375),(x,22.55),width=0.6)
+    route("FRET",(44.95,22.55),(51.45,22.55),layer="B.Cu",width=1.2)
+    route("FRET",(51.45,22.55),(51.45,26),(49.45,28),(48.4125,28),(48.4125,30),width=0.6)
+    via("FRET",48.4125,30)
+    route("GATE",(43.05,20.9375),(43.05,24),(45.05,26),(46.5875,26),
+          (49.55,26),(49.55,20.9375),width=0.45)
+    route("GATE",(46.5875,26),(46.5875,28),(46.5875,29.5),(45,31.0875),width=0.45)
+    route("GATE",(40.7,30),(40.7,26.35),(43.05,24),width=0.45)
+    route("OUT",(45,32.9125),(45,36.9125),(45.1375,37.05),width=0.45)
+
+    # Set and divider traces stay on the top side next to the timer.
+    route("SET",(42.8625,38.95),(39.9625,38.95),(37.9125,41),width=0.32)
+    route("DIV",(45.1375,38.95),(49.0375,38.95),(49.0875,39),(49.0875,42),width=0.32)
+    route("VCTRL",(45.1375,38),(44.35,38),(44,38.35),(44,40.55),(44.95,41.5),width=0.32)
+    route("VCTRL",(44.95,41.5),(44.95,44),(48.9125,44),(50.9125,42),width=0.45)
+    route("FRET",(42.8625,38),(41.3,38),width=0.45)
+    route("FRET",(43.05,41.5),(41.4,41.5),width=0.6)
+    route("FRET",(36.0875,41),(34.4,41),width=0.6)
+    route("FRET",(50.9125,39),(52.5,39),width=0.6)
+
+    # Independent control precharge, enable interlock and monitor.
+    route("OE",(29.0625,40.95),(25,40.95),(24,39.95),(24,37.05),(42.8625,37.05),width=0.32)
+    route("OE",(18.1,39.05),(23.1,39.05),(24,39.95),width=0.32)
+    route("OE",(25,40.95),(24.6375,40.95),(23,42.5875),width=0.32)
+    route("VCTRL",(4,44),(9,44),(11.5,46.5),(23,46.5),(30.95,46.5),
+          (42.45,46.5),(44.95,44),width=0.6)
+    route("VCTRL",(23,44.4125),(23,46.5),width=0.6)
+    route("VCTRL",(30.9375,40),(30.9375,42.9875),(30.95,43),(30.95,46.5),width=0.6)
+    route("FRET",(29.0625,39.05),(27.3,39.05),width=0.45)
+    route("FRET",(29.05,43),(27.3,43),width=0.6)
+    for x,y in ((41.3,38),(41.4,41.5),(34.4,41),(52.5,39),(27.3,39.05),(27.3,43)):
+        via("FRET",x,y)
+    # Dedicated floating return on the bottom copper, separate from tank GND.
+    route("FRET",(4,46.54),(11.46,46.54),(14,44),(15.69,44),(18.1,41.59),
+          (24.76,41.59),(27.3,39.05),(32.45,39.05),(34.4,41),(34.9,41.5),
+          (41.4,41.5),(43.9,39),(52.5,39),(56,35.5),(56,33),layer="B.Cu",width=1.2)
+    route("FRET",(27.3,39.05),(27.3,43),layer="B.Cu",width=1.2)
+    route("FRET",(41.4,41.5),(41.4,38.1),(41.3,38),(48.4125,30.8875),
+          (48.4125,30),(53,30),(56,33),layer="B.Cu",width=1.2)
+    items.append(")")
+    (OUT / "Return5B.kicad_pcb").write_text("\n".join(items) + "\n")
+
+
+def project_file():
+    p = base.project_file()
+    p["meta"]["filename"] = "Return5B.kicad_pro"
+    p["sheets"] = [[uid("sheet"), "Root"]]
+    p["board"]["design_settings"]["track_widths"] = [0,0.32,0.45,0.6,0.8,1.2,1.5]
+    return p
+
+
+def validate(sch, pcb):
+    CHECK.mkdir(exist_ok=True, parents=True)
+    cli("sch","erc","--exit-code-violations","-o",CHECK/"erc.rpt",sch)
+    cli("pcb","drc","--schematic-parity","--exit-code-violations","-o",CHECK/"drc.rpt",pcb)
+    xml = CHECK / "Return5B.xml"
+    cli("sch","export","netlist","--format","kicadxml","-o",xml,sch)
+    pins = Counter((n.get("ref"), n.get("pin"), net.get("name").removeprefix("/"))
+                   for net in ET.parse(xml).findall("nets/net") for n in net.findall("node"))
+    with (OUT / "connections.csv").open(newline="") as f:
+        expected = Counter((r["reference"], r["pin"], r["net"]) for r in csv.DictReader(f))
+    if pins != expected or len(pins) != 56:
+        raise ValueError((pins-expected,expected-pins))
+
+
+def cli(*args):
+    subprocess.run([base.CLI,*args],check=True)
+
+
+def main():
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--export", action="store_true", help="Validate and export schematic PDF and PCB render.")
+    parser.add_argument("--check", action="store_true", help="Validate netlist, ERC, DRC and schematic parity.")
+    args=parser.parse_args()
+    OUT.mkdir(parents=True, exist_ok=True)
+    project=OUT/"Return5B.kicad_pro"
+    if not project.exists():
+        project.write_text(json.dumps(project_file(),indent=2)+"\n")
+    schematic()
+    csv_files()
+    board()
+    sch,pcb=OUT/"Return5B.kicad_sch",OUT/"Return5B.kicad_pcb"
+    if args.check or args.export:
+        validate(sch,pcb)
+    if args.export:
+        base.DOCS.mkdir(exist_ok=True)
+        cli("sch","export","pdf","-o",base.DOCS/"Return5B.pdf",sch)
+        cli("pcb","render","--width","1900","--height","1500","--quality","high",
+            "--background","opaque","--rotate","345,0,355","--floor","--zoom","1.08",
+            "-o",base.DOCS/"Return5B-3D.png",pcb)
+
+
+if __name__=="__main__":
+    main()
 

@@ -137,6 +137,8 @@ def web():
         "server.py", "index.html", "assets/bubbleforge.svg", "assets/simulator.css",
         "assets/return5.css", "assets/return5.js", "assets/return5.json",
         "research/return5_sequence.json", "docs/Return5.pdf", "docs/Return5-3D.png",
+        "assets/return5b.json", "docs/Return5B.pdf", "docs/Return5B-3D.png",
+        "hardware/return5b/connections.csv", "hardware/return5b/BOM.csv",
         "hardware/return5/connections.csv", "hardware/return5/BOM.csv",
     ]
     start = BUILD / "web-start.txt"
@@ -145,8 +147,8 @@ def web():
         "Extract the full folder. In that folder run python3 server.py (Windows: py server.py).\n"
         "Open http://127.0.0.1:8765/ in your browser. Press Ctrl+C to stop the local server.\n"
         "Python 3.10 or newer is sufficient. No other packages are required.\n"
-        "Continuous starts in the theoretical lossless limit. Select Low loss to see depletion.\n"
-        "This simulation uses one precharge and has no connection to physical hardware.\n",
+        "Rev B starts with two charged stores and stops before the next pulse would cross cutoff.\n"
+        "Choose Theory for the ideal limit. No hardware is connected.\n",
         encoding="utf-8",
     )
     files = [(ROOT / name, "BubbleForge-Web/" + name) for name in paths]
@@ -163,6 +165,9 @@ def kicad():
         "docs/Expansion96.md",
         "docs/Expansion96.png",
         "docs/Wiring96.png",
+        "docs/Return5B.pdf", "docs/Return5B-3D.png", "docs/Return5BWiring.png",
+        "assets/return5b.json", "tools/return5b.py", "tools/return5b_board.py",
+        "circuits/Return5B.cir", "tests/test_return5b.py", "research/return5b_corners.csv",
         "docs/Return5.pdf",
         "docs/Return5-3D.png",
         "docs/Return5.png",
@@ -225,10 +230,10 @@ def main():
     BUILD.mkdir(exist_ok=True)
     DIST.mkdir(exist_ok=True)
     archives = [mac(), windows(), linux(), web(), kicad()]
-    # Only the separate passive test board has component-level manufacturing files.
+    # Export only the two standalone low-voltage boards.
     from return5_export import CLI, export
     if shutil.which(CLI):
-        archives.append(export())
+        archives.extend((export(), export(rev_b=True)))
     else:
         print("KiCad CLI unavailable. Skipping optional Return 5 prototype export.")
     with (DIST / "SHA256SUMS").open("w", encoding="ascii", newline="\n") as f:
