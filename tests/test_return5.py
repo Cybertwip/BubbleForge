@@ -62,3 +62,19 @@ class ReturnTest(unittest.TestCase):
         self.assertLess(values['cleared'],.001)
         self.assertLess(values['final'],values['before'])
         self.assertTrue(isclose(values['fraction'],cycle()['fraction'],abs_tol=.04))
+
+    def test_bench_voltage_accounting(self):
+        from tools.return5_measure import assess
+        flat = [(0,8),(6,8)]
+        r = cycle()
+        args = (flat,5.,next(v for t,v,_,i in r['trace'] if t==r['half_s']),r['tank_final_v'])
+        m = assess(*args,.01,0)
+        self.assertAlmostEqual(m['returned_uj'],1e6*r['returned_j'])
+        self.assertTrue(m['above_target'])
+        self.assertFalse(assess(*args,.01,20)['above_target'])
+        self.assertFalse(assess(*args,.3,0)['above_target'])
+        # dQ/dV = 8 - V. Stored energy at V = 3 is 4V² - V³/3.
+        self.assertAlmostEqual(assess([(0,8),(2,6),(6,2)],3,0,2,0,0)['sent_uj'],27)
+        for curve in ([(0,3),(0,2)], [(0,8),(4,6)], [(1,4),(6,5)]):
+            with self.assertRaises(ValueError):
+                assess(curve,5.,4.,4.8,.01,0)

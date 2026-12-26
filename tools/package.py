@@ -132,6 +132,31 @@ def windows():
 def kicad():
     paths = [
         "docs/BubbleForge.pdf",
+        "docs/BubbleForge96.pdf",
+        "docs/BubbleForge96-3D.png",
+        "docs/Expansion96-Assembly.png",
+        "docs/Expansion96.svg",
+        "docs/Expansion96.md",
+        "docs/Expansion96.png",
+        "docs/Wiring96.png",
+        "docs/Return5.pdf",
+        "docs/Return5-3D.png",
+        "docs/Return5.png",
+        "docs/Return5.md",
+        "assets/return5.json",
+        "circuits/Return5.cir",
+        "tools/return5.py",
+        "tools/return5_board.py",
+        "tools/return5_export.py",
+        "tools/return5_measure.py",
+        "tools/expansion_diagram.py",
+        "tools/expansion_hardware.py",
+        "tools/expansion_rack.py",
+        "physics/__init__.py",
+        "physics/receiver.py",
+        "tests/test_expansion_hardware.py",
+        "tests/test_expansion_rack.py",
+        "tests/test_return5.py",
         "docs/BubbleForge-3D.png",
         *(p.relative_to(ROOT) for prefix in ("Energy", "Feed")
           for p in sorted((ROOT / "docs").glob(prefix + "*.svg"))),
@@ -157,8 +182,8 @@ def kicad():
     for p in sorted((ROOT / "hardware").rglob("*")):
         if p.is_file() and (
             p.suffix
-            in {".kicad_sym", ".kicad_sch", ".kicad_pcb", ".kicad_pro", ".kicad_mod", ".wrl", ".csv"}
-            or p.name in {"fp-lib-table", "sym-lib-table"}
+            in {".kicad_sym", ".kicad_sch", ".kicad_pcb", ".kicad_pro", ".kicad_mod", ".wrl", ".csv", ".scad"}
+            or p.name in {"fp-lib-table", "sym-lib-table", "power.json", "README.md"}
         ):
             paths.append(p.relative_to(ROOT))
     return zip_files("KiCad", [(ROOT / rel, rel) for rel in paths])
@@ -167,7 +192,13 @@ def kicad():
 def main():
     BUILD.mkdir(exist_ok=True)
     DIST.mkdir(exist_ok=True)
-    archives = (mac(), windows(), linux(), kicad())
+    archives = [mac(), windows(), linux(), kicad()]
+    # Only the separate passive test board has component-level manufacturing files.
+    from return5_export import CLI, export
+    if shutil.which(CLI):
+        archives.append(export())
+    else:
+        print("KiCad CLI unavailable. Skipping optional Return 5 prototype export.")
     with (DIST / "SHA256SUMS").open("w", encoding="ascii", newline="\n") as f:
         for archive in sorted(archives):
             print(f"{archive.name}  {archive.stat().st_size:,} bytes")

@@ -60,7 +60,7 @@ Two dimensionless ratios answer different questions.
 
 ## A chamber large enough for the capillary scale
 
-The [inverse calculation](../tools/expansion_study.py) moves the hypothetical source to 30 mm and the shell to 33.033 mm from the seed center. It solves for the input required to reach $Bo=1$ at 1 g. All six runs preserve more than ten peak radii of clearance, and each turning point is checked again with half the maximum time step. The chamber change is a simulation study. The existing hardware files remain unchanged.
+The [inverse calculation](../tools/expansion_study.py) moves the hypothetical source to 30 mm and the shell to 33.033 mm from the seed center. It solves for the input required to reach $Bo=1$ at 1 g. All six runs preserve more than ten peak radii of clearance, and each turning point is checked again with half the maximum time step. The [Expansion 96 KiCad project](Expansion96.md) uses these dimensions. The original 224-cell hardware project remains separate.
 
 | Pulse scale $s$ | Duration | Plasma input | Peak Mach | Drive at 224 cells, 8 Hz |
 | ---: | ---: | ---: | ---: | ---: |
@@ -73,7 +73,7 @@ The [inverse calculation](../tools/expansion_study.py) moves the hypothetical so
 
 The last row uses the least input of these six trials. At 264.1 µs the center has risen 0.364 µm. Of the 11.931 mJ of modeled heat, approximately 7.206 mJ is stored in the cavity, 2.434 mJ goes to cooling, 1.178 mJ to mechanical wall work, 1.086 mJ to radiation and 0.0033 mJ to viscosity. The energy residual is about 0.0244 mJ, or 0.20% of deposited heat. It receives no credit. Signed wave work and the smaller terms are included in the numerical report.
 
-Average drive includes both wave drives and the assumed 10% driver overhead. The full 224-cell drive would exceed the 24 W bus. Running three 32-cell banks at the same rate would cost about 18.24 W for the drives alone. This estimate excludes controls and main load. Peak delivery, discharge electronics, switching, receiver performance and repetition after collapse are unverified.
+Average drive includes both wave drives and the assumed 10% driver overhead. The full 224-cell drive would exceed the 24 W bus. The [three-bank schedule](../hardware/expansion96/schedule.csv) costs about 18.24 W for the drives alone. Even if all remaining mechanical energy reached storage, the [upper bound](../hardware/expansion96/power.json) is 7.29 W against at least 10.95 W of loss. This estimate excludes controls and main load. Peak delivery, discharge electronics, switching, receiver performance and repetition after collapse are unverified.
 
 **Sensitivity at fixed input and pulse duration** is substantial. Halving confinement reduces the predicted peak from 2.712 mm to 2.166 mm. Halving the cooling time gives 2.596 mm and doubling it gives 2.793 mm. Setting vapor pressure to zero gives 2.690 mm. These are assumptions to test against time-resolved radius and input-energy measurements. The model describes heating of a prepared gas seed. It lacks plasma ignition kinetics, a vapor mass and latent-heat balance, shock resolution and a deformable moving boundary. The large-radius results are theoretical extrapolations.
 

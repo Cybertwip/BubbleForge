@@ -1,8 +1,20 @@
-# Bubble Forge SIM · 0.34
+# Bubble Forge SIM · 0.35
 
-A 224-cell compression and recovery simulator with a native desktop app, a local web app and one wired KiCad project. Both apps follow the same DC source through the drivers, bubble motion, two passive receivers and finite storage. The web app, desktop app and batch command all start at **8 Hz per cell, 24 W total bus power, Low loss**.
+A 224-cell compression and recovery simulator with a native desktop app, a local web app and three KiCad projects. Both apps follow the same DC source through the drivers, bubble motion, two passive receivers and finite storage. The web app, desktop app and batch command all start at **8 Hz per cell, 24 W total bus power, Low loss**.
 
 [Desktop preview](docs/Simulator.png) · [Expansion and gravity](docs/Expansion.md) · [Acoustic field](docs/Field.png) · [Equations and checks](docs/Acoustics.md) · [1 mW design study](docs/LossStudy.svg) · [Energy balance](docs/Energy.svg) · [DC distribution](docs/Feed.svg) · [Wiring explorer](docs/Wiring.png) · [Unified schematic](docs/BubbleForge.pdf) · [Board render](docs/BubbleForge-3D.png)
+
+## Which hardware meets the recovery goal?
+
+| Project | Energy result | Design files |
+| --- | --- | --- |
+| Return 5 | The simulated 5 V capacitor transfer regains **25.77 µJ** and loses **9.66 µJ**. Enough energy returns to beat loss in this passive test. The tank still ends below its starting energy. | [Schematic](docs/Return5.pdf) · [3D](docs/Return5-3D.png) · [PCB and wiring](hardware/return5/README.md) · [Model and measurements](docs/Return5.md) |
+| Expansion 96 | At the larger chamber design point the receivers could recover at most **39.97%** of drive energy. All six trials fall below 50%. | [Rack diagram](docs/Expansion96.svg) · [Assembly](docs/Expansion96-Assembly.png) · [Single sheet](docs/BubbleForge96.pdf) · [Design and limits](docs/Expansion96.md) |
+| Reference 224 | Live model of the original chamber and the full energy ledger. At 24 W, 8 Hz, steady losses are **0.8415 mW**. | [Reference wiring](docs/Wiring.png) · [Design limits](#wiring-and-physical-limits) |
+
+The 5 V board is a separate capacitor experiment. Both array boards are functional connectivity studies. No hardware has been physically validated. The simulations give the plasma array zero credit for the independent board.
+
+Open **Return 5** on desktop or [in the web app](http://127.0.0.1:8765/return5). Choose a resistance, diode or capacitance case and inspect the send and reclaim traces. **Expansion** compares the six larger chamber pulses. The [96-cell web wiring](http://127.0.0.1:8765/wiring?design=96#ref=CELL1) and [desktop wiring](docs/Wiring96.png) use the same KiCad pin maps.
 
 ## Build the simulators
 
@@ -28,7 +40,8 @@ Extract the package for your platform from [dist](dist/). The three desktop buil
 | [Windows](dist/BubbleForge-Windows.zip) | Open `Bubble Forge SIM.exe`. The executable is unsigned. |
 | [Linux](dist/BubbleForge-Linux.tar.gz) | Run `./BubbleForge-Linux/bubbleforge` with X11 or XWayland, OpenGL and glibc 2.28 or later. |
 | [Intel macOS](dist/BubbleForge-macOS.zip) | Open `Bubble Forge SIM.app`. It has an ad hoc signature and no notarization. |
-| [KiCad 9](dist/BubbleForge-KiCad.zip) | Extract the whole archive and open `hardware/BubbleForge.kicad_pro`. |
+| [KiCad 9](dist/BubbleForge-KiCad.zip) | Extract the whole archive. Open `hardware/expansion96/BubbleForge96.kicad_pro`, `hardware/return5/Return5.kicad_pro` or the reference `hardware/BubbleForge.kicad_pro`. |
+| [Return 5 prototype review](dist/Return5-Prototype.zip) | KiCad 9 component-level board, schematic, BOM, Gerbers, drills, positions and reports. Inspect the [test conditions](docs/Return5.md) before considering fabrication. |
 
 ![Desktop cell simulator](docs/Simulator.png)
 
@@ -127,6 +140,8 @@ The [default feeder diagram](docs/Feed.svg) follows J1, one common fuse, MON1 an
 
 ## Wiring and physical limits
 
+This section covers the 224-cell reference. See [Expansion 96](docs/Expansion96.md) for its separate wiring, bank limits, chamber locations and timing. The [Return 5 board](hardware/return5/README.md) has its own isolated test sequence.
+
 The [single sheet](hardware/BubbleForge.kicad_sch) and [routed carrier](hardware/BubbleForge.kicad_pcb) contain **1,187 functional components, 2,086 nets and 5,612 pins**. All seven 32-cell banks share J1 and the protected bus. The [pin map](hardware/connections.csv), [grouped BOM](hardware/BOM.csv), [placements](hardware/parts.csv) and [32,256 tile connections](hardware/tiles.csv) describe this installation. Each RX is a 144-channel module. Its internal tiles share the shell terminals. The old buck-converter studies and `circuits/BOM.csv` are historical.
 
 The 448 mechanical paths appear on User.1 and in the 3D overlay. The corresponding isolated copper traces let KiCad check the endpoints. They carry no mechanical energy. Open the board in PCB Editor and choose **View → 3D Viewer**.
@@ -144,11 +159,15 @@ python3 -B tools/feed_diagram.py
 python3 -B tools/loss_study.py
 python3 -B tools/field_check.py
 python3 -B tools/expansion_study.py
+python3 -B tools/build_hardware.py --expansion96
+python3 -B tools/expansion_diagram.py
+python3 -B tools/return5.py
 python3 -B -m unittest discover -s tests -v
 cargo test --release --locked
 cargo clippy --release --locked --all-targets -- -D warnings
 cargo run --release --locked -- --check
 cargo run --release --locked -- --expansion study.json
+cargo run --release --locked -- --return5 transfer.json
 cargo run --release --locked -- --run 361.65 --load 72 --json reference.json
 cargo run --release --locked -- --run 361.65 --json low.json
 cargo run --release --locked -- --run 361.65 --load 4 --json light.json
@@ -160,13 +179,13 @@ Use `--no-default-features` before the Cargo argument separator for CLI-only bui
 
 Run `python3 tools/check_hardware.py` with KiCad 9. Set `KICAD_CLI` if needed. The checker compares exported nets to the manifest, removes all net labels in a temporary copy and checks continuity again. It checks ERC, DRC, schematic parity, 3D model assignments and mechanical guides, then exports the PDF. Use `sh tools/render_hardware.sh` to update the board render.
 
-To reproduce the three desktop archives and KiCad bundle on an Intel Mac, install a current Rust toolchain, the GNU Linux and MinGW cross-linkers, and MinGW windres. Rebuild after changing embedded data.
+To include the separate Return 5 prototype archive, install KiCad 9 and its standard libraries. To reproduce the three desktop archives and KiCad bundle on an Intel Mac, install a current Rust toolchain, the GNU Linux and MinGW cross-linkers, and MinGW windres. Rebuild after changing embedded data.
 
 ```sh
 rustup target add x86_64-unknown-linux-gnu x86_64-pc-windows-gnu
 mkdir -p build
 BUBBLEFORGE_PREVIEWS=build cargo test --release --locked --target x86_64-apple-darwin
-cp build/Simulator.png build/Expansion.png build/ExpansionCapillary.png build/Field.png build/Energy.png build/Feed.png build/Wiring.png docs/
+cp build/Return5.png build/Expansion96.png build/Wiring96.png build/Simulator.png build/Expansion.png build/ExpansionCapillary.png build/Field.png build/Energy.png build/Feed.png build/Wiring.png docs/
 sh tools/build.sh
 python3 tools/package.py
 (cd dist && shasum -a 256 -c SHA256SUMS)

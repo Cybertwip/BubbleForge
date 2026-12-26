@@ -216,6 +216,7 @@ def csv_files():
                 "Item",
                 "Qty",
                 "References",
+                "Value",
                 "Manufacturer",
                 "MPN",
                 "Specification",
@@ -225,8 +226,9 @@ def csv_files():
         )
         for i, (mpn, refs) in enumerate(groups.items(), 1):
             p = PARTS[refs[0]]
+            values = " / ".join(dict.fromkeys(PARTS[ref].value for ref in refs))
             write(
-                [i, len(refs), " ".join(refs), p.maker, mpn, p.spec, p.footprint, p.url]
+                [i, len(refs), " ".join(refs), values, p.maker, mpn, p.spec, p.footprint, p.url]
             )
 
 
@@ -555,6 +557,24 @@ def board():
     (OUT / "Return5.kicad_pcb").write_text("\n".join(items) + "\n")
 
 
+def project_file():
+    return {
+        "meta": {"version": 1, "filename": "Return5.kicad_pro"},
+        "board": {
+            "design_settings": {
+                "drc_exclusions": [],
+                "rules": {"min_clearance": 0.2, "min_track_width": 0.2},
+                "track_widths": [0, 0.5, 0.8, 1.2],
+            }
+        },
+        "net_settings": {
+            "classes": [{"name": "Default", "clearance": 0.2, "track_width": 0.8}],
+            "meta": {"version": 4},
+        },
+        "sheets": [[uid("sheet"), "Root"]],
+    }
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -566,9 +586,7 @@ def main():
     OUT.mkdir(parents=True, exist_ok=True)
     project = OUT / "Return5.kicad_pro"
     if not project.exists():
-        project.write_text(
-            json.dumps({"meta": {"version": 1, "filename": project.name}}) + "\n"
-        )
+        project.write_text(json.dumps(project_file(), indent=2) + "\n")
     schematic()
     csv_files()
     board()

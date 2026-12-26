@@ -1,1 +1,39 @@
-{"meta": {"version": 1, "filename": "Return5.kicad_pro"}}
+{
+  "meta": {
+    "version": 1,
+    "filename": "Return5.kicad_pro"
+  },
+  "board": {
+    "design_settings": {
+      "drc_exclusions": [],
+      "rules": {
+        "min_clearance": 0.2,
+        "min_track_width": 0.2
+      },
+      "track_widths": [
+        0,
+        0.5,
+        0.8,
+        1.2
+      ]
+    }
+  },
+  "net_settings": {
+    "classes": [
+      {
+        "name": "Default",
+        "clearance": 0.2,
+        "track_width": 0.8
+      }
+    ],
+    "meta": {
+      "version": 4
+    }
+  },
+  "sheets": [
+    [
+      "9c4624d2-79e0-58b8-a406-c831b13ca0b4",
+      "Root"
+    ]
+  ]
+}

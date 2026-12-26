@@ -55,7 +55,9 @@ fn main() -> Result<()> {
                 let wiring = Wiring::load()?;
                 let (parts, nets, pins, tiles) = wiring.counts();
                 let (ep, en, ei, et) = Wiring::load_expansion()?.counts();
-                println!("Expansion 96 checked. {ep} components, {en} nets, {ei} pins, {et} tiles.");
+                println!(
+                    "Expansion 96 checked. {ep} components, {en} nets, {ei} pins, {et} tiles."
+                );
                 let sim = Sim::new()?;
                 let count = sim.profiles().len();
                 sim.verify()?;
