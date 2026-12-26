@@ -114,6 +114,8 @@ fn previews() {
     std::fs::create_dir_all(&dest).unwrap();
     for (page, file, w, h) in [
         (Page::Cell, "Simulator", 1280, 880),
+        (Page::Expansion, "Expansion", 1280, 880),
+        (Page::Expansion, "ExpansionCompact", 1100, 655),
         (Page::Field, "Field", 1280, 880),
         (Page::Field, "FieldCompact", 1100, 655),
         (Page::Energy, "Energy", 1280, 880),

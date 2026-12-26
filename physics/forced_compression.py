@@ -9,6 +9,7 @@ spherical screening model, not a shock-capturing solver.
 from __future__ import annotations
 from dataclasses import dataclass, asdict
 from math import pi, sqrt, exp, isfinite
+from typing import Callable
 from scipy.integrate import solve_ivp
 from physics.receiver import transfer, transfer_distributed
 from physics.wall_harvester import WallHarvester
@@ -73,21 +74,21 @@ class CompressionCase:
             raise ValueError('compression case outside first-order spherical screening domain')
 
 
-def simulate_compression(s:CompressionCase=CompressionCase(), *, _comparison_waveform=None,
-                         _field_projection=None)->dict:
-    """Solve with the production-locked waveform, or a research-only comparator."""
-    s.check()
-    plasma=prepare_capture(PlasmaCapture(source_energy_j=s.plasma_source_j,
-        assumed_confinement_fraction=s.plasma_confinement_fraction,
-        assumed_thermalization_fraction=s.plasma_thermalization_fraction,
-        thermal_cooling_time_s=s.plasma_cooling_time_s),s.duration_s)
-    wall=WallHarvester(s.wall_coverage_fraction,s.wall_impedance_pa_s_m,
-        s.wall_electromechanical_fraction,s.wall_rectifier_efficiency)
-    z_wall=wall.effective_impedance
-    rho=s.liquid_density;c=s.liquid_sound_speed_m_s;r0=s.radius_m
-    gam=s.gamma; sig=s.surface_tension_n_m; mu=s.viscosity_pa_s
-    p_inf=s.liquid_pressure_pa;p_v=s.vapor_pressure_pa
-    pg0=p_inf-p_v+2*sig/r0
+@dataclass(frozen=True)
+class IncidentDrive:
+    pressure: Callable[[float], float]
+    pressure_dot: Callable[[float], float]
+    active_pressure: Callable[[float], float]
+    active_pressure_dot: Callable[[float], float]
+    active: dict
+    peak: float
+    coherence_scale: float
+    total_wave_budget: float
+
+
+def incident_drive(s, _comparison_waveform=None):
+    """Shared normalized incoming lobes and locked acoustic packet."""
+    rho=s.liquid_density;c=s.liquid_sound_speed_m_s
     t_a=4*s.pulse_sigma_s;t_c=13*s.pulse_sigma_s
     # Two non-overlapping Gaussian pressure lobes. The acoustic-energy
     # budget includes the negative-pressure preparation lobe as well.
@@ -129,14 +130,33 @@ def simulate_compression(s:CompressionCase=CompressionCase(), *, _comparison_wav
         return base_factor*peak*(s.tensile_fraction*ea*(t-t_a)/s.pulse_sigma_s**2-ec*(t-t_c)/s.pulse_sigma_s**2)
     def active_pressure(t):return active_factor*active['pressure_at'](t)
     def active_pressure_dot(t):return active_factor*active['pressure_dot_at'](t)
-    total_source_energy=s.pulse_energy_j+s.active_wave_source_j+s.plasma_source_j
-    total_incoming_energy=incoming_wave+active['arrived_acoustic_j']
-    total_wall_energy_budget=total_incoming_energy+plasma['thermalized_energy_j']
+    return IncidentDrive(pressure, pressure_dot, active_pressure, active_pressure_dot,
+                         active, peak, coherence_scale, total_wave_budget)
+
+
+def mechanical_energy(s, r, u):
+    """Cold gas, pressure-volume, surface and radial kinetic terms in joules."""
+    r0=s.radius_m;gam=s.gamma;sig=s.surface_tension_n_m
+    pg0=s.liquid_pressure_pa-s.vapor_pressure_pa+2*sig/r0
     v0=4*pi*r0**3/3
-    def mechanical(r,u):
-        v=4*pi*r**3/3
-        return pg0*v0/(gam-1)*(r0/r)**(3*(gam-1))+(p_inf-p_v)*v+4*pi*sig*r*r+2*pi*rho*r**3*u*u
-    start_mech=mechanical(r0,0.)
+    v=4*pi*r**3/3
+    return (pg0*v0/(gam-1)*(r0/r)**(3*(gam-1))+(s.liquid_pressure_pa-s.vapor_pressure_pa)*v
+            +4*pi*sig*r*r+2*pi*s.liquid_density*r**3*u*u)
+
+
+def radial_rhs(s, plasma, z_wall, drive, *, gravity=None):
+    """The optional translating study integrates only to the first turning point.
+
+    The production solver retains its full-cycle excursion and Mach guards.
+    The study handles Mach as a terminal root so a stop cannot be called a peak.
+    """
+    rho=s.liquid_density;c=s.liquid_sound_speed_m_s;r0=s.radius_m
+    gam=s.gamma; sig=s.surface_tension_n_m; mu=s.viscosity_pa_s
+    p_inf=s.liquid_pressure_pa;p_v=s.vapor_pressure_pa
+    pg0=p_inf-p_v+2*sig/r0
+    t_a=4*s.pulse_sigma_s;t_c=13*s.pulse_sigma_s
+    pressure,pressure_dot=drive.pressure,drive.pressure_dot
+    active_pressure,active_pressure_dot=drive.active_pressure,drive.active_pressure_dot
     # The first two state components are radius and radial speed; the rest
     # integrate distinct physical energy terms rather than assigning fractions.
     # [R, U, W_tensile, W_compression, W_active, E_visc, E_sound,
@@ -144,10 +164,10 @@ def simulate_compression(s:CompressionCase=CompressionCase(), *, _comparison_wav
     def rhs(t,y):
         r,u=y[:2]
         e_plasma=max(0.,y[7])
-        if r<=.35*r0 or r>=2.5*r0 or not isfinite(u):
+        if r<=0 or not isfinite(u) or (gravity is None and (r<=.35*r0 or r>=2.5*r0)):
             raise ArithmeticError('bubble excursion outside model domain')
         m=u/c
-        if abs(m)>.12:
+        if gravity is None and abs(m)>.12:
             raise ArithmeticError('bubble wall Mach exceeds model screen')
         v=4*pi*r**3/3
         volrate=4*pi*r*r*u
@@ -161,6 +181,14 @@ def simulate_compression(s:CompressionCase=CompressionCase(), *, _comparison_wav
         base_pa,active_pa=pressure(t),active_pressure(t)
         pinc=base_pa+active_pa
         pdot=pressure_dot(t)+active_pressure_dot(t)
+        if gravity is not None:
+            # Expansion study only. Potential-flow added mass is rho*V/2.
+            # d(m_added*w)/dt = rho*g*V for an unbounded liquid without drag.
+            # The translation term follows from d(m_added)/dV * w²/2.
+            z, w = y[11:13]
+            wdot = 2*gravity-3*u*w/r
+            pinc -= rho*(gravity*z+w*w/4)
+            pdot -= rho*w*(gravity+wdot/2)
         # The wall receiver is a *load*: p_h=Z*u opposes BOTH radial
         # expansion and collapse. It is not a new source pressure.
         # The p_h time derivative contributes -Z*acc to Keller--Miksis;
@@ -174,9 +202,41 @@ def simulate_compression(s:CompressionCase=CompressionCase(), *, _comparison_wav
         acoustic_power=4*pi*rho*mono**2/c
         viscous_power=16*pi*mu*r*u*u
         wall_extraction_power=4*pi*r*r*z_wall*u*u
-        return [u,acc,extwork if t<(t_a+t_c)*.5 else 0.,
+        rates = [u,acc,extwork if t<(t_a+t_c)*.5 else 0.,
                 extwork if t>=(t_a+t_c)*.5 else 0.,wave_work,viscous_power,acoustic_power,
                 e_dot,cooling,injection,wall_extraction_power]
+        if gravity is not None:
+            rates.extend([w, wdot, rho*gravity*v])
+        return rates
+    return rhs
+
+
+def simulate_compression(s:CompressionCase=CompressionCase(), *, _comparison_waveform=None,
+                         _field_projection=None)->dict:
+    """Solve with the production-locked waveform, or a research-only comparator."""
+    s.check()
+    plasma=prepare_capture(PlasmaCapture(source_energy_j=s.plasma_source_j,
+        assumed_confinement_fraction=s.plasma_confinement_fraction,
+        assumed_thermalization_fraction=s.plasma_thermalization_fraction,
+        thermal_cooling_time_s=s.plasma_cooling_time_s),s.duration_s)
+    wall=WallHarvester(s.wall_coverage_fraction,s.wall_impedance_pa_s_m,
+        s.wall_electromechanical_fraction,s.wall_rectifier_efficiency)
+    z_wall=wall.effective_impedance
+    rho=s.liquid_density;c=s.liquid_sound_speed_m_s;r0=s.radius_m
+    gam=s.gamma; sig=s.surface_tension_n_m; mu=s.viscosity_pa_s
+    p_inf=s.liquid_pressure_pa;p_v=s.vapor_pressure_pa
+    pg0=p_inf-p_v+2*sig/r0
+    t_c=13*s.pulse_sigma_s
+    drive=incident_drive(s, _comparison_waveform)
+    active=drive.active
+    pressure,active_pressure=drive.pressure,drive.active_pressure
+    peak=drive.peak
+    base_factor=active_factor=coherence_scale=drive.coherence_scale
+    total_source_energy=s.pulse_energy_j+s.active_wave_source_j+s.plasma_source_j
+    total_incoming_energy=drive.total_wave_budget
+    total_wall_energy_budget=total_incoming_energy+plasma['thermalized_energy_j']
+    start_mech=mechanical_energy(s, r0, 0.)
+    rhs=radial_rhs(s, plasma, z_wall, drive)
     try:
         # Resolve steep forcing on a fine grid, then integrate freely relaxing
         # motion on a coarser *time-step ceiling*. DOP853 remains adaptive and
@@ -217,7 +277,7 @@ def simulate_compression(s:CompressionCase=CompressionCase(), *, _comparison_wav
         plasma_injected=max(0.,float(values[9][-1]))
         wall_work=max(0.,float(values[10][-1]))
         wall_rx=wall.split(wall_work)
-        d_mech=mechanical(float(radii[-1]),float(speeds[-1]))-start_mech
+        d_mech=mechanical_energy(s, float(radii[-1]),float(speeds[-1]))-start_mech
         residual=source_work+plasma_injected-visc-acoustic-wall_work-plasma_cooling-plasma_remaining-d_mech
         mismatch=abs(residual)/max(total_wall_energy_budget,1e-30)
         # A compressive source exists, but this is not a resolved shock wave.

@@ -46,7 +46,10 @@ a:hover {color:white}
 #scene {position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;display:block}
 #scene:active {cursor:grabbing}
 .scene-foot {position:static;color:var(--dim);font-size:11px;padding:0 22px 13px;flex-wrap:wrap;gap:7px 14px}
-#fieldLink {pointer-events:auto;font-size:12px}
+.cell-studies {display:flex;gap:14px;align-items:center}
+.cell-studies a {pointer-events:auto;font-size:12px}
+#expansionLink {color:var(--lilac)}
+#expansionLink:hover {color:white}
 .probe {min-height:72px;margin:0 17px 16px;padding:10px 15px;border-radius:11px;background:#203040;border:1px solid var(--line)}
 .probe>div {display:flex;flex-direction:column;gap:2px}
 select {padding:0;border:0;background:transparent;font-weight:650;font-size:14px;max-width:180px}
@@ -107,13 +110,13 @@ input {width:100%;margin:15px 0 10px;accent-color:#61e7be;cursor:pointer}
 .session {gap:8px}
 #playPause {min-width:82px;background:#233849}
 #playPause:hover {background:#23567e}
-#acousticField {grid-column:1/-1;scroll-margin-top:14px}
+#acousticField,#expansionStudy {grid-column:1/-1;scroll-margin-top:14px}
 .field-header {padding:17px 22px;flex-wrap:wrap}
 .field-header h2 {margin:3px 0 0;letter-spacing:-.4px;font-size:19px}
 .field-probe,.field-window,.field-scrub,.field-scale {display:flex;align-items:center}
 .field-probe,.field-scrub,.field-key {gap:10px;font-size:12px;color:var(--dim)}
 .field-probe {margin-left:auto}
-#fieldRadius {padding:8px 10px;font-size:13px;background:#203040;border:1px solid var(--line)}
+#fieldRadius,#expansionCase {padding:8px 10px;font-size:13px;background:#203040;border:1px solid var(--line)}
 .field-window {gap:3px;background:#101924;padding:3px;border-radius:9px}
 .field-window button {background:transparent;border:0;font-size:12px;color:var(--dim);padding:6px 12px}
 .field-window button:hover {color:white}
@@ -150,6 +153,26 @@ input {width:100%;margin:15px 0 10px;accent-color:#61e7be;cursor:pointer}
 #fieldSpectrum:not([hidden]) {display:flex;align-items:center;gap:10px 24px;flex-wrap:wrap;padding:14px 22px;border-bottom:1px solid var(--line);color:var(--dim);font-size:12px}
 #fieldSpectrum strong {font:600 13px var(--digits);color:var(--mint);margin-left:6px;white-space:nowrap}
 #fieldModel {color:#d7e3ec}
+#expansionLoading[hidden] {display:none}
+#expansionCase {width:182px;max-width:60vw}
+.expansion-control {flex-wrap:wrap;gap:10px;font-size:13px}
+#expansionSource {font:600 16px var(--digits);color:var(--lilac);margin-left:8px;white-space:nowrap}
+#expansionEnergy {display:block;accent-color:var(--lilac);margin:12px 0 17px}
+.expansion-key {display:flex;align-items:center;gap:15px}
+.expansion-key span:first-child,#expansionRadius {color:var(--blue)}
+.expansion-key span:nth-child(2),#expansionStudy .warning {color:#ffae87}
+.expansion-key span:last-child {color:var(--mint)}
+#expansionChart,#expansionTrace {display:block;width:100%;height:210px}
+#expansionChart {cursor:crosshair;touch-action:pan-y}
+#expansionTrace {height:142px}
+.expansion-trace-key {margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+#expansionStatus {color:var(--blue);text-align:right;font-size:12px;font-weight:650}
+#expansionRadius {display:block;font:600 26px/1.5 var(--digits);margin-top:4px}
+.expansion-values #expansionVolume {border:0;margin:0;padding:0}
+.expansion-values #expansionFlags {padding-bottom:12px;margin-bottom:14px}
+.expansion-values #expansionRegime {padding:0;border:0;margin:0}
+#expansionCompare {font-size:12px;color:var(--lilac);margin-top:8px}
+.expansion-note span {flex:1 1 330px}
 footer {padding:13px 3px 16px;font-size:11px}
 @media(max-width:1080px) {
   .shell {padding:0 14px}
@@ -161,6 +184,7 @@ footer {padding:13px 3px 16px;font-size:11px}
   .ledger {display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
   .session {justify-content:flex-end}
   .probe {flex-wrap:wrap;gap:8px}
+  .cell-studies {order:3;flex-basis:100%;justify-content:center}
   .probe>a {margin-left:auto}
   #probeValue {order:3;max-width:100%;width:100%;text-align:left}
 }
@@ -204,4 +228,8 @@ footer {padding:13px 3px 16px;font-size:11px}
   #fieldTime {order:3}
   .field-key {gap:4px}
   #fieldMap {height:320px}
+  .expansion-control .field-jumps {width:100%;gap:4px}
+  .expansion-control button {font-size:11px}
+  .expansion-trace-key {gap:5px}
+  #expansionCase {max-width:54vw;padding-inline:5px;font-size:12px}
 }

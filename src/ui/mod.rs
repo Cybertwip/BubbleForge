@@ -1,5 +1,6 @@
 //! Native Bubble Forge SIM instrument panel, using Vision's desktop controls.
 mod charts;
+mod expansion;
 mod field_view;
 mod knob;
 #[cfg(test)]
@@ -30,6 +31,7 @@ const MIN_SIZE: [f32; 2] = [1100., 655.];
 #[derive(PartialEq, Eq, Clone, Copy)]
 enum Page {
     Cell,
+    Expansion,
     Field,
     Energy,
     Feed,
@@ -47,6 +49,7 @@ struct Panel {
     cell: u32,
     window_us: f64,
     cursor_us: f64,
+    expansion: expansion::Study,
     map: Option<field_view::Map>,
     field_probe: usize,
     study_milliohm: f64,
@@ -105,6 +108,7 @@ impl Panel {
             cell: 1,
             window_us: 80.,
             cursor_us: 0.,
+            expansion: expansion::Study::default(),
             map: None,
             field_probe: 2,
             study_milliohm,
@@ -131,11 +135,23 @@ impl Panel {
 
     fn header(&mut self, ui: &mut Ui) {
         ui.horizontal(|ui| {
+            let compact = ui.available_width() < 1180.;
+            if compact {
+                ui.spacing_mut().item_spacing.x = 6.;
+                ui.spacing_mut().button_padding.x = 8.;
+            }
             ui.image((self.logo.id(), vec2(48., 48.)));
-            ui.label(RichText::new("Bubble Forge SIM").size(27.).strong());
-            ui.add_space(13.);
+            ui.label(
+                RichText::new("Bubble Forge SIM")
+                    .size(if compact { 23. } else { 27. })
+                    .strong(),
+            );
+            if !compact {
+                ui.add_space(13.);
+            }
             for (page, title) in [
                 (Page::Cell, "Cell model"),
+                (Page::Expansion, "Expansion"),
                 (Page::Field, "Field"),
                 (Page::Energy, "Energy"),
                 (Page::Feed, "DC feed"),
@@ -456,6 +472,8 @@ impl Panel {
                         ui.add_space(2.);
                         if self.page == Page::Wiring {
                             self.wiring.show(ui);
+                        } else if self.page == Page::Expansion {
+                            self.expansion.show(ui);
                         } else {
                             ui.horizontal_top(|ui| {
                                 ui.vertical(|ui| {

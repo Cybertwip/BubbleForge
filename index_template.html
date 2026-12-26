@@ -14,7 +14,7 @@
   <header class="topbar">
     <div class="brand">
       <img class="mark" src="/assets/bubbleforge.svg" width="46" height="46" alt="">
-      <div><div class="eyebrow">Bubble Forge <i>/</i> v0.33.0</div><h1>Microbubble array</h1></div>
+      <div><div class="eyebrow">Bubble Forge <i>/</i> v0.34.0</div><h1>Microbubble array</h1></div>
     </div>
     <div class="health" id="health" role="status"><span class="health-dot"></span><span id="healthText">Connecting to solver</span></div>
     <div class="links">
@@ -41,7 +41,10 @@
       <div class="stage"><canvas id="scene" aria-label="Paired DC feed from FAN1 to HUB1, representative cell with funded driver, wall and acoustic pickups, bank collector, shared PMIC and storage. Select a component or use the selector below."></canvas></div>
       <div class="scene-foot">
         <span>Drag to orbit · Scroll to zoom</span>
-        <a href="#acousticField" id="fieldLink" hidden>Acoustic field ↓</a>
+        <nav class="cell-studies" aria-label="Cell studies">
+          <a href="#expansionStudy" id="expansionLink">Plasma expansion ↓</a>
+          <a href="#acousticField" id="fieldLink" hidden>Acoustic field ↓</a>
+        </nav>
         <span>1 of 224 cells · 7 collectors → PM1 · Schematic scale</span>
       </div>
       <div class="probe">
@@ -121,6 +124,74 @@
       <div><div class="eyebrow">Deficit to date</div><strong id="cumulativeDeficit">—</strong><div class="hint" id="splitLoss"></div></div>
       <div class="ledger-state"><div class="eyebrow">Power path</div><strong id="startup">—</strong></div>
       <div class="session"><button type="button" id="dumpProfiles" disabled>Export JSON</button><button type="button" id="playPause" disabled aria-pressed="false">Pause</button></div>
+    </section>
+    <section class="card" id="expansionStudy" aria-labelledby="expansionTitle">
+      <div class="row field-header">
+        <div>
+          <div class="eyebrow">First expansion <i>/</i> Separate from live run</div>
+          <h2 id="expansionTitle">Plasma expansion study</h2>
+        </div>
+        <div class="field-probe">
+          <label for="expansionCase">Pulse and gravity</label>
+          <select id="expansionCase" disabled></select>
+        </div>
+        <a href="/assets/expansion.json" id="expansionData" target="_blank" rel="noopener">Study data · JSON ↗</a>
+      </div>
+      <div class="field-note hint" id="expansionLoading" role="status">Loading precomputed expansion curves…</div>
+      <div id="expansionResults" hidden>
+        <div class="field-body">
+          <div class="field-view">
+            <div class="row expansion-control">
+              <label for="expansionEnergy">Plasma source energy <output id="expansionSource" for="expansionEnergy"></output></label>
+              <div class="field-jumps">
+                <button type="button" id="expansionReset">Reference</button>
+                <button type="button" id="expansionLimit">Near 24 W</button>
+                <button type="button" id="expansionCapillary">Capillary scale</button>
+              </div>
+            </div>
+            <input type="range" id="expansionEnergy" min="0" step="1" value="0" aria-describedby="expansionHint">
+            <div class="row field-key">
+              <span>Radius vs. plasma input · log scales</span>
+              <div class="expansion-key"><span>● Peak</span><span>× Stopped</span><span>┄ Earth Bo = 1</span></div>
+            </div>
+            <canvas id="expansionChart" aria-label="Radius versus source energy on logarithmic axes. Crosses show the last simulated radius where integration halted before peak."></canvas>
+            <div class="hint" id="expansionHint">Drag across the sweep to select a solved input. Crosses mark the last radius reached before a stop.</div>
+            <div class="row field-key expansion-trace-key">
+              <span>Radius over time · selected shot</span>
+              <span id="expansionSeed"></span>
+            </div>
+            <canvas id="expansionTrace" aria-label="First expansion from the initial radius to the selected peak or model limit"></canvas>
+          </div>
+          <div class="field-values expansion-values">
+            <div class="row">
+              <span id="expansionEnd" class="eyebrow">Radius</span>
+              <span id="expansionStatus"></span>
+            </div>
+            <strong id="expansionRadius"></strong>
+            <div class="hint" id="expansionVolume"></div>
+            <dl>
+              <div><dt>Injection window</dt><dd id="expansionWindow"></dd></div>
+              <div><dt>Heat injected</dt><dd id="expansionHeat"></dd></div>
+              <div><dt>Cavity potential gain</dt><dd id="expansionStored"></dd></div>
+              <div><dt>Wall Mach number</dt><dd id="expansionMach"></dd></div>
+              <div><dt>Array drive · 8 Hz</dt><dd id="expansionPower"></dd></div>
+            </dl>
+            <p class="hint" id="expansionFlags"></p>
+            <div class="eyebrow">Gravity at this radius</div>
+            <dl>
+              <div><dt>Bond number · Bo</dt><dd id="expansionBond"></dd></div>
+              <div><dt>Gravity / pressure · ζ</dt><dd id="expansionZeta"></dd></div>
+              <div><dt>Center rise</dt><dd id="expansionRise"></dd></div>
+            </dl>
+            <div id="expansionRegime" class="hint"></div>
+            <div id="expansionCompare"></div>
+          </div>
+        </div>
+        <div class="field-note hint expansion-note">
+          <span>These cases leave the live ledger unchanged. Drive power assumes 224 cells at 8 Hz, both plasma and wave inputs and 10% driver overhead. Feed and controls are excluded.</span>
+          <span>Cavity potential includes pressure, surface and cold gas energy. Hot gas is excluded. Converting this energy to electricity requires a separate recovery model.</span>
+        </div>
+      </div>
     </section>
     <section class="card" id="acousticField" aria-labelledby="fieldTitle" hidden>
       <div class="row field-header">
