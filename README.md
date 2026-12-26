@@ -1,10 +1,12 @@
-# Bubble Forge SIM · Return 5 · 0.36.0
+# Bubble Forge SIM · Return 5 · 0.37.0
 
-The desktop app, web dashboard and batch runner open on **Return 5**, a passive 5 V charge recovery circuit. C1 starts with 100 µJ. J1 stays disconnected while L1 and the two diode paths transfer charge to C2 and back. The reference pulse returns **25.77 µJ** of the **35.43 µJ** sent. The remaining **9.66 µJ** is lost, leaving C1 at **90.34 µJ**. These are simulation results. The board is unbuilt.
+The desktop app, web dashboard and batch runner start in **Continuous · Ideal limit**. The model starts with a single 5 V precharge storing 100 µJ. With zero resistance, no leakage and perfect switching, it sends and recovers **39.51 µJ per pulse**. It can keep circulating that energy with J1 disconnected. Any useful work taken out of this loop or energy dissipated in its components reduces the charge left for the next pulse.
+
+Choose **Low loss** to see how a hypothetical 50 mΩ path and leakage change the result. The first pulse returns **99.11%** of the sent energy. By pulse 197 the tank holds less than half of its initial energy. The [switch model and calculations](docs/Return5.md#continuous-operation) are theoretical. The unbuilt [Rev A board](hardware/return5/README.md) uses diodes and corresponds to Single pulse and Pulse train.
 
 [Web preview](docs/DashboardWeb.png) · [Desktop preview](docs/Dashboard.png) · [Wiring](docs/Return5Wiring.png) · [Schematic](docs/Return5.pdf) · [Board](docs/Return5-3D.png) · [KiCad project](hardware/return5/Return5.kicad_pro) · [Equations and measurements](docs/Return5.md)
 
-![Single pulse on the desktop simulator](docs/Simulator.png)
+![Continuous transfer on the desktop simulator](docs/Simulator.png)
 
 ## Build the simulators
 
@@ -21,20 +23,23 @@ Open [Return 5](http://127.0.0.1:8765/) after starting the web server. The [refe
 
 ## Run the simulation
 
-1. **Single pulse** starts ready at 5 V. Select **Run**, **Pause**, **Step** or **Reset**. Choose among 11 component and hold-time cases. The top strip gives the selected pulse’s complete result. The storage panel follows the cursor and includes the inductor field.
-2. Drag the scope or select a peak to inspect the voltages and signed current. Each phase has a separate horizontal time scale so the microsecond transfers remain visible during long holds. The clock shows physical time. The desktop speed buttons adjust replay only.
-3. **Pulse train** follows the same tank through successive pulses. Choose a hold time, step through the sequence or drag to a pulse. No energy is added between shots. The 50 µs case first returns less than half of the sent energy on pulse 13 and stops on pulse 19 with 3.71 µJ left. Its 10 ms reset includes C1 leakage, so the first pulse differs slightly from the single shot.
-4. **Wiring** shows all 22 pins and the selector sequence. **Copy JSON** on desktop or **Export JSON** on the web saves the selected waveform, instantaneous energy and settled result. Use `remaining_j + cumulative_loss_j` to check the initial energy. Adding returns from multiple pulses would count recirculated energy repeatedly.
+1. **Continuous** runs automatically. The two gauges show the share of the precharge in each capacitor. Use the model selector to switch between the [ideal limit](http://127.0.0.1:8765/), [50 mΩ](http://127.0.0.1:8765/?loop=1) and [550 mΩ](http://127.0.0.1:8765/?loop=2). The desktop tank retention chart compares their first 200 pulses. Changing models starts a fresh run. Step pauses at the next pulse. Reset returns to the first precharge and pauses.
+2. **Single pulse** starts ready at 5 V. Select **Run**, **Pause**, **Step** or **Reset**. Choose among 11 component and hold-time cases. The top strip gives the selected pulse’s complete result. The storage panel follows the cursor and includes the inductor field.
+3. Drag the scope or select a peak to inspect the voltages and signed current. Each phase has a separate horizontal time scale so the microsecond transfers remain visible during long holds. The clock shows physical time. The playback dial or speed menu changes the animation speed. The clock and exports stay in physical units.
+4. **Pulse train** follows the same tank through successive pulses. Choose a hold time, step through the sequence or drag to a pulse. No energy is added between shots. The 50 µs case first returns less than half of the sent energy on pulse 13 and stops on pulse 19 with 3.71 µJ left. Its 10 ms reset includes C1 leakage, so the first pulse differs slightly from the single shot.
+5. **Wiring** shows all 22 pins and the selector sequence. **Copy JSON** on desktop or **Export JSON** on the web saves the selected waveform, instantaneous energy and settled result. Use `remaining_j + cumulative_loss_j` to check the initial energy. Adding returns from multiple pulses would count recirculated energy repeatedly.
 
 ## Batch runs
 
 ```sh
 cargo run --release --locked -- --run 0.000015 --json during-send.json
-cargo run --release --locked -- --run 1 --json reference.json
+cargo run --release --locked -- --run 407.47 --json ideal.json
+cargo run --release --locked -- --run 2 --loop 1 --json low-loss.json
+cargo run --release --locked -- --run 1 --case 0 --json reference.json
 cargo run --release --locked -- --run 1 --train 0 --json train.json
 ```
 
-`--run` accepts physical seconds and stops at completion. `--case 0` through `--case 10` select the single-pulse conditions in menu order. `--train 0` through `--train 3` select holds of 50 µs, 250 ms, 1 s and 2 s. The `cursor` fields describe the selected time. The `settled_pulse` fields describe that pulse after clearing C2. All energies are in joules.
+`--run` accepts physical seconds. The default `--loop 0` and alternatives `--loop 1` and `--loop 2` advance directly to the requested time. They store one waveform per model. The finite modes stop at completion. `--case 0` through `--case 10` select the single-pulse conditions in menu order. `--train 0` through `--train 3` select holds of 50 µs, 250 ms, 1 s and 2 s. The `cursor` fields describe the selected time. The `settled_pulse` fields describe that pulse after clearing C2. All energies are in joules.
 
 ## Downloads
 
@@ -51,7 +56,7 @@ Extract the package for your platform from [dist](dist/). The three desktop buil
 
 ## Reproduce and check
 
-Edit `index_template.html`, `assets/return5.js` and `assets/return5.css` for the web UI. The desktop app and CLI share [the Return 5 model](src/return5.rs). Rebuild the binaries after regenerating the embedded data. The self-test checks the waveforms, losses, tank continuity and stop condition for 11 single cases and 55 pulses across four trains.
+Edit `index_template.html`, `assets/return5.js` and `assets/return5.css` for the web UI. The desktop app and CLI share [the Return 5 model](src/return5.rs). Rebuild the binaries after regenerating the embedded data. The self-test checks the waveforms, losses, tank continuity and stop condition for three continuous models, 11 single cases and 55 pulses across four trains.
 
 ```sh
 python3 -B tools/return5.py
@@ -109,6 +114,8 @@ rustup target add x86_64-unknown-linux-gnu x86_64-pc-windows-gnu
 mkdir -p build
 BUBBLEFORGE_PREVIEWS=build cargo test --release --locked --target x86_64-apple-darwin
 cp build/Screenshot.png docs/Dashboard.png
+cp build/LowLoss.png docs/Return5LowLoss.png
+cp build/RevA.png docs/Return5RevA.png
 cp build/Return5.png build/Return5Wiring.png build/Expansion96.png build/Wiring96.png build/Simulator.png build/Expansion.png build/ExpansionCapillary.png build/Field.png build/Energy.png build/Feed.png build/Wiring.png docs/
 sh tools/build.sh
 python3 tools/package.py

@@ -145,6 +145,7 @@ def web():
         "Extract the full folder. In that folder run python3 server.py (Windows: py server.py).\n"
         "Open http://127.0.0.1:8765/ in your browser. Press Ctrl+C to stop the local server.\n"
         "Python 3.10 or newer is sufficient. No other packages are required.\n"
+        "Continuous starts in the theoretical lossless limit. Select Low loss to see depletion.\n"
         "This simulation uses one precharge and has no connection to physical hardware.\n",
         encoding="utf-8",
     )
@@ -165,6 +166,8 @@ def kicad():
         "docs/Return5.pdf",
         "docs/Return5-3D.png",
         "docs/Return5.png",
+        "docs/Return5LowLoss.png",
+        "docs/Return5RevA.png",
         "docs/Return5Wiring.png",
         "docs/Array.md",
         "docs/Dashboard.png",

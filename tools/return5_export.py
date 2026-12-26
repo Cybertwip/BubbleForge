@@ -58,6 +58,7 @@ def export():
                 z.write(HW/item, (HW/item).relative_to(ROOT))
             for item in ('docs/Return5.pdf','docs/Return5-3D.png','docs/Return5.md',
                          'docs/Return5.png','docs/Return5Wiring.png','docs/Simulator.png',
+                         'docs/Return5RevA.png','docs/Return5LowLoss.png',
                          'tools/return5_measure.py','tools/return5.py',
                          'tools/return5_sequence.py','research/return5_sequence.json',
                          'tools/return5_board.py','tools/return5_export.py','circuits/Return5.cir',
@@ -65,6 +66,7 @@ def export():
                 z.write(ROOT/item,item)
             z.writestr('READ-ME-FIRST.txt', 'Return 5, revision A. Unbuilt 5 V passive test PCB.\n'
                        'Review docs/Return5.md and hardware/return5/README.md first.\n'
+                       'The board uses diodes. Continuous mode is a theoretical switch study.\n'
                        'No connection to the plasma apparatus. External selector required.\n')
     with zipfile.ZipFile(target) as z:
         if z.testzip():

@@ -1,10 +1,32 @@
-# Return 5 · passive charge recovery
+# Return 5 · charge recovery
 
 [KiCad project](../hardware/return5/Return5.kicad_pro) · [Schematic](Return5.pdf) · [Board view](Return5-3D.png) · [Wiring and assembly](../hardware/return5/README.md) · [BOM](../hardware/return5/BOM.csv) · [All 22 pins](../hardware/return5/connections.csv)
 
+## Continuous operation
+
+The simulator opens on a **theoretical** timed switch in place of the diode selector. The switch closes for each resonant half-cycle and opens at zero current. Both capacitors are isolated during the 50 µs hold. Clearing C2 takes a modeled 10 ms between pulses, giving about 98.92 pulses per simulated second. J1 stays disconnected. The model includes no useful external load and no controller or gate drive cost.
+
+![Continuous switch model](Simulator.png)
+
+| Path | Sent on pulse 1 | Net return | Recovery | C1 energy after 200 pulses |
+| --- | ---: | ---: | ---: | ---: |
+| Ideal limit | 39.506 µJ | 39.506 µJ | 100% | 100 µJ |
+| Low loss, 50 mΩ | 39.379 µJ | 39.027 µJ | 99.11% | 49.419 µJ |
+| Standard R, 550 mΩ | 38.146 µJ | 34.808 µJ | 91.25% | 0.112 µJ |
+
+The ideal case removes resistance and leakage. Its two half-cycles undo one another exactly, so C2 is already empty at reset. The two resistive studies use the same 10 MΩ hold leakage and C1 reset leakage as the finite pulse train. The 50 mΩ total is an optimistic design target. For scale, the 100 µH [Bourns SRP2313AA-101M](https://www.bourns.com/docs/product-datasheets/srp2313aa.pdf#page=1) specifies 40 mΩ maximum DC resistance at 25 °C. This leaves 10 mΩ for the rest of the path at that value. Core loss, AC resistance, component tolerances, switch timing and driver consumption require separate evaluation. Rev A uses a different [RLB0914-101KL](https://www.bourns.com/docs/product-datasheets/rlb.pdf#page=6) with a 280 mΩ maximum. No switch PCB has been qualified.
+
+![Tank energy falls even with high recovery](Return5LowLoss.png)
+
+**Recovery** is the net gain in C1 after send divided by the energy sent. **Retention** is the fraction of the entire starting tank energy left after reset. For retention $k$ and $n$ completed pulses, the next pulse starts with $E_0 k^n$. All voltages and currents scale by $k^{n/2}$ because the switch has zero fixed voltage drop, the remaining elements are linear, and C2 and L1 both start empty. This recurrence avoids growing memory and supports long jumps in time. The [numerical test](../tests/test_return5.py) independently integrates the circuit and checks the energy recurrence over 1,000 pulses. The diode board requires a different solution for each starting voltage.
+
+The four display phases use separate time scales for legibility. The controls and JSON distinguish the current sample from the settled pulse. In continuous exports, `pulse_count` and `cursor.total_duration_s` are null. The ideal model also has `cycle.leakage_ohm` set to null, meaning the branch is absent. Below 1 pJ sent per pulse the display reads **Idle**. The simulation continues advancing without adding energy.
+
+## Rev A diode board
+
 **Does more of a pulse come back than is lost?** For this isolated capacitor test, the analytical model predicts yes. In the reference case, C1 starts with 100.00 µJ and sends 35.43 µJ. It regains 25.77 µJ, leaving 90.34 µJ on C1. The 9.66 µJ difference pays for resistance, the two diode drops, leakage and clearing C2. Another full-amplitude shot requires at least that much replenishment. No hardware has been tested.
 
-![Desktop simulator for a single transfer](Simulator.png)
+![Desktop simulator for a single transfer](Return5RevA.png)
 
 [Inspect the 22 pins and selector sequence](Return5Wiring.png). The live storage display adds the energy in C1, C2 and L1. Pulse totals include the loss of clearing the residual C2 charge at the endpoint.
 
