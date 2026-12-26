@@ -1,0 +1,460 @@
+//! Native Bubble Forge SIM instrument panel, using Vision's desktop controls.
+mod charts;
+mod knob;
+#[cfg(test)]
+mod tests;
+pub(crate) mod theme;
+
+use crate::{
+    sim::{Profile, Sim, Snapshot},
+    wiring::Wiring,
+};
+use eframe::egui::*;
+use std::{
+    sync::{Arc, LazyLock},
+    time::{Duration, Instant},
+};
+use theme::*;
+
+static ICON: LazyLock<Arc<IconData>> = LazyLock::new(|| {
+    Arc::new(
+        eframe::icon_data::from_png_bytes(include_bytes!("../../assets/bubbleforge.png"))
+            .expect("Bubble Forge SIM icon"),
+    )
+});
+
+const SIZE: [f32; 2] = [1280., 880.];
+const MIN_SIZE: [f32; 2] = [1100., 655.];
+
+#[derive(PartialEq, Eq, Clone, Copy)]
+enum Page {
+    Cell,
+    Energy,
+    Wiring,
+}
+
+struct Panel {
+    logo: TextureHandle,
+    sim: Sim,
+    wiring: Wiring,
+    page: Page,
+    running: bool,
+    last_frame: Instant,
+    speed: f64,
+    cell: u32,
+    window_us: f64,
+    cursor_us: f64,
+    copied: Option<Instant>,
+}
+
+fn watts(w: f64) -> String {
+    if w.abs() >= 1. {
+        format!("{w:.5} W")
+    } else if w.abs() >= 0.001 {
+        format!("{:.3} mW", w * 1e3)
+    } else {
+        format!("{:.2} µW", w * 1e6)
+    }
+}
+
+fn joules(j: f64) -> String {
+    if j.abs() >= 1. {
+        format!("{j:.4} J")
+    } else if j.abs() >= 0.001 {
+        format!("{:.3} mJ", j * 1e3)
+    } else {
+        format!("{:.2} µJ", j * 1e6)
+    }
+}
+
+fn reading(ui: &mut Ui, name: &str, value: String, color: Color32) {
+    ui.horizontal(|ui| {
+        ui.colored_label(GRAY, name);
+        ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+            ui.label(RichText::new(value).monospace().color(color));
+        });
+    });
+}
+
+impl Panel {
+    fn new(ctx: &Context, sim: Sim, wiring: Wiring) -> Self {
+        configure(ctx);
+        let logo = ctx.load_texture(
+            "bubbleforge",
+            ColorImage::from_rgba_unmultiplied(
+                [ICON.width as usize, ICON.height as usize],
+                &ICON.rgba,
+            ),
+            TextureOptions::LINEAR.with_mipmap_mode(Some(TextureFilter::Linear)),
+        );
+        Self {
+            logo,
+            sim,
+            wiring,
+            page: Page::Cell,
+            running: true,
+            last_frame: Instant::now(),
+            speed: 1.,
+            cell: 1,
+            window_us: 80.,
+            cursor_us: 0.,
+            copied: None,
+        }
+    }
+
+    fn reset(&mut self) {
+        self.sim.reset();
+        self.cursor_us = 0.;
+    }
+
+    fn advance(&mut self, seconds: f64) {
+        self.sim.advance(seconds);
+        // The scope replays one solved event in slow motion. The ledger clock
+        // advances in actual simulated seconds, including quiet intervals.
+        self.cursor_us = (self.cursor_us + seconds * 10.).rem_euclid(self.window_us);
+    }
+
+    fn probe(&mut self, prefix: &str) {
+        self.wiring.select(&format!("{prefix}{}", self.cell));
+        self.page = Page::Wiring;
+    }
+
+    fn header(&mut self, ui: &mut Ui) {
+        ui.horizontal(|ui| {
+            ui.image((self.logo.id(), vec2(48., 48.)));
+            ui.label(RichText::new("Bubble Forge SIM").size(27.).strong());
+            ui.add_space(13.);
+            for (page, title) in [
+                (Page::Cell, "Cell model"),
+                (Page::Energy, "Energy"),
+                (Page::Wiring, "Wiring"),
+            ] {
+                let selected = self.page == page;
+                if ui
+                    .add(
+                        Button::new(RichText::new(title).color(if selected { MINT } else { GRAY }))
+                            .fill(if selected {
+                                Color32::from_rgb(25, 56, 58)
+                            } else {
+                                BACK
+                            })
+                            .stroke(Stroke::NONE)
+                            .corner_radius(7),
+                    )
+                    .clicked()
+                {
+                    self.page = page;
+                }
+            }
+            ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                if ui
+                    .add(button("Reset", LINE, 72.))
+                    .on_hover_text("Clear the ledger and restart the event. Keep settings.")
+                    .clicked()
+                {
+                    self.reset();
+                }
+                if ui
+                    .add(button("Step", LINE, 68.))
+                    .on_hover_text("Pause and advance the ledger 0.1 s and the event replay 1 µs")
+                    .clicked()
+                {
+                    self.running = false;
+                    self.advance(0.1);
+                }
+                if ui
+                    .add(button(
+                        if self.running { "Pause" } else { "Run" },
+                        MINT,
+                        92.,
+                    ))
+                    .on_hover_text("Space")
+                    .clicked()
+                {
+                    self.running = !self.running;
+                }
+                let color = if self.running { MINT } else { PEACH };
+                ui.label(
+                    RichText::new(if self.running { "RUNNING" } else { "PAUSED" })
+                        .monospace()
+                        .color(color),
+                );
+                let (rect, _) = ui.allocate_exact_size(vec2(10., 10.), Sense::hover());
+                ui.painter().circle_filled(rect.center(), 4., color);
+            });
+        });
+    }
+
+    fn metrics(ui: &mut Ui, op: &Profile, state: &Snapshot) {
+        let values = [
+            ("DC INPUT", watts(op.source_w), INK),
+            ("CELL EVENTS", format!("{} / s", 224 * op.rate_hz), INK),
+            ("CONTRACTION", format!("{:.2} %", op.contraction_pct), BLUE),
+            ("RECTIFIED", watts(op.wall_w + op.shell_w), BLUE),
+            ("DELIVERED NOW", watts(state.delivery_w), MINT),
+            ("STEADY LOSS", format!("{:.5} %", op.loss_pct), PEACH),
+        ];
+        Frame::new()
+            .fill(CARD)
+            .inner_margin(Margin::symmetric(18, 10))
+            .corner_radius(10)
+            .stroke(Stroke::new(1_f32, LINE))
+            .show(ui, |ui| {
+                ui.set_width(ui.available_width());
+                ui.columns(values.len(), |columns| {
+                    for (ui, (name, value, color)) in columns.iter_mut().zip(values) {
+                        ui.spacing_mut().item_spacing.y = 2.;
+                        label(ui, name);
+                        ui.label(RichText::new(value).size(21.).strong().color(color));
+                    }
+                });
+            });
+    }
+
+    fn controls(&mut self, ui: &mut Ui) {
+        card(ui, |ui| {
+            heading(ui, "Operating point", "7 × 32 CELLS");
+            ui.columns(2, |cols| {
+                knob::show(
+                    &mut cols[0],
+                    "PLAYBACK",
+                    &mut self.speed,
+                    0.25..=32.,
+                    " ×",
+                    MINT,
+                );
+                knob::show(
+                    &mut cols[1],
+                    "TRACE WINDOW",
+                    &mut self.window_us,
+                    20.0..=420.,
+                    " µs",
+                    BLUE,
+                );
+            });
+            self.cursor_us = self.cursor_us.min(self.window_us);
+            ui.horizontal(|ui| {
+                label(ui, "PER CELL");
+                for hz in [8, 256] {
+                    if ui
+                        .selectable_label(self.sim.op().rate_hz == hz, format!("{hz} Hz"))
+                        .on_hover_text("Changing firing rate starts a new ledger and cold start.")
+                        .clicked()
+                        && self.sim.op().rate_hz != hz
+                    {
+                        self.sim.set_rate(hz);
+                        self.cursor_us = 0.;
+                    }
+                }
+            });
+            let current = self.sim.index();
+            let mut selected = current;
+            let caption = |p: &Profile| {
+                format!(
+                    "{:.2} µJ    {:.2} µs    {:.0}",
+                    p.plasma_uj, p.width_us, p.wall_impedance
+                )
+            };
+            label(ui, "THERMAL    /    WIDTH    /    WALL Z");
+            ComboBox::from_id_salt("solved-cases")
+                .width(ui.available_width())
+                .selected_text(caption(self.sim.op()))
+                .show_ui(ui, |ui| {
+                    for (i, p) in self.sim.profiles().iter().enumerate() {
+                        if p.rate_hz == self.sim.op().rate_hz {
+                            ui.selectable_value(&mut selected, i, caption(p))
+                                .on_hover_text(format!(
+                                    "Wall impedance in Pa·s/m\n{} useful steady return",
+                                    watts(p.useful_w)
+                                ));
+                        }
+                    }
+                });
+            if selected != current {
+                self.sim.choose(selected);
+                self.cursor_us = 0.;
+            }
+            let tuned = self.sim.op().tuned;
+            if ui
+                .add_enabled(
+                    !tuned,
+                    button(
+                        if tuned {
+                            "Optimized"
+                        } else {
+                            "Optimize recovery"
+                        },
+                        MINT,
+                        ui.available_width(),
+                    ),
+                )
+                .on_hover_text("Select the best screened return at fixed event energy and rate.")
+                .clicked()
+            {
+                self.sim.optimize();
+                self.cursor_us = 0.;
+            }
+        });
+    }
+
+    fn storage(&mut self, ui: &mut Ui, state: &Snapshot) {
+        card(ui, |ui| {
+            heading(ui, "Storage", "C1    /    BT1");
+            reading(ui, "Elapsed", format!("{:.2} s", state.elapsed_s), INK);
+            reading(ui, "Buffer", format!("{:.3} V", state.buffer_v), BLUE);
+            let status = if state.startup_remaining_s > 0. {
+                format!("Start in {:.2} s", state.startup_remaining_s)
+            } else if state.delivery_w <= 0. {
+                "Filling buffer".into()
+            } else if state.full {
+                "Auxiliary".into()
+            } else {
+                "Charging".into()
+            };
+            reading(ui, "Power path", status, MINT);
+            ui.add(
+                ProgressBar::new((state.soc_pct / 100.) as f32)
+                    .fill(MINT.gamma_multiply(0.45))
+                    .desired_height(20.)
+                    .text(format!("Battery    {:.5} %", state.soc_pct)),
+            );
+            reading(ui, "Recovered", joules(state.recovered_j), MINT);
+            reading(ui, "Net deficit", joules(state.deficit_j), PEACH);
+            ui.horizontal(|ui| {
+                let copied = self
+                    .copied
+                    .is_some_and(|t| t.elapsed() < Duration::from_secs(2));
+                if ui
+                    .add(button(
+                        if copied { "Copied" } else { "Copy JSON" },
+                        LINE,
+                        116.,
+                    ))
+                    .clicked()
+                {
+                    ui.ctx().copy_text(self.sim.json());
+                    self.copied = Some(Instant::now());
+                    ui.ctx().request_repaint_after(Duration::from_secs(2));
+                }
+                ui.colored_label(GRAY, "Simulation only");
+            });
+        });
+    }
+
+    fn model(&mut self, ui: &mut Ui) {
+        card(ui, |ui| {
+            ui.horizontal(|ui| {
+                ui.label(RichText::new("Chamber").size(20.).strong());
+                label(ui, &format!("BANK {:02}", (self.cell - 1) / 32 + 1));
+                ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                    if ui.small_button("Probe pins").clicked() {
+                        self.probe("CELL");
+                    }
+                    ui.add(DragValue::new(&mut self.cell).range(1..=224).prefix("CELL"));
+                });
+            });
+            if let Some(part) = charts::chamber(ui, self.sim.op(), self.cell, self.cursor_us) {
+                self.probe(part);
+            }
+            ui.horizontal(|ui| {
+                ui.colored_label(
+                    BLUE,
+                    format!(
+                        "Radius   {:.1} – {:.1} µm",
+                        self.sim.op().min_um,
+                        self.sim.op().max_um
+                    ),
+                );
+                ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                    label(ui, "SCHEMATIC    /    SHELL SPACING COMPRESSED");
+                });
+            });
+        });
+        card(ui, |ui| {
+            heading(
+                ui,
+                "Event scope",
+                &format!("SLOW REPLAY    /    {:.2} µs", self.cursor_us),
+            );
+            if let Some(t) = charts::scope(ui, self.sim.op(), self.window_us, self.cursor_us) {
+                self.cursor_us = t;
+                self.running = false;
+            }
+            ui.horizontal(|ui| {
+                ui.colored_label(BLUE, "Radius");
+                ui.colored_label(PEACH, "Incident pressure");
+                ui.colored_label(MINT, "Plasma pressure");
+                ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                    label(ui, "DRAG TO INSPECT")
+                });
+            });
+        });
+    }
+
+    fn show(&mut self, ctx: &Context) {
+        let now = Instant::now();
+        if self.running {
+            self.advance(now.saturating_duration_since(self.last_frame).as_secs_f64() * self.speed);
+            ctx.request_repaint_after(Duration::from_millis(16));
+        }
+        self.last_frame = now;
+        if !ctx.wants_keyboard_input() && ctx.input(|i| i.key_pressed(Key::Space)) {
+            self.running = !self.running;
+        }
+        CentralPanel::default()
+            .frame(Frame::new().fill(BACK).inner_margin(18))
+            .show(ctx, |ui| {
+                self.header(ui);
+                Self::metrics(ui, self.sim.op(), &self.sim.snapshot());
+                ScrollArea::vertical()
+                    .id_salt(self.page as u8)
+                    .auto_shrink([false, false])
+                    .show(ui, |ui| {
+                        ui.add_space(2.);
+                        if self.page == Page::Wiring {
+                            self.wiring.show(ui);
+                        } else {
+                            ui.horizontal_top(|ui| {
+                                ui.vertical(|ui| {
+                                    ui.set_width(316.);
+                                    self.controls(ui);
+                                    self.storage(ui, &self.sim.snapshot());
+                                });
+                                ui.vertical(|ui| {
+                                    ui.set_width(ui.available_width());
+                                    if self.page == Page::Cell {
+                                        self.model(ui);
+                                    } else {
+                                        charts::ledger(ui, self.sim.op(), &self.sim.snapshot());
+                                    }
+                                });
+                            });
+                        }
+                    });
+            });
+    }
+}
+
+impl eframe::App for Panel {
+    fn update(&mut self, ctx: &Context, _: &mut eframe::Frame) {
+        self.show(ctx);
+    }
+}
+
+pub fn run() -> anyhow::Result<()> {
+    let sim = Sim::new()?;
+    let wiring = Wiring::load()?;
+    let opts = eframe::NativeOptions {
+        viewport: ViewportBuilder::default()
+            .with_inner_size(SIZE)
+            .with_min_inner_size(MIN_SIZE)
+            .with_icon(ICON.clone()),
+        ..Default::default()
+    };
+    eframe::run_native(
+        "Bubble Forge SIM",
+        opts,
+        Box::new(move |cc| Ok(Box::new(Panel::new(&cc.egui_ctx, sim, wiring)))),
+    )
+    .map_err(|e| anyhow::anyhow!("{e}"))
+}

@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0e151e">
+  <title>Wiring explorer · Bubble Forge</title>
+<link rel="icon" href="/assets/bubbleforge.svg">
+  <link rel="stylesheet" href="/assets/wiring.css">
+  <script defer src="/assets/wiring.js"></script>
+</head>
+<body>
+  <header>
+    <img class="mark" src="/assets/bubbleforge.svg" width="46" height="46" alt="">
+    <div><div class="label">Bubble Forge</div><h1>Wiring explorer</h1></div>
+    <span id="totals"></span>
+    <a href="/docs/BubbleForge.pdf" class="file">Schematic ↗</a>
+    <a href="/docs/BubbleForge-3D.png" class="file">3D board ↗</a>
+    <a class="button" href="/">← Simulator</a>
+  </header>
+
+  <p id="status" role="status">Reading the KiCad pin map…</p>
+  <main hidden>
+    <aside>
+      <form role="search">
+        <label for="search" class="label">Find a connection</label>
+        <input type="search" id="search" placeholder="Reference, net or tile" autocomplete="off" spellcheck="false">
+        <div class="hint">Use = for an exact name · / to search</div>
+      </form>
+      <nav aria-label="Component list" id="list"></nav>
+    </aside>
+    <article>
+      <section class="panel">
+        <div class="bar">
+          <div class="description">
+            <div class="label" id="model"></div>
+            <h2><span id="reference"></span> <span id="value"></span></h2>
+            <p class="hint" id="assumption"></p>
+          </div>
+          <label id="jump">Inspect <select id="instance"></select></label>
+        </div>
+        <div id="tiles" hidden></div>
+        <div id="diagram"></div>
+        <div class="legend">
+          <span>Signal</span><span>Power</span><span>Mechanical</span>
+          <div id="pages"></div>
+        </div>
+        <p class="hint guide">Select a wire to inspect its terminals or a component to follow the connection. Arrows show pin direction.</p>
+      </section>
+      <section class="panel" aria-label="Net terminals">
+        <div class="bar">
+          <div>
+            <div class="label">Selected net</div>
+            <h2><a id="net"></a> <span id="count" aria-live="polite"></span></h2>
+          </div>
+          <input type="search" id="filter" aria-label="Filter terminals" placeholder="Filter terminals" autocomplete="off" spellcheck="false">
+        </div>
+        <div id="terminals">
+          <table>
+            <thead><tr><th>Component</th><th>Pin</th><th>Function</th><th>Type</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+    </article>
+  </main>
+
+  <footer>
+    <nav aria-label="Design files">
+      <a href="/docs/BubbleForge.pdf">Unified schematic ↗</a>
+      <a href="/docs/BubbleForge-3D.png">3D board ↗</a>
+      <a href="/hardware/BOM.csv">BOM ↓</a>
+      <a href="/hardware/connections.csv">Pin map ↓</a>
+      <a href="/hardware/tiles.csv">Tile map ↓</a>
+    </nav>
+    Functional model only. Mechanical links represent coupling between modules. The carrier is unqualified for fabrication.
+  </footer>
+</body>
+</html>

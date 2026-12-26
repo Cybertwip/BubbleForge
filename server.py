@@ -1,4 +1,4 @@
-"""BubbleForge v0.30: minimal continuous 3D simulator HTTP backend.
+"""BubbleForge v0.31: continuous simulator and wiring explorer.
 
 No legacy study endpoints, flat-efficiency predictions, browser-generated
 energy data, or historical tabbed UI. Binds localhost only.
@@ -7,14 +7,19 @@ from http.server import ThreadingHTTPServer,SimpleHTTPRequestHandler
 from pathlib import Path
 import json,threading,traceback,urllib.parse,time
 from live_runtime import LiveSession
-from expando import design_expando_operating_point,optimize_expando
+from expando import STUDY_RATES_HZ,design_expando_operating_point,optimize_expando
 
 ROOT=Path(__file__).resolve().parent
 SESSIONS={}
 GUARD=threading.Lock()
+SEARCH=threading.Lock()
 class Handler(SimpleHTTPRequestHandler):
     def __init__(self,*args,**kwargs):
         super().__init__(*args,directory=str(ROOT),**kwargs)
+    def translate_path(self,path):
+        if urllib.parse.urlsplit(path).path in ('/wiring', '/wiring/'):
+            return str(ROOT / 'assets' / 'wiring.html')
+        return super().translate_path(path)
     def send_json(self,data,status=200):
         encoded=json.dumps(data,allow_nan=False,separators=(',',':')).encode('utf-8')
         self.send_response(status)
@@ -32,8 +37,10 @@ class Handler(SimpleHTTPRequestHandler):
             req=json.loads(self.rfile.read(length))
             if not isinstance(req,dict):raise ValueError('JSON request must be an object')
             if path=='/api/live/init':
-                if req:raise ValueError('Unexpected initialization controls')
-                session=LiveSession(operating=design_expando_operating_point())
+                rate = req.get('rate_hz', STUDY_RATES_HZ[0])
+                if set(req)-{'rate_hz'} or type(rate) is not int or rate not in STUDY_RATES_HZ:
+                    raise ValueError('Expected 8 or 256 Hz per cell')
+                session=LiveSession(operating=design_expando_operating_point(rate))
                 with GUARD:
                     # Retain active sessions; retire only those without requests for 24h.
                     if len(SESSIONS)>150:
@@ -54,12 +61,15 @@ class Handler(SimpleHTTPRequestHandler):
                 return self.send_json(session.set_running(req.get('running')))
             if path=='/api/live/profiles':
                 return self.send_json(session.export_profiles())
-            search=dict(optimize_expando())
+            # Avoid redundant simultaneous first sweeps from multiple clients.
+            with SEARCH:
+                rate = session.operating['bubble_array']['repetition_hz_per_cell']
+                search=dict(optimize_expando(rate))
             if search['found']:
                 applied,snapshot=session.apply_if_better(search.pop('operating'))
                 search['applied']=applied
-                search['message']=('Improved energy-loss operating point.' if applied else
-                                   'Already at or better than the computed optimum; operating point unchanged.')
+                search['message']=('Increased useful recovery at fixed input.' if applied else
+                                   'No screened candidate improved the current profile.')
             else:
                 search['applied']=False
                 snapshot=session.advance()
@@ -74,5 +84,5 @@ if __name__=='__main__':
     parser=argparse.ArgumentParser()
     parser.add_argument('--port',type=int,default=8765)
     port=parser.parse_args().port
-    print(f'BubbleForge v0.30 | http://127.0.0.1:{port}',flush=True)
+    print(f'BubbleForge v0.31 | http://127.0.0.1:{port}',flush=True)
     ThreadingHTTPServer(('127.0.0.1',port),Handler).serve_forever()

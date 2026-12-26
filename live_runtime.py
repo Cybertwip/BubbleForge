@@ -34,8 +34,14 @@ CAP_LOAD_OHM=1e6
 CAP_LEAK_OHM=50e6
 BAT_CAP_J=20e-3*3.7*3600
 BAT_INIT_J=.50*BAT_CAP_J
-CHARGER_THRESHOLD_J=.5*CAP_F*.6**2
+CHARGER_THRESHOLD_J=.5*CAP_F*.6**2  # historical single-cell front end
 CHARGER_ETA=.85  # unmeasured charge stage; discharged losses go to manager_loss_j
+
+
+def buffer_threshold(op):
+    if 'startup' in op:
+        return .5 * CAP_F * op['startup']['buffer_hold_V']**2
+    return CHARGER_THRESHOLD_J
 
 
 def validate_operating_point(circuit=DESIGN_CIRCUIT,compression=DESIGN_COMPRESSION, *, _electrical=None, microsystem=DEFAULT_MICROSYSTEM):
@@ -110,6 +116,9 @@ class LiveSession:
         self.buffer_j=0.
         self.battery_j=BAT_INIT_J
         self.buffer_load_j=0.
+        self.startup_debit_j=0.
+        self.blocked_harvest_j=0.
+        self.sense_loss_j=0.
         self.recovered_load_j=0.
         self.buffer_leak_j=0.
         self.manager_loss_j=0.
@@ -146,6 +155,8 @@ class LiveSession:
             'instantaneous_loss_pct':self._loss_pct(op),
             'compression_depth_pct':100*(1-op['bubble']['minimum_radius_m']/op['bubble']['radius_m']),
             'input_W':op['input_W'],'main_load_W':op['main_load_W'],
+            'startup':op.get('startup'), 'event_budget':op.get('event_budget'),
+            'steady_useful_recovery_W':self._useful_recovery_rate(op),
             'pulse_drive_W':op['pulse_drive_W'],'receiver_storage_W':op['storage_available_W'],
             'receiver_architecture':'coupled_wall_plus_distributed_radiation_with_microcontrol',
             'microcontroller_part':op['microsystem']['mcu_part'],
@@ -167,19 +178,31 @@ class LiveSession:
             'compression':op['compression'],'bubble_array':op.get('bubble_array')}
 
     @staticmethod
-    def _useful_recovery_rate(op):
-        """Asymptotic harvested *useful* W after charger + buffer losses.
+    def _useful_recovery_rate(op, *, battery_full=False):
+        """Steady useful watts after startup, shunts and finite load demand."""
+        if not op.get('startup', {}).get('screen_passed', True):
+            return 0.
+        p = op['storage_available_W']
+        kl = 2/(CAP_F*CAP_LOAD_OHM)
+        k = kl + 2/(CAP_F*CAP_LEAK_OHM)
+        held = min(p/k, buffer_threshold(op))
+        load = 0. if op.get('sense_is_loss') else held*kl
+        charged = max(0., p-held*k)*CHARGER_ETA
+        if battery_full:
+            charged = min(charged, op.get('bubble_array',{}).get('auxiliary_load_demand_W',0.))
+        return load + charged
 
-        The PMIC output is input to the buffer, NOT fully useful output. This
-        separate metric prevents an optimistic charger-less efficiency claim.
-        Actual cumulative delivery remains the authoritative energy ledger.
-        """
-        p=op['storage_available_W']
-        kl=2/(CAP_F*CAP_LOAD_OHM)
-        ke=2/(CAP_F*CAP_LEAK_OHM)
-        if p<=CHARGER_THRESHOLD_J*(kl+ke):
-            return p*kl/(kl+ke)
-        return CHARGER_THRESHOLD_J*kl+(p-CHARGER_THRESHOLD_J*(kl+ke))*CHARGER_ETA
+    def _startup_state(self):
+        cfg = self.operating.get('startup')
+        if not cfg:
+            return 'ready', 0.
+        if not cfg['screen_passed']:
+            return 'blocked', None
+        remaining = max(0., cfg['total_reserve_J'] - self.startup_debit_j)
+        if remaining <= 1e-16:
+            return 'ready', 0.
+        power = cfg['input_after_esr_W_per_bank'] * self.operating['bubble_array']['bank_count']
+        return 'charging', remaining / power
 
     @staticmethod
     def _loss_pct(op):
@@ -239,6 +262,7 @@ class LiveSession:
                     'profile_history':list(self.profiles),
                     'optimization_attempts':list(self.optimization_attempts),
                     'cumulative_accounting':self._snapshot(),
+                    'startup_policy':'For the direct array only, rectified power first pays the ESR loss and the entire CIN and STORE startup cost. R1 and R2 dissipate power. Only C1, battery increase and accepted auxiliary delivery earn recovery credit.',
                     'cumulative_break_even_policy':
                       'Net break-even occurs only when total useful delivery plus net storage change exceeds all historical source energy. Idle accumulation cannot erase proportional converter losses. Ideal 100% pulse recapture is an upper bound, not a physical prediction.'}
 
@@ -272,17 +296,26 @@ class LiveSession:
         self.wall_receiver_raw_energy_j+=self.operating['wall_receiver_W']*dt
         self.acoustic_receiver_raw_energy_j+=self.operating['acoustic_receiver_W']*dt
         self.wall_mechanical_extraction_energy_j+=self.operating['wall_extracted_mechanical_W']*dt
-        self.managed_recovery_energy_j+=p*dt
+        micro=self.operating['microsystem']
+        raw_net = self.operating['receiver_raw_W'] - micro['frontend_esr_loss_W']
+        status, remaining_s = self._startup_state()
+        if status == 'blocked':
+            self.blocked_harvest_j += raw_net * dt
+            active_dt = 0.
+        else:
+            starting_dt = min(dt, remaining_s)
+            self.startup_debit_j += raw_net * starting_dt
+            active_dt = dt - starting_dt
+        self.managed_recovery_energy_j+=p*active_dt
         self.pulse_source_energy_j+=self.operating['pulse_drive_W']*dt
         self.main_load_energy_j+=self.operating['main_load_W']*dt
         self.converter_loss_energy_j+=(self.operating['input_W']-self.operating['converter_output_W'])*dt
-        micro=self.operating['microsystem']
         self.control_electronics_loss_energy_j+=self.operating['controller_bus_W']*dt
-        self.micro_pmic_loss_energy_j+=micro['pmic_conversion_loss_W']*dt
+        self.micro_pmic_loss_energy_j+=micro['pmic_conversion_loss_W']*active_dt
         self.micro_esr_loss_energy_j+=micro['frontend_esr_loss_W']*dt
-        self.micro_pmic_quiescent_energy_j+=micro['pmic_quiescent_consumed_W']*dt
-        self.micro_trigger_energy_j+=micro['trigger_consumed_W']*dt
-        self.pulse_unrecovered_energy_j+=(self.operating['pulse_drive_W']-p)*dt
+        self.micro_pmic_quiescent_energy_j+=micro['pmic_quiescent_consumed_W']*active_dt
+        self.micro_trigger_energy_j+=micro['trigger_consumed_W']*active_dt
+        self.pulse_unrecovered_energy_j+=self.operating['pulse_drive_W']*dt-p*active_dt
         self.plasma_source_energy_j+=self.operating['plasma_drive_W']*dt
         events=self.operating['compression']['repetition_hz']*dt*self.operating.get('bubble_array',{}).get('cell_count',1)
         bubble=self.operating['bubble']
@@ -291,33 +324,46 @@ class LiveSession:
         self.plasma_cooling_energy_j+=bubble['plasma_cooling_j']*events
         self.plasma_escaped_energy_j+=bubble['plasma_escaped_j']*events
         self.plasma_nonthermal_energy_j+=bubble['plasma_nonthermal_j']*events
+        self._advance_buffer(dt-active_dt, 0.)
+        self._advance_buffer(active_dt, p)
+
+    def _debit_sense(self, integral):
+        spent = 2 * integral / (CAP_F * CAP_LOAD_OHM)
+        if self.operating.get('sense_is_loss'):
+            self.sense_loss_j += spent
+        else:
+            self.buffer_load_j += spent
+
+    def _advance_buffer(self,dt,p):
+        if dt <= 0:
+            return
+        threshold = buffer_threshold(self.operating)
         k=2*(1/CAP_LOAD_OHM+1/CAP_LEAK_OHM)/CAP_F
         steady=p/k
         initial=self.buffer_j
-        alpha=math.exp(-min(700,k*dt))
-        unconstrained=steady+(initial-steady)*alpha
-        if unconstrained<=CHARGER_THRESHOLD_J or steady<=CHARGER_THRESHOLD_J:
+        unconstrained=initial+(steady-initial)*(-math.expm1(-k*dt))
+        if unconstrained<=threshold or steady<=threshold:
             # Below charger threshold: closed-form capacitor plus passive load.
             integral=steady*dt+(initial-steady)*(-math.expm1(-min(700,k*dt)))/k
-            self.buffer_load_j+=2*integral/(CAP_F*CAP_LOAD_OHM)
+            self._debit_sense(integral)
             self.buffer_leak_j+=2*integral/(CAP_F*CAP_LEAK_OHM)
             self.buffer_j=unconstrained
         else:
             # At threshold, a regulated charger holds the capacitor voltage.
             # Analytic time-to-threshold permits arbitrarily large dt without
             # artificial O(dt) loops, generating energy, or losing history.
-            if initial>=CHARGER_THRESHOLD_J:
+            if initial>=threshold:
                 crossing=0.
             else:
-                ratio=(steady-CHARGER_THRESHOLD_J)/(steady-initial)
+                ratio=(steady-threshold)/(steady-initial)
                 crossing=max(0.,min(dt,-math.log(ratio)/k))
             integral_pre=steady*crossing+(initial-steady)*(-math.expm1(-k*crossing))/k
             regulated_time=dt-crossing
-            integral=integral_pre+CHARGER_THRESHOLD_J*regulated_time
-            self.buffer_load_j+=2*integral/(CAP_F*CAP_LOAD_OHM)
+            integral=integral_pre+threshold*regulated_time
+            self._debit_sense(integral)
             self.buffer_leak_j+=2*integral/(CAP_F*CAP_LEAK_OHM)
-            self.buffer_j=CHARGER_THRESHOLD_J
-            passive_at_regulated=k*CHARGER_THRESHOLD_J
+            self.buffer_j=threshold
+            passive_at_regulated=k*threshold
             charger_input=max(0.,(p-passive_at_regulated)*regulated_time)
             battery_added=min(max(0.,BAT_CAP_J-self.battery_j),charger_input*CHARGER_ETA)
             self.battery_j+=battery_added
@@ -340,7 +386,7 @@ class LiveSession:
         converter_waste=self.converter_loss_energy_j
         pulse_unrecovered=self.pulse_unrecovered_energy_j
         # Transducer, manager and plasma losses remain part of the pulse sink.
-        audit=converter_waste+pulse_unrecovered+self.control_electronics_loss_energy_j+self.buffer_leak_j+self.manager_loss_j
+        audit=converter_waste+pulse_unrecovered+self.control_electronics_loss_energy_j+self.buffer_leak_j+self.manager_loss_j+self.sense_loss_j
         residual=waste-audit
         net_pct=100*(useful-source)/source if source>0 else None
         # A recoverable event is not an independent source of power. Even
@@ -349,17 +395,16 @@ class LiveSession:
         source_power=op['input_W']
         pulse_power=op['pulse_drive_W']
         converter_loss_power=source_power-op['converter_output_W']
-        current_useful_recovery=self._useful_recovery_rate(op)
-        # When the physical (finite) battery fills, charger overflow is dumped
-        # and must cease to count as useful, including in the displayed rate.
-        if self.battery_j>=BAT_CAP_J-1e-12:
-            kl=2/(CAP_F*CAP_LOAD_OHM)
-            kt=kl+2/(CAP_F*CAP_LEAK_OHM)
-            current_useful_recovery=(CHARGER_THRESHOLD_J*kl if
-                   op['storage_available_W']>CHARGER_THRESHOLD_J*kt else
-                   op['storage_available_W']*kl/kt)
-            remaining=max(0.,op['storage_available_W']-CHARGER_THRESHOLD_J*kt)*CHARGER_ETA
-            current_useful_recovery+=min(remaining,op.get('bubble_array',{}).get('auxiliary_load_demand_W',0.))
+        startup_status, startup_remaining_s = self._startup_state()
+        full = self.battery_j >= BAT_CAP_J-1e-12
+        current_useful_recovery = self._useful_recovery_rate(op, battery_full=full)
+        recovered = self.buffer_load_j + self.recovered_load_j + battery_delta + self.buffer_j
+        array_draw = pulse_power + op['controller_bus_W']
+        ready = startup_status == 'ready'
+        # Keep the settled operating point distinct from what is reaching
+        # the storage or auxiliary path at this instant.
+        regulated = ready and self.buffer_j >= buffer_threshold(op)
+        delivering = current_useful_recovery if regulated else 0.
         current_loss_pct=100*(source_power-op['main_load_W']-current_useful_recovery)/source_power
         operating_deficit_power=source_power-op['main_load_W']-current_useful_recovery
         cumulative_balance=useful-source
@@ -377,6 +422,18 @@ class LiveSession:
                            'approaching' if break_even_eta_s is not None else
                            'unreachable_at_current_rates')
         return {'session':self.id,'revision':self.revision,'speed':self.speed,'running':self.running,'simulation_time_s':T,
+          'event_budget':op.get('event_budget'),
+          'startup':op.get('startup'),'startup_status':startup_status,
+          'startup_remaining_s':startup_remaining_s,
+          'cumulative_startup_debit_J':self.startup_debit_j,
+          'cumulative_blocked_harvest_J':self.blocked_harvest_j,
+          'cumulative_buffer_sense_loss_J':self.sense_loss_j,
+          'cumulative_buffer_leak_J':self.buffer_leak_j,
+          'cumulative_useful_recovery_J':recovered,
+          'array_draw_W':array_draw,
+          'array_net_W':current_useful_recovery-array_draw,
+          'array_return_pct':100*current_useful_recovery/array_draw if array_draw else 0.,
+          'current_storage_or_aux_delivery_W':delivering,
           'model_valid':True,'model_warning':op['validity'],
           'stage':'externally funded plasma + finite-energy compression + coupled wall harvesting + radiated sound recovery',
           'source_W':op['input_W'],'main_load_W':op['main_load_W'],
@@ -408,7 +465,7 @@ class LiveSession:
           'receiver_shell_radius_m':op['bubble']['receiver']['shell_radius_m'],
           'receiver_tile_count':op['bubble']['receiver']['tile_count'],
           'receiver_assumptions_calibrated':False,
-          'storage_charge_W':op['storage_available_W'],
+          'storage_charge_W':op['storage_available_W'] if ready else 0.,
           'source_energy_J':source,'useful_energy_J':useful,
           'cumulative_net_balance_J':cumulative_balance,
           'cumulative_net_loss_pct':-net_pct if net_pct is not None else None,
@@ -425,7 +482,7 @@ class LiveSession:
           'cumulative_ideal_pulse_recovery_remaining_deficit_J':ideal_remaining_deficit_J,
           'cumulative_ideal_pulse_recovery_best_loss_pct':
             100*ideal_remaining_deficit_J/source if source>0 else None,
-          'cumulative_achieved_break_even':source>0 and cumulative_balance>=-1e-9,
+          'cumulative_achieved_break_even':source>0 and cumulative_balance>=0,
           'break_even_status':break_even_status,
           'break_even_eta_simulation_s':break_even_eta_s,
           'current_net_balance_W':-operating_deficit_power,
@@ -435,7 +492,7 @@ class LiveSession:
           'current_recovery_to_converter_loss_ratio':op['storage_available_W']/converter_loss_power if converter_loss_power>0 else None,
           'current_ideal_full_pulse_return_gap_W':converter_loss_power+op['controller_bus_W'],
           'current_ideal_max_pulse_recovery_W':pulse_power,
-          'current_managed_recovery_W':op['storage_available_W'],
+          'current_managed_recovery_W':op['storage_available_W'] if ready else 0.,
           'current_steady_useful_recovery_W':current_useful_recovery,
           'battery_full':self.battery_j>=BAT_CAP_J-1e-12,
           'current_additional_recovery_needed_W':max(0.,operating_deficit_power),
@@ -455,7 +512,7 @@ class LiveSession:
           'total_loss_energy_J':waste,'energy_residual_J':residual,
           'bubble_array':op.get('bubble_array'),
           'current_useful_recovery_pct':100*current_useful_recovery/source_power,
-          'cumulative_useful_recovery_pct':100*(self.buffer_load_j+self.recovered_load_j+battery_delta+self.buffer_j)/source if source>0 else None,
+          'cumulative_useful_recovery_pct':100*recovered/source if source>0 else None,
           'target_0p01_recovery_met':current_useful_recovery>=.0001*source_power,
           'target_0p01_loss_met':current_loss_pct<=.01,
           'power_architecture':op.get('power_architecture','switched_buck'),
@@ -473,7 +530,10 @@ class LiveSession:
           'instantaneous_net_change_pct':-current_loss_pct,
           'compression_depth_pct':100*(1-op['bubble']['minimum_radius_m']/op['bubble']['radius_m']),
           'ideal_pulse_return_net_bound_pct':op['ideal_pulse_return_net_bound_pct'],
-          'bubble':{'min_radius_um':op['bubble']['minimum_radius_m']*1e6,
+          'bubble':{'minimum_radius_time_s':op['bubble']['minimum_radius_time_s'],
+                    'maximum_radius_time_s':op['bubble']['maximum_radius_time_s'],
+                    'compression_center_s':op['bubble']['compression_center_s'],
+                    'min_radius_um':op['bubble']['minimum_radius_m']*1e6,
                     'max_radius_um':op['bubble']['maximum_radius_m']*1e6,
                     'precompression_radius_um':op['bubble']['precompression_max_radius_m']*1e6,
                     'equilibrium_radius_um':op['bubble']['radius_m']*1e6,
@@ -486,14 +546,6 @@ class LiveSession:
                     'legacy_receiver_j_per_event':op['bubble']['legacy_receiver_rectified_j'],
                     'acoustic_receiver_efficiency':op['bubble']['receiver']['capture_fraction_of_radiation'],
                     'receiver_architecture':'coupled_wall_plus_distributed_radiation_with_microcontrol',
-          'microcontroller_part':op['microsystem']['mcu_part'],
-          'microcontroller_bus_W':op['controller_bus_W'],
-          'microcomponent_power_budget':op['microsystem'],
-          'cumulative_microcontroller_rail_energy_J':self.control_electronics_loss_energy_j,
-          'cumulative_micro_pmic_conversion_loss_J':self.micro_pmic_loss_energy_j,
-          'cumulative_micro_frontend_esr_loss_J':self.micro_esr_loss_energy_j,
-          'cumulative_micro_pmic_bias_J':self.micro_pmic_quiescent_energy_j,
-          'cumulative_micro_trigger_energy_J':self.micro_trigger_energy_j,
                     'receiver_loss_channels_j':op['bubble']['receiver']['loss_channels_j'],
                     'compressive_pressure_pa':op['bubble']['pulse_peak_compressive_pa'],
                     'active_wave_peak_pa':op['bubble']['active_wave_peak_pa'],

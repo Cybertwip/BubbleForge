@@ -1,0 +1,168 @@
+#!/usr/bin/env python3
+"""Package the release binaries from tools/build.sh on macOS, plus the KiCad project."""
+
+import hashlib
+import os
+from pathlib import Path
+import plistlib
+import shutil
+import struct
+import subprocess
+import tarfile
+import tempfile
+import zipfile
+
+ROOT = Path(__file__).resolve().parents[1]
+DIST = ROOT / "dist"
+BUILD = ROOT / "build"
+ASSETS = ROOT / "assets"
+TARGET = ROOT / os.environ.get("CARGO_TARGET_DIR", "target")
+TITLE = "Bubble Forge SIM"
+VERSION = "0.31.0"
+
+
+def put(src, dest):
+    dest.parent.mkdir(exist_ok=True, parents=True)
+    shutil.copyfile(src, dest)
+    dest.chmod(0o755)
+
+
+def zip_files(platform, files):
+    archive = DIST / f"BubbleForge-{platform}.zip"
+    with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as f:
+        for src, rel in files:
+            f.write(src, rel)
+    with zipfile.ZipFile(archive) as f:
+        bad = f.testzip()
+        if bad:
+            raise RuntimeError(f"Invalid member {bad} in {archive}")
+    return archive
+
+
+def icns(dest):
+    # Native and Retina sizes. ICNS uses big-endian lengths including each header.
+    icons = bytearray()
+    with tempfile.TemporaryDirectory(dir=BUILD) as tmp:
+        for name, side in [
+            (b"icp4", 16),
+            (b"ic11", 32),
+            (b"icp5", 32),
+            (b"ic12", 64),
+            (b"ic07", 128),
+            (b"ic13", 256),
+            (b"ic08", 256),
+            (b"ic14", 512),
+            (b"ic09", 512),
+            (b"ic10", 1024),
+        ]:
+            icon = Path(tmp) / f"{side}.png"
+            if not icon.exists():
+                subprocess.run(
+                    ["sips", "-z", str(side), str(side), ASSETS / "bubbleforge.png", "--out", icon],
+                    check=True,
+                    stdout=subprocess.DEVNULL,
+                )
+            data = icon.read_bytes()
+            icons += struct.pack(">4sI", name, len(data) + 8) + data
+    dest.write_bytes(struct.pack(">4sI", b"icns", len(icons) + 8) + icons)
+
+
+def mac():
+    bundle = DIST / f"{TITLE}.app"
+    contents = bundle / "Contents"
+    res = contents / "Resources"
+    res.mkdir(exist_ok=True, parents=True)
+    exe = contents / "MacOS" / "bubbleforge"
+    put(TARGET / "x86_64-apple-darwin/release/bubbleforge", exe)
+    icns(res / "BubbleForge.icns")
+    plist = dict(
+        CFBundleName=TITLE,
+        CFBundleDisplayName=TITLE,
+        CFBundleExecutable="bubbleforge",
+        CFBundleIdentifier="com.cybertwip.bubbleforge",
+        CFBundleIconFile="BubbleForge.icns",
+        CFBundlePackageType="APPL",
+        CFBundleShortVersionString=VERSION,
+        CFBundleVersion="31",
+        NSHighResolutionCapable=True,
+    )
+    (contents / "Info.plist").write_bytes(plistlib.dumps(plist))
+    subprocess.run(["plutil", "-lint", contents / "Info.plist"], check=True)
+    subprocess.run(["codesign", "--force", "--sign", "-", bundle], check=True)
+    subprocess.run(["codesign", "--verify", "--strict", bundle], check=True)
+    # Verify that the signed executable can run without access to checkout files.
+    with tempfile.TemporaryDirectory(dir=BUILD) as scratch:
+        subprocess.run([exe, "--check"], cwd=scratch, check=True)
+    return zip_files(
+        "macOS",
+        [
+            (p, p.relative_to(DIST))
+            for p in sorted(contents.rglob("*"))
+            if p.is_file() and p.name != ".DS_Store"
+        ],
+    )
+
+
+def linux():
+    folder = DIST / "BubbleForge-Linux"
+    put(TARGET / "x86_64-unknown-linux-gnu/release/bubbleforge", folder / "bubbleforge")
+    shutil.copyfile(ASSETS / "bubbleforge.png", folder / "bubbleforge.png")
+    (folder / "README.txt").write_text(
+        f"{TITLE} {VERSION} for x86-64 Linux\n\n"
+        "Run ./bubbleforge on a desktop with X11 or XWayland and OpenGL.\n"
+        "Run ./bubbleforge --check for the headless self-test.\n"
+        "The application simulates assumed hardware. No equipment is connected.\n"
+    )
+    archive = DIST / "BubbleForge-Linux.tar.gz"
+    with tarfile.open(archive, "w:gz") as tar:
+        for p in ["bubbleforge", "bubbleforge.png", "README.txt"]:
+            tar.add(folder / p, arcname=folder.name + "/" + p)
+    with tarfile.open(archive) as tar:
+        if not tar.getmember(folder.name + "/bubbleforge").mode & 0o111:
+            raise RuntimeError("Linux executable bit missing")
+    return archive
+
+
+def windows():
+    exe = DIST / f"{TITLE}.exe"
+    put(TARGET / "x86_64-pc-windows-gnu/release/bubbleforge.exe", exe)
+    return zip_files("Windows", [(exe, exe.name)])
+
+
+def kicad():
+    paths = [
+        "docs/BubbleForge.pdf",
+        "docs/BubbleForge-3D.png",
+        "docs/Energy.svg",
+        "README.md",
+        "tools/check_hardware.py",
+        "tools/build_hardware.py",
+        "tools/forge_sheet.py",
+        "tools/forge_models.py",
+        "tools/render_hardware.sh",
+    ]
+    for rel in ["docs/Simulator.png", "docs/Wiring.png", "research/array_v031.json"]:
+        if (ROOT / rel).is_file():
+            paths.append(rel)
+    for p in sorted((ROOT / "hardware").rglob("*")):
+        if p.is_file() and (
+            p.suffix
+            in {".kicad_sym", ".kicad_sch", ".kicad_pcb", ".kicad_pro", ".kicad_mod", ".wrl", ".csv"}
+            or p.name in {"fp-lib-table", "sym-lib-table"}
+        ):
+            paths.append(p.relative_to(ROOT))
+    return zip_files("KiCad", [(ROOT / rel, rel) for rel in paths])
+
+
+def main():
+    BUILD.mkdir(exist_ok=True)
+    DIST.mkdir(exist_ok=True)
+    archives = (mac(), windows(), linux(), kicad())
+    with (DIST / "SHA256SUMS").open("w", encoding="ascii", newline="\n") as f:
+        for archive in sorted(archives):
+            print(f"{archive.name}  {archive.stat().st_size:,} bytes")
+            f.write(f"{hashlib.sha256(archive.read_bytes()).hexdigest()}  {archive.name}\n")
+
+
+if __name__ == "__main__":
+    main()

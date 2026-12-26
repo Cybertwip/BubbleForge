@@ -92,7 +92,16 @@ def simulate_compression(s:CompressionCase=CompressionCase(), *, _comparison_wav
     # budget includes the negative-pressure preparation lobe as well.
     # Numerical integration compensates their small overlap exactly.
     import numpy as np
-    grid=np.linspace(0,s.duration_s,1400)
+    # Integrate the forcing on its own time scale. A fixed number of samples
+    # across the whole ring-down used to change the drive when duration changed.
+    active=incoming_active_train(source_energy_j=s.active_wave_source_j,
+        conversion_fraction=s.active_wave_fraction, distance_m=s.source_distance_m,
+        density=rho,sound_speed=c,t_compression_s=t_c+s.active_delay_s,
+        rise_s=s.active_rise_s,fall_s=s.active_decay_s,
+        spacing_s=s.active_spacing_s,
+        waveform=LOCKED_WAVEFORM if _comparison_waveform is None else _comparison_waveform)
+    grid=np.union1d(np.linspace(0, t_c+9*s.pulse_sigma_s, 2049), active['time_s'])
+    grid=grid[grid<=s.duration_s]
     expansion=np.exp(-.5*((grid-t_a)/s.pulse_sigma_s)**2)
     compression=np.exp(-.5*((grid-t_c)/s.pulse_sigma_s)**2)
     shape= -s.tensile_fraction*expansion+compression
@@ -100,18 +109,12 @@ def simulate_compression(s:CompressionCase=CompressionCase(), *, _comparison_wav
     incoming_wave=s.pulse_energy_j*s.wave_fraction
     area=4*pi*s.source_distance_m**2
     peak=sqrt(incoming_wave*rho*c/(area*shape2_integral))
-    active=incoming_active_train(source_energy_j=s.active_wave_source_j,
-        conversion_fraction=s.active_wave_fraction, distance_m=s.source_distance_m,
-        density=rho,sound_speed=c,t_compression_s=t_c+s.active_delay_s,
-        rise_s=s.active_rise_s,fall_s=s.active_decay_s,
-        spacing_s=s.active_spacing_s,
-        waveform=LOCKED_WAVEFORM if _comparison_waveform is None else _comparison_waveform)
     # Superposition can create local coherent cross terms. Conservative
     # clipping prevents a superposed p^2 field from claiming more acoustic
     # energy at the bubble than both separately funded wave budgets.
     combined=peak*shape+np.interp(grid,active['time_s'],active['pressure_pa'],left=0,right=0)
     coherent_flux=area*float((np.trapezoid if hasattr(np, "trapezoid") else np.trapz)(combined**2,grid))/(rho*c)
-    total_wave_budget=incoming_wave+active['source_acoustic_budget_j']
+    total_wave_budget=incoming_wave+active['arrived_acoustic_j']
     coherence_scale=min(1.,sqrt(total_wave_budget/coherent_flux)) if coherent_flux>0 else 1.
     base_factor=coherence_scale
     active_factor=coherence_scale
@@ -154,7 +157,9 @@ def simulate_compression(s:CompressionCase=CompressionCase(), *, _comparison_wav
         e_dot=injection-p_plasma*volrate-cooling
         pg=pg0*(r0/r)**(3*gam)+p_plasma
         pgdot_plasma=(plasma['gamma']-1)*(e_dot-p_plasma*volrate/(plasma['gamma']-1))/v
-        pinc=pressure(t)+active_pressure(t);pdot=pressure_dot(t)+active_pressure_dot(t)
+        base_pa,active_pa=pressure(t),active_pressure(t)
+        pinc=base_pa+active_pa
+        pdot=pressure_dot(t)+active_pressure_dot(t)
         # The wall receiver is a *load*: p_h=Z*u opposes BOTH radial
         # expansion and collapse. It is not a new source pressure.
         # The p_h time derivative contributes -Z*acc to Keller--Miksis;
@@ -162,8 +167,8 @@ def simulate_compression(s:CompressionCase=CompressionCase(), *, _comparison_wav
         q=pg+p_v-2*sig/r-4*mu*u/r-z_wall*u-p_inf-pinc
         qdot0=-3*gam*(pg-p_plasma)*u/r+pgdot_plasma+2*sig*u/r**2+4*mu*u*u/r**2-pdot
         acc=((1+m)*q/rho+r*qdot0/(rho*c)-1.5*(1-m/3)*u*u)/((1-m)*r+4*mu/(rho*c)+r*z_wall/(rho*c))
-        extwork=-pressure(t)*volrate
-        wave_work=-active_pressure(t)*volrate
+        extwork=-base_pa*volrate
+        wave_work=-active_pa*volrate
         mono=2*r*u*u+r*r*acc
         acoustic_power=4*pi*rho*mono**2/c
         viscous_power=16*pi*mu*r*u*u
@@ -181,17 +186,25 @@ def simulate_compression(s:CompressionCase=CompressionCase(), *, _comparison_wav
         fast_end=min(s.duration_s,max(t_c+6*s.pulse_sigma_s,
                          active['arrival_times_s'][-1]+6*s.active_decay_s,
                         0.75e-6+6*0.23e-6))
-        first=solve_ivp(rhs,(0,fast_end),[r0,0.,0.,0.,0.,0.,0.,0.,0.,0.,0.],method='DOP853',
-                        rtol=3e-8,atol=atol,
-                        max_step=min(s.pulse_sigma_s,s.active_rise_s)/s.steps_per_sigma)
-        if not first.success:raise ArithmeticError(first.message)
-        if fast_end<s.duration_s:
-            second=solve_ivp(rhs,(fast_end,s.duration_s),first.y[:,-1],method='DOP853',
-                             rtol=3e-8,atol=atol,max_step=s.pulse_sigma_s/2)
-            if not second.success:raise ArithmeticError(second.message)
-            times=np.concatenate((first.t,second.t[1:]))
-            values=np.concatenate((first.y,second.y[:,1:]),axis=1)
-        else:times,values=first.t,first.y
+        # Only the short cosine packet needs the nanosecond step ceiling.
+        # Resolve the earlier thermal injection on its own Gaussian width.
+        fast_start=max(0., active['arrival_times_s'][0]-s.active_rise_s-6*s.active_decay_s)
+        intervals=((min(fast_start,fast_end), min(s.pulse_sigma_s, .23e-6)/s.steps_per_sigma),
+                   (fast_end, min(s.pulse_sigma_s,s.active_rise_s)/s.steps_per_sigma),
+                   (s.duration_s, min(.55e-6,s.pulse_sigma_s/2)))
+        ts=[np.array([0.])]
+        states=[np.array([[r0]+[0.]*10]).T]
+        for end,step in intervals:
+            begin=ts[-1][-1]
+            if end<=begin:
+                continue
+            segment=solve_ivp(rhs,(begin,end),states[-1][:,-1],method='DOP853',
+                              rtol=3e-8,atol=atol,max_step=step)
+            if not segment.success:raise ArithmeticError(segment.message)
+            ts.append(segment.t[1:])
+            states.append(segment.y[:,1:])
+        times=np.concatenate(ts)
+        values=np.concatenate(states,axis=1)
         radii=values[0];speeds=values[1]
         rmin=float(min(radii));rmax=float(max(radii));umax=float(max(abs(u) for u in speeds))
         w_prepare=float(values[2][-1]);w_compress=float(values[3][-1])
@@ -230,12 +243,21 @@ def simulate_compression(s:CompressionCase=CompressionCase(), *, _comparison_wav
                     sound_speed_m_s=c)
         legacy_rx=transfer(acoustic_energy_j=min(acoustic,total_wall_energy_budget) if valid else 0.,
                     frequency_hz=f_hz,center_distance_m=r0+.002)
+        # Preserve extrema for the viewer even if they fall between display samples.
+        imin=int(np.argmin(radii))
+        imax=int(np.argmax(radii))
+        # Sample in physical time. Uniform solver-index strides undersample
+        # the rebounds because DOP853 takes longer steps away from a pulse.
+        probe_times = np.r_[np.linspace(0,fast_end,160),
+                            np.linspace(fast_end,min(s.duration_s,80e-6),160),
+                            np.linspace(0,s.duration_s,112)]
+        sample_indices=sorted({*np.searchsorted(times,probe_times),imin,imax})
         trajectory=[{'time_s':float(times[i]),'radius_um':float(radii[i]*1e6),
                      'wall_velocity_m_s':float(speeds[i]),'pressure_pa':float(pressure(float(times[i]))+active_pressure(float(times[i]))),
                      'base_pressure_pa':float(pressure(float(times[i]))),
                      'active_wave_pressure_pa':float(active_pressure(float(times[i]))),
                      'plasma_pressure_pa':float((plasma['gamma']-1)*max(0.,values[7][i])/(4*pi*radii[i]**3/3))}
-                    for i in range(0,len(times),max(1,len(times)//240))]
+                    for i in sample_indices]
         if trajectory[-1]['time_s'] < float(times[-1]):
             trajectory.append({'time_s':float(times[-1]),'radius_um':float(radii[-1]*1e6),
                 'wall_velocity_m_s':float(speeds[-1]),'pressure_pa':float(pressure(float(times[-1]))+active_pressure(float(times[-1]))),
@@ -245,6 +267,8 @@ def simulate_compression(s:CompressionCase=CompressionCase(), *, _comparison_wav
         return {'valid':valid,'status':'screened_weakly_compressible' if valid else 'outside_screen_no_recovery_credit',
                 'radius_m':r0,'initial_radius_m':r0,'precompression_max_radius_m':pre_r,
                 'minimum_radius_m':rmin,'maximum_radius_m':rmax,
+                'minimum_radius_time_s':float(times[imin]),'maximum_radius_time_s':float(times[imax]),
+                'compression_center_s':t_c,
                 'maximum_wall_speed_m_s':umax,'max_wall_mach':umax/c,
                 'compression_attempted':True,'preexpanded_before_compression':pre_r>r0,
                 'compressed_after_preexpansion':forced_collapse,'resonance_hz':f_hz,

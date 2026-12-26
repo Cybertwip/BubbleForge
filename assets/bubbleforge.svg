@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 512 512">
+  <title>Bubble Forge SIM</title>
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2=".45" y2="1">
+      <stop stop-color="#363660"/>
+      <stop offset="1" stop-color="#12182f"/>
+    </linearGradient>
+    <linearGradient id="rim" x1="0" y1="0" x2=".8" y2="1">
+      <stop stop-color="#dafdfb"/>
+      <stop offset=".33" stop-color="#70f3d7"/>
+      <stop offset=".68" stop-color="#79c2ff"/>
+      <stop offset="1" stop-color="#bf96ff"/>
+    </linearGradient>
+    <radialGradient id="water" cx=".48" cy=".45" r=".59">
+      <stop stop-color="#172247"/>
+      <stop offset=".62" stop-color="#254483"/>
+      <stop offset="1" stop-color="#7664c8"/>
+    </radialGradient>
+    <linearGradient id="pulse" x1="0" y1="0" x2="1" y2="0">
+      <stop stop-color="#7bfce0"/>
+      <stop offset=".45" stop-color="#f4fffe"/>
+      <stop offset="1" stop-color="#7bfce0"/>
+    </linearGradient>
+  </defs>
+  <rect x="18" y="18" width="476" height="476" rx="111" fill="url(#tile)" stroke="#4b527c" stroke-width="4"/>
+  <circle cx="247" cy="276" r="145" fill="url(#water)" stroke="url(#rim)" stroke-width="23"/>
+  <circle cx="388" cy="115" r="34" fill="#354583" stroke="#8ed7ff" stroke-width="16"/>
+  <circle cx="306" cy="78" r="15" fill="#c9a6ff"/>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M155 231 Q171 197 205 183" stroke="#d5fbff" stroke-width="17"/>
+    <path d="M303 367 Q327 353 338 330" stroke="#acbaff" stroke-width="12"/>
+    <path d="M74 286 H177 L204 251 L240 337 L274 217 L303 286 H421" stroke="#183165" stroke-width="41"/>
+    <path d="M74 286 H177 L204 251 L240 337 L274 217 L303 286 H421" stroke="url(#pulse)" stroke-width="20"/>
+  </g>
+</svg>

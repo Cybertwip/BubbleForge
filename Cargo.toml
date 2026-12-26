@@ -1,0 +1,21 @@
+[package]
+name = "bubbleforge"
+version = "0.31.0"
+edition = "2024"
+publish = false
+
+[features]
+default = ["desktop"]
+desktop = ["dep:eframe"]
+
+[dependencies]
+anyhow = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+eframe = { version = "0.31.1", default-features = false, features = ["glow", "default_fonts", "x11"], optional = true }
+
+[profile.release]
+strip = true
+
+[dev-dependencies]
+png = "0.18"

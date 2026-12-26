@@ -107,6 +107,11 @@ def incoming_active_train(*, source_energy_j:float, conversion_fraction:float,
     with np.errstate(divide="ignore",over="ignore",invalid="ignore"):
         p_interpolator=PchipInterpolator(ts,p,extrapolate=False)
     dp=p_interpolator.derivative()
+    # Both Hermite slopes vanish on all-zero intervals. Skip those
+    # interpolator calls while the bubble is heating or freely ringing.
+    nonzero = np.flatnonzero(p)
+    lo = ts[max(0, nonzero[0]-1)] if nonzero.size else float("inf")
+    hi = ts[min(len(ts)-1, nonzero[-1]+1)] if nonzero.size else 0.
     return {'source_electrical_j':source_energy_j,
             'source_acoustic_budget_j':target_wave_energy,
             'arrived_acoustic_j':delivered,
@@ -122,6 +127,6 @@ def incoming_active_train(*, source_energy_j:float, conversion_fraction:float,
             'driver_bandwidth_screen_hz':1/(2*np.pi*12e-9),
             'time_s':ts,
             'pressure_pa':p,
-            'pressure_at':lambda t:float(p_interpolator(t)) if ts[0]<=t<=ts[-1] else 0.,
-            'pressure_dot_at':lambda t:float(dp(t)) if ts[0]<=t<=ts[-1] else 0.,
+            'pressure_at':lambda t:float(p_interpolator(t)) if lo<=t<=hi else 0.,
+            'pressure_dot_at':lambda t:float(dp(t)) if lo<=t<=hi else 0.,
             'model':'spherical finite-flux energy normalization + one-way reduced Burgers steepening screen'}

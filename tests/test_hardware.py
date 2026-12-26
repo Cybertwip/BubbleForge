@@ -1,0 +1,154 @@
+"""Independent checks of the installed array against the live model. No KiCad needed."""
+
+import csv
+import unittest
+from collections import defaultdict
+from pathlib import Path
+
+from expando import design_expando_operating_point
+from live_runtime import BAT_CAP_J, CAP_F, CAP_LEAK_OHM, CAP_LOAD_OHM
+
+HW = Path(__file__).resolve().parents[1] / 'hardware'
+
+
+def records(name):
+    with (HW / name).open(encoding='utf-8-sig', newline='') as f:
+        yield from csv.DictReader(f)
+
+
+class HardwareTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.op = design_expando_operating_point()
+        cls.array = cls.op['bubble_array']
+        cls.nets = defaultdict(list)
+        cls.parts = defaultdict(list)
+        for row in records('connections.csv'):
+            cls.nets[row['net']].append(row)
+            cls.parts[row['reference']].append(row)
+
+    def test_all_pins_and_placements_listed_once(self):
+        placements = list(records('parts.csv'))
+        self.assertCountEqual((p['Reference'] for p in placements), list(self.parts))
+        for part in placements:
+            ref = part['Reference']
+            pins = self.parts[ref]
+            self.assertEqual(sorted(int(p['pin']) for p in pins), list(range(1, len(pins) + 1)), ref)
+            for pin in pins:
+                self.assertEqual(
+                    (part['Value'], part['Footprint']), (pin['value'], 'BubbleForge:' + pin['model']), ref
+                )
+        covered = []
+        for group in records('BOM.csv'):
+            refs = group['References'].split()
+            self.assertEqual(len(refs), int(group['Qty']))
+            for ref in refs:
+                self.assertEqual(len(self.parts[ref]), int(group['Ports each']), ref)
+                self.assertEqual(group['Footprint'], 'BubbleForge:' + self.parts[ref][0]['model'], ref)
+            covered.extend(refs)
+        self.assertCountEqual(covered, list(self.parts))
+
+    def test_electrical_values_match_the_runtime(self):
+        values = {ref: pins[0]['value'] for ref, pins in self.parts.items()}
+        start = self.op['startup']
+        rails = self.op['microsystem']['component_assumptions']
+        self.assertEqual(values['J1'], f"{self.op['circuit']['vin_V']:g} V DC")
+        self.assertEqual(values['C1'], f'{CAP_F * 1e6:g} uF')
+        self.assertEqual(values['R1'], f'{CAP_LOAD_OHM / 1e6:g} M ohm')
+        self.assertEqual(values['R2'], f'{CAP_LEAK_OHM / 1e6:g} M ohm')
+        self.assertEqual(values['PATH1'], f"{start['buffer_hold_V']:g} V threshold")
+        self.assertEqual(values['AUX1'], f"{self.array['auxiliary_load_demand_W'] * 1e3:g} mW limit")
+        charge, voltage = values['BT1'].split(' mAh / ')
+        self.assertAlmostEqual(float(charge) * 3.6 * float(voltage.removesuffix(' V')), BAT_CAP_J)
+        for b in range(1, self.array['bank_count'] + 1):
+            self.assertEqual(values[f'CIN{b}'], f"{start['input_cap_F'] * 1e6:g} uF")
+            self.assertEqual(values[f'COUT{b}'], f"{start['storage_cap_F'] * 1e6:g} uF")
+            self.assertEqual(values[f'PR{b}'], f"{rails['low_voltage_buffer_v']:g} V buffer")
+            self.assertEqual(values[f'REG{b}'], f"{rails['logic_v']:g} V logic")
+
+    def test_no_floating_pins_or_competing_sources(self):
+        for name, pins in self.nets.items():
+            self.assertTrue(name)
+            self.assertGreater(len(pins), 1, name)
+            self.assertEqual(sum(p['type'] in ('output', 'power_out') for p in pins), 1, name)
+            self.assertTrue(
+                all(p['type'] in ('input', 'output', 'power_in', 'power_out') for p in pins), name
+            )
+
+    def check_net(self, name, source, *sinks):
+        pins = self.nets[name]
+        self.assertCountEqual(
+            [p['reference'] for p in pins if p['type'] in ('output', 'power_out')], [source], name
+        )
+        self.assertCountEqual([p['reference'] for p in pins], [source, *sinks], name)
+
+    def test_common_feed_and_return(self):
+        self.check_net('VIN', 'J1', 'F1')
+        self.check_net('FUSED', 'F1', 'TVS1', 'MON1')
+        banks = range(1, self.array['bank_count'] + 1)
+        drivers = [f'DRV{i}' for i in range(1, self.array['cell_count'] + 1)]
+        self.check_net('BUS', 'MON1', 'LOAD1', 'PATH1', *drivers, *(f'PR{b}' for b in banks))
+        # The series fuse and boost inductors have no ground terminal.
+        floating = {'F1'} | {f'L{b}' for b in banks}
+        self.check_net('GND', 'J1', *(self.parts.keys() - floating - {'J1'}))
+
+    def test_independent_cell_drives_and_dual_receivers(self):
+        cells = self.array['cell_count']
+        for prefix in ('DRV', 'CELL', 'WALL', 'RX', 'BR'):
+            self.assertEqual(
+                {r for r in self.parts if r.startswith(prefix)}, {f'{prefix}{i}' for i in range(1, cells + 1)}
+            )
+        for i in range(1, cells + 1):
+            bank_index, lane = divmod(i - 1, self.array['cells_per_bank'])
+            bank = bank_index + 1
+            self.check_net(f'FIRE{i}', f'SEQ{bank}', f'DRV{i}')
+            for drive in ('PREP', 'WAVE', 'HEAT'):
+                self.check_net(f'{drive}{i}', f'DRV{i}', f'CELL{i}')
+            self.check_net(f'M_WALL{i}', f'CELL{i}', f'WALL{i}')
+            self.check_net(f'M_SHELL{i}', f'CELL{i}', f'RX{i}')
+            self.check_net(f'AC_W{i}', f'WALL{i}', f'BR{i}')
+            self.check_net(f'AC_S{i}', f'RX{i}', f'BR{i}')
+            self.check_net(f'DC{i}', f'BR{i}', f'COL{bank}')
+            self.assertCountEqual([p['function'] for p in self.nets[f'FIRE{i}']], [f'Q{lane+1}', 'FIRE'])
+            self.assertCountEqual([p['function'] for p in self.nets[f'DC{i}']], ['DC', f'IN{lane+1}'])
+
+    def test_bank_power_control_and_storage(self):
+        for b in range(1, self.array['bank_count'] + 1):
+            self.check_net(f'LV{b}', f'PR{b}', f'REG{b}')
+            self.check_net(f'LOGIC{b}', f'REG{b}', f'HALL{b}', f'CMP{b}', f'MCU{b}', f'SEQ{b}')
+            self.check_net(f'INTERLOCK{b}', f'HALL{b}', f'CMP{b}')
+            self.check_net(f'PERMIT{b}', f'CMP{b}', f'MCU{b}')
+            self.check_net(f'ENABLE{b}', f'MCU{b}', f'SEQ{b}')
+            self.check_net(f'RAW{b}', f'COL{b}', f'PM{b}', f'CIN{b}', f'L{b}')
+            self.check_net(f'BOOST{b}', f'L{b}', f'PM{b}')
+            self.check_net(f'STORE{b}', f'PM{b}', 'OR1', f'COUT{b}')
+        self.check_net('BUFFER', 'OR1', 'C1', 'R1', 'R2', 'PATH1')
+        self.check_net('CHARGE', 'PATH1', 'BT1')
+        self.check_net('AUX', 'PATH1', 'AUX1')
+
+    def test_every_tile_connected_to_its_own_shell(self):
+        count = self.array['receiver_tiles_per_cell']
+        seen = set()
+        for row in records('tiles.csv'):
+            tile = row['tile']
+            self.assertNotIn(tile, seen)
+            seen.add(tile)
+            shell, index = divmod(int(tile.removeprefix('T')) - 1, count)
+            i = shell + 1
+            self.assertTrue(1 <= i <= self.array['cell_count'])
+            self.assertEqual(
+                row,
+                dict(
+                    tile=f'T{shell * count + index + 1}',
+                    shell=f'RX{i}',
+                    index=str(index + 1),
+                    acoustic=f'M_SHELL{i}',
+                    positive=f'AC_S{i}',
+                    negative='GND',
+                ),
+            )
+        self.assertEqual(len(seen), self.array['total_receiver_tiles'])
+
+
+if __name__ == '__main__':
+    unittest.main()

@@ -7,7 +7,10 @@ The grouped PMIC architecture and acoustic isolation are unverified.
 """
 from dataclasses import asdict, dataclass, replace
 from functools import lru_cache
-from math import sqrt
+from math import isfinite, sqrt
+from itertools import product
+
+from electronics.recovery import bank_startup, event_budget
 
 from electronics.microsystem import DEFAULT_MICROSYSTEM
 from live_runtime import (DESIGN_CIRCUIT, DESIGN_COMPRESSION, LiveSession,
@@ -39,6 +42,10 @@ class DirectFeed:
     protection_monitor_W: float = .0005
 
     def electrical(self):
+        if (any(not isfinite(x) or x < 0 for x in asdict(self).values())
+                or self.power_target_W == 0 or self.vin_V == 0
+                or self.vin_V**2 <= 4*self.path_resistance_ohm*self.power_target_W):
+            raise ValueError("No stable positive DC operating point")
         # Solve Vout = Vin - I*R, Pout = Vout*I. All series dissipation
         # and independent monitoring power are debited at the input.
         current = 2*self.power_target_W/(self.vin_V + sqrt(
@@ -62,19 +69,43 @@ class DirectFeed:
 DIRECT_FEED = DirectFeed()
 DIRECT_BANKS = 7
 MIN_SCREENED_RATE_HZ = 8.
+STUDY_RATES_HZ = (8, 256)
 # Explicit additional drive electronics allowance, over and above the event
 # source energy already debited in the radial model. Needs bench validation.
 DRIVER_OVERHEAD_FRACTION = .10
 
 
-def direct_array(case):
-    base = validate_operating_point(DIRECT_FEED, case, _electrical=DIRECT_FEED.electrical())
-    op = scale_operating_point(base, DIRECT_BANKS)
+# Fixed funded event and throughput. Narrowing the equilibrium cavity
+# increases pressure at fixed deposited energy. Allow the loaded wall to
+# ring down between shots, without crediting its final internal energy.
+ARRAY_CASE = replace(EXPANDO_COMPRESSION, radius_m=74e-6, repetition_hz=MIN_SCREENED_RATE_HZ,
+                     pulse_energy_j=.20e-6, plasma_source_j=1.40e-6, pulse_sigma_s=1.1e-6,
+                     wall_impedance_pa_s_m=2400., duration_s=420e-6)
+
+
+@lru_cache(maxsize=24)
+def _cell(case):
+    # The scaled copy below only replaces top-level fields. Never mutate
+    # the cached event or its nested waveform data.
+    return validate_operating_point(DIRECT_FEED, case, _electrical=DIRECT_FEED.electrical())
+
+
+def direct_array(case, *, microsystem=DEFAULT_MICROSYSTEM):
+    base = _cell(case)
+    op = scale_operating_point(base, DIRECT_BANKS, microsystem=microsystem)
+    op['event_budget'] = event_budget(op['bubble'])
+    op['startup'] = bank_startup(op['microsystem']['per_bank_budget'])
+    op['startup']['total_reserve_J'] = op['startup']['reserve_J_per_bank'] * DIRECT_BANKS
+    # The common 1 MΩ sense path is an instrumentation loss. Its dissipation
+    # is never counted as delivered power on this installation.
+    op['sense_is_loss'] = True
     overhead = op['pulse_drive_W'] * DRIVER_OVERHEAD_FRACTION
     op['controller_bus_W'] += overhead
     op['microsystem']['controller_bus_W'] += overhead
     op['microsystem']['additional_drive_electronics_W'] = overhead
     op['main_load_W'] -= overhead
+    if op['main_load_W'] < 0:
+        raise ValueError('Insufficient bus power for drive overhead')
     op['ideal_pulse_return_net_bound_pct'] -= 100*overhead/op['input_W']
     op['power_architecture'] = 'direct_dc_feed'
     op['source_boundary'] = op['electrical']['source_boundary']
@@ -171,35 +202,58 @@ def smallest_array(base):
     return best
 
 
-@lru_cache(maxsize=1)
-def design_expando_operating_point():
-    return direct_array(replace(EXPANDO_COMPRESSION, repetition_hz=MIN_SCREENED_RATE_HZ))
+@lru_cache(maxsize=2)
+def design_expando_operating_point(rate_hz=8):
+    if rate_hz not in STUDY_RATES_HZ:
+        raise ValueError("Unsupported array event rate")
+    return direct_array(replace(ARRAY_CASE, repetition_hz=rate_hz))
 
 
-@lru_cache(maxsize=1)
-def optimize_expando():
-    """Minimize net loss on fixed 224-cell hardware at nonzero event rates."""
-    best = design_expando_operating_point()
-    tested = 1
-    # Keep the source voltage, load rating, distribution and extra driver
-    # overhead constant. Never change the denominator to dilute bubble losses.
-    cases = [replace(EXPANDO_COMPRESSION, repetition_hz=MIN_SCREENED_RATE_HZ,
-                     wall_impedance_pa_s_m=z) for z in (900., 1200., 1600.)]
-    cases += [replace(EXPANDO_COMPRESSION, repetition_hz=rate)
-              for rate in (10., 25., 100., 1000.)]
-    for case in cases:
-        tested += 1
+@lru_cache(maxsize=2)
+def screened_profiles(rate_hz=8):
+    """Maximize returned watts without slowing, diluting, or raising input."""
+    best = design_expando_operating_point(rate_hz)
+    trials = []
+    feasible = []
+    for plasma, sigma, z in product((1.40, 1.50, 1.55), (1.1, 1.25, 1.4), (2400., 3000.)):
+        # Maintain 0.05 µJ for the active train, partition the other 1.60 µJ.
+        case = replace(ARRAY_CASE, repetition_hz=rate_hz, plasma_source_j=plasma*1e-6,
+                       pulse_energy_j=(1.6-plasma)*1e-6,
+                       pulse_sigma_s=sigma*1e-6, wall_impedance_pa_s_m=z)
+        record = dict(plasma_uJ=plasma, width_us=sigma, impedance_pa_s_m=z)
+        trials.append(record)
         try:
-            trial = direct_array(case)
-        except (ValueError, ArithmeticError, OverflowError):
+            trial = (design_expando_operating_point(rate_hz) if (plasma, sigma, z) == (1.4, 1.1, 2400.)
+                     else direct_array(case))
+        except (ValueError, ArithmeticError) as exc:
+            record['rejected'] = str(exc)
             continue
-        depth = 100*(1-trial['bubble']['minimum_radius_m']/case.radius_m)
-        if depth < MIN_REQUIRED_CONTRACTION_PCT:
-            continue
-        if LiveSession._loss_pct(trial) < LiveSession._loss_pct(best):
-            best = trial
+        b = trial['bubble']
+        depth = 100*(1-b['minimum_radius_m']/case.radius_m)
+        returned = LiveSession._useful_recovery_rate(trial)
+        record.update(contraction_pct=depth, useful_recovery_W=returned,
+                      peak_radius_ratio=b['maximum_radius_m']/case.radius_m,
+                      loss_pct=LiveSession._loss_pct(trial))
+        # Leave 0.05 R0 of headroom below the underlying ODE expansion limit.
+        if depth < MIN_REQUIRED_CONTRACTION_PCT or record['peak_radius_ratio'] > 1.75:
+            record['rejected'] = 'Excursion outside design margin'
+        elif not trial['startup']['screen_passed']:
+            record['rejected'] = 'Insufficient cold-start input'
+        else:
+            feasible.append(trial)
+            if (returned > LiveSession._useful_recovery_rate(best)
+                    and LiveSession._loss_pct(trial) < LiveSession._loss_pct(best)):
+                best = trial
+    return trials, feasible, best
+
+
+@lru_cache(maxsize=2)
+def optimize_expando(rate_hz=8):
+    trials, _, best = screened_profiles(rate_hz)
+    tested = len(trials)
     loss = LiveSession._loss_pct(best)
-    return {'found': True, 'tested': tested, 'operating': best,
+    return {'found': True, 'tested': tested, 'operating': best, 'trials': trials,
+            'useful_recovery_W': LiveSession._useful_recovery_rate(best),
             'instantaneous_loss_pct': loss, 'recovery_pct': recovery_pct(best),
             'target_0p01_recovery_met': recovery_pct(best) >= RECOVERY_TARGET_PCT,
             'target_0p01_loss_met': loss <= NET_LOSS_TARGET_PCT,

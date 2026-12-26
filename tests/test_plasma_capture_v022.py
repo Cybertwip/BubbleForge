@@ -22,7 +22,7 @@ class PlasmaCapturePhysics(unittest.TestCase):
         self.assertAlmostEqual(x['thermalized_energy_j']+x['nonthermal_energy_j'],x['captured_energy_j'],delta=1e-17)
         self.assertLess(x['thermalized_energy_j'],x['source_energy_j'])
         times=np.linspace(0,50e-6,4000)
-        integral=np.trapezoid([x['heat_power_at'](float(t)) for t in times],times)
+        integral=(np.trapezoid if hasattr(np, "trapezoid") else np.trapz)([x['heat_power_at'](float(t)) for t in times],times)
         self.assertAlmostEqual(integral,x['thermalized_energy_j'],delta=1e-12)
         self.assertFalse(x['plasma_ignition_verified'])
 

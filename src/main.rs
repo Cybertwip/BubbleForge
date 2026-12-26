@@ -1,0 +1,75 @@
+#![cfg_attr(all(windows, not(test)), windows_subsystem = "windows")]
+
+use anyhow::{Context, Result, bail, ensure};
+use bubbleforge::{sim::Sim, wiring::Wiring};
+use std::{env, fs};
+
+const HELP: &str = "Bubble Forge SIM
+  bubbleforge                                      Open the desktop simulator
+  bubbleforge --check                              Check all embedded profiles and wiring
+  bubbleforge --run SECONDS [--rate 8|256] [--optimize] [--json FILE]
+                                                   Simulate an interval starting cold
+Without --json, the batch report is printed to stdout.";
+
+fn main() -> Result<()> {
+    let mut args = env::args().skip(1).peekable();
+    if args.peek().is_none() {
+        #[cfg(feature = "desktop")]
+        return bubbleforge::ui::run();
+        #[cfg(not(feature = "desktop"))]
+        bail!("{HELP}");
+    }
+    let mut run = None;
+    let mut rate = 8u32;
+    let mut optimize = false;
+    let mut json_file = None;
+    while let Some(arg) = args.next() {
+        let mut next = || {
+            args.next()
+                .with_context(|| format!("Missing value for {arg}"))
+        };
+        match arg.as_str() {
+            "--check" => {
+                let wiring = Wiring::load()?;
+                let (parts, nets, pins, tiles) = wiring.counts();
+                let sim = Sim::new()?;
+                let count = sim.profiles().len();
+                sim.verify()?;
+                println!(
+                    "{count} profiles verified against Python. {parts} components, {nets} nets, {pins} pins, {tiles} tiles."
+                );
+                return Ok(());
+            }
+            "-h" | "--help" => {
+                println!("{HELP}");
+                return Ok(());
+            }
+            "--rate" => rate = next()?.parse()?,
+            "--optimize" => optimize = true,
+            "--json" => json_file = Some(next()?),
+            "--run" => run = Some(next()?.parse::<f64>()?),
+            _ => bail!("Unknown option {arg}\n{HELP}"),
+        }
+    }
+    ensure!(
+        matches!(rate, 8 | 256),
+        "Supported rates are 8 and 256 Hz per cell"
+    );
+    let seconds = run.context("Supply --run SECONDS for a batch simulation")?;
+    ensure!(
+        seconds.is_finite() && seconds >= 0. && seconds <= f64::MAX / 100.,
+        "Invalid duration"
+    );
+    let mut sim = Sim::new()?;
+    sim.set_rate(rate);
+    if optimize {
+        sim.optimize();
+    }
+    sim.advance(seconds);
+    if let Some(file) = json_file {
+        fs::write(file, sim.json())?;
+    } else {
+        println!("{}", sim.json());
+    }
+    Ok(())
+}

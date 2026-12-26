@@ -1,0 +1,587 @@
+#!/usr/bin/env python3
+"""Generate the editable BubbleForge sheet. Grid units are 25 mil (0.635 mm).
+Adapted from Vision's KiCad module generator. Routes are shared by both views.
+Run build_hardware.py to regenerate all KiCad and CSV artifacts.
+"""
+
+from collections import defaultdict
+from itertools import pairwise
+from dataclasses import dataclass
+import re
+import csv
+import json
+from pathlib import Path
+import uuid
+
+ROOT = Path(__file__).resolve().parents[1] / "hardware"
+ROOT.mkdir(exist_ok=True)
+parts, definitions, items = {}, {}, []
+layout = {}
+nets = defaultdict(list)
+q = json.dumps
+uid = lambda key: str(uuid.uuid5(uuid.NAMESPACE_URL, "bubbleforge/array-v1/" + str(key)))
+sheet = uid("sheet")
+
+
+def pt(x, y):
+    return f"{0.635*x:.4f} {0.635*y:.4f}"
+
+
+def font(size=1.27, justify="", hide=False):
+    size /= 2
+    return f'(effects (font (size {size} {size})) {justify} {"(hide yes)" if hide else ""})'
+
+
+def note(x, y, text, size=1.75):
+    items.append(
+        f'(text {q(text)} (at {pt(x,y)} 0) {font(size,"(justify left)")} (uuid {uid(("text",x,y))}))'
+    )
+
+
+def line(x, y, xx, yy):
+    items.append(
+        f'(polyline (pts (xy {pt(x,y)}) (xy {pt(xx,yy)})) (stroke (width 0.16) (type default) (color 54 106 121 1)) (fill (type none)) (uuid {uid(("rule",x,y,xx,yy))}))'
+    )
+
+
+def wire(a, b):
+    if a != b:
+        items.append(
+            f'(wire (pts (xy {pt(*a)}) (xy {pt(*b)})) (stroke (width 0.085) (type default)) (uuid {uid(("wire",a,b))}))'
+        )
+
+
+def label(net, x, y, left=True):
+    side, angle = ("left", 0) if left else ("right", 180)
+    items.append(
+        f'(label {q(net)} (at {pt(x,y)} {angle}) {font(1.05,"(justify "+side+" bottom)")} (uuid {uid((net,x,y))}))'
+    )
+
+
+def props(ref, value, x, y, dy, kind):
+    return (
+        f'(property "Reference" "{ref}" (at {pt(x,y+dy*2.6)} 0) {font(1.45)})\n'
+        f'(property "Value" "{value}" (at {pt(x,y+dy)} 0) {font(1.27)})\n'
+        + "".join(
+            f'(property "{key}" "{fp}" (at {pt(x,y)} 0) {font(hide=True)})'
+            for key, fp in (("Footprint", "BubbleForge:" + kind), ("Datasheet", ""))
+        )
+    )
+
+
+# A port's optional column gives a routing lane, relative to its bank's origin.
+def inp(pin, net, column=None):
+    return pin, "input", net, column
+
+
+def out(pin, net, column=None):
+    return pin, "output", net, column
+
+
+def supply(pin, net, column=None):
+    return pin, "power_out", net, column
+
+
+def rail(net, column=None, pin=None):
+    return pin or net, "power_in", net, column
+
+
+def gnd(column):
+    return rail("GND", column)
+
+
+def block(ref, kind, value, x, y, left, right, width=11):
+    """(x,y) is on the first pin row. Pin positions never depend on annotation."""
+    assert ref not in parts
+    height = max(len(left), len(right), 3)
+    h = height + 1
+    center = y + height - 1
+    geometry = []
+    x += origin
+    layout[ref] = (x, center, width, h)
+    ids = []
+    parts[ref] = (kind, value)
+    for side, pins in [(-1, left), (1, right)]:
+        for row, (name, typ, net, column) in enumerate(pins):
+            n = len(ids) + 1
+            if column is not None:
+                taps[net, ref] = origin + column
+            dx, dy = side * (width + 3), height - 1 - 2 * row
+            geometry.append(
+                f'(pin {typ} line (at {pt(dx,dy)} {0 if side < 0 else 180}) (length 1.905) (name "{name}" {font(1.08)}) (number "{n}" {font(0.94)}))'
+            )
+            ids.append(f'(pin "{n}" (uuid {uid((ref,n))}))')
+            nets[net].append((ref, n, name, typ, side, (x + dx, center - dy)))
+    prefix = ref.rstrip("0123456789")
+    definition = (
+        f"(pin_names (offset 0.508)) (exclude_from_sim no) (in_bom yes) (on_board yes)\n"
+        + props(prefix, kind, 0, h, 1, kind)
+        + "\n"
+        + f'(symbol "{kind}_0_1" (rectangle (start {pt(-width,h)}) (end {pt(width,-h)}) (stroke (width 0.14) (type default)) (fill (type background))))\n'
+        + f'(symbol "{kind}_1_1"\n'
+        + "\n".join(geometry)
+        + "))"
+    )
+    assert definitions.setdefault(kind, definition) == definition
+    items.append(
+        (
+            f'(symbol (lib_id "BubbleForge:{kind}") (at {pt(x,center)} 0) (unit 1) (in_bom yes) (on_board yes) (dnp no) (uuid {uid(ref)})\n'
+            + props(ref, value, x, center - h, -1, kind)
+            + "\n"
+            + " ".join(ids)
+            + f'\n(instances (project "BubbleForge" (path "/{sheet}" (reference "{ref}") (unit 1)))))'
+        )
+    )
+
+
+BANKS, COUNT, TILES = 7, 32, 144
+START, STRIDE, FIRST, ROW = 30, 334, 308, 32
+RIGHT, BOTTOM = START * 2 + BANKS * STRIDE, FIRST + ROW * COUNT + 32
+origin = 0
+taps = {}
+# Horizontal trunks serve multiple widely separated routing columns. Other
+# nets use a single tap column or connect directly to the next device.
+trunks = {"BUS": 114, "GND": 120, "BUFFER": 84}
+
+note(34, 26, "BUBBLE FORGE     /     DIRECT DC     +     ACOUSTIC RECOVERY", 4.4)
+note(800, 26, "224   CHAMBERS     /     7   RECEIVER BANKS     /     32 256   SHELL TILES", 3.8)
+note(1850, 26, "FUNCTIONAL MODEL     /     UNQUALIFIED FOR FABRICATION", 3.2)
+line(32, 32, RIGHT - 32, 32)
+note(34, 38, "01     /     SOURCE    +    DISTRIBUTION", 2.6)
+note(920, 38, "02     /     BUFFER    +    REGULATED TRANSFER", 2.6)
+note(1810, 38, "03     /     READING THE SHEET", 2.6)
+note(
+    1810,
+    49,
+    "Follow FIRE to each driver. Preparation, cosine and thermal inputs are independently source funded.",
+    2.0,
+)
+note(
+    1810,
+    59,
+    "M_WALL and M_SHELL show mechanical coupling. Dots join wires. Plain crossings are isolated.",
+    2.0,
+)
+note(
+    1810,
+    69,
+    "Every RX contains 144 matched tile channels. See tiles.csv for acoustic and electrical endpoints.",
+    2.0,
+)
+note(
+    1810,
+    79,
+    "Controller and PMIC pins describe functional ports. Vendor packages and board losses remain unqualified.",
+    2.0,
+)
+note(480, 50, "BUS     /     72 W SHARED BUDGET", 2.6)
+note(480, 63, "LOAD1 receives the balance after all drive and control debits.", 2.0)
+note(480, 73, "Upstream generation is outside the DC terminal boundary.", 2.0)
+
+block("J1", "Feed", "42.72 V DC", 60, 52, [], [supply("DC", "VIN"), supply("GND", "GND", 88)])
+block("F1", "Fuse", "Fuse", 138, 52, [rail("VIN")], [supply("OUT", "FUSED", 182)])
+block("TVS1", "Clamp", "Transient clamp", 230, 72, [rail("FUSED", 182), gnd(202)], [])
+block(
+    "MON1",
+    "Distribution",
+    "Path + monitor",
+    282,
+    52,
+    [rail("FUSED", 182), gnd(254)],
+    [supply("OUT", "BUS", 322)],
+)
+block("LOAD1", "MainLoad", "Main load", 400, 52, [rail("BUS", 368), gnd(372)], [])
+
+block(
+    "OR1",
+    "Combiner",
+    "Reverse blocking",
+    1060,
+    50,
+    [rail(f"STORE{b}", 976 + 8 * b, f"IN{b}") for b in range(1, BANKS + 1)] + [gnd(1040)],
+    [supply("OUT", "BUFFER", 1090)],
+)
+block("C1", "Buffer", "10 uF", 1160, 52, [rail("BUFFER", 1132), gnd(1136)], [])
+block("R1", "SenseLoad", "1 M ohm", 1240, 52, [rail("BUFFER", 1212), gnd(1216)], [])
+block("R2", "Leakage", "50 M ohm", 1320, 52, [rail("BUFFER", 1292), gnd(1296)], [])
+block(
+    "PATH1",
+    "Charger",
+    "2.1 V threshold",
+    1420,
+    52,
+    [rail("BUFFER", 1392), rail("BUS", 1396), gnd(1400)],
+    [supply("BAT", "CHARGE"), supply("AUX", "AUX", 1460)],
+)
+block("BT1", "Storage", "20 mAh / 3.7 V", 1510, 52, [rail("CHARGE"), gnd(1480)], [])
+block("AUX1", "Auxiliary", "10 mW limit", 1510, 72, [rail("AUX", 1460), gnd(1480)], [])
+
+for bank in range(1, BANKS + 1):
+    origin = START + STRIDE * (bank - 1)
+    first = 1 + (bank - 1) * COUNT
+    ids = range(first, first + COUNT)
+    note(origin + 88, 136, f"BANK {bank:02} / {first:03}-{ids[-1]:03}", 2.6)
+    line(origin + 88, 142, origin + 122, 142)
+    logic, low = f"LOGIC{bank}", f"LV{bank}"
+    lock, permit, enable = f"INTERLOCK{bank}", f"PERMIT{bank}", f"ENABLE{bank}"
+    raw, boost, store = f"RAW{bank}", f"BOOST{bank}", f"STORE{bank}"
+    trunks[store] = 92 + 2 * bank
+    trunks[logic] = 174
+    trunks[enable] = 182
+    block(
+        f"PR{bank}",
+        "Preregulator",
+        "3.7 V buffer",
+        38,
+        156,
+        [rail("BUS", 14), gnd(18)],
+        [supply("LV", low)],
+    )
+    block(
+        f"REG{bank}",
+        "Regulator",
+        "3.3 V logic",
+        96,
+        156,
+        [rail(low, pin="LV"), gnd(68)],
+        [supply("VDD", logic, 116)],
+    )
+    block(
+        f"HALL{bank}",
+        "Hall",
+        "Hall interlock",
+        154,
+        156,
+        [rail(logic, 134, "VDD"), gnd(126)],
+        [out("SAFE", lock)],
+    )
+    block(
+        f"CMP{bank}",
+        "Comparator",
+        "Comparator",
+        232,
+        156,
+        [inp("IN", lock), rail(logic, 192, "VDD"), gnd(210)],
+        [out("OK", permit)],
+    )
+    block(
+        f"MCU{bank}",
+        "Supervisor",
+        "Supervisor",
+        282,
+        156,
+        [inp("OK", permit), rail(logic, 258, "VDD"), gnd(264)],
+        [out("EN", enable, 308)],
+    )
+    # Reversed pin order avoids any crossovers between individual FIRE
+    # lanes, or between their corresponding isolated collection lanes.
+    block(
+        f"SEQ{bank}",
+        "Sequencer",
+        "32-way timing",
+        96,
+        202,
+        [out(f"Q{j+1}", f"FIRE{i}", 62 - j * 2) for j, i in reversed(list(enumerate(ids)))],
+        [inp("EN", enable, 114), rail(logic, 118, "VDD"), gnd(126)],
+    )
+    block(
+        f"COL{bank}",
+        "Collector",
+        "32-way sum",
+        240,
+        202,
+        [supply("DC", raw, 216), gnd(210)],
+        [rail(f"DC{i}", 268 + j * 2, f"IN{j+1}") for j, i in reversed(list(enumerate(ids)))],
+    )
+    block(
+        f"L{bank}",
+        "BoostCoil",
+        "22 uH study",
+        166,
+        202,
+        [],
+        [rail(raw, 216, "IN"), supply("SW", boost, 194)],
+    )
+    block(
+        f"PM{bank}",
+        "Harvester",
+        "Harvest PMIC",
+        166,
+        226,
+        [supply("OUT", store, 132)],
+        [rail(raw, 216, "IN"), rail(boost, 194, "SW"), gnd(204)],
+    )
+    block(f"CIN{bank}", "InputCap", "4.7 uF", 166, 250, [], [rail(raw, 216, "IN"), gnd(204)])
+    block(f"COUT{bank}", "OutputCap", "4.7 uF", 166, 274, [rail(store, 132, "OUT"), gnd(126)], [])
+    note(origin + 84, 292, "DRIVE", 1.9)
+    note(origin + 133, 292, "CAVITY", 1.9)
+    note(origin + 181, 292, "PICKUPS", 1.9)
+    note(origin + 227, 292, "RECTIFIER", 1.9)
+
+    for j, i in enumerate(ids):
+        y = FIRST + ROW * j
+        block(
+            f"DRV{i}",
+            "Driver",
+            "Pulse reservoir",
+            96,
+            y,
+            [inp("FIRE", f"FIRE{i}", 62 - j * 2), rail("BUS", 72), gnd(68)],
+            [out("PREP", f"PREP{i}"), out("COS", f"WAVE{i}"), out("HEAT", f"HEAT{i}")],
+        )
+        block(
+            f"CELL{i}",
+            "Chamber",
+            "Bubble chamber",
+            144,
+            y,
+            [inp("PREP", f"PREP{i}"), inp("COS", f"WAVE{i}"), inp("HEAT", f"HEAT{i}"), gnd(126)],
+            [out("WALL", f"M_WALL{i}"), out("SOUND", f"M_SHELL{i}", 166)],
+        )
+        block(
+            f"WALL{i}",
+            "Wall",
+            "Wall pickup",
+            192,
+            y,
+            [inp("MOTION", f"M_WALL{i}")],
+            [out("AC", f"AC_W{i}"), gnd(210)],
+        )
+        block(
+            f"RX{i}",
+            "Shell",
+            "144-tile shell",
+            192,
+            y + 14,
+            [inp("SOUND", f"M_SHELL{i}", 166)],
+            [out("AC", f"AC_S{i}", 218), gnd(210)],
+        )
+        block(
+            f"BR{i}",
+            "Rectifier",
+            "Dual rectifier",
+            240,
+            y,
+            [inp("WALL", f"AC_W{i}"), inp("SHELL", f"AC_S{i}", 218)],
+            [supply("DC", f"DC{i}", 268 + j * 2), gnd(264)],
+        )
+
+line(32, BOTTOM - 30, RIGHT - 32, BOTTOM - 30)
+note(34, BOTTOM - 18, "M_ PORTS     /     MECHANICAL DOMAINS", 2.5)
+note(
+    450,
+    BOTTOM - 18,
+    "Board alignment pads test continuity only. No energy is recovered through a copper surrogate.",
+    2.1,
+)
+note(
+    1300,
+    BOTTOM - 18,
+    "GND is the shared electrical return. Cell independence assumes acoustic isolation.",
+    2.1,
+)
+
+
+@dataclass
+class Route:
+    segments: list
+    junctions: list
+
+
+def routing(name, pins):
+    edges = []
+
+    def join(points):
+        edges.extend(pairwise(points))
+
+    if (name, pins[0][0]) not in taps:
+        assert len(pins) == 2 and pins[0][-1][1] == pins[1][-1][1], name
+        join([pin[-1] for pin in pins])
+    else:
+        slots = defaultdict(set)
+        for ref, _, _, _, side, (x, y) in pins:
+            col = taps[name, ref]
+            assert (col - x) * side > 0, (name, ref)
+            slots[col].add(y)
+            join([(x, y), (col, y)])
+        if len(slots) > 1:
+            bus = trunks[name]
+            join([(col, bus) for col in sorted(slots)])
+            for heights in slots.values():
+                heights.add(bus)
+        for col, heights in slots.items():
+            join([(col, y) for y in sorted(heights)])
+    degree = defaultdict(int)
+    for a, b in edges:
+        degree[a] += 1
+        degree[b] += 1
+    assert {p for p in degree if degree[p] == 1} == {e[-1] for e in pins}, name
+    return Route(edges, [p for p, n in degree.items() if n > 2])
+
+
+def clear_labels(paths):
+    """Label a clear run of wire, avoiding through-lines and junctions."""
+    columns = defaultdict(set)
+    for path in paths.values():
+        for (x, y), (u, v) in path.segments:
+            if x == u:
+                for row in range(min(y, v), max(y, v) + 1, 2):
+                    columns[row].add(x)
+    for name, path in paths.items():
+        runs = []
+        for (x, y), (u, v) in path.segments:
+            if y != v:
+                continue
+            lo, hi = sorted((x, u))
+            cuts = sorted([lo, hi] + [c for c in columns[y] if lo < c < hi])
+            runs.extend((b - a, a, y) for a, b in pairwise(cuts))
+        length, left, y = max(runs)
+        assert length >= 2 + 0.7 * len(name), (name, length)
+        # Odd-grid attachment leaves both segment endpoints unmodified.
+        yield name, left + 1, y
+
+
+def check_clearance(paths):
+    """Only horizontal/vertical crossings in segment interiors are permitted."""
+    occupied = {}
+    for name, path in paths.items():
+        for (x, y), (u, v) in path.segments:
+            assert all(n % 2 == 0 for n in (x, y, u, v))
+            assert (x == u) != (y == v)
+            for i in range(min(x, u), max(x, u) + 1, 2):
+                for j in range(min(y, v), max(y, v) + 1, 2):
+                    end = (i, j) in ((x, y), (u, v))
+                    if (i, j) in occupied:
+                        other, vertical, corner = occupied[i, j]
+                        if other == name:
+                            assert end and corner, (name, i, j)
+                            continue
+                        assert not (corner or end or vertical == (x == u)), (name, other, i, j)
+                        continue
+                    occupied[i, j] = name, x == u, end
+
+
+paths = {name: routing(name, pins) for name, pins in nets.items()}
+check_clearance(paths)
+rows = []
+for name, endpoints in sorted(nets.items()):
+    assert sum(p[3] in ("output", "power_out") for p in endpoints) == 1, name
+    for ref, num, pin, typ, side, xy in endpoints:
+        rows.append([ref, *parts[ref], num, pin, typ, name])
+    path = paths[name]
+    for a, b in path.segments:
+        wire(a, b)
+    for x, y in path.junctions:
+        items.append(
+            f'(junction (at {pt(x,y)}) (diameter 0.45) (color 0 0 0 0) (uuid {uid(("join",name,x,y))}))'
+        )
+for name, lx, ly in clear_labels(paths):
+    label(name, lx, ly)
+
+
+def library(prefix):
+    return "\n".join(f'(symbol "{prefix}{k}" {v}' for k, v in definitions.items())
+
+
+(ROOT / "BubbleForge.kicad_sym").write_text(
+    "(kicad_symbol_lib (version 20231120) (generator kicad_symbol_editor)\n" + library("") + ")\n"
+)
+(ROOT / "sym-lib-table").write_text(
+    '(sym_lib_table (version 7) (lib (name "BubbleForge") (type "KiCad") (uri "${KIPRJMOD}/BubbleForge.kicad_sym") (options "") (descr "Functional direct DC array modules")))\n'
+)
+if not (ROOT / "BubbleForge.kicad_pro").exists():
+    (ROOT / "BubbleForge.kicad_pro").write_text(
+        '{"meta":{"filename":"BubbleForge.kicad_pro","version":1}}\n'
+    )
+(ROOT / "BubbleForge.kicad_sch").write_text(f"""(kicad_sch (version 20231120) (generator "eeschema")
+(uuid {sheet}) (paper "User" {int((RIGHT+10)*0.635)} {int((BOTTOM+86)*0.635)})
+(title_block (title "BubbleForge | Direct DC acoustic array") (rev "1.0")
+(company "BubbleForge   /   Functional schematic") (comment 1 "Simulation interfaces only"))
+(lib_symbols
+{library("BubbleForge:")})
+""" + "\n".join(items) + '\n(sheet_instances (path "/" (page "1")))\n)\n')
+with (ROOT / "connections.csv").open("w", newline="") as f:
+    w = csv.writer(f, lineterminator="\n")
+    w.writerow(["reference", "model", "value", "pin", "function", "type", "net"])
+    w.writerows(sorted(rows))
+print(f"{len(parts)} components / {len(nets)} nets / {len(rows)} terminals")
+
+# Independently index every physical tile within its shell. A matched parallel
+# array shares voltage and return. Each tile accepts only 1/144 of the sound.
+with (ROOT / "tiles.csv").open("w", newline="") as f:
+    writer = csv.writer(f, lineterminator="\n")
+    writer.writerow(["tile", "shell", "index", "acoustic", "positive", "negative"])
+    for cell in range(1, BANKS * COUNT + 1):
+        for t in range(1, TILES + 1):
+            writer.writerow(
+                [f"T{(cell-1)*TILES+t}", f"RX{cell}", t, f"M_SHELL{cell}", f"AC_S{cell}", "GND"]
+            )
+
+notes = {
+    "Feed": "Compatible source at study terminals, upstream production excluded",
+    "Fuse": "DC protection placeholder, selection and interrupt rating unqualified",
+    "Clamp": "Surge budget only, no transient waveform model",
+    "Distribution": "Includes assumed 1 mOhm total path and protection/monitor debit",
+    "MainLoad": "Useful through-load after controller and pulse debits",
+    "Combiner": "Seven isolated charge inputs, ideal reverse blocking",
+    "Buffer": "Shared finite recovery reservoir",
+    "SenseLoad": "Sense dissipation across buffer",
+    "Leakage": "Equivalent leakage across buffer",
+    "Charger": "Regulated transfer to battery then auxiliary demand, control charged to BUS",
+    "Storage": "Protected 1S equivalent finite store, initial charge excluded",
+    "Auxiliary": "Useful finite demand after battery fills",
+    "Preregulator": "Hypothetical high-voltage stage, powers low-voltage logic supply",
+    "Regulator": "TPS62740 study on low-voltage rail",
+    "Hall": "MLX92216/17 study, low-rate interlock only",
+    "Comparator": "TLV3691 study, threshold reference internal to module",
+    "Supervisor": "Ambiq Apollo power budget, low-rate supervision",
+    "Sequencer": "Independent analogue event timing on 32 outputs",
+    "Collector": "32 isolated DC inputs, lumped aggregation loss",
+    "BoostCoil": "Boost series inductance, direction indicates power flow",
+    "Harvester": "BQ25570 screening budget, includes internal matching and output interface",
+    "InputCap": "Rectified input decoupling, value unqualified",
+    "OutputCap": "PMIC rail decoupling, value unqualified",
+    "Driver": "Funded event reservoir, pressure, cosine wave and thermal excitation",
+    "Chamber": "One isolated spherical cell, M_ ports are physical coupling proxies",
+    "Wall": "Passive reciprocal wall impedance transducer",
+    "Shell": f"{TILES} matched acoustic tiles, see tiles.csv for internal channels",
+    "Rectifier": "Independent wall and shell rectification, isolated summed DC output",
+}
+pin_count = defaultdict(int)
+for _, model, *_ in rows:
+    pin_count[model] += 1
+groups = defaultdict(list)
+with (ROOT / "parts.csv").open("w", newline="") as f:
+    writer = csv.writer(f, lineterminator="\n")
+    writer.writerow(["Reference", "Value", "Footprint"])
+    for ref in sorted(parts, key=lambda r: (r.rstrip("0123456789"), int(re.search(r"\d+", r)[0]))):
+        model, value = parts[ref]
+        writer.writerow([ref, value, "BubbleForge:" + model])
+        groups[model, value].append(ref)
+with (ROOT / "BOM.csv").open("w", newline="") as f:
+    writer = csv.writer(f, lineterminator="\n")
+    writer.writerow(
+        [
+            "Item",
+            "Qty",
+            "References",
+            "Description",
+            "Footprint",
+            "Ports each",
+            "Model assumptions",
+            "Sourcing",
+        ]
+    )
+    for i, ((model, value), refs) in enumerate(sorted(groups.items()), 1):
+        writer.writerow(
+            [
+                i,
+                len(refs),
+                " ".join(refs),
+                value,
+                "BubbleForge:" + model,
+                pin_count[model] // len(refs),
+                notes[model],
+                "Concept only, MPN unselected",
+            ]
+        )

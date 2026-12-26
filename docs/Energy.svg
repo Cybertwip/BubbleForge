@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1130" role="img" aria-labelledby="title desc">
+<title id="title">Bubble Forge · Steady-state energy balance</title>
+<desc id="desc">The DC bus powers a through-load and a pulsed array. Separate wall and shell receivers recover part of each pulse. Total useful power falls short of DC input.</desc>
+<style>
+text {font-family:Arial,Helvetica,sans-serif;font-variant-numeric:tabular-nums}
+@media print {svg {width:100%}}
+</style>
+<rect width="1600" height="1130" fill="#fbfaff"/>
+<marker id="arrow6543aa" markerWidth="12" markerHeight="14" refX="12" refY="7" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0 L12 7 L0 14 Z" fill="#6543aa"/></marker>
+<marker id="arrow087065" markerWidth="12" markerHeight="14" refX="12" refY="7" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0 L12 7 L0 14 Z" fill="#087065"/></marker>
+<marker id="arrowae4229" markerWidth="12" markerHeight="14" refX="12" refY="7" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0 L12 7 L0 14 Z" fill="#ae4229"/></marker>
+<rect x="36" y="26" width="1528" height="112" rx="16" fill="#322052" stroke="none" stroke-width="2"/>
+<text x="62" y="63" font-size="18" fill="#d6c4ff" font-weight="700" text-anchor="start">BUBBLE FORGE    /    TUNED PROFILE    /    SIMULATION</text>
+<text x="62" y="112" font-size="42" fill="#fff" font-weight="700" text-anchor="start">Where the input power goes</text>
+<text x="1535" y="66" font-size="18" fill="#ecdeff" font-weight="700" text-anchor="end">NET AT THE DC TERMINALS</text>
+<text x="1535" y="111" font-size="41" fill="#ffd3bc" font-weight="700" text-anchor="end">−6.41223 mW</text>
+<rect x="48" y="164" width="412" height="144" rx="16" fill="#fff" stroke="#cdc0e6" stroke-width="2"/>
+<text x="69" y="194" font-size="18" fill="#6543aa" font-weight="700" text-anchor="start">J1   /   External DC input</text>
+<text x="69" y="234" font-size="32" fill="#271944" font-weight="700" text-anchor="start">72.00334077 W</text>
+<text x="69" y="265" font-size="19" fill="#574e6d" font-weight="400" text-anchor="start">42.72 V at the source terminals</text>
+<text x="69" y="289" font-size="19" fill="#574e6d" font-weight="400" text-anchor="start">Upstream conversion excluded</text>
+<rect x="591" y="164" width="418" height="144" rx="16" fill="#fff" stroke="#cdc0e6" stroke-width="2"/>
+<text x="612" y="194" font-size="18" fill="#6543aa" font-weight="700" text-anchor="start">MON1   /   DC bus</text>
+<text x="612" y="234" font-size="32" fill="#271944" font-weight="700" text-anchor="start">72.00000000 W</text>
+<text x="612" y="265" font-size="19" fill="#574e6d" font-weight="400" text-anchor="start">After distribution and monitoring</text>
+<text x="612" y="289" font-size="19" fill="#574e6d" font-weight="400" text-anchor="start">Feeds the load and the array</text>
+<rect x="1140" y="164" width="412" height="144" rx="16" fill="#fff" stroke="#cdc0e6" stroke-width="2"/>
+<text x="1161" y="194" font-size="18" fill="#6543aa" font-weight="700" text-anchor="start">LOAD1   /   Main through-load</text>
+<text x="1161" y="234" font-size="32" fill="#271944" font-weight="700" text-anchor="start">71.99670613 W</text>
+<text x="1161" y="265" font-size="19" fill="#574e6d" font-weight="400" text-anchor="start">Direct delivery from the bus</text>
+<text x="1161" y="289" font-size="19" fill="#574e6d" font-weight="400" text-anchor="start">Counted separately from recovery</text>
+<path d="M460 236 H587" fill="none" stroke="#6543aa" stroke-width="3" stroke-linejoin="round" marker-end="url(#arrow6543aa)"/>
+<path d="M1009 236 H1136" fill="none" stroke="#6543aa" stroke-width="3" stroke-linejoin="round" marker-end="url(#arrow6543aa)"/>
+<rect x="48" y="360" width="412" height="144" rx="16" fill="#fff5ef" stroke="#e6b196" stroke-width="2"/>
+<text x="69" y="390" font-size="18" fill="#ae4229" font-weight="700" text-anchor="start">Distribution loss</text>
+<text x="69" y="430" font-size="32" fill="#271944" font-weight="700" text-anchor="start">3.34077 mW</text>
+<text x="69" y="461" font-size="19" fill="#574e6d" font-weight="400" text-anchor="start">Conduction and monitoring</text>
+<text x="69" y="485" font-size="19" fill="#574e6d" font-weight="400" text-anchor="start">1 mΩ total series path assumed</text>
+<rect x="591" y="360" width="418" height="144" rx="16" fill="#fff" stroke="#cdc0e6" stroke-width="2"/>
+<text x="612" y="390" font-size="18" fill="#6543aa" font-weight="700" text-anchor="start">Array draw</text>
+<text x="612" y="430" font-size="32" fill="#271944" font-weight="700" text-anchor="start">3.29387 mW</text>
+<text x="612" y="461" font-size="19" fill="#574e6d" font-weight="400" text-anchor="start">7 banks × 32 cells × 8 Hz</text>
+<text x="612" y="485" font-size="19" fill="#574e6d" font-weight="400" text-anchor="start">1,792 events per second</text>
+<rect x="1140" y="360" width="412" height="144" rx="16" fill="#fff5ef" stroke="#e6b196" stroke-width="2"/>
+<text x="1161" y="390" font-size="18" fill="#ae4229" font-weight="700" text-anchor="start">Control and driver losses</text>
+<text x="1161" y="430" font-size="32" fill="#271944" font-weight="700" text-anchor="start">337.067 µW</text>
+<text x="1161" y="461" font-size="19" fill="#574e6d" font-weight="400" text-anchor="start">Supervision, logic supply, timing</text>
+<text x="1161" y="485" font-size="19" fill="#574e6d" font-weight="400" text-anchor="start">and driver overhead</text>
+<path d="M254 308 V356" fill="none" stroke="#ae4229" stroke-width="3" stroke-linejoin="round" marker-end="url(#arrowae4229)"/>
+<path d="M800 308 V356" fill="none" stroke="#6543aa" stroke-width="3" stroke-linejoin="round" marker-end="url(#arrow6543aa)"/>
+<path d="M1009 432 H1136" fill="none" stroke="#ae4229" stroke-width="3" stroke-linejoin="round" marker-end="url(#arrowae4229)"/>
+<path d="M800 504 V536 H215 V564" fill="none" stroke="#6543aa" stroke-width="3" stroke-linejoin="round" marker-end="url(#arrow6543aa)"/>
+<rect x="48" y="568" width="334" height="144" rx="16" fill="#fff" stroke="#cdc0e6" stroke-width="2"/>
+<text x="69" y="598" font-size="18" fill="#6543aa" font-weight="700" text-anchor="start">DRV   /   Pulse input</text>
+<text x="69" y="638" font-size="32" fill="#271944" font-weight="700" text-anchor="start">2.95680 mW</text>
+<text x="69" y="669" font-size="19" fill="#574e6d" font-weight="400" text-anchor="start">1.65 µJ per cell event</text>
+<text x="69" y="693" font-size="19" fill="#574e6d" font-weight="400" text-anchor="start">Pressure, wave and plasma</text>
+<rect x="438" y="546" width="282" height="86" rx="16" fill="#f0ecff" stroke="#c5b3ed" stroke-width="2"/>
+<text x="458" y="576" font-size="18" fill="#6543aa" font-weight="700" text-anchor="start">WALL   /   Rectified wall</text>
+<text x="458" y="610" font-size="27" fill="#271944" font-weight="700" text-anchor="start">255.774 µW</text>
+<path d="M382 640 H410 V589 H434" fill="none" stroke="#6543aa" stroke-width="3" stroke-linejoin="round" marker-end="url(#arrow6543aa)"/>
+<path d="M720 589 H748 V640 H772" fill="none" stroke="#6543aa" stroke-width="3" stroke-linejoin="round" marker-end="url(#arrow6543aa)"/>
+<rect x="438" y="648" width="282" height="86" rx="16" fill="#f0ecff" stroke="#c5b3ed" stroke-width="2"/>
+<text x="458" y="678" font-size="18" fill="#6543aa" font-weight="700" text-anchor="start">RX   /   Rectified sound</text>
+<text x="458" y="712" font-size="27" fill="#271944" font-weight="700" text-anchor="start">38.635 µW</text>
+<path d="M382 640 H410 V691 H434" fill="none" stroke="#6543aa" stroke-width="3" stroke-linejoin="round" marker-end="url(#arrow6543aa)"/>
+<path d="M720 691 H748 V640 H772" fill="none" stroke="#6543aa" stroke-width="3" stroke-linejoin="round" marker-end="url(#arrow6543aa)"/>
+<rect x="776" y="568" width="346" height="144" rx="16" fill="#fff" stroke="#cdc0e6" stroke-width="2"/>
+<text x="797" y="598" font-size="18" fill="#6543aa" font-weight="700" text-anchor="start">BR   /   Rectified total</text>
+<text x="797" y="638" font-size="32" fill="#271944" font-weight="700" text-anchor="start">294.409 µW</text>
+<text x="797" y="669" font-size="19" fill="#574e6d" font-weight="400" text-anchor="start">Wall and shell combined</text>
+<text x="797" y="693" font-size="19" fill="#574e6d" font-weight="400" text-anchor="start">9.957% of pulse power</text>
+<rect x="1178" y="568" width="374" height="144" rx="16" fill="#fff" stroke="#cdc0e6" stroke-width="2"/>
+<text x="1199" y="598" font-size="18" fill="#6543aa" font-weight="700" text-anchor="start">PM   /   Managed output</text>
+<text x="1199" y="638" font-size="32" fill="#271944" font-weight="700" text-anchor="start">266.155 µW</text>
+<text x="1199" y="669" font-size="19" fill="#574e6d" font-weight="400" text-anchor="start">28.253 µW lost to resistance,</text>
+<text x="1199" y="693" font-size="19" fill="#574e6d" font-weight="400" text-anchor="start">conversion, bias and triggering</text>
+<path d="M1122 640 H1174" fill="none" stroke="#6543aa" stroke-width="3" stroke-linejoin="round" marker-end="url(#arrow6543aa)"/>
+<rect x="48" y="784" width="334" height="144" rx="16" fill="#fff5ef" stroke="#e6b196" stroke-width="2"/>
+<text x="69" y="814" font-size="18" fill="#ae4229" font-weight="700" text-anchor="start">Pulse to DC losses</text>
+<text x="69" y="854" font-size="32" fill="#271944" font-weight="700" text-anchor="start">2.66239 mW</text>
+<text x="69" y="885" font-size="19" fill="#574e6d" font-weight="400" text-anchor="start">Heat, uncaptured energy</text>
+<text x="69" y="909" font-size="19" fill="#574e6d" font-weight="400" text-anchor="start">and numerical residual</text>
+<rect x="438" y="784" width="282" height="144" rx="16" fill="#ecfaf6" stroke="#86c7b8" stroke-width="2"/>
+<text x="459" y="814" font-size="18" fill="#087065" font-weight="700" text-anchor="start">BT1   /   Useful return</text>
+<text x="459" y="854" font-size="32" fill="#271944" font-weight="700" text-anchor="start">222.409 µW</text>
+<text x="459" y="885" font-size="19" fill="#574e6d" font-weight="400" text-anchor="start">6.752% of array draw</text>
+<text x="459" y="909" font-size="19" fill="#574e6d" font-weight="400" text-anchor="start">AUX1 after battery fills</text>
+<rect x="776" y="784" width="346" height="144" rx="16" fill="#fff" stroke="#cdc0e6" stroke-width="2"/>
+<text x="797" y="814" font-size="18" fill="#6543aa" font-weight="700" text-anchor="start">PATH1   /   Charger input</text>
+<text x="797" y="854" font-size="32" fill="#271944" font-weight="700" text-anchor="start">261.657 µW</text>
+<text x="797" y="885" font-size="19" fill="#574e6d" font-weight="400" text-anchor="start">39.249 µW conversion loss</text>
+<text x="797" y="909" font-size="19" fill="#574e6d" font-weight="400" text-anchor="start">85% transfer assumed</text>
+<rect x="1178" y="784" width="374" height="144" rx="16" fill="#fff" stroke="#cdc0e6" stroke-width="2"/>
+<text x="1199" y="814" font-size="18" fill="#6543aa" font-weight="700" text-anchor="start">C1   /   Regulated buffer</text>
+<text x="1199" y="854" font-size="32" fill="#271944" font-weight="700" text-anchor="start">2.10 V</text>
+<text x="1199" y="885" font-size="19" fill="#574e6d" font-weight="400" text-anchor="start">4.498 µW lost to sensing</text>
+<text x="1199" y="909" font-size="19" fill="#574e6d" font-weight="400" text-anchor="start">and leakage through R1 and R2</text>
+<path d="M215 712 V780" fill="none" stroke="#ae4229" stroke-width="3" stroke-linejoin="round" marker-end="url(#arrowae4229)"/>
+<path d="M1365 712 V780" fill="none" stroke="#6543aa" stroke-width="3" stroke-linejoin="round" marker-end="url(#arrow6543aa)"/>
+<path d="M1178 856 H1126" fill="none" stroke="#6543aa" stroke-width="3" stroke-linejoin="round" marker-end="url(#arrow6543aa)"/>
+<path d="M776 856 H724" fill="none" stroke="#087065" stroke-width="3" stroke-linejoin="round" marker-end="url(#arrow087065)"/>
+<rect x="48" y="960" width="1504" height="140" rx="16" fill="#f0ebfc" stroke="none" stroke-width="2"/>
+<text x="70" y="996" font-size="23" fill="#6543aa" font-weight="700" text-anchor="start">Main load + useful return = 71.99692854 W</text>
+<text x="70" y="1029" font-size="19" fill="#574e6d" font-weight="400" text-anchor="start">The banks first consume 1.46734 mJ over 4.984 s. Delivery begins after C1 reaches 2.10 V.</text>
+<text x="70" y="1056" font-size="19" fill="#574e6d" font-weight="400" text-anchor="start">Steady rates assume isolated cells, receiver coupling and electronic efficiencies that have yet to be measured.</text>
+<text x="70" y="1083" font-size="19" fill="#574e6d" font-weight="400" text-anchor="start">The initial battery charge contributes no power. Displayed values are rounded.</text>
+<text x="1526" y="998" font-size="17" fill="#087065" font-weight="700" text-anchor="end">USEFUL RETURN / DC INPUT</text>
+<text x="1526" y="1041" font-size="34" fill="#087065" font-weight="700" text-anchor="end">0.0003089%</text>
+<text x="1526" y="1078" font-size="21" fill="#ae4229" font-weight="700" text-anchor="end">0.0089055% net loss</text>
+</svg>
