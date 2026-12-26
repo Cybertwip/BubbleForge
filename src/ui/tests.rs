@@ -285,3 +285,109 @@ fn previews() {
             .unwrap();
     }
 }
+
+#[test]
+fn dashboard_controls_share_studies_but_leave_live_storage_alone() {
+    for size in [Vec2::from(MIN_SIZE), vec2(1492., 766.), Vec2::from(SIZE)] {
+        let ctx = Context::default();
+        let mut panel = test_panel(&ctx);
+        panel.running = false;
+        panel.sim.advance(566.20);
+        let original = panel.sim.json();
+        let pump = |p: &mut Panel, events| frame(&ctx, p, size, events);
+        let locate = |p: &mut Panel, title: &str| {
+            pump(p, vec![])
+                .shapes
+                .iter()
+                .find_map(|s| match &s.shape {
+                    Shape::Text(t) if t.galley.text() == title => {
+                        let rect = t.galley.rect.translate(t.pos.to_vec2());
+                        assert!(
+                            s.clip_rect.expand(1.).contains_rect(rect),
+                            "{title} clipped at {size:?} in {rect:?}"
+                        );
+                        Some(rect.center())
+                    }
+                    _ => None,
+                })
+                .unwrap_or_else(|| panic!("Missing {title} at {size:?}"))
+        };
+        let click = |p: &mut Panel, title: &str| {
+            let pos = locate(p, title);
+            pump(p, vec![Event::PointerMoved(pos)]);
+            for pressed in [true, false] {
+                pump(
+                    p,
+                    vec![Event::PointerButton {
+                        pos,
+                        button: PointerButton::Primary,
+                        pressed,
+                        modifiers: Modifiers::NONE,
+                    }],
+                );
+            }
+        };
+        pump(&mut panel, vec![]);
+        for item in [
+            "ISOLATED 5 V",
+            "72.73 %",
+            "35.43 µJ",
+            "25.77 µJ",
+            "9.66 µJ",
+            "90.34 µJ",
+            "Details",
+            "Probe pins",
+        ] {
+            locate(&mut panel, item);
+        }
+        click(&mut panel, "Reference");
+        pump(&mut panel, vec![]);
+        click(&mut panel, "Loss dominates");
+        locate(&mut panel, "34.55 %");
+        click(&mut panel, "Details");
+        assert!(panel.page == Page::Return5);
+        locate(&mut panel, "3.000 Ω");
+        click(&mut panel, "Cell model");
+        click(&mut panel, "Pulse train");
+        locate(&mut panel, "1 / 19");
+        click(&mut panel, "Next");
+        locate(&mut panel, "2 / 19");
+        click(&mut panel, "Play train");
+        locate(&mut panel, "Stop train");
+        click(&mut panel, "Stop train");
+        for _ in 2..19 {
+            click(&mut panel, "Next");
+        }
+        locate(&mut panel, "19 / 19");
+        locate(&mut panel, "-0.93 nJ");
+        click(&mut panel, "Hold  50.00 µs");
+        pump(&mut panel, vec![]);
+        click(&mut panel, "Hold  2.000 s");
+        locate(&mut panel, "1 / 8");
+        click(&mut panel, "Details");
+        locate(&mut panel, "Repeated pulses after one precharge");
+        click(&mut panel, "Cell model");
+        click(&mut panel, "Expansion 96");
+        for item in [
+            "39.97 %",
+            "18.244 W",
+            "7.292 W",
+            "10.952 W",
+            "MAX RETURN",
+            "MIN LOSS",
+        ] {
+            locate(&mut panel, item);
+        }
+        click(&mut panel, "8.024 µs");
+        pump(&mut panel, vec![]);
+        click(&mut panel, "69.077 µs");
+        locate(&mut panel, "21.60 %");
+        click(&mut panel, "Details");
+        assert!(panel.page == Page::Expansion && panel.show_design);
+        locate(&mut panel, "Alternate pulse  ·  wiring unchanged");
+        click(&mut panel, "Cell model");
+        click(&mut panel, "Single pulse");
+        locate(&mut panel, "34.55 %");
+        assert_eq!(panel.sim.json(), original);
+    }
+}

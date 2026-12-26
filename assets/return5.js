@@ -167,6 +167,7 @@ function delay(i) {
   $('Delay').value=String(i);
   set('Delayed',energy(row.returned_j));
   set('DelayFraction',percent(row.fraction));
+  set('DelayBalance','Sent '+energy(row.sent_j)+' · Lost '+energy(row.loss_j)+' · C1 remaining '+energy(row.final_j));
   $('Delay').closest('section').classList.toggle('negative',row.returned_j<0);
   set('DelayNote',row.returned_j<0
     ? 'Leakage costs C1 more than it gets back. The tank finishes below its energy at the end of send.'
@@ -198,6 +199,7 @@ async function init() {
     const e=run.events[Number(slider.value)-1];
     $('Remaining').style.width=percent(e.remaining_j/run.initial_j);
     set('ShotText',slider.value+' / '+slider.max+' · '+percent(e.fraction)+' net return');
+    set('PulseBalance','Sent '+energy(e.sent_j)+' · Net returned '+energy(e.net_regained_j)+' · Pulse loss '+energy(e.loss_j));
     set('Balance','C1 remaining '+energy(e.remaining_j)+' · Total loss '+energy(run.initial_j-e.remaining_j));
     set('Stop','Return first falls to half or less on pulse '+run.first_missed_target+'. The series ends at nonpositive return.');
   }
@@ -221,7 +223,24 @@ async function init() {
   }
   chart.addEventListener('pointerdown',e=>{chart.setPointerCapture(e.pointerId); inspect(e);});
   chart.addEventListener('pointermove',e=>{if(chart.hasPointerCapture(e.pointerId))inspect(e);});
-  choose(0); delay(0);
+  // Dashboard links carry only indices into the same read-only study files.
+  const params=new URLSearchParams(location.search);
+  function selection(name, count, first=0) {
+    const raw=params.get(name);
+    if(!raw || !/^\d+$/.test(raw))return first;
+    const n=Number(raw);
+    return n>=first && n<first+count ? n : first;
+  }
+  choose(selection('case',study.cases.length));
+  delay(selection('delay',study.delay_sweep.length));
+  const train=selection('train',trains.cases.length);
+  $('Train').value=String(train);
+  $('Shot').max=String(trains.cases[train].events.length);
+  $('Shot').value=String(selection('pulse',trains.cases[train].events.length,1));
+  pulse();
+  if(location.hash==='#return5Sequence' || location.hash==='#return5Delays') {
+    document.getElementById(location.hash.slice(1)).scrollIntoView({block:'center'});
+  }
   new ResizeObserver(()=>draw(sample(time))).observe(chart);
 }
 

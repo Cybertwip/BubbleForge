@@ -142,6 +142,8 @@ def kicad():
         "docs/Return5.pdf",
         "docs/Return5-3D.png",
         "docs/Return5.png",
+        "docs/Dashboard.png",
+        "docs/DashboardWeb.png",
         "docs/Return5.md",
         "assets/return5.json",
         "circuits/Return5.cir",

@@ -1,8 +1,18 @@
-# Bubble Forge SIM · 0.35
+# Bubble Forge SIM · 0.35.1
 
 A 224-cell compression and recovery simulator with a native desktop app, a local web app and three KiCad projects. Both apps follow the same DC source through the drivers, bubble motion, two passive receivers and finite storage. The web app, desktop app and batch command all start at **8 Hz per cell, 24 W total bus power, Low loss**.
 
 [Desktop preview](docs/Simulator.png) · [Expansion and gravity](docs/Expansion.md) · [Acoustic field](docs/Field.png) · [Equations and checks](docs/Acoustics.md) · [1 mW design study](docs/LossStudy.svg) · [Energy balance](docs/Energy.svg) · [DC distribution](docs/Feed.svg) · [Wiring explorer](docs/Wiring.png) · [Unified schematic](docs/BubbleForge.pdf) · [Board render](docs/BubbleForge-3D.png)
+
+## Compare recovery on the main dashboard
+
+The [desktop Cell model](docs/Dashboard.png) and [web dashboard](docs/DashboardWeb.png) open with the Return 5 panel above the chamber. The center mark represents 50% of the energy sent. Above it, the selected pulse returns more than it loses. The storage panel and top-level power figures always describe the live 224-cell array.
+
+- **Single pulse** starts with the 5 V reference case. The selector includes component variations and longer holds. Compare the amount sent, net return, loss and remaining charge in C1.
+- **Pulse train** follows the same capacitor without replenishment. Pick a hold time, then play, step or drag to a pulse. At 50 µs the return falls below half on pulse 13. A negative value means leakage drained more from C1 than reclaim restored. The train includes another 10 ms of tank leakage during reset, so the first percentage differs slightly from Single pulse.
+- **Expansion 96** compares the drive budget and optimistic recovery ceiling for six injection windows. The 96-cell study stays at 8 Hz per cell while the live 224-cell operating point can change.
+
+**Details** on desktop and **Full simulator** or **Rack study** in the browser open the corresponding study with your selection. The train has its own playback controls. The main Run and Pause buttons control the live cell model.
 
 ## Which hardware meets the recovery goal?
 
@@ -186,6 +196,7 @@ To include the separate Return 5 prototype archive, install KiCad 9 and its stan
 rustup target add x86_64-unknown-linux-gnu x86_64-pc-windows-gnu
 mkdir -p build
 BUBBLEFORGE_PREVIEWS=build cargo test --release --locked --target x86_64-apple-darwin
+cp build/Screenshot.png docs/Dashboard.png
 cp build/Return5.png build/Expansion96.png build/Wiring96.png build/Simulator.png build/Expansion.png build/ExpansionCapillary.png build/Field.png build/Energy.png build/Feed.png build/Wiring.png docs/
 sh tools/build.sh
 python3 tools/package.py

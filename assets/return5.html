@@ -106,7 +106,7 @@
         <a href="/hardware/return5/connections.csv" download="Return5-connections.csv">Pin map ↓</a>
       </nav>
     </section>
-    <section class="card delays">
+    <section class="card delays" id="return5Delays">
       <h2>What if J2 waits longer?</h2>
       <p class="hint">This separate sweep keeps the reference components and changes only the delay before reclaim.</p>
       <div class="row">
@@ -117,9 +117,10 @@
         <div><dt>Net return</dt><dd id="return5Delayed"></dd></div>
         <div><dt>Return / sent</dt><dd id="return5DelayFraction"></dd></div>
       </dl>
+      <div class="hint" id="return5DelayBalance"></div>
       <p id="return5DelayNote" class="hint"></p>
     </section>
-    <section class="card comparisons" style="grid-column:1/-1">
+    <section class="card comparisons" id="return5Sequence" style="grid-column:1/-1">
       <h2>Repeated pulses after one precharge</h2>
       <p class="hint">Reference circuit only. C1 starts at 5 V. Each pulse starts with the energy left after the previous 10 ms reset. The source stays disconnected.</p>
       <div class="controls row">
@@ -129,6 +130,7 @@
         <output id="return5ShotText" for="return5Shot"></output>
       </div>
       <div class="bar"><div id="return5Remaining" style="height:100%;background:var(--blue)"></div></div>
+      <p id="return5PulseBalance"></p>
       <p id="return5Balance"></p>
       <div class="hint" id="return5Stop"></div>
       <a href="/research/return5_sequence.json" download>Sequence data ↓</a>

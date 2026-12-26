@@ -120,6 +120,7 @@ pub(super) struct Study {
     #[serde(skip)]
     trains: Trains,
     cases: Vec<Case>,
+    delay_sweep: Vec<Case>,
     #[serde(skip)]
     active: usize,
     #[serde(skip)]
@@ -130,6 +131,10 @@ impl Default for Study {
     fn default() -> Self {
         let mut study: Self = serde_json::from_str(include_str!("../../assets/return5.json"))
             .expect("embedded 5 V resonant transfer study");
+        for mut c in study.delay_sweep.drain(..) {
+            c.name = format!("Hold {}", duration(c.hold_s));
+            study.cases.push(c);
+        }
         study.cursor = study.cases[0].peak(true);
         study
     }
@@ -186,7 +191,7 @@ impl Study {
         let run = &train.cases[train.active];
         let last = run.events.len() - 1;
         let now = ui.input(|i| i.time);
-        const PERIOD: f64 = 0.65;
+        const PERIOD: f64 = 0.5;
         if train.next_at.is_some_and(|due| now >= due) {
             train.cursor = (train.cursor + 1).min(last);
             train.next_at = (train.cursor < last).then_some(now + PERIOD);
@@ -255,7 +260,11 @@ impl Study {
                 ("SENT", joules(sent), INK),
                 (
                     "NET RETURN",
-                    if returned.abs() < 1e-8 {format!("{:.2} nJ",returned*1e9)} else {joules(returned)},
+                    if returned.abs() < 1e-8 {
+                        format!("{:.2} nJ", returned * 1e9)
+                    } else {
+                        joules(returned)
+                    },
                     if returned < 0. { PEACH } else { MINT },
                 ),
                 ("PULSE LOSS", joules(lost), PEACH),
@@ -264,18 +273,31 @@ impl Study {
         }
     }
 
-    pub(super) fn metrics(&self, ui: &mut Ui, train_focus:bool) {
+    pub(super) fn metrics(&self, ui: &mut Ui, train_focus: bool) {
         if train_focus {
-            let train=&self.trains;
-            let run=&train.cases[train.active];
-            let summary=self.comparison(true);
-            let [sent,returned,lost,tank] = summary.values;
-            Panel::metrics_row(ui,[
-                ("PULSE",format!("{} / {}",train.cursor+1,run.events.len()),INK),
-                sent,returned,
-                ("RETURN / SENT",format!("{:.2} %",100.*summary.fraction),if summary.fraction>0.5 {MINT} else {PEACH}),
-                lost,tank,
-            ]);
+            let train = &self.trains;
+            let run = &train.cases[train.active];
+            let summary = self.comparison(true);
+            let [sent, returned, lost, tank] = summary.values;
+            Panel::metrics_row(
+                ui,
+                [
+                    (
+                        "PULSE",
+                        format!("{} / {}", train.cursor + 1, run.events.len()),
+                        INK,
+                    ),
+                    sent,
+                    returned,
+                    (
+                        "RETURN / SENT",
+                        format!("{:.2} %", 100. * summary.fraction),
+                        if summary.fraction > 0.5 { MINT } else { PEACH },
+                    ),
+                    lost,
+                    tank,
+                ],
+            );
             return;
         }
         let c = &self.cases[self.active];
@@ -284,8 +306,16 @@ impl Study {
             [
                 ("C1 START", format!("{:.2} V", c.trace[0][1]), INK),
                 ("SENT FROM C1", joules(c.sent_j), BLUE),
-                ("BACK TO C1", joules(c.returned_j), MINT),
-                ("RETURN / SENT", format!("{:.2} %", 100. * c.fraction), MINT),
+                (
+                    "NET RETURN",
+                    joules(c.returned_j),
+                    if c.returned_j < 0. { PEACH } else { MINT },
+                ),
+                (
+                    "RETURN / SENT",
+                    format!("{:.2} %", 100. * c.fraction),
+                    if c.fraction > 0.5 { MINT } else { PEACH },
+                ),
                 ("CYCLE LOSS", joules(c.loss_j), PEACH),
                 ("PEAK CURRENT", current(c.peak_a), GOLD),
             ],
@@ -302,7 +332,11 @@ impl Study {
                 );
                 self.trains.show(ui);
             });
-            heading(ui,"Single pulse comparison","SEPARATE TEST   /   FRESH 5 V CHARGE");
+            heading(
+                ui,
+                "Single pulse comparison",
+                "SEPARATE TEST   /   FRESH 5 V CHARGE",
+            );
         }
         ui.horizontal_top(|ui| {
             let c = &self.cases[self.active];
@@ -340,16 +374,22 @@ impl Study {
                                 self.cursor = case.peak(true);
                             }
                             cols[1].horizontal(|ui| {
-                                ui.colored_label(MINT, joules(case.returned_j));
+                                ui.colored_label(
+                                    if case.returned_j < 0. { PEACH } else { MINT },
+                                    joules(case.returned_j),
+                                );
                             });
                             cols[2].horizontal(|ui| {
                                 ui.colored_label(PEACH, joules(case.loss_j));
                             });
                             cols[3].horizontal(|ui| {
                                 ui.add(
-                                    ProgressBar::new(case.fraction as f32)
+                                    ProgressBar::new(case.fraction.clamp(0., 1.) as f32)
                                         .desired_height(18.)
-                                        .fill(MINT.gamma_multiply(0.36))
+                                        .fill(
+                                            if case.fraction > 0.5 { MINT } else { PEACH }
+                                                .gamma_multiply(0.36),
+                                        )
                                         .text(format!("{:.2} %", case.fraction * 100.)),
                                 );
                             });
@@ -462,7 +502,7 @@ fn ledger(ui: &mut Ui, c: &Case) {
     reading(ui, "After send", joules(initial - c.sent_j), BLUE);
     reading(ui, "After reclaim", joules(initial - c.loss_j), MINT);
     ui.separator();
-    ui.colored_label(GRAY,"Return is the net increase in C1 energy from the end of send through reclaim. The loss includes the C2 reset.");
+    ui.colored_label(GRAY,"Return is the change in C1 energy from the end of send through reclaim. Loss includes the C2 reset.");
     let (area, response) = ui.allocate_exact_size(vec2(ui.available_width(), 16.), Sense::hover());
     let mut left = area.left();
     for (loss, color) in [

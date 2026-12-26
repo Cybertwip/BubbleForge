@@ -428,7 +428,11 @@ impl Panel {
 
     fn storage(&mut self, ui: &mut Ui, state: &Snapshot) {
         side_card(ui, self.page == Page::Cell, |ui| {
-            ui.spacing_mut().item_spacing.y = if ui.ctx().screen_rect().height() < 800. {3.} else {4.};
+            ui.spacing_mut().item_spacing.y = if ui.ctx().screen_rect().height() < 800. {
+                3.
+            } else {
+                4.
+            };
             heading(ui, "Storage", "ARRAY   /   C1 + BT1");
             reading(ui, "Elapsed", format!("{:.2} s", state.elapsed_s), INK);
             reading(ui, "Buffer", format!("{:.3} V", state.buffer_v), BLUE);
@@ -492,8 +496,15 @@ impl Panel {
                 ui.label(RichText::new("Chamber").size(20.).strong());
                 label(ui, &format!("BANK {:02}", (self.cell - 1) / 32 + 1));
                 if self.mode == dashboard::Mode::Train && ui.ctx().screen_rect().height() < 800. {
-                    ui.colored_label(BLUE, format!("{:.1} – {:.1} µm",self.sim.op().min_um, self.sim.op().max_um));
-                    label(ui,"SCHEMATIC");
+                    ui.colored_label(
+                        BLUE,
+                        format!(
+                            "{:.1} – {:.1} µm",
+                            self.sim.op().min_um,
+                            self.sim.op().max_um
+                        ),
+                    );
+                    label(ui, "SCHEMATIC");
                 }
                 ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                     if ui.button("Probe pins").clicked() {
@@ -536,7 +547,10 @@ impl Panel {
                 ui.colored_label(PEACH, "Incident pressure");
                 ui.colored_label(MINT, "Plasma pressure");
                 ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                    label(ui, &format!("DRAG TO INSPECT   /   {:.2} µs", self.cursor_us));
+                    label(
+                        ui,
+                        &format!("DRAG TO INSPECT   /   {:.2} µs", self.cursor_us),
+                    );
                 });
             });
             if let Some(t) = charts::scope(
@@ -566,14 +580,22 @@ impl Panel {
             self.running = !self.running;
         }
         CentralPanel::default()
-            .frame(Frame::new().fill(BACK).inner_margin(Margin::symmetric(18, if ctx.screen_rect().height() < 800. {9} else {18})))
+            .frame(Frame::new().fill(BACK).inner_margin(Margin::symmetric(
+                18,
+                if ctx.screen_rect().height() < 800. {
+                    9
+                } else {
+                    18
+                },
+            )))
             .show(ctx, |ui| {
                 self.header(ui);
                 if self.page != Page::Cell {
                     self.return5.pause_train();
                 }
                 if self.page == Page::Return5 {
-                    self.return5.metrics(ui, self.mode == dashboard::Mode::Train);
+                    self.return5
+                        .metrics(ui, self.mode == dashboard::Mode::Train);
                 } else {
                     Self::metrics(ui, self.sim.op(), &self.sim.snapshot());
                 }

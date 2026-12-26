@@ -506,7 +506,7 @@ function pulseStudy() {
   const duration=s=>s<.001?s*1e6+' µs':s<1?s*1000+' ms':s+' s';
   const shot=el('Shot'), play=el('Play'), more=el('More');
   const tabs={Single:['Case','Test case'],Train:['Hold','Hold'],Rack:['Window','Pulse window']};
-  let mode='Single', timer=null, singles=[], trains=[], windows=[];
+  let mode='Single', timer=null, singles=[], components=0, trains=[], windows=[];
 
   function gauge(fraction) {
     // A negative return means additional tank drain. Keep the signed result
@@ -528,13 +528,14 @@ function pulseStudy() {
   }
   function show() {
     if(mode==='Rack') {
-      const {trial,limit,hz,design}=windows[el('Window').selectedIndex];
+      const {trial,limit,power,design}=windows[el('Window').selectedIndex];
+      const shotsPerSecond=power.cells*power.rate_per_cell_hz;
       gauge(limit.receiver_fraction_max);
       set('Plasma',energy(trial.first_peak.source_j));
       set('Drive',fmt(trial.drive_w_96)+' W');
-      set('Ceiling',fmt(limit.receiver_ceiling_j*hz)+' W');
-      set('Floor',fmt(limit.loss_floor_j*hz)+' W');
-      set('Note',(design?'Rack design':'Alternate pulse')+' · '+hz/96+
+      set('Ceiling',fmt(limit.receiver_ceiling_j*shotsPerSecond)+' W');
+      set('Floor',fmt(limit.loss_floor_j*shotsPerSecond)+' W');
+      set('Note',(design?'Rack design':'Alternate pulse')+' · '+power.rate_per_cell_hz+
         ' Hz per cell · Perfect capture assumed · Drive excludes controls and feed');
       return;
     }
@@ -545,11 +546,15 @@ function pulseStudy() {
       shot.max=String(run.events.length);
       event=run.events[Number(shot.value)-1];
       set('Number',event.shot+' / '+shot.max);
+      more.href='/return5?train='+el('Hold').selectedIndex+'&pulse='+shot.value+'#return5Sequence';
       note='No recharge · '+duration(run.reset_s)+' reset · Return ≤ loss from pulse '+run.first_missed_target;
       playback();
     } else {
-      event=singles[el('Case').selectedIndex];
-      note='C1 starts at '+energy(event.initial_j)+' · '+duration(event.hold_s)+' hold · C2 reset included';
+      const index=el('Case').selectedIndex;
+      event=singles[index];
+      more.href=index<components ? '/return5?case='+index : '/return5?delay='+(index-components)+'#return5Delays';
+      note='C1 → C2 → C1 · '+Number(fmt(event.initial_j*1e6,3))+' µJ initial · '+
+        duration(event.hold_s)+' hold · C2 reset included';
     }
     gauge(event.fraction);
     set('Sent',energy(event.sent_j));
@@ -569,7 +574,7 @@ function pulseStudy() {
     el('Label').htmlFor=el(tabs[mode][0]).id;
     set('Label',tabs[mode][1]);
     set('Title',rack?'Expansion 96':'Return 5');
-    set('Metric',rack?'Return ceiling':train?'Net / sent':'Return / sent');
+    set('Metric',rack?'Max. return / drive':train?'Net / sent':'Return / sent');
     set('ReturnLabel',train?'Net returned':'Returned');
     el('Playback').hidden=!train;
     el('Transfer').hidden=rack;
@@ -580,7 +585,10 @@ function pulseStudy() {
     show();
   }
   for(const tab of Object.keys(tabs))el(tab).addEventListener('click',()=>choose(tab));
-  more.addEventListener('click',()=>{if(mode==='Rack')$('chamberTrials').open=true;});
+  more.addEventListener('click',()=>{
+    if(mode==='Rack')$('chamberTrials').open=true;
+    if(mode==='Train')pause();
+  });
   el('Case').addEventListener('change',show);
   el('Hold').addEventListener('change',()=>{pause();shot.value='1';show();});
   shot.addEventListener('input',()=>{pause();show();});
@@ -598,8 +606,12 @@ function pulseStudy() {
   });
 
   studyJSON('/assets/return5.json').then(data=>{
+    components=data.cases.length;
     singles=[...data.cases,...data.delay_sweep];
-    singles.forEach((c,i)=>el('Case').add(new Option(c.name+' · '+duration(c.hold_s),String(i))));
+    singles.forEach((c,i)=>{
+      const label=c.name===data.cases[0].name?c.name+' · '+duration(c.hold_s):c.name;
+      el('Case').add(new Option(label,String(i)));
+    });
     el('Single').disabled=el('Case').disabled=false;
     if(mode==='Single')show();
   }).catch(()=>{
@@ -616,7 +628,7 @@ function pulseStudy() {
   return {
     addWindow(trial,limit,power,design,button) {
       const index=windows.length;
-      windows.push({trial,limit,hz:power.cells*power.rate_per_cell_hz,design,button});
+      windows.push({trial,limit,power,design,button});
       const text=fmt(trial.first_peak.pulse_s*1e6,3)+' µs'+(design?' · Design':'');
       el('Window').add(new Option(text,String(index)));
       button.addEventListener('click',()=>{

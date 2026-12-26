@@ -75,7 +75,7 @@ def report():
     delays = []
     for hold in (.01, .1, .25, 1., 2., 5.):
         row = cycle(hold=hold)
-        row.pop('trace')
+        # Keep the native scope tied to the same selected delay as the dashboard.
         delays.append(row)
     return dict(cases=cases, delay_sweep=delays, hardware_validated=False,
                 boundary='Precharged C1, disconnected J1. Net C1 gain from end of send through reclaim. C2 reset loss included. External precharge and selector actuation excluded. No plasma or acoustic input.',
