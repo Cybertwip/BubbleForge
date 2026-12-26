@@ -28,7 +28,9 @@ def sequence(hold, reset=.01, limit=32):
         losses += lost
         if not isclose(losses + after, initial, abs_tol=1e-15):
             raise ArithmeticError('A repeated cycle created or lost unaccounted energy')
-        points.append(dict(shot=n, initial_v=volts, initial_j=r['initial_j'], sent_j=r['sent_j'],
+        # Keep the actual waveform. Fixed diode drops mean the first 5 V
+        # waveform cannot simply be scaled down as the tank empties.
+        points.append(dict(shot=n, cycle=r, initial_v=volts, initial_j=r['initial_j'], sent_j=r['sent_j'],
                            net_regained_j=returned, loss_j=lost, remaining_j=after,
                            recovered_more_than_lost=returned>lost, fraction=returned/r['sent_j']))
         volts = r['tank_final_v']*factor
@@ -47,6 +49,6 @@ def report():
 if __name__=='__main__':
     results=report()
     (ROOT/'research').mkdir(exist_ok=True)
-    (ROOT/'research/return5_sequence.json').write_text(json.dumps(results, indent=2, allow_nan=False)+'\n')
+    (ROOT/'research/return5_sequence.json').write_text(json.dumps(results, separators=(",", ":"), allow_nan=False)+'\n')
     for c in results['cases']:
         print(c['hold_s'], 'first miss', c['first_missed_target'], 'end', len(c['events']), c['final_j']*1e6)

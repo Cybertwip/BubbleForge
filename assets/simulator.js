@@ -13,7 +13,7 @@ function runUrl(watts,hz) {
   if(hz!==8)params.set('rate',hz);
   if(baseline)params.set('baseline','1');
   const search=params.toString();
-  return search?'/?'+search:'/';
+  return search?'/array?'+search:'/array';
 }
 for(const link of $('loads').querySelectorAll('a')) {
   const watts=Number(link.dataset.load);
@@ -498,152 +498,6 @@ async function studyJSON(path) {
   return response.json();
 }
 
-// The study card reads solved, independent ledgers. Its playback clock only
-// selects an event in a sequence and never advances the live array session.
-function pulseStudy() {
-  const el=id=>$('study'+id);
-  const set=(id,text)=>{el(id).textContent=text;};
-  const duration=s=>s<.001?s*1e6+' µs':s<1?s*1000+' ms':s+' s';
-  const shot=el('Shot'), play=el('Play'), more=el('More');
-  const tabs={Single:['Case','Test case'],Train:['Hold','Hold'],Rack:['Window','Pulse window']};
-  let mode='Single', timer=null, singles=[], components=0, trains=[], windows=[];
-
-  function gauge(fraction) {
-    // A negative return means additional tank drain. Keep the signed result
-    // and draw zero recovered share on the physical 0–100% scale.
-    $('pulseStudy').classList.toggle('under-half',fraction<=.5);
-    set('Fraction',fmt(fraction*100)+'%');
-    el('Fill').style.width=Math.max(0,100*fraction)+'%';
-  }
-  function playback() {
-    const last=shot.value===shot.max;
-    el('Step').disabled=last;
-    play.setAttribute('aria-pressed',String(timer!==null));
-    play.textContent=timer!==null?'Pause':last?'Replay':shot.value==='1'?'Start':'Resume';
-  }
-  function pause() {
-    clearInterval(timer);
-    timer=null;
-    playback();
-  }
-  function show() {
-    if(mode==='Rack') {
-      const {trial,limit,power,design}=windows[el('Window').selectedIndex];
-      const shotsPerSecond=power.cells*power.rate_per_cell_hz;
-      gauge(limit.receiver_fraction_max);
-      set('Plasma',energy(trial.first_peak.source_j));
-      set('Drive',fmt(trial.drive_w_96)+' W');
-      set('Ceiling',fmt(limit.receiver_ceiling_j*shotsPerSecond)+' W');
-      set('Floor',fmt(limit.loss_floor_j*shotsPerSecond)+' W');
-      set('Note',(design?'Rack design':'Alternate pulse')+' · '+power.rate_per_cell_hz+
-        ' Hz per cell · Perfect capture assumed · Drive excludes controls and feed');
-      return;
-    }
-    const train=mode==='Train';
-    let event, note;
-    if(train) {
-      const run=trains[el('Hold').selectedIndex];
-      shot.max=String(run.events.length);
-      event=run.events[Number(shot.value)-1];
-      set('Number',event.shot+' / '+shot.max);
-      more.href='/return5?train='+el('Hold').selectedIndex+'&pulse='+shot.value+'#return5Sequence';
-      note='No recharge · '+duration(run.reset_s)+' reset · Return ≤ loss from pulse '+run.first_missed_target;
-      playback();
-    } else {
-      const index=el('Case').selectedIndex;
-      event=singles[index];
-      more.href=index<components ? '/return5?case='+index : '/return5?delay='+(index-components)+'#return5Delays';
-      note='C1 → C2 → C1 · '+Number(fmt(event.initial_j*1e6,3))+' µJ initial · '+
-        duration(event.hold_s)+' hold · C2 reset included';
-    }
-    gauge(event.fraction);
-    set('Sent',energy(event.sent_j));
-    set('Returned',energy(train?event.net_regained_j:event.returned_j));
-    set('Lost',energy(event.loss_j));
-    set('Tank',energy(train?event.remaining_j:event.final_j));
-    set('Note','Isolated 5 V · '+note+(event.fraction<0?' · Extra tank drain':''));
-  }
-  function choose(next) {
-    pause();
-    mode=next;
-    for(const [tab,[select]] of Object.entries(tabs)) {
-      el(tab).setAttribute('aria-pressed',String(tab===mode));
-      el(select).hidden=tab!==mode;
-    }
-    const rack=mode==='Rack', train=mode==='Train';
-    el('Label').htmlFor=el(tabs[mode][0]).id;
-    set('Label',tabs[mode][1]);
-    set('Title',rack?'Expansion 96':'Return 5');
-    set('Metric',rack?'Max. return / drive':train?'Net / sent':'Return / sent');
-    set('ReturnLabel',train?'Net returned':'Returned');
-    el('Playback').hidden=!train;
-    el('Transfer').hidden=rack;
-    el('Bounds').hidden=!rack;
-    set('More',rack?'Rack study ↓':'Full simulator ↗');
-    more.href=rack?'#rack96':'/return5';
-    more.target=rack?'_self':'_blank';
-    show();
-  }
-  for(const tab of Object.keys(tabs))el(tab).addEventListener('click',()=>choose(tab));
-  more.addEventListener('click',()=>{
-    if(mode==='Rack')$('chamberTrials').open=true;
-    if(mode==='Train')pause();
-  });
-  el('Case').addEventListener('change',show);
-  el('Hold').addEventListener('change',()=>{pause();shot.value='1';show();});
-  shot.addEventListener('input',()=>{pause();show();});
-  function step() {
-    shot.stepUp();
-    if(shot.value===shot.max)pause();
-    show();
-  }
-  el('Step').addEventListener('click',()=>{pause();step();});
-  play.addEventListener('click',()=>{
-    if(timer!==null)return pause();
-    if(shot.value===shot.max)shot.value='1';
-    timer=setInterval(step,500);
-    show();
-  });
-
-  studyJSON('/assets/return5.json').then(data=>{
-    components=data.cases.length;
-    singles=[...data.cases,...data.delay_sweep];
-    singles.forEach((c,i)=>{
-      const label=c.name===data.cases[0].name?c.name+' · '+duration(c.hold_s):c.name;
-      el('Case').add(new Option(label,String(i)));
-    });
-    el('Single').disabled=el('Case').disabled=false;
-    if(mode==='Single')show();
-  }).catch(()=>{
-    if(mode==='Single')set('Note','Return 5 cases unavailable. The array runs independently.');
-  });
-  studyJSON('/research/return5_sequence.json').then(data=>{
-    trains=data.cases;
-    trains.forEach((c,i)=>el('Hold').add(new Option(duration(c.hold_s)+' · '+c.events.length+' pulses',String(i))));
-    el('Train').disabled=false;
-  }).catch(()=>{el('Train').title='Pulse sequences unavailable';});
-
-  // Each option and the corresponding chamber-table button share one
-  // selection. The fixed hardware reference remains visible in the rack.
-  return {
-    addWindow(trial,limit,power,design,button) {
-      const index=windows.length;
-      windows.push({trial,limit,power,design,button});
-      const text=fmt(trial.first_peak.pulse_s*1e6,3)+' µs'+(design?' · Design':'');
-      el('Window').add(new Option(text,String(index)));
-      button.addEventListener('click',()=>{
-        el('Window').selectedIndex=index;
-        if(mode==='Rack')show();
-      });
-    },
-    ready() {
-      el('Window').addEventListener('change',()=>windows[el('Window').selectedIndex].button.click());
-      el('Rack').disabled=false;
-    }
-  };
-}
-const study=pulseStudy();
-
 // These trials solve a fixed first peak in the larger rack. Changing the
 // reference sweep above cannot alter the selected hardware design point.
 async function rackStudy() {
@@ -668,7 +522,6 @@ async function rackStudy() {
     windowButton.textContent=fmt(point.pulse_s*1e6,3);
     windowButton.setAttribute('aria-label','Inspect '+windowButton.textContent+' µs pulse');
     row.insertCell().append(windowButton);
-    study.addWindow(trial,bound(trial),power,trial===selected,windowButton);
     for(const text of [fmt(point.source_j*1000,3),fmt(point.mach,4),
                         fmt(trial.drive_w_96),fmt(trial.drive_w_224)])row.insertCell().textContent=text;
     windowButton.addEventListener('click',()=>{
@@ -687,11 +540,9 @@ async function rackStudy() {
   }
   table.rows[data.trials.indexOf(selected)].querySelector('button').click();
   $('chamberTrials').hidden=false;
-  study.ready();
 }
 rackStudy().catch(()=>{
   $('rackTarget').textContent='Chamber trials unavailable';
-  $('studyRack').title='Chamber trials unavailable';
 });
 
 // Probe profiles travel only with the initial or replacement operating point.

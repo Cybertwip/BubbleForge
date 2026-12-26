@@ -1,70 +1,9 @@
-//! Independent hardware studies that stay in view with the live cell.
-//! These widgets have no write access to the 224-cell energy accounting.
-use super::{Page, Panel, theme::*};
+//! The default desktop app owns one Return 5 simulation. Playback uses
+//! separate time scales for the LC transients and the slow leakage intervals.
+use super::{Panel, load_logo, reading, return5::*, theme::*};
+use crate::return5::Study;
 use eframe::egui::*;
-
-#[derive(Clone, Copy, PartialEq, Eq, Default)]
-pub(super) enum Mode {
-    #[default]
-    Single,
-    Train,
-    Rack,
-}
-
-pub(super) struct Comparison {
-    pub fraction: f64,
-    pub values: [(&'static str, String, Color32); 4],
-}
-
-impl Comparison {
-    fn show(&self, ui: &mut Ui, rack: bool) {
-        let beats_loss = self.fraction > 0.5;
-        let accent = if beats_loss { MINT } else { PEACH };
-        let name = if rack {
-            "RETURN CEILING"
-        } else {
-            "RETURN / SENT"
-        };
-        let text = if rack {
-            "Upper bound at 8 Hz per cell. No electrical recovery is credited."
-        } else if beats_loss {
-            "More energy returns to the test capacitor than is lost on this pulse."
-        } else {
-            "Loss equals or exceeds the return on this pulse. A negative return includes tank leakage."
-        };
-        ui.columns(5, |cols| {
-            for (i, col) in cols.iter_mut().enumerate() {
-                let (key, value, color) = if i == 0 {
-                    (name, format!("{:.2} %", self.fraction * 100.), accent)
-                } else {
-                    self.values[i - 1].clone()
-                };
-                col.spacing_mut().item_spacing.y = 1.;
-                label(col, key);
-                col.label(RichText::new(value).size(19.).strong().color(color));
-            }
-        });
-        // The tick is the return=loss crossover. A signed net return can be
-        // negative during long holds. Clamp only the painted extent.
-        let (rect, response) =
-            ui.allocate_exact_size(vec2(ui.available_width(), 8.), Sense::hover());
-        let track = rect.shrink2(vec2(0., 1.5));
-        ui.painter().rect_filled(track, 3, LINE);
-        let width = track.width() * self.fraction.clamp(0., 1.) as f32;
-        if width > 0. {
-            ui.painter().rect_filled(
-                Rect::from_min_size(track.min, vec2(width, track.height())),
-                3,
-                accent,
-            );
-        }
-        ui.painter()
-            .vline(rect.center().x, rect.y_range(), Stroke::new(2_f32, INK));
-        response.on_hover_text(format!(
-            "Center mark = 50%\n{text}\nIndependent of the live array ledger."
-        ));
-    }
-}
+use std::time::{Duration, Instant};
 
 pub(super) fn compact_card(ui: &mut Ui, body: impl FnOnce(&mut Ui)) {
     Frame::new()
@@ -81,62 +20,332 @@ pub(super) fn compact_card(ui: &mut Ui, body: impl FnOnce(&mut Ui)) {
         });
 }
 
-impl Panel {
-    pub(super) fn comparison(&mut self, ui: &mut Ui) {
-        use Mode::*;
-        compact_card(ui, |ui| {
-            ui.horizontal(|ui| {
-                let narrow = ui.available_width() < 822.;
-                ui.spacing_mut().item_spacing.x = if narrow { 5. } else { 10. };
-                ui.spacing_mut().button_padding.x = if narrow { 6. } else { 10. };
-                let rack = self.mode == Rack;
-                ui.label(
-                    RichText::new(if rack { "Expansion" } else { "Return 5" })
-                        .size(19.)
-                        .strong(),
-                );
-                label(ui, if rack { "96 / 8 Hz" } else { "ISOLATED 5 V" });
-                if !narrow {
-                    ui.add_space(6.);
-                }
-                for (mode, title) in [
-                    (Single, "Single pulse"),
-                    (Train, "Pulse train"),
-                    (Rack, "Expansion 96"),
-                ] {
-                    if ui.selectable_value(&mut self.mode, mode, title).changed() {
-                        self.return5.pause_train();
+pub(super) struct App {
+    pub(super) sim: Study,
+    logo: TextureHandle,
+    board: Option<TextureHandle>,
+    pub(super) wiring: bool,
+    pub(super) running: bool,
+    pub(super) last_frame: Instant,
+    speed: f64,
+    copied: Option<Instant>,
+}
+
+impl App {
+    pub(super) fn new(ctx: &Context) -> Self {
+        configure(ctx);
+        Self {
+            sim: Study::default(),
+            logo: load_logo(ctx),
+            board: None,
+            wiring: false,
+            running: false,
+            last_frame: Instant::now(),
+            speed: 1.,
+            copied: None,
+        }
+    }
+
+    fn toggle(&mut self) {
+        if self.sim.finished() {
+            self.sim.reset();
+        }
+        self.running = !self.running;
+    }
+
+    fn step(&mut self) {
+        self.running = false;
+        if self.sim.is_train() {
+            if self.sim.shot() < self.sim.shot_count() {
+                self.sim.set_shot(self.sim.shot() + 1).unwrap();
+            } else {
+                self.sim.seek_s(self.sim.duration_s());
+            }
+        } else {
+            let next = (position(&self.sim) + 0.15).min(3.);
+            seek(&mut self.sim, next);
+        }
+    }
+
+    fn header(&mut self, ui: &mut Ui) {
+        ui.horizontal(|ui| {
+            let compact = ui.available_width() < 1160.;
+            if compact {
+                ui.spacing_mut().item_spacing.x = 6.;
+                ui.spacing_mut().button_padding.x = 8.;
+            }
+            ui.image((self.logo.id(), vec2(46., 46.)));
+            ui.label(
+                RichText::new("Bubble Forge SIM")
+                    .size(if compact { 22. } else { 26. })
+                    .strong(),
+            );
+            ui.label(RichText::new("Return 5").color(MINT).size(20.));
+            ui.add_space(if compact { 6. } else { 18. });
+            for (train, title) in [(false, "Single pulse"), (true, "Pulse train")] {
+                if ui
+                    .selectable_label(!self.wiring && self.sim.is_train() == train, title)
+                    .clicked()
+                {
+                    if self.sim.is_train() != train {
+                        self.sim.select(train, 0).unwrap();
+                        self.running = false;
                     }
+                    self.wiring = false;
                 }
-                ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                    if ui
-                        .button("Details")
-                        .on_hover_text("Open the selected study with these settings")
-                        .clicked()
-                    {
-                        self.return5.pause_train();
-                        if self.mode == Rack {
-                            self.show_design = true;
-                            self.page = Page::Expansion;
-                        } else {
-                            self.page = Page::Return5;
-                        }
+            }
+            if ui.selectable_label(self.wiring, "Wiring").clicked() {
+                self.wiring = !self.wiring;
+                self.running = false;
+            }
+            ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                if self.wiring {
+                    if ui.button("Back to simulation").clicked() {
+                        self.wiring = false;
                     }
-                    if self.mode == Rack {
-                        self.design.select_window(ui);
+                    return;
+                }
+                if ui
+                    .add(button("Reset", LINE, 69.))
+                    .on_hover_text("Start again with a fresh 5 V precharge")
+                    .clicked()
+                {
+                    self.sim.reset();
+                    self.running = false;
+                }
+                if ui
+                    .add_enabled(!self.sim.finished(), button("Step", LINE, 65.))
+                    .on_hover_text(if self.sim.is_train() {
+                        "Next pulse, or finish the last reset"
                     } else {
-                        self.return5.select_condition(ui, self.mode == Train);
+                        "Advance one twentieth of the displayed scope"
+                    })
+                    .clicked()
+                {
+                    self.step();
+                }
+                let (status, action) = if self.sim.finished() {
+                    ("COMPLETE", "Replay")
+                } else if self.running {
+                    ("RUNNING", "Pause")
+                } else if self.sim.elapsed_s() == 0. {
+                    ("READY", "Run")
+                } else {
+                    ("PAUSED", "Run")
+                };
+                if ui
+                    .add(button(action, MINT, 85.))
+                    .on_hover_text("Space")
+                    .clicked()
+                {
+                    self.toggle();
+                }
+                ui.label(
+                    RichText::new(status)
+                        .monospace()
+                        .color(if status == "PAUSED" { PEACH } else { MINT }),
+                );
+            });
+        });
+    }
+
+    fn metrics(&self, ui: &mut Ui) {
+        let sim = &self.sim;
+        let s = sim.summary();
+        let count = if sim.is_train() {
+            (
+                "PULSE",
+                format!("{} / {}", sim.shot(), sim.shot_count()),
+                INK,
+            )
+        } else {
+            ("C1 START", format!("{:.2} V", sim.cycle().trace[0][1]), INK)
+        };
+        Panel::metrics_row(
+            ui,
+            [
+                count,
+                ("SENT FROM C1", energy(s.sent_j), BLUE),
+                (
+                    "NET TO C1",
+                    energy(s.returned_j),
+                    if s.returned_j > 0. { MINT } else { PEACH },
+                ),
+                (
+                    "RETURN / SENT",
+                    format!("{:.2} %", 100. * s.fraction),
+                    if s.fraction > 0.5 { MINT } else { PEACH },
+                ),
+                ("PULSE LOSS", energy(s.loss_j), PEACH),
+                ("C1 AFTER PULSE", energy(s.remaining_j), BLUE),
+            ],
+        );
+    }
+
+    fn settings(&mut self, ui: &mut Ui) {
+        let train = self.sim.is_train();
+        compact_card(ui, |ui| {
+            heading(
+                ui,
+                if train {
+                    "Pulse train"
+                } else {
+                    "Pulse settings"
+                },
+                if train { "NO TOP-UP" } else { "J1 OPEN" },
+            );
+            let mut index = self.sim.case_index();
+            let name = |i| {
+                let c = self.sim.case_cycle(train, i);
+                if train {
+                    format!("Hold  {}", duration(c.hold_s))
+                } else {
+                    c.name.clone()
+                }
+            };
+            ComboBox::from_id_salt(("return5-case", train))
+                .width(ui.available_width())
+                .selected_text(name(index))
+                .show_ui(ui, |ui| {
+                    for i in 0..self.sim.case_count(train) {
+                        ui.selectable_value(&mut index, i, name(i));
                     }
                 });
-            });
-            if self.mode == Train {
-                self.return5.train_controls(ui);
+            if index != self.sim.case_index() {
+                self.sim.select(train, index).unwrap();
+                self.running = false;
             }
-            let summary = match self.mode {
-                Rack => self.design.comparison(),
-                m => self.return5.comparison(m == Train),
-            };
-            summary.show(ui, self.mode == Rack);
+            if train {
+                let mut pulse = self.sim.shot();
+                ui.horizontal(|ui| {
+                    ui.spacing_mut().slider_width = ui.available_width() - 83.;
+                    if ui
+                        .add(Slider::new(&mut pulse, 1..=self.sim.shot_count()).show_value(false))
+                        .changed()
+                    {
+                        self.sim.set_shot(pulse).unwrap();
+                        self.running = false;
+                    }
+                    ui.monospace(format!("{} / {}", pulse, self.sim.shot_count()));
+                });
+            }
+            let c = self.sim.cycle();
+            reading(
+                ui,
+                "Loop resistance",
+                format!("{:.3} Ω", c.resistance_ohm),
+                INK,
+            );
+            reading(ui, "Diode drop", format!("{:.3} V", c.diode_v), INK);
+            if train {
+                reading(ui, "C2 reset", duration(self.sim.reset_s()), INK);
+            } else {
+                reading(ui, "Hold interval", duration(c.hold_s), INK);
+            }
+            ui.horizontal(|ui| {
+                label(ui, "REPLAY");
+                for rate in [0.5, 1., 2., 8.] {
+                    ui.selectable_value(&mut self.speed, rate, format!("{rate}×"));
+                }
+            });
         });
+    }
+
+    fn storage(&mut self, ui: &mut Ui) {
+        compact_card(ui, |ui| {
+            let sim = &self.sim;
+            let c = sim.cycle();
+            let s = sim.summary();
+            let [_, v1, v2, i] = sim.sample();
+            let [tank, load, coil] = [
+                c.tank_f * v1 * v1 / 2.,
+                c.load_f * v2 * v2 / 2.,
+                c.inductance_h * i * i / 2.,
+            ];
+            let stored = tank + load + coil;
+            heading(ui, "Stored energy", "AT CURSOR");
+            reading(ui, "Precharge", energy(s.initial_j), INK);
+            reading(ui, "C1 tank", energy(tank), BLUE);
+            reading(ui, "C2 load", energy(load), MINT);
+            reading(ui, "L1 field", energy(coil), GOLD);
+            let fraction = (stored / s.initial_j).clamp(0., 1.);
+            ui.add(
+                ProgressBar::new(fraction as f32)
+                    .fill(BLUE.gamma_multiply(0.37))
+                    .text(format!("{:.2} %   remaining", fraction * 100.)),
+            );
+            reading(
+                ui,
+                "Loss to cursor",
+                energy((s.initial_j - stored).max(0.)),
+                PEACH,
+            );
+            ui.horizontal(|ui| {
+                let copied = self.copied.is_some_and(|t| t.elapsed().as_secs_f32() < 1.4);
+                if ui
+                    .button(if copied { "Copied" } else { "Copy JSON" })
+                    .clicked()
+                {
+                    ui.ctx().copy_text(sim.json());
+                    self.copied = Some(Instant::now());
+                    ui.ctx().request_repaint_after(Duration::from_millis(1500));
+                }
+                ui.colored_label(GRAY, "Simulation only");
+            });
+        });
+    }
+
+    pub(super) fn show(&mut self, ctx: &Context) {
+        let now = Instant::now();
+        if self.running {
+            let dt = now.saturating_duration_since(self.last_frame).as_secs_f64();
+            advance_replay(&mut self.sim, dt * self.speed);
+            self.running = !self.sim.finished();
+            ctx.request_repaint_after(Duration::from_millis(16));
+        }
+        self.last_frame = now;
+        if !self.wiring && !ctx.wants_keyboard_input() && ctx.input(|i| i.key_pressed(Key::Space)) {
+            self.toggle();
+        }
+        let h = ctx.screen_rect().height();
+        let margin = if h < 800. { 9 } else { 18 };
+        CentralPanel::default().frame(Frame::new().fill(BACK).inner_margin(Margin::symmetric(16,margin)))
+            .show(ctx,|ui|{
+                self.header(ui);
+                self.metrics(ui);
+                ScrollArea::vertical().id_salt(self.wiring).auto_shrink([false,false]).show(ui,|ui|{
+                    ui.add_space(2.);
+                    if self.wiring {
+                        wiring(ui,&mut self.board);
+                        return;
+                    }
+                    let room=(h-655.-if h>=800. {18.} else {0.}).clamp(0.,380.);
+                    ui.horizontal_top(|ui|{
+                        ui.vertical(|ui|{
+                            ui.set_width(302.);
+                            self.settings(ui);
+                            self.storage(ui);
+                            if room>=94. {
+                                compact_card(ui,|ui|losses(ui,&self.sim));
+                            }
+                        });
+                        ui.vertical(|ui|{
+                            ui.set_width(ui.available_width());
+                            compact_card(ui,|ui|circuit(ui,&self.sim,room));
+                            compact_card(ui,|ui|{
+                                if scope(ui,&mut self.sim,room){self.running=false;}
+                            });
+                        });
+                    });
+                    if room<94. {compact_card(ui,|ui|losses(ui,&self.sim));}
+                    ui.colored_label(GRAY,"One 5 V precharge. J1 stays disconnected. The pulse totals include clearing C2. External charging and selector work are excluded.");
+                });
+            });
+    }
+}
+
+impl eframe::App for App {
+    fn update(&mut self, ctx: &Context, _: &mut eframe::Frame) {
+        self.show(ctx);
     }
 }

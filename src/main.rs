@@ -2,30 +2,65 @@
 
 use anyhow::{Context, Result, bail, ensure};
 use bubbleforge::{
+    return5::Study,
     sim::{DEFAULT_BUS_W, Sim},
     wiring::Wiring,
 };
 use std::{env, fs};
 
 const HELP: &str = "Bubble Forge SIM
-  bubbleforge                                      Open the desktop simulator
-  bubbleforge --expansion FILE                      Export all plasma growth studies as JSON
-  bubbleforge --return5 FILE                        Export isolated 5 V return trials as JSON
-  bubbleforge --check                              Check all embedded profiles and wiring
-  bubbleforge --run SECONDS [--rate 8|256] [--load 72|24|4] [--optimize|--baseline] [--json FILE]
-                                                   Simulate an interval starting cold
-The default is Low loss at 8 Hz and 24 W total bus power. --optimize selects high return. --baseline uses the original 1.65 µJ setting.
+  bubbleforge                                      Open Return 5
+  bubbleforge --array                              Open the 224-cell array
+  bubbleforge --run SECONDS [--case 0..10 | --train 0..3] [--json FILE]
+                                                   Run Return 5 from one 5 V precharge
+  bubbleforge --run SECONDS --array [--rate 8|256] [--load 72|24|4] [--optimize|--baseline] [--json FILE]
+                                                   Run the array from cold start
+  bubbleforge --expansion FILE                     Export plasma growth studies
+  bubbleforge --return5 FILE                       Export isolated 5 V transfer trials
+  bubbleforge --check                              Check embedded studies and wiring
+
+Return 5 defaults to a single reference pulse. Case indices 0–4 select component
+conditions and 5–10 select hold delays. Train indices 0–3 select holds of 50 µs,
+250 ms, 1 s and 2 s. Elapsed time stops at completion without replenishing C1.
+Array controls also select --array. The array defaults to Low loss, 8 Hz and 24 W.
 Without --json, the batch report is printed to stdout.";
+
+fn check() -> Result<()> {
+    let study = Study::default();
+    study.verify()?;
+    println!(
+        "Return 5 checked. {} single cases and {} pulses across {} finite trains.",
+        study.case_count(false),
+        study.train_event_count(),
+        study.case_count(true)
+    );
+    let (parts, nets, pins, tiles) = Wiring::load()?.counts();
+    let (ep, en, ei, et) = Wiring::load_expansion()?.counts();
+    println!("Expansion 96 checked. {ep} components, {en} nets, {ei} pins, {et} tiles.");
+    let sim = Sim::new()?;
+    let count = sim.profiles().len();
+    sim.verify()?;
+    println!(
+        "{count} profiles verified against Python. {parts} components, {nets} nets, {pins} pins, {tiles} tiles."
+    );
+    Ok(())
+}
 
 fn main() -> Result<()> {
     let mut args = env::args().skip(1).peekable();
-    if args.peek().is_none() {
+    if args.len() == 0 || (args.len() == 1 && args.peek().is_some_and(|s| s == "--array")) {
         #[cfg(feature = "desktop")]
-        return bubbleforge::ui::run();
+        return if args.len() == 0 {
+            bubbleforge::ui::run()
+        } else {
+            bubbleforge::ui::run_array()
+        };
         #[cfg(not(feature = "desktop"))]
         bail!("{HELP}");
     }
     let mut run = None;
+    let mut study_case = None;
+    let mut array = false;
     let mut rate = 8u32;
     let mut load = DEFAULT_BUS_W;
     let mut optimize = false;
@@ -39,10 +74,7 @@ fn main() -> Result<()> {
         match arg.as_str() {
             "--expansion" | "--return5" => {
                 let path = next()?;
-                ensure!(
-                    run.is_none() && args.peek().is_none() && env::args().len() == 3,
-                    "Use {arg} FILE alone"
-                );
+                ensure!(env::args().len() == 3, "Use {arg} FILE alone");
                 let data: &[u8] = if arg == "--return5" {
                     include_bytes!("../assets/return5.json")
                 } else {
@@ -52,59 +84,79 @@ fn main() -> Result<()> {
                 return Ok(());
             }
             "--check" => {
-                let wiring = Wiring::load()?;
-                let (parts, nets, pins, tiles) = wiring.counts();
-                let (ep, en, ei, et) = Wiring::load_expansion()?.counts();
-                println!(
-                    "Expansion 96 checked. {ep} components, {en} nets, {ei} pins, {et} tiles."
-                );
-                let sim = Sim::new()?;
-                let count = sim.profiles().len();
-                sim.verify()?;
-                println!(
-                    "{count} profiles verified against Python. {parts} components, {nets} nets, {pins} pins, {tiles} tiles."
-                );
-                return Ok(());
+                ensure!(env::args().len() == 2, "Use --check alone");
+                return check();
             }
             "-h" | "--help" => {
                 println!("{HELP}");
                 return Ok(());
             }
-            "--load" => load = next()?.parse()?,
-            "--rate" => rate = next()?.parse()?,
-            "--optimize" => optimize = true,
-            "--baseline" => baseline = true,
+            "--case" | "--train" => {
+                ensure!(study_case.is_none(), "Select one --case or --train");
+                study_case = Some((arg == "--train", next()?.parse::<usize>()?));
+            }
+            "--array" => array = true,
+            "--load" => {
+                array = true;
+                load = next()?.parse()?;
+            }
+            "--rate" => {
+                array = true;
+                rate = next()?.parse()?;
+            }
+            "--optimize" => {
+                array = true;
+                optimize = true;
+            }
+            "--baseline" => {
+                array = true;
+                baseline = true;
+            }
             "--json" => json_file = Some(next()?),
             "--run" => run = Some(next()?.parse::<f64>()?),
             _ => bail!("Unknown option {arg}\n{HELP}"),
         }
     }
-    ensure!(
-        matches!(rate, 8 | 256),
-        "Supported rates are 8 and 256 Hz per cell"
-    );
     let seconds = run.context("Supply --run SECONDS for a batch simulation")?;
     ensure!(
         (0.0..=f64::MAX / 100.).contains(&seconds),
         "Invalid duration"
     );
-    let mut sim = Sim::new()?;
-    sim.set_rate(rate);
-    sim.set_load(load)?;
-    ensure!(
-        !(baseline && optimize),
-        "Select either --baseline or --optimize"
-    );
-    if baseline {
-        sim.baseline();
-    } else if optimize {
-        sim.optimize();
-    }
-    sim.advance(seconds);
-    if let Some(file) = json_file {
-        fs::write(file, sim.json())?;
+    let report = if array {
+        ensure!(
+            study_case.is_none(),
+            "Return 5 case and train options conflict with array controls"
+        );
+        ensure!(
+            matches!(rate, 8 | 256),
+            "Supported rates are 8 and 256 Hz per cell"
+        );
+        ensure!(
+            !(baseline && optimize),
+            "Select either --baseline or --optimize"
+        );
+        let mut sim = Sim::new()?;
+        sim.set_rate(rate);
+        sim.set_load(load)?;
+        if baseline {
+            sim.baseline();
+        } else if optimize {
+            sim.optimize();
+        }
+        sim.advance(seconds);
+        sim.json()
     } else {
-        println!("{}", sim.json());
+        let mut study = Study::default();
+        if let Some((train, index)) = study_case {
+            study.select(train, index)?;
+        }
+        study.advance(seconds);
+        study.json()
+    };
+    if let Some(file) = json_file {
+        fs::write(file, report)?;
+    } else {
+        println!("{report}");
     }
     Ok(())
 }

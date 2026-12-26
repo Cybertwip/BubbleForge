@@ -57,7 +57,8 @@ def export():
                          'Return5.kicad_pcb','Return5.kicad_sch'):
                 z.write(HW/item, (HW/item).relative_to(ROOT))
             for item in ('docs/Return5.pdf','docs/Return5-3D.png','docs/Return5.md',
-                         'docs/Return5.png','tools/return5_measure.py','tools/return5.py',
+                         'docs/Return5.png','docs/Return5Wiring.png','docs/Simulator.png',
+                         'tools/return5_measure.py','tools/return5.py',
                          'tools/return5_sequence.py','research/return5_sequence.json',
                          'tools/return5_board.py','tools/return5_export.py','circuits/Return5.cir',
                          'assets/return5.json','tests/test_return5.py'):

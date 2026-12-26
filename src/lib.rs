@@ -1,5 +1,6 @@
 //! Bubble Forge SIM. The desktop and CLI share a time-domain energy ledger.
 pub mod field;
+pub mod return5;
 pub mod sim;
 #[cfg(feature = "desktop")]
 pub mod ui;

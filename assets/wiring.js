@@ -8,7 +8,7 @@ const documentBase = expansion ? '/docs/BubbleForge96' : '/docs/BubbleForge';
 document.title = design + ' cells · Wiring explorer · Bubble Forge';
 $('#designs [data-design="' + design + '"]').setAttribute('aria-current', 'page');
 $('#rackDiagram').hidden = !expansion;
-if (expansion) $('#simulator').href = '/#expansionStudy';
+if (expansion) $('#simulator').href = '/array#expansionStudy';
 for (const link of document.querySelectorAll('[data-doc]')) link.href = documentBase + link.dataset.doc;
 for (const link of document.querySelectorAll('[data-map]')) {
   link.href = folder + link.dataset.map;

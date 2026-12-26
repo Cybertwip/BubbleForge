@@ -1,131 +1,293 @@
 (() => {
 'use strict';
-
 const $ = id => document.getElementById('return5' + id);
-const chart = $('Chart'), ctx = chart.getContext('2d');
-const colors = ['#87c1ff', '#61e7be', '#ffcf83'];
-const energy = j => (j * 1e6).toFixed(3) + ' µJ';
-const percent = f => (100*f).toFixed(2) + '%';
-const us = t => (1e6*t).toFixed(2) + ' µs';
-const micro = n => Number((1e6*n).toFixed(3));
-const duration = t => t < .001 ? us(t) : t < 1 ? (t*1000)+' ms' : t+' s';
 const set = (id, value) => { $(id).textContent = value; };
-let study, active, time, end, animation = null, xPad;
-const slider = $('Time');
+const clamp = x => Math.min(1, Math.max(0, x));
+const energy = j => (1e6 * j).toFixed(3) + ' µJ';
+const percent = f => (100 * f).toFixed(2) + '%';
+const micro = n => Number((1e6 * n).toFixed(3));
+const duration = t => t < .001 ? micro(t) + ' µs' : t < 1 ? micro(t)/1000 + ' ms' : t + ' s';
+const elapsed = t => t < .001 ? (1e6*t).toFixed(2)+' µs' : t < 1 ? (1000*t).toFixed(5)+' ms' : t.toFixed(8)+' s';
+const fill = (id, portion) => { $(id).style.width = 100 * clamp(portion) + '%'; };
+const chart = $('Chart'), ctx = chart.getContext('2d');
+const inks = ['#87c1ff', '#61e7be', '#ffcf83'];
+const labels = ['Send', 'Hold', 'Reclaim', 'Reset'];
+const coil = document.getElementById('coil').getAttribute('d');
+const selector = document.getElementById('contact');
+const wiring = document.getElementById('wiring');
+let singles, trains, components, train, run, event, cycle, shot, count, settled;
+let half, resume, end, total, phases, samples, plot, position, cursor, animation = null;
+let sendPeak, reclaimPeak, maxV, maxI;
+const caseIndex = () => Number($(train ? 'Train' : 'Case').value);
 
-// The source traces have a timestamp on each side of the hold. Interpolate
-// the plotted readings only. All cycle totals come from the solved ledger.
-function sample(t) {
-  const trace = active.trace;
-  const i = trace.findIndex(row => row[0] >= t);
-  if (i < 0) return trace.at(-1);
-  if (i === 0) return trace[0];
-  const a = trace[i-1], b = trace[i];
-  const f = (t-a[0]) / (b[0]-a[0]);
-  return a.map((v,k) => v+(b[k]-v)*f);
+// Evaluate the same damped half-cycle as tools/return5.py between trace
+// samples. Clamping forward drive lets a depleted pulse leave D2 off.
+function transfer(v1, v2, direction, t) {
+  const {tank_f:c1, load_f:c2, inductance_h:l, diode_v:vf, resistance_ohm:r} = cycle;
+  const drive = direction * Math.max(0, direction*(v1-v2)-vf);
+  const series = c1*c2/(c1+c2), alpha = r/(2*l);
+  const w = Math.sqrt(1/(series*l)-alpha*alpha);
+  const decay = Math.exp(-alpha*t), sine = Math.sin(w*t);
+  const q = series*drive*(1-decay*(Math.cos(w*t) + alpha/w*sine));
+  return [v1-q/c1, v2+q/c2, t >= half ? 0 : drive*decay*sine/(l*w)];
 }
 
-function draw(reading) {
-  const width = chart.clientWidth, height = chart.clientHeight;
-  if (!width || !height) return;
-  const dpr = Math.min(window.devicePixelRatio || 1, 3);
-  if (chart.width !== Math.round(width*dpr) || chart.height !== Math.round(height*dpr)) {
-    chart.width = Math.round(width*dpr);
-    chart.height = Math.round(height*dpr);
+function sample(t) {
+  const c = cycle;
+  if (t <= half) return transfer(c.trace[0][1], 0, 1, t);
+  const [tank,load] = transfer(c.trace[0][1], 0, 1, half);
+  const held = Math.min(c.hold_s, t-half);
+  const v1 = tank * Math.exp(-held/(c.tank_f*c.leakage_ohm));
+  const v2 = load * Math.exp(-held/(c.load_f*c.leakage_ohm));
+  if (t <= resume) return [v1,v2,0];
+  if (t < end) return transfer(v1,v2,-1,t-resume);
+  // Single pulses book the C2 residual immediately. Trains include both
+  // capacitor decays until the end of the reset interval.
+  const [a,b] = transfer(v1,v2,-1,half);
+  return [a*Math.exp(-(t-end)/(c.tank_f*c.leakage_ohm)),
+    t >= total ? 0 : b*Math.exp(-(t-end)/c.reset_tau_s), 0];
+}
+
+// A separate linear time scale per phase keeps microsecond transfers
+// readable even with multi-second holds. All cursor readings use SI time.
+function atTime(t) {
+  const p = phases.find(p => t <= p.stop) || phases.at(-1);
+  return p.left + (p.right-p.left)*clamp((t-p.start)/(p.stop-p.start));
+}
+function atPosition(x) {
+  if (x >= 1) return total;
+  const p = phases.find(p => x < p.right);
+  return p.start + (p.stop-p.start)*clamp((x-p.left)/(p.right-p.left));
+}
+
+function prepareScope() {
+  half = cycle.half_s;
+  resume = half + cycle.hold_s;
+  end = resume + half;
+  total = end + (run?.reset_s || 0);
+  const boundaries = [0,half,resume,end,total];
+  const widths = train ? [0,.25,.50,.75,1] : [0,1/3,2/3,1];
+  phases = widths.slice(1).map((right,i) => ({
+    left:widths[i], right, start:boundaries[i], stop:boundaries[i+1], name:labels[i]
+  }));
+  const trace = cycle.trace;
+  sendPeak = trace.reduce((a,b)=>a[3]>b[3]?a:b);
+  reclaimPeak = trace.reduce((a,b)=>a[3]<b[3]?a:b);
+  $('Reclaim').disabled = reclaimPeak[3] >= 0;
+  set('Reclaim', $('Reclaim').disabled ? 'D2 off' : 'Reclaim peak');
+  maxV = Math.ceil(Math.max(...trace.map(row=>Math.max(row[1],row[2]))));
+  maxI = Math.max(.01,Math.ceil(100*cycle.peak_a)/100);
+  samples = phases.flatMap(p => Array.from({length:129}, (_,k) => {
+    const x = p.left+(p.right-p.left)*k/128;
+    return [x,...sample(atPosition(x))];
+  }));
+  // Show the residual immediately before C2 clears at the accounting
+  // boundary, rather than drawing a fictitious ramp during reclaim.
+  if (!train) samples.splice(-1,0,[1,...trace.at(-1).slice(1)]);
+}
+
+function draw() {
+  const width=chart.clientWidth, height=chart.clientHeight;
+  if (!width || !height || !cursor) return;
+  const dpr=Math.min(window.devicePixelRatio || 1,3);
+  if (chart.width!==Math.round(width*dpr) || chart.height!==Math.round(height*dpr)) {
+    chart.width=Math.round(width*dpr);
+    chart.height=Math.round(height*dpr);
   }
   ctx.setTransform(dpr,0,0,dpr,0,0);
   ctx.clearRect(0,0,width,height);
-  const narrow = width < 460;
-  xPad = narrow ? 40 : 52;
-  const right = width-12, top = 32, bottom = height-26;
-  const x = t => xPad + t/end*(right-xPad);
-  const heightV = (bottom-top-20)*.56;
-  const voltageCeiling = Math.ceil(Math.max(...active.trace.map(r => Math.max(r[1],r[2]))));
-  const iCeiling = Math.ceil(active.peak_a*10)/10;
-  const currentTop = top+heightV+20;
-  const voltage = v => top + heightV*(1-v/voltageCeiling);
-  const current = a => currentTop + (bottom-currentTop)*(1-a/iCeiling)/2;
-  const axes = [voltage, voltage, current];
-  const line = (x0,y0,x1,y1,color) => {
-    ctx.strokeStyle=color;
-    ctx.beginPath(); ctx.moveTo(x0,y0); ctx.lineTo(x1,y1); ctx.stroke();
+  const narrow = width < 500;
+  const top=28, bottom=height-23, voltageBase=top+(bottom-top)*.52;
+  const mid=(bottom+voltageBase+18)/2;
+  const scales = [v=>voltageBase-v/maxV*(voltageBase-top), null,
+    a=>mid-(bottom-mid)*a/maxI];
+  scales[1]=scales[0];
+  plot={left:52,width:width-64};
+  const x = f => plot.left + f*plot.width;
+  const line = (x1,y1,x2,y2,color) => {
+    ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2);
+    ctx.strokeStyle=color; ctx.stroke();
   };
-  ctx.font='11px system-ui, sans-serif';
+  ctx.font=(narrow?'10':'11')+'px system-ui, sans-serif';
   ctx.textBaseline='middle';
   ctx.textAlign='center';
-  const split = active.half_s, resume = split+active.hold_s;
-  for (const [phase,start,stop,tint] of [
-    ['SEND',0,split,colors[0]],['HOLD',split,resume,'#a1b4c7'],['RECLAIM',resume,end,colors[1]]
-  ]) {
-    ctx.fillStyle=tint+'0b'; ctx.fillRect(x(start),top,x(stop)-x(start),bottom-top);
-    ctx.fillStyle=tint; ctx.fillText(phase, (x(start)+x(stop))/2,top-14);
-  }
-  for (const t of [0,split,resume,end]) {
-    const px=x(t);
-    line(px,top,px,bottom,'#304051');
-    ctx.textAlign=t===0?'left':t===end?'right':'center';
-    ctx.fillStyle='#a1b4c7';
-    ctx.fillText(narrow ? Math.round(t*1e6)+' µs' : us(t),px,bottom+15);
+  ctx.lineWidth=1;
+  for (const [i,p] of phases.entries()) {
+    const tint=[inks[0],'#a1b4c7',inks[1],'#ffad87'][i];
+    ctx.fillStyle=tint+(cursor.phase===p.name?'19':'08');
+    ctx.fillRect(x(p.left),top,x(p.right)-x(p.left),bottom-top);
+    line(x(p.left),top,x(p.left),bottom,'#354859');
+    const center=x((p.left+p.right)/2);
+    ctx.fillStyle=tint;
+    const size=x(p.right)-x(p.left)-2;
+    ctx.fillText(p.name.toUpperCase(),center,top-14,size);
+    ctx.fillStyle='#b0c2d4';
+    ctx.fillText(p.name==='Hold' ? duration(cycle.hold_s) :
+      p.name==='Reset' ? duration(run.reset_s) : (half*1e6).toFixed(2)+' µs',center,bottom+14,size);
   }
   ctx.textAlign='right';
   for (const f of [0,.5,1]) {
-    for (const [y,label] of [
-      [voltage(f*voltageCeiling),f*voltageCeiling+' V'],
-      [current((2*f-1)*iCeiling),((2*f-1)*iCeiling).toFixed(1)+' A']
-    ]) {
-      line(xPad,y,right,y,'#304051');
-      ctx.fillStyle='#a1b4c7'; ctx.fillText(label,xPad-6,y);
+    for (const [y,text] of [[scales[0](maxV*f),maxV*f+' V'],
+      [scales[2](maxI*(2*f-1)),Math.round(maxI*1000*(2*f-1))+' mA']]) {
+      line(x(0),y,x(1),y,'#304051');
+      ctx.fillStyle='#a1b4c7';
+      ctx.fillText(text,x(0)-6,y,45);
     }
   }
   ctx.lineWidth=2;
-  axes.forEach((scale, i) => {
+  scales.forEach((scale,i)=>{
     ctx.beginPath();
-    for (const row of active.trace) ctx.lineTo(x(row[0]),scale(row[i+1]));
-    ctx.strokeStyle = colors[i]; ctx.stroke();
+    for (const row of samples) ctx.lineTo(x(row[0]),scale(row[i+1]));
+    ctx.strokeStyle=inks[i]; ctx.stroke();
   });
   ctx.lineWidth=1;
-  line(x(time),top,x(time),bottom,'#e7f0f7b0');
-  axes.forEach((scale,i) => {
-    ctx.beginPath(); ctx.arc(x(time),scale(reading[i+1]),4.5,0,2*Math.PI);
-    ctx.fillStyle=colors[i]; ctx.fill();
+  line(x(position),top,x(position),bottom,'#e7f0f7ce');
+  [cursor.tank_v,cursor.load_v,cursor.current_a].forEach((v,i)=>{
+    ctx.beginPath(); ctx.arc(x(position),scales[i](v),4,0,2*Math.PI);
+    ctx.fillStyle=inks[i]; ctx.fill();
     ctx.strokeStyle='#101924'; ctx.stroke();
   });
 }
 
-function seek(t) {
-  time = Math.min(end, Math.max(0,t));
-  const point = sample(time);
-  const [, v1,v2,a] = point;
-  const send = time < active.half_s;
-  const reclaim = time >= active.half_s + active.hold_s;
-  slider.value = String(Math.round(time/end * Number(slider.max)));
-  slider.setAttribute('aria-valuetext', us(time));
-  set('Reading',us(time));
-  set('Phase',send?'Send':reclaim?'Reclaim':'Hold');
-  set('Path',send?'C1 → L1 → D1 → C2':reclaim?'C2 → D2 → L1 → C1':'Both paths open');
-  $('Path').style.color = send?colors[0]:reclaim?colors[1]:'#a1b4c7';
-  document.getElementById('arrowSend').style.display=send?'':'none';
-  document.getElementById('arrowReclaim').style.display=reclaim?'':'none';
+function seek(x) {
+  position=clamp(x);
+  const t=atPosition(position);
+  const phase=phases.find(p=>t<p.stop)?.name || 'Complete';
+  const [v1,v2,a]=sample(t);
+  const tank=t===0 ? cycle.initial_j : t>=total ? settled.remaining_j : .5*cycle.tank_f*v1*v1;
+  const load=.5*cycle.load_f*v2*v2, magnetic=.5*cycle.inductance_h*a*a;
+  const remaining=tank+load+magnetic;
+  cursor={time_s:t,elapsed_s:(shot-1)*total+t,duration_s:total,total_duration_s:count*total,
+    phase,finished:shot===count && position>=1,tank_v:v1,load_v:v2,current_a:a,
+    tank_j:tank,load_j:load,inductor_j:magnetic};
+  const send=phase==='Send', reclaim=phase==='Reclaim';
+  $('Time').value=String(Math.round(position*10000));
+  $('Time').setAttribute('aria-valuetext',phase+' · '+elapsed(t));
+  set('Reading',elapsed(t));
+  set('Period',train ? 'Run · '+elapsed(cursor.elapsed_s) : 'At cursor');
+  set('Phase',phase);
+  set('Path',send ? 'C1 → L1 → D1 → C2' : reclaim ?
+    ($('Reclaim').disabled ? 'D2 off · no current' : 'C2 → D2 → L1 → C1') :
+    phase==='Reset' ? 'J3 closed · C2 → R1' : phase==='Complete' ? 'Open · C2 cleared' : 'Both throws open');
+  $('Circuit').dataset.phase=phase;
+  selector.setAttribute('d','M206 53L'+(send?'255 23':reclaim?'255 83':'252 53'));
+  const motion=$('Motion');
+  motion.setAttribute('d', Math.abs(a)<1e-8 ? '' : coil+(send?'L255 23H456V53H510':'L255 83H456V53H510'));
+  motion.style.strokeDashoffset=String((send?-1:1)*position*1050);
   set('Tank',v1.toFixed(3)+' V');
   set('Load',v2.toFixed(3)+' V');
   set('Current',(Math.abs(a)<1e-8?0:a*1000).toFixed(1)+' mA');
-  draw(point);
+  fill('TankBar',tank/settled.initial_j); fill('LoadBar',load/settled.initial_j);
+  for (const [id,j] of [['TankJ',tank],['LoadJ',load],['FieldJ',magnetic],
+    ['Cumulative',Math.max(0,settled.initial_j-remaining)]]) set(id,energy(j));
+  set('Remaining',percent(remaining/settled.initial_j));
+  fill('StoreBar',remaining/settled.initial_j);
+  $('Play').disabled=cursor.finished && animation===null;
+  $('Step').disabled=cursor.finished;
+  set('State',animation!==null?'Running':cursor.finished?'Complete':cursor.elapsed_s===0?'Ready':'Paused');
+  draw();
+}
+
+function showSummary() {
+  const c=cycle;
+  const left=event?.remaining_j ?? c.final_j;
+  const initial=run?.initial_j ?? c.initial_j;
+  settled={initial_j:initial,sent_j:c.sent_j,returned_j:event?.net_regained_j ?? c.returned_j,
+    loss_j:event?.loss_j ?? c.loss_j,fraction:event?.fraction ?? c.fraction,
+    remaining_j:left,cumulative_loss_j:initial-left};
+  const ratio=settled.fraction;
+  document.querySelector('.summary').classList.toggle('low',ratio<=.5);
+  set('Fraction',percent(ratio));
+  set('Comparison',ratio<=0?'Leakage exceeds reclaim':ratio>.5?'Above 50% · return exceeds loss':'At or below 50% · loss ≥ return');
+  fill('Bar',ratio);
+  for (const [id,j] of [['Sent',c.sent_j],['Returned',settled.returned_j],['Loss',settled.loss_j],
+    ['End',left],['Start',initial],['Total',settled.loss_j]]) set(id,energy(j));
+  set('C1','C1 · '+micro(c.tank_f)+' µF');
+  set('C2','C2 · '+micro(c.load_f)+' µF');
+  set('L1','L1 · '+micro(c.inductance_h)+' µH');
+  set('Conditions',c.resistance_ohm.toFixed(2)+' Ω loop · '+c.diode_v.toFixed(2)+' V diode · '+duration(c.hold_s)+' hold');
+  $('Breakdown').replaceChildren();
+  $('ResetRow').hidden=!train;
+  const losses=[['Diode',c.diode_j,'#ffad87'],['Series',c.conduction_j,inks[2]],
+    ['Leak',c.hold_loss_j,inks[1]],['Residual',c.reset_j,inks[0]]];
+  if (train) losses.push(['ResetLoss',c.final_j-left,'#c3aaff']);
+  for (const [id,j,color] of losses) {
+    const segment=document.createElement('span');
+    segment.style.background=color;
+    segment.style.width=100*j/settled.loss_j+'%';
+    $('Breakdown').append(segment);
+    $(id).parentElement.style.setProperty('--dot',color);
+    set(id,j<1e-7?(1e9*j).toFixed(3)+' nJ':energy(j));
+  }
+  set('Boundary',train ?
+    'Pulse totals include '+duration(run.reset_s)+' of tank leakage during reset. Each pulse starts with the charge left by the last.' :
+    'Pulse totals include the C2 reset at the end of reclaim. J1 stays disconnected. Nothing replenishes the tank.');
+}
+
+function updateURL() {
+  const url=new URL(location.href);
+  for (const key of ['case','delay','train','pulse']) url.searchParams.delete(key);
+  if (train) {
+    url.searchParams.set('train',caseIndex());
+    url.searchParams.set('pulse',shot);
+  } else if (caseIndex()>=components && new URLSearchParams(location.search).has('delay')) {
+    url.searchParams.set('delay',caseIndex()-components);
+  } else if (caseIndex()) url.searchParams.set('case',caseIndex());
+  if (['#return5Sequence','#return5Delays'].includes(url.hash)) url.hash='';
+  if (url.href!==location.href) history.replaceState(null,'',url);
+}
+
+function selectShot(n) {
+  shot=n;
+  event=run?.events[n-1];
+  cycle=event?.cycle ?? singles[caseIndex()];
+  $('Shot').value=String(n);
+  set('ShotText',n+' / '+count);
+  prepareScope();
+  showSummary();
+  seek(0);
+  updateURL();
+}
+
+function selectMode(useTrain,n=1) {
+  pause();
+  train=useTrain;
+  $('Study').classList.toggle('train',train);
+  run=train?trains[caseIndex()]:null;
+  count=run?.events.length ?? 1;
+  $('Single').setAttribute('aria-pressed',String(!train));
+  $('Sequence').setAttribute('aria-pressed',String(train));
+  for (const id of ['Case','CaseLabel']) $(id).hidden=train;
+  for (const id of ['Train','TrainLabel','TrainControls']) $(id).hidden=!train;
+  $('Shot').max=String(count);
+  $('Step').title=train?'Advance to the next pulse':'Advance one twentieth of the displayed scope';
+  if (train) set('Stop','First return ≤ 50% at pulse '+run.first_missed_target+' · Stops at nonpositive net return');
+  selectShot(n);
 }
 
 function pause() {
   cancelAnimationFrame(animation);
   animation=null;
   $('Play').setAttribute('aria-pressed','false');
-  set('Play',time>0 && time<end?'Play':'Replay');
+  set('Play','Run');
+  if (cursor) seek(position);
 }
 
-function play() {
-  if (animation !== null) { pause(); return; }
-  const offset = slider.value === slider.max ? 0 : time;
-  const start=performance.now();
+function play(replay=false) {
+  if (animation!==null) {
+    pause();
+    if (!replay) return;
+  }
+  if (replay) seek(0);
+  if (cursor.finished) return;
+  const start=performance.now(), offset=position;
+  const first=shot, last=replay?shot:count;
   function next(now) {
-    seek(offset+Math.max(0,now-start)/5500*end);
-    if (time>=end) pause();
+    const progress=offset+Math.max(0,now-start)/(train&&!replay?1920:4800);
+    const n=Math.min(last,first+Math.floor(progress));
+    if (shot!==n) selectShot(n);
+    seek(progress-(n-first));
+    if (position>=1 && shot===last) pause();
     else animation=requestAnimationFrame(next);
   }
   $('Play').setAttribute('aria-pressed','true');
@@ -133,118 +295,105 @@ function play() {
   animation=requestAnimationFrame(next);
 }
 
-function jump(t) { seek(t); pause(); }
-function peak(sign) {
-  return active.trace.reduce((best,row)=>sign*row[3]>sign*best[3]?row:best)[0];
+function jump(x) { pause(); seek(x); }
+
+function exportJSON() {
+  const clean=event ? {...event} : null;
+  if (clean) delete clean.cycle;
+  const remaining=cursor.tank_j+cursor.load_j+cursor.inductor_j;
+  const data={version:'0.36.0',model:'return5',mode:train?'train':'single',
+    case_index:caseIndex(),pulse:shot,pulse_count:count,cycle,event:clean,settled_pulse:settled,
+    initial_j:settled.initial_j,remaining_j:remaining,cumulative_loss_j:Math.max(0,settled.initial_j-remaining),
+    external_replenishment_j:0,hardware_validated:false,cursor};
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
+  a.download='Return5-'+data.mode+'-'+data.case_index+'-'+shot+'.json';
+  a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 }
 
-function choose(i) {
-  const c=active=study.cases[i];
-  end=c.trace.at(-1)[0];
-  $('Case').value=String(i);
-  for (const [k,row] of Array.from($('Cases').rows).entries()) {
-    row.setAttribute('aria-current',String(k===i));
-    row.querySelector('button').setAttribute('aria-pressed',String(k===i));
+async function pins() {
+  const response=await fetch('/hardware/return5/connections.csv');
+  if (!response.ok) throw new Error('Pin map unavailable');
+  const lines=(await response.text()).trim().split(/\r?\n/);
+  if (lines.shift()!=='reference,model,value,pin,function,type,net' || lines.length!==22)
+    throw new Error('Unexpected pin map');
+  const nets=new Map();
+  for (const line of lines) {
+    const [ref,,,pin,role,,net]=line.split(',');
+    if (!nets.has(net)) nets.set(net,[]);
+    nets.get(net).push(ref+'.'+pin+(['A','K'].includes(role)?'('+role+')':''));
   }
-  set('C1','C1 · '+micro(c.tank_f)+' µF');
-  set('C2','C2 · '+micro(c.load_f)+' µF');
-  set('L1','L1 · '+micro(c.inductance_h)+' µH');
-  set('Fraction',percent(c.fraction));
-  $('Bar').style.width=100*c.fraction+'%';
-  for (const [id,key] of Object.entries({
-    Sent:'sent_j',Returned:'returned_j',Loss:'loss_j',Series:'conduction_j',
-    Diode:'diode_j',Residual:'reset_j',Start:'initial_j',End:'final_j'
-  })) set(id,energy(c[key]));
-  set('Leak',(c.hold_loss_j*1e9).toFixed(3)+' nJ');
-  set('Low',energy(c.initial_j-c.sent_j));
-  set('Peak','Peak current '+(c.peak_a*1000).toFixed(2)+' mA · Final C1 voltage '+c.tank_final_v.toFixed(3)+' V');
-  set('Conditions',c.resistance_ohm+' Ω loop · '+c.diode_v.toFixed(2)+' V per diode · '+us(c.hold_s)+' hold · '+(c.reset_tau_s*1000).toFixed(2)+' ms reset time constant');
-  jump(peak(1));
-}
-
-function delay(i) {
-  const row = study.delay_sweep[i];
-  $('Delay').value=String(i);
-  set('Delayed',energy(row.returned_j));
-  set('DelayFraction',percent(row.fraction));
-  set('DelayBalance','Sent '+energy(row.sent_j)+' · Lost '+energy(row.loss_j)+' · C1 remaining '+energy(row.final_j));
-  $('Delay').closest('section').classList.toggle('negative',row.returned_j<0);
-  set('DelayNote',row.returned_j<0
-    ? 'Leakage costs C1 more than it gets back. The tank finishes below its energy at the end of send.'
-    : 'Both capacitors leak during the hold. A longer delay leaves less charge for reclaim.');
+  for (const [net,refs] of nets) {
+    const row=document.createElement('div');
+    const dt=document.createElement('dt'), dd=document.createElement('dd');
+    dt.textContent=net; dd.textContent=refs.join('  ');
+    row.append(dt,dd);
+    $('Nets').append(row);
+  }
 }
 
 async function init() {
-  const response=await fetch('/assets/return5.json');
-  if (!response.ok) throw new Error('Missing transfer data');
-  study=await response.json();
-  if (!study.cases?.length || !study.delay_sweep?.length) throw new Error('Empty study');
-  study.cases.forEach((c,i)=>{
-    $('Case').add(new Option(c.name,String(i)));
-    const row=$('Cases').insertRow();
-    const button=document.createElement('button');
-    button.type='button'; button.textContent=c.name;
-    row.insertCell().append(button);
-    for (const text of [c.resistance_ohm.toFixed(2)+' Ω',c.diode_v.toFixed(2)+' V',
-        energy(c.returned_j),energy(c.loss_j),percent(c.fraction)]) row.insertCell().textContent=text;
-    row.style.setProperty('--share',100*c.fraction+'%');
-    row.addEventListener('click',()=>choose(i));
-  });
-  study.delay_sweep.forEach((s,i)=>$('Delay').add(new Option(duration(s.hold_s),String(i))));
-  const trains=await (await fetch('/research/return5_sequence.json')).json();
-  trains.cases.forEach((c,i)=>$('Train').add(new Option(duration(c.hold_s),String(i))));
-  function pulse() {
-    const run=trains.cases[Number($('Train').value)], slider=$('Shot');
-    slider.max=String(run.events.length);
-    const e=run.events[Number(slider.value)-1];
-    $('Remaining').style.width=percent(e.remaining_j/run.initial_j);
-    set('ShotText',slider.value+' / '+slider.max+' · '+percent(e.fraction)+' net return');
-    set('PulseBalance','Sent '+energy(e.sent_j)+' · Net returned '+energy(e.net_regained_j)+' · Pulse loss '+energy(e.loss_j));
-    set('Balance','C1 remaining '+energy(e.remaining_j)+' · Total loss '+energy(run.initial_j-e.remaining_j));
-    set('Stop','Return first falls to half or less on pulse '+run.first_missed_target+'. The series ends at nonpositive return.');
+  const [study,sequences]=await Promise.all(['/assets/return5.json','/research/return5_sequence.json']
+    .map(async url=>{
+      const response=await fetch(url);
+      if (!response.ok) throw new Error('Missing transfer data');
+      return response.json();
+    }));
+  components=study.cases.length;
+  singles=study.cases.concat(study.delay_sweep);
+  trains=sequences.cases;
+  singles.forEach((c,i)=>$('Case').add(new Option(i<components?c.name:'Hold · '+duration(c.hold_s),String(i))));
+  trains.forEach((run,i)=>$('Train').add(new Option(duration(run.hold_s),String(i))));
+  const params=new URLSearchParams(location.search);
+  function selection(key,count,first=0) {
+    const raw=params.get(key);
+    return raw && /^\d+$/.test(raw) && +raw>=first && +raw<first+count ? +raw : first;
   }
-  $('Train').addEventListener('change',()=>{$('Shot').value='1';pulse();});
-  $('Shot').addEventListener('input',pulse);
-  pulse();
+  $('Case').value=String(params.has('delay') ? components+selection('delay',study.delay_sweep.length)
+    : selection('case',singles.length));
+  $('Train').value=String(selection('train',trains.length));
+  const useTrain=params.has('train') || location.hash==='#return5Sequence';
+  const initialShot=useTrain?selection('pulse',trains[+$('Train').value].events.length,1):1;
   $('Status').hidden=true;
   $('Study').hidden=false;
-  $('Case').disabled=false;
-  $('Case').addEventListener('change',e=>choose(Number(e.target.value)));
-  $('Delay').addEventListener('change',e=>delay(Number(e.target.value)));
-  $('Reset').addEventListener('click',()=>{choose(0);delay(0);$('Train').value='0';$('Shot').value='1';pulse();});
-  $('Send').addEventListener('click',()=>jump(peak(1)));
-  $('Hold').addEventListener('click',()=>jump(active.half_s + active.hold_s/2));
-  $('Reclaim').addEventListener('click',()=>jump(peak(-1)));
-  $('Play').addEventListener('click',play);
-  slider.addEventListener('input',()=>jump(end*(Number(slider.value)/Number(slider.max))));
-  function inspect(e) {
-    const rect=chart.getBoundingClientRect();
-    jump(end*(e.clientX-rect.left-xPad)/(rect.width-xPad-12));
-  }
-  chart.addEventListener('pointerdown',e=>{chart.setPointerCapture(e.pointerId); inspect(e);});
-  chart.addEventListener('pointermove',e=>{if(chart.hasPointerCapture(e.pointerId))inspect(e);});
-  // Dashboard links carry only indices into the same read-only study files.
-  const params=new URLSearchParams(location.search);
-  function selection(name, count, first=0) {
-    const raw=params.get(name);
-    if(!raw || !/^\d+$/.test(raw))return first;
-    const n=Number(raw);
-    return n>=first && n<first+count ? n : first;
-  }
-  choose(selection('case',study.cases.length));
-  delay(selection('delay',study.delay_sweep.length));
-  const train=selection('train',trains.cases.length);
-  $('Train').value=String(train);
-  $('Shot').max=String(trains.cases[train].events.length);
-  $('Shot').value=String(selection('pulse',trains.cases[train].events.length,1));
-  pulse();
-  if(location.hash==='#return5Sequence' || location.hash==='#return5Delays') {
-    document.getElementById(location.hash.slice(1)).scrollIntoView({block:'center'});
-  }
-  new ResizeObserver(()=>draw(sample(time))).observe(chart);
+  selectMode(useTrain,initialShot);
+  $('Single').onclick=()=>{if (train) selectMode(false);};
+  $('Sequence').onclick=()=>{if (!train) selectMode(true);};
+  $('Case').onchange=()=>selectMode(false);
+  $('Train').onchange=()=>selectMode(true);
+  $('Shot').oninput=()=>{pause();selectShot(+$('Shot').value);};
+  $('Play').onclick=()=>play();
+  document.addEventListener('keydown', e=>{
+    if (e.code!=='Space' || e.repeat || e.altKey || e.metaKey || e.ctrlKey ||
+        e.target.closest('input, button, select, summary, a') || cursor.finished) return;
+    e.preventDefault();
+    play();
+  });
+  $('Replay').onclick=()=>play(true);
+  $('Reset').onclick=()=>{pause();selectShot(1);};
+  $('Step').onclick=()=>{
+    pause();
+    if (train && shot<count) selectShot(shot+1);
+    else seek(train?1:position+.05);
+  };
+  $('Send').onclick=()=>jump(atTime(sendPeak[0]));
+  $('Hold').onclick=()=>jump(atTime(half+cycle.hold_s/2));
+  $('Reclaim').onclick=()=>jump(atTime(reclaimPeak[0]));
+  $('Time').oninput=()=>jump(Number($('Time').value)/10000);
+  $('Export').disabled=false;
+  $('Export').onclick=exportJSON;
+  $('Wiring').onclick=()=>{wiring.open=true;};
+  if (location.hash==='#wiring') {wiring.open=true; wiring.scrollIntoView();}
+  function inspect(e) {jump((e.clientX-chart.getBoundingClientRect().left-plot.left)/plot.width);}
+  chart.onpointerdown=e=>{chart.setPointerCapture(e.pointerId);inspect(e);};
+  chart.onpointermove=e=>{if(chart.hasPointerCapture(e.pointerId)) inspect(e);};
+  new ResizeObserver(draw).observe(chart);
+  pins().catch(()=>set('Nets','Pin map unavailable. Check the schematic for connections.'));
 }
 
-init().catch(()=>{
+init().catch(error=>{
+  console.error(error);
   $('Study').hidden=true;
   $('Status').hidden=false;
   set('Status','Transfer data unavailable. Reload the page to try again.');

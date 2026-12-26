@@ -38,7 +38,6 @@ enum Page {
     Field,
     Energy,
     Feed,
-    Return5,
     Wiring,
 }
 
@@ -49,7 +48,6 @@ struct Panel {
     expansion_wiring: Wiring,
     inspect_expansion: bool,
     page: Page,
-    mode: dashboard::Mode,
     running: bool,
     last_frame: Instant,
     speed: f64,
@@ -59,7 +57,6 @@ struct Panel {
     expansion: expansion::Study,
     design: expansion96::Design,
     show_design: bool,
-    return5: return5::Study,
     map: Option<field_view::Map>,
     field_probe: usize,
     study_milliohm: f64,
@@ -106,14 +103,7 @@ fn side_card(ui: &mut Ui, compact: bool, body: impl FnOnce(&mut Ui)) {
 impl Panel {
     fn new(ctx: &Context, sim: Sim, wiring: Wiring, expansion_wiring: Wiring) -> Self {
         configure(ctx);
-        let logo = ctx.load_texture(
-            "bubbleforge",
-            ColorImage::from_rgba_unmultiplied(
-                [ICON.width as usize, ICON.height as usize],
-                &ICON.rgba,
-            ),
-            TextureOptions::LINEAR.with_mipmap_mode(Some(TextureFilter::Linear)),
-        );
+        let logo = load_logo(ctx);
         let study_milliohm = sim.op().distribution.common_ohm * 1e3;
         Self {
             logo,
@@ -122,7 +112,6 @@ impl Panel {
             expansion_wiring,
             inspect_expansion: false,
             page: Page::Cell,
-            mode: dashboard::Mode::default(),
             running: true,
             last_frame: Instant::now(),
             speed: 1.,
@@ -132,7 +121,6 @@ impl Panel {
             expansion: expansion::Study::default(),
             design: expansion96::Design::default(),
             show_design: false,
-            return5: return5::Study::default(),
             map: None,
             field_probe: 2,
             study_milliohm,
@@ -142,7 +130,6 @@ impl Panel {
 
     fn reset(&mut self) {
         self.sim.reset();
-        self.return5.reset_train();
         self.cursor_us = 0.;
     }
 
@@ -210,7 +197,7 @@ impl Panel {
             }
             ui.image((self.logo.id(), vec2(48., 48.)));
             ui.label(
-                RichText::new("Bubble Forge SIM")
+                RichText::new("Array archive")
                     .size(if compact { 23. } else { 27. })
                     .strong(),
             );
@@ -223,7 +210,6 @@ impl Panel {
                 (Page::Field, "Field"),
                 (Page::Energy, "Energy"),
                 (Page::Feed, "DC feed"),
-                (Page::Return5, "Return 5"),
                 (Page::Wiring, "Wiring"),
             ] {
                 let selected = self.page == page;
@@ -240,15 +226,10 @@ impl Panel {
                     )
                     .clicked()
                 {
-                    self.return5.pause_train();
                     self.page = page;
                 }
             }
             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                if self.page == Page::Return5 {
-                    label(ui, "5 V TEST PCB   /   INDEPENDENT SIMULATION");
-                    return;
-                }
                 if ui
                     .add(button("Reset", LINE, 72.))
                     .on_hover_text("Clear the ledger and restart the event. Keep settings.")
@@ -484,28 +465,11 @@ impl Panel {
     }
 
     fn model(&mut self, ui: &mut Ui) {
-        self.comparison(ui);
-        let extra = if self.mode == dashboard::Mode::Train {
-            32.
-        } else {
-            0.
-        };
-        let room = (ui.ctx().screen_rect().height() - 766. - extra).clamp(0., 150.);
+        let room = (ui.ctx().screen_rect().height() - 655.).clamp(0., 285.);
         dashboard::compact_card(ui, |ui| {
             ui.horizontal(|ui| {
                 ui.label(RichText::new("Chamber").size(20.).strong());
                 label(ui, &format!("BANK {:02}", (self.cell - 1) / 32 + 1));
-                if self.mode == dashboard::Mode::Train && ui.ctx().screen_rect().height() < 800. {
-                    ui.colored_label(
-                        BLUE,
-                        format!(
-                            "{:.1} – {:.1} µm",
-                            self.sim.op().min_um,
-                            self.sim.op().max_um
-                        ),
-                    );
-                    label(ui, "SCHEMATIC");
-                }
                 ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                     if ui.button("Probe pins").clicked() {
                         self.probe("CELL");
@@ -521,9 +485,6 @@ impl Panel {
                 184. + room * 0.46,
             ) {
                 self.probe(part);
-            }
-            if self.mode == dashboard::Mode::Train && ui.ctx().screen_rect().height() < 800. {
-                return;
             }
             ui.horizontal(|ui| {
                 ui.colored_label(
@@ -573,10 +534,7 @@ impl Panel {
             ctx.request_repaint_after(Duration::from_millis(16));
         }
         self.last_frame = now;
-        if self.page != Page::Return5
-            && !ctx.wants_keyboard_input()
-            && ctx.input(|i| i.key_pressed(Key::Space))
-        {
+        if !ctx.wants_keyboard_input() && ctx.input(|i| i.key_pressed(Key::Space)) {
             self.running = !self.running;
         }
         CentralPanel::default()
@@ -590,15 +548,7 @@ impl Panel {
             )))
             .show(ctx, |ui| {
                 self.header(ui);
-                if self.page != Page::Cell {
-                    self.return5.pause_train();
-                }
-                if self.page == Page::Return5 {
-                    self.return5
-                        .metrics(ui, self.mode == dashboard::Mode::Train);
-                } else {
-                    Self::metrics(ui, self.sim.op(), &self.sim.snapshot());
-                }
+                Self::metrics(ui, self.sim.op(), &self.sim.snapshot());
                 ScrollArea::vertical()
                     .id_salt(self.page as u8)
                     .auto_shrink([false, false])
@@ -608,8 +558,6 @@ impl Panel {
                             self.inspector(ui);
                         } else if self.page == Page::Expansion {
                             self.expansion(ui);
-                        } else if self.page == Page::Return5 {
-                            self.return5.show(ui, self.mode == dashboard::Mode::Train);
                         } else {
                             ui.horizontal_top(|ui| {
                                 ui.vertical(|ui| {
@@ -648,20 +596,41 @@ impl eframe::App for Panel {
     }
 }
 
-pub fn run() -> anyhow::Result<()> {
-    let sim = Sim::new()?;
-    let wiring = Wiring::load()?;
-    let expansion_wiring = Wiring::load_expansion()?;
-    let opts = eframe::NativeOptions {
+fn load_logo(ctx: &Context) -> TextureHandle {
+    ctx.load_texture(
+        "bubbleforge",
+        ColorImage::from_rgba_unmultiplied([ICON.width as usize, ICON.height as usize], &ICON.rgba),
+        TextureOptions::LINEAR.with_mipmap_mode(Some(TextureFilter::Linear)),
+    )
+}
+
+fn options() -> eframe::NativeOptions {
+    eframe::NativeOptions {
         viewport: ViewportBuilder::default()
             .with_inner_size(SIZE)
             .with_min_inner_size(MIN_SIZE)
             .with_icon(ICON.clone()),
         ..Default::default()
-    };
+    }
+}
+
+pub fn run() -> anyhow::Result<()> {
     eframe::run_native(
         "Bubble Forge SIM",
-        opts,
+        options(),
+        Box::new(|cc| Ok(Box::new(dashboard::App::new(&cc.egui_ctx)))),
+    )
+    .map_err(|e| anyhow::anyhow!("{e}"))
+}
+
+// Only load profiles, wiring and cell dynamics on an explicit --array launch.
+pub fn run_array() -> anyhow::Result<()> {
+    let sim = Sim::new()?;
+    let wiring = Wiring::load()?;
+    let expansion_wiring = Wiring::load_expansion()?;
+    eframe::run_native(
+        "Bubble Forge SIM · Array archive",
+        options(),
         Box::new(move |cc| {
             Ok(Box::new(Panel::new(
                 &cc.egui_ctx,

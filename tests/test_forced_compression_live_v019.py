@@ -128,7 +128,7 @@ class LongRunningModel(unittest.TestCase):
 
 class MinimalUiContract(unittest.TestCase):
     def test_feed_study_speed_operating_modes_and_footer_controls(self):
-        html=(ROOT/'index.html').read_text()
+        html=(ROOT/'assets/array.html').read_text()
         for name in ('acousticField', 'fieldRadius', 'fieldMap', 'fieldTime', 'fieldFollow'):
             self.assertEqual(html.count(f'id="{name}"'), 1)
         self.assertIn('id="fuseExample"',html)

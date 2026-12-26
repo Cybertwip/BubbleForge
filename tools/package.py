@@ -18,7 +18,7 @@ BUILD = ROOT / "build"
 ASSETS = ROOT / "assets"
 TARGET = ROOT / os.environ.get("CARGO_TARGET_DIR", "target")
 TITLE = "Bubble Forge SIM"
-VERSION = "0.35.1"
+VERSION = "0.36.0"
 
 
 def put(src, dest):
@@ -83,7 +83,7 @@ def mac():
         CFBundleIconFile="BubbleForge.icns",
         CFBundlePackageType="APPL",
         CFBundleShortVersionString=VERSION,
-        CFBundleVersion="35.1",
+        CFBundleVersion="36",
         NSHighResolutionCapable=True,
     )
     (contents / "Info.plist").write_bytes(plistlib.dumps(plist))
@@ -129,6 +129,29 @@ def windows():
     return zip_files("Windows", [(exe, exe.name)])
 
 
+def web():
+    """A local Return 5 server with no numerical or array dependencies."""
+    if (ROOT / "index.html").read_bytes() != (ROOT / "index_template.html").read_bytes():
+        raise RuntimeError("The web UI needs a refresh with python3 make_ui.py")
+    paths = [
+        "server.py", "index.html", "assets/bubbleforge.svg", "assets/simulator.css",
+        "assets/return5.css", "assets/return5.js", "assets/return5.json",
+        "research/return5_sequence.json", "docs/Return5.pdf", "docs/Return5-3D.png",
+        "hardware/return5/connections.csv", "hardware/return5/BOM.csv",
+    ]
+    start = BUILD / "web-start.txt"
+    start.write_text(
+        f"{TITLE} {VERSION} · Return 5\n\n"
+        "Extract the full folder. In that folder run python3 server.py (Windows: py server.py).\n"
+        "Open http://127.0.0.1:8765/ in your browser. Press Ctrl+C to stop the local server.\n"
+        "Python 3.10 or newer is sufficient. No other packages are required.\n"
+        "This simulation uses one precharge and has no connection to physical hardware.\n",
+        encoding="utf-8",
+    )
+    files = [(ROOT / name, "BubbleForge-Web/" + name) for name in paths]
+    return zip_files("Web", files + [(start, "BubbleForge-Web/README.txt")])
+
+
 def kicad():
     paths = [
         "docs/BubbleForge.pdf",
@@ -142,6 +165,8 @@ def kicad():
         "docs/Return5.pdf",
         "docs/Return5-3D.png",
         "docs/Return5.png",
+        "docs/Return5Wiring.png",
+        "docs/Array.md",
         "docs/Dashboard.png",
         "docs/DashboardWeb.png",
         "docs/Return5.md",
@@ -196,7 +221,7 @@ def kicad():
 def main():
     BUILD.mkdir(exist_ok=True)
     DIST.mkdir(exist_ok=True)
-    archives = [mac(), windows(), linux(), kicad()]
+    archives = [mac(), windows(), linux(), web(), kicad()]
     # Only the separate passive test board has component-level manufacturing files.
     from return5_export import CLI, export
     if shutil.which(CLI):

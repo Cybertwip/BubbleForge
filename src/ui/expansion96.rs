@@ -94,46 +94,6 @@ fn power_color(watts: f64) -> Color32 {
 }
 
 impl Design {
-    pub(super) fn select_window(&mut self, ui: &mut Ui) {
-        let window = |trial: &Trial| format!("{:.3} µs", trial.first_peak.pulse_s * 1e6);
-        ComboBox::from_id_salt("rack-window")
-            .width(164.)
-            .selected_text(window(&self.report.trials[self.active]))
-            .show_ui(ui, |ui| {
-                for (i, t) in self.report.trials.iter().enumerate() {
-                    let label = if i == self.nominal {
-                        format!("{}  ·  design", window(t))
-                    } else {
-                        window(t)
-                    };
-                    ui.selectable_value(&mut self.active, i, label);
-                }
-            });
-    }
-
-    pub(super) fn comparison(&self) -> super::dashboard::Comparison {
-        let trial = &self.report.trials[self.active];
-        let fraction = self.ceilings[self.active];
-        let drive = trial.drive_w_96;
-        super::dashboard::Comparison {
-            fraction,
-            values: [
-                (
-                    "PLASMA / CELL",
-                    format!("{:.3} mJ", trial.first_peak.source_j * 1e3),
-                    BLUE,
-                ),
-                ("DRIVE", format!("{drive:.3} W"), power_color(drive)),
-                ("MAX RETURN", format!("{:.3} W", drive * fraction), INK),
-                (
-                    "MIN LOSS",
-                    format!("{:.3} W", drive * (1. - fraction)),
-                    PEACH,
-                ),
-            ],
-        }
-    }
-
     pub(super) fn show(&mut self, ui: &mut Ui) {
         ui.horizontal_top(|ui| {
             ui.vertical(|ui| {

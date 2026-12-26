@@ -4,7 +4,9 @@
 
 **Does more of a pulse come back than is lost?** For this isolated capacitor test, the analytical model predicts yes. In the reference case, C1 starts with 100.00 µJ and sends 35.43 µJ. It regains 25.77 µJ, leaving 90.34 µJ on C1. The 9.66 µJ difference pays for resistance, the two diode drops, leakage and clearing C2. Another full-amplitude shot requires at least that much replenishment. No hardware has been tested.
 
-![Desktop simulator for a single transfer](Return5.png)
+![Desktop simulator for a single transfer](Simulator.png)
+
+[Inspect the 22 pins and selector sequence](Return5Wiring.png). The live storage display adds the energy in C1, C2 and L1. Pulse totals include the loss of clearing the residual C2 charge at the endpoint.
 
 The measurement boundary starts with C1 precharged, C2 empty, J1 disconnected and zero inductor current. It ends after reclaim with zero inductor current and the residual on C2 assigned to the reset resistor. C1's unused charge is excluded from recovery. Initial charging losses, selector drive, any control electronics and the energy required to operate instrumentation are outside this passive measurement. These costs matter for a powered product. The reference case has only **16.11 µJ** of margin between returned energy and losses before additional costs.
 
@@ -36,7 +38,7 @@ The [ngspice circuit](../circuits/Return5.cir) independently integrates capacito
 
 ## Can the same charge keep circulating?
 
-Use **Repeated pulses after one precharge** in either simulator. The [sequence study](../research/return5_sequence.json) starts C1 at 5 V once and never reconnects the supply. Each cycle starts at the previous final voltage, allowing another 10 ms of C1 leakage while J3 resets C2. The solver treats the tiny residual on C2 after ten time constants as dissipated. It stops when the net gain from reclaim, after leakage, is zero or negative.
+Select **Pulse train** in either simulator. The [sequence study](../research/return5_sequence.json) starts C1 at 5 V once and never reconnects the supply. Each cycle starts at the previous final voltage, allowing another 10 ms of C1 leakage while J3 resets C2. The solver treats the tiny residual on C2 after ten time constants as dissipated. It stops when the net gain from reclaim, after leakage, is zero or negative.
 
 | Delay before reclaim | Last consecutive pulse above 50% | First pulse with nonpositive net return |
 | --- | ---: | ---: |
@@ -44,6 +46,10 @@ Use **Repeated pulses after one precharge** in either simulator. The [sequence s
 | 250 ms | 9 | 16 |
 | 1 s | 1 | 12 |
 | 2 s | None | 8 |
+
+![Reclaim on pulse 5 of the finite train](Return5.png)
+
+Each event contains the full solution from its actual starting voltage. D2 can stay off throughout the last reclaim interval. The scope displays zero reclaim current and disables the peak shortcut in that case.
 
 For the 50 µs hold, C1 retains only 3.71 µJ of its initial 100 µJ at pulse 19. Adding the recovered amounts across repeated shots would count some of the same energy multiple times. The independent balance is remaining C1 energy plus accumulated losses, which equals the initial 100 µJ throughout the run.
 

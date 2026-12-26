@@ -1,14 +1,12 @@
-"""BubbleForge v0.35.1 continuous simulator and wiring explorer.
+"""BubbleForge v0.36.0 Return 5 simulator and array archive.
 
-No legacy study endpoints, flat-efficiency predictions, browser-generated
-energy data, or historical tabbed UI. Binds localhost only.
+Return 5 uses solved waveforms. Array sessions start only on explicit
+requests from the archive. Binds localhost only.
 """
 from http.server import ThreadingHTTPServer,SimpleHTTPRequestHandler
 from pathlib import Path
 import json,threading,traceback,urllib.parse,time
-from live_runtime import LiveSession
-from expando import (DEFAULT_BUS_W, STUDY_RATES_HZ, at_bus_load, design_expando_operating_point, high_return_point,
-                     low_loss_point, optimize_expando)
+
 
 ROOT=Path(__file__).resolve().parent
 # Expose the individual project maps and the chamber study, keeping local
@@ -29,7 +27,9 @@ class Handler(SimpleHTTPRequestHandler):
         super().__init__(*args,directory=str(ROOT),**kwargs)
     def translate_path(self,path):
         page = urllib.parse.urlsplit(path).path.rstrip('/')
-        if page in ('/wiring', '/return5'):
+        if page in ('', '/return5', '/assets/return5.html'):
+            return str(ROOT / 'index.html')
+        if page in ('/wiring', '/array'):
             return str(ROOT / 'assets' / (page[1:] + '.html'))
         return super().translate_path(path)
     def send_head(self):
@@ -55,9 +55,16 @@ class Handler(SimpleHTTPRequestHandler):
         self.end_headers();self.wfile.write(encoded)
     def do_POST(self):
         path=urllib.parse.urlsplit(self.path).path
-        if path not in ('/api/live/init','/api/live/tick','/api/live/optimize','/api/live/run','/api/live/profiles'):
+        if not (ROOT/'assets/array.html').is_file() or path not in (
+            '/api/live/init', '/api/live/tick', '/api/live/optimize', '/api/live/run', '/api/live/profiles'
+        ):
             return self.send_json({'error':'Unsupported simulation endpoint'},404)
         try:
+            # The Return 5 dashboard runs entirely from the static waveforms.
+            # Only archived array requests need the numerical Python stack.
+            from live_runtime import LiveSession
+            from expando import (DEFAULT_BUS_W, STUDY_RATES_HZ, at_bus_load, design_expando_operating_point, high_return_point,
+                                 low_loss_point, optimize_expando)
             length=int(self.headers.get('Content-Length',0))
             if not 1<=length<=4096:raise ValueError('JSON body required, maximum 4 KiB')
             req=json.loads(self.rfile.read(length))
@@ -124,5 +131,5 @@ if __name__=='__main__':
     parser=argparse.ArgumentParser()
     parser.add_argument('--port',type=int,default=8765)
     port=parser.parse_args().port
-    print(f'BubbleForge v0.35.1 | http://127.0.0.1:{port}',flush=True)
+    print(f'BubbleForge v0.36.0 | http://127.0.0.1:{port}',flush=True)
     ThreadingHTTPServer(('127.0.0.1',port),Handler).serve_forever()

@@ -90,6 +90,14 @@ class ReturnTest(unittest.TestCase):
                 self.assertAlmostEqual(balance,event['initial_j'],15)
                 self.assertGreater(event['loss_j'],0.)
                 self.assertAlmostEqual(event['net_regained_j']+event['loss_j'], event['sent_j'],15)
+                pulse = event['cycle']
+                self.assertEqual(pulse, cycle(start=event['initial_v'], hold=run['hold_s']))
+                self.assertAlmostEqual(pulse['initial_j'], balance, 15)
+                self.assertAlmostEqual(pulse['sent_j'], event['sent_j'], 15)
+                reset_leakage = pulse['final_j'] - event['remaining_j']
+                self.assertGreater(reset_leakage, 0.)
+                self.assertAlmostEqual(pulse['loss_j'] + reset_leakage, event['loss_j'], 15)
+                self.assertAlmostEqual(pulse['returned_j'] - reset_leakage, event['net_regained_j'], 15)
                 balance -= event['loss_j']
                 self.assertAlmostEqual(balance,event['remaining_j'],15)
             self.assertLessEqual(run['events'][-1]['net_regained_j'],0.)

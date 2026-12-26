@@ -4,362 +4,178 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0e151e">
-<title>Bubble Forge · Array simulator</title>
+<title>Return 5 · Bubble Forge SIM</title>
 <link rel="icon" href="/assets/bubbleforge.svg">
 <link rel="stylesheet" href="/assets/simulator.css">
-<script src="/assets/simulator.js" defer></script>
+<link rel="stylesheet" href="/assets/return5.css">
+<script src="/assets/return5.js" defer></script>
 </head>
 <body>
 <div class="shell">
   <header class="topbar">
     <div class="brand">
       <img class="mark" src="/assets/bubbleforge.svg" width="46" height="46" alt="">
-      <div><div class="eyebrow">Bubble Forge <i>/</i> v0.35.1</div><h1>Microbubble array</h1></div>
+      <div><div class="eyebrow">Bubble Forge SIM <i>/</i> v0.36.0</div><h1>Return 5</h1></div>
     </div>
-    <div class="health" id="health" role="status"><span class="health-dot"></span><span id="healthText">Connecting to solver</span></div>
-    <div class="links">
-      <a href="/return5" id="return5Link">Return 5</a>
-      <a href="/wiring" target="_blank" rel="noopener">Wiring explorer ↗</a>
-      <a href="/docs/BubbleForge.pdf" target="_blank" rel="noopener">Schematic ↗</a>
-      <a href="/docs/BubbleForge-3D.png" target="_blank" rel="noopener">3D board ↗</a>
-    </div>
-  </header>
-  <main class="layout">
-    <nav id="loads" class="card" aria-label="Start a new bus power run">
-      <span class="eyebrow">Bus power</span>
-      <div class="choices">
-        <a href="/?load=72" data-load="72">72 W</a>
-        <a href="/" data-load="24">24 W</a>
-        <a href="/?load=4" data-load="4">4 W</a>
-      </div>
-      <span class="hint">Each selection starts a new run. Lower power cuts feed loss and delivers less power to the main load.</span>
+    <div class="health ready"><span class="health-dot"></span><span id="return5State">Loading</span></div>
+    <nav class="links" aria-label="Design files">
+      <a href="#wiring" id="return5Wiring">Wiring · 22 pins</a>
+      <a href="/docs/Return5.pdf" target="_blank" rel="noopener">Schematic ↗</a>
+      <a href="/docs/Return5-3D.png" target="_blank" rel="noopener">3D board ↗</a>
+      <button type="button" id="return5Export" disabled>Export JSON ↓</button>
     </nav>
-    <section class="card" id="pulseStudy" aria-labelledby="studyTitle">
-      <div class="study-head">
-        <h2 id="studyTitle">Return 5</h2>
-        <div class="field-window" role="group" aria-label="Independent energy study">
-          <button type="button" id="studySingle" aria-pressed="true" disabled>Single pulse</button>
-          <button type="button" id="studyTrain" aria-pressed="false" disabled>Pulse train</button>
-          <button type="button" id="studyRack" aria-pressed="false" disabled>Expansion 96</button>
+  </header>
+  <p id="return5Status" role="status">Loading the capacitor transfers…</p>
+  <main id="return5Study" class="layout" hidden>
+    <section class="card setup" aria-label="Simulation controls">
+      <div class="row toolbar">
+        <div class="field-window" role="group" aria-label="Simulation mode">
+          <button type="button" id="return5Single" aria-pressed="true">Single pulse</button>
+          <button type="button" id="return5Sequence" aria-pressed="false">Pulse train</button>
         </div>
-        <div class="study-choice">
-          <label for="studyCase" id="studyLabel">Test case</label>
-          <select id="studyCase" disabled></select>
-          <select id="studyHold" hidden></select>
-          <select id="studyWindow" hidden></select>
+        <div class="choice">
+          <label for="return5Case" class="hint" id="return5CaseLabel">Test case</label>
+          <select id="return5Case" aria-label="Test case"></select>
+          <label for="return5Train" class="hint" id="return5TrainLabel" hidden>Hold time</label>
+          <select id="return5Train" aria-label="Hold time" hidden></select>
         </div>
-        <a id="studyMore" href="/return5" target="_blank" rel="noopener">Full simulator ↗</a>
-      </div>
-      <div class="study-body">
-        <div class="study-gauge">
-          <div><span id="studyMetric">Return / sent</span><strong id="studyFraction">—</strong></div>
-          <div class="study-scale">
-            <div class="study-track" aria-hidden="true"><div id="studyFill"></div></div>
-            <span>50% · return = loss</span>
-          </div>
+        <div class="session">
+          <button type="button" id="return5Play" aria-pressed="false">Run</button>
+          <button type="button" id="return5Step">Step</button>
+          <button type="button" id="return5Reset" title="Return to the start of this simulation">Reset</button>
+          <button type="button" id="return5Replay" title="Replay only this pulse from the beginning">Replay</button>
         </div>
-        <dl id="studyTransfer">
-          <div><dt>Sent</dt><dd id="studySent">—</dd></div>
-          <div><dt id="studyReturnLabel">Returned</dt><dd id="studyReturned">—</dd></div>
-          <div><dt>Lost</dt><dd id="studyLost">—</dd></div>
-          <div><dt>C1 remaining</dt><dd id="studyTank">—</dd></div>
-        </dl>
-        <dl id="studyBounds" hidden>
-          <div><dt>Plasma per shot</dt><dd id="studyPlasma">—</dd></div>
-          <div><dt>96-cell drive</dt><dd id="studyDrive">—</dd></div>
-          <div><dt>Return ceiling</dt><dd id="studyCeiling">—</dd></div>
-          <div><dt>Loss floor</dt><dd id="studyFloor">—</dd></div>
-        </dl>
       </div>
-      <div id="studyPlayback" hidden>
-        <label for="studyShot">Pulse <output id="studyNumber" for="studyShot"></output></label>
-        <input type="range" id="studyShot" min="1" max="1" step="1" value="1">
-        <button type="button" id="studyStep">Step</button>
-        <button type="button" id="studyPlay" aria-pressed="false">Start</button>
-      </div>
-      <div class="study-foot hint">
-        <span id="studyNote" role="status">Loading isolated 5 V circuit…</span>
-        <span>Separate from the 224-cell ledger</span>
+      <div class="row sequence" id="return5TrainControls" hidden>
+        <label for="return5Shot">Pulse <output id="return5ShotText" for="return5Shot"></output></label>
+        <input type="range" id="return5Shot" min="1" max="1" step="1" value="1">
+        <span class="hint" id="return5Stop"></span>
       </div>
     </section>
-    <section class="viewport card" aria-label="Array model">
-      <div class="row scene-heading">
-        <div class="eyebrow">Cell 01 <i>/</i> Bank 01</div>
-        <span class="state" id="phase">Preparing expansion</span>
+
+    <section class="card summary" aria-label="Selected pulse results">
+      <div class="result">
+        <div><span>Net return / sent</span><strong id="return5Fraction"></strong></div>
+        <div class="scale">
+          <div><span id="return5Bar"></span></div>
+          <span id="return5Comparison"></span>
+        </div>
       </div>
-      <div class="stage"><canvas id="scene" aria-label="Paired DC feed from FAN1 to HUB1, representative cell with funded driver, wall and acoustic pickups, bank collector, shared PMIC and storage. Select a component or use the selector below."></canvas></div>
-      <div class="scene-foot">
-        <span>Drag to orbit · Scroll to zoom</span>
-        <nav class="cell-studies" aria-label="Cell studies">
-          <a href="#expansionStudy" id="expansionLink">Plasma expansion ↓</a>
-          <a href="#acousticField" id="fieldLink" hidden>Acoustic field ↓</a>
-        </nav>
-        <span>1 of 224 cells · 7 collectors → PM1 · Schematic scale</span>
-      </div>
-      <div class="probe">
-        <div><label class="eyebrow" for="probeTitle">Inspect</label><select id="probeTitle"></select></div>
-        <span id="probeValue"></span><a id="probeLink" href="/wiring#ref=CELL1" target="_blank" rel="noopener">Pins ↗</a>
-      </div>
-      <section class="plot" aria-label="Simulated radius">
+      <dl>
+        <div><dt>Sent from C1</dt><dd id="return5Sent"></dd></div>
+        <div><dt>Net to C1</dt><dd id="return5Returned"></dd></div>
+        <div><dt>Pulse loss</dt><dd id="return5Loss"></dd></div>
+        <div><dt>C1 after pulse</dt><dd id="return5End"></dd></div>
+      </dl>
+    </section>
+
+    <section class="card traces" aria-label="Transfer replay">
+      <div class="scene" id="return5Circuit">
         <div class="row">
-          <div><div class="eyebrow">Cavity radius</div><strong id="radius">—</strong></div>
-          <div class="plot-key">First 80 µs <i>/</i> 420 µs event<br><span id="depth">—</span></div>
+          <div class="eyebrow">J2 <i>/</i> <span id="return5Phase"></span></div>
+          <span id="return5Path"></span>
+          <span class="hint unplugged">J1 disconnected</span>
         </div>
-        <canvas id="trace" aria-label="Cavity radius over time, with equilibrium indicated by the dashed line"></canvas>
-      </section>
+        <div class="circuit">
+          <div class="capacitor tank">
+            <span id="return5C1"></span>
+            <strong id="return5Tank"></strong>
+            <div class="level" title="Share of initial energy"><div id="return5TankBar"></div></div>
+          </div>
+          <div class="network">
+            <svg viewBox="0 0 510 106" role="img" aria-label="C1 connects through the common inductor and selector. D1 conducts toward C2, D2 toward C1.">
+              <g class="wire">
+                <path id="coil" d="M0 53H55a12 12 0 1 1 24 0a12 12 0 1 1 24 0a12 12 0 1 1 24 0a12 12 0 1 1 24 0H206"/>
+                <path id="send" d="M255 23H343 M365 23H456V53H510"/>
+                <path id="reclaim" d="M255 83H343 M365 83H456V53H510"/>
+                <path id="d1" d="M344 13L364 23 344 33Z M364 13V33"/>
+                <path id="d2" d="M364 73L344 83 364 93Z M344 73V93"/>
+                <path id="contact" d="M206 53L255 23"/>
+              </g>
+              <g class="contacts"><circle cx="206" cy="53" r="4"/><circle cx="255" cy="23" r="4"/><circle cx="255" cy="83" r="4"/><circle cx="456" cy="53" r="4"/></g>
+              <path class="flow" id="return5Motion" d=""/>
+              <g class="labels">
+                <text x="103" y="20" id="return5L1"></text>
+                <text x="103" y="86" id="return5Current"></text>
+                <text x="219" y="94">J2</text>
+                <text x="354" y="47" class="send">D1 · SEND</text>
+                <text x="354" y="66" class="reclaim">D2 · RECLAIM</text>
+              </g>
+            </svg>
+          </div>
+          <div class="capacitor load">
+            <span id="return5C2"></span>
+            <strong id="return5Load"></strong>
+            <div class="level" title="Share of initial energy"><div id="return5LoadBar"></div></div>
+          </div>
+        </div>
+        <div class="row hint conditions">
+          <span id="return5Conditions"></span><span>TP1 &amp; TP2 relative to TP3</span>
+        </div>
+      </div>
+      <div class="scope">
+        <div class="row key">
+          <h2>Pulse scope</h2>
+          <div><span class="tank">● C1 tank</span><span class="load">● C2 load</span><span class="inductor">● L1 current</span></div>
+          <output for="return5Time" id="return5Reading"></output>
+        </div>
+        <canvas id="return5Chart" aria-label="Tank and load voltages above signed L1 current. Drag the cursor to inspect a time."></canvas>
+        <input type="range" id="return5Time" min="0" max="10000" step="1" value="0" aria-label="Inspect pulse time">
+        <div class="row jump">
+          <button type="button" id="return5Send">Send peak</button>
+          <button type="button" id="return5Hold">Hold</button>
+          <button type="button" id="return5Reclaim">Reclaim peak</button>
+          <span class="hint">Drag to inspect · Time scaled by phase</span>
+        </div>
+      </div>
     </section>
-    <aside class="side">
-      <section class="card live" aria-label="Energy accounting">
-        <div class="row"><div class="eyebrow">Useful recovery</div><span class="tag">Steady state</span></div>
-        <strong id="recovery">—</strong>
-        <div id="verdict" class="hint">Waiting for the first solved event</div>
-        <div class="bar" aria-hidden="true"><div id="returnBar"></div></div>
-        <dl>
-          <div><dt>DC terminal input</dt><dd id="source">—</dd></div>
-          <div><dt>Main load</dt><dd id="mainLoad">—</dd></div>
-          <div><dt>Feed loss</dt><dd id="feedLoss">—</dd></div>
-          <div><dt>Pulse + controls</dt><dd id="draw">—</dd></div>
-          <div><dt>Rectified</dt><dd id="piezo">—</dd></div>
-          <div class="total"><dt>Steady system loss</dt><dd id="net">—</dd></div>
-        </dl>
-        <div id="lossTarget" class="hint"></div>
-        <div id="breakEven" class="hint"></div>
-        <a class="inline" id="flow" href="/docs/Energy.svg" target="_blank" rel="noopener">24 W · 8 Hz · Low loss diagram ↗</a>
-        <a class="inline" id="lossStudy" href="/docs/LossStudy.svg" target="_blank" rel="noopener">72 W loss study · Shorter bars ↗</a>
-        <details id="feedStudy" hidden>
-          <summary>DC feed study <span id="pairCount"></span></summary>
-          <dl>
-            <div><dt>Shared path <span id="sharedR"></span></dt><dd id="sharedLoss"></dd></div>
-            <div><dt>Copper <span id="copperR"></span></dt><dd id="copperLoss"></dd></div>
-            <div><dt>Monitor + TVS bias</dt><dd id="biasLoss"></dd></div>
-          </dl>
-          <div class="row">
-            <a href="/wiring#ref=FAN1" target="_blank" rel="noopener">FAN1 ↗</a>
-            <span class="hint" id="laneCurrent"></span>
-            <a href="/wiring#ref=HUB1" target="_blank" rel="noopener">HUB1 ↗</a>
-          </div>
-          <nav id="pairMap" aria-label="Supply and return nets by pair"></nav>
-          <div class="hint" id="barGeometry"></div>
-          <div class="sweep">
-            <div class="row"><label for="commonR">Shared resistance</label><output id="commonValue" for="commonR"></output></div>
-            <input id="commonR" type="range" min="0.5" max="30" value="0.5" step="0.05" aria-describedby="sweepNote">
-            <div class="row"><span>What-if deficit</span><output id="feedDeficit" for="commonR"></output></div>
-            <div class="hint" id="sweepNote"></div>
-            <div class="row presets">
-              <button type="button" id="fuseExample" aria-describedby="fuseNote">Try 23.2 mΩ</button>
-              <button type="button" id="resetFeed">Reset study</button>
-            </div>
-            <div class="hint" id="fuseNote">Example with a 22.7 mΩ cold fuse added to the 0.5 mΩ shared path.</div>
-          </div>
-          <a id="feedDiagram" href="/docs/Feed.svg" target="_blank" rel="noopener">Feed diagram ↗</a>
-        </details>
-      </section>
-      <section class="card actions" aria-label="Simulation controls">
-        <div class="row"><label class="eyebrow" for="speed">Simulation speed</label><strong id="speedValue">1.0×</strong></div>
-        <input id="speed" type="range" min="0.1" max="32" step="0.1" value="1">
-        <div class="row rates"><span id="rate">8 Hz per cell</span><a id="compare" href="/?rate=256" target="_blank" rel="noopener">Compare 256 Hz ↗</a></div>
-        <div class="row"><span class="eyebrow">Drive energy</span><span id="pulse">—</span></div>
-        <div class="modes" role="group" aria-label="Operating point">
-          <button type="button" id="lowLoss" aria-pressed="false" disabled>Low loss</button>
-          <button type="button" id="optimize" aria-pressed="false" disabled>High return</button>
-        </div>
-        <div id="optimizerNote" class="hint" role="status">Low loss reduces drive energy. High return charges faster and increases losses.</div>
-      </section>
+
+    <aside class="card storage" aria-label="Energy ledger">
+      <div class="row"><h2>Stored now</h2><span class="tag" id="return5Period"></span></div>
+      <div class="row remaining"><strong id="return5Remaining"></strong><span class="hint">of 5 V precharge</span></div>
+      <div class="level" title="Share of initial energy"><div id="return5StoreBar"></div></div>
+      <dl>
+        <div><dt>Initial charge</dt><dd id="return5Start"></dd></div>
+        <div><dt>C1 tank</dt><dd id="return5TankJ"></dd></div>
+        <div><dt>C2 load</dt><dd id="return5LoadJ"></dd></div>
+        <div><dt>L1 magnetic field</dt><dd id="return5FieldJ"></dd></div>
+        <div><dt>Cumulative loss</dt><dd id="return5Cumulative"></dd></div>
+      </dl>
+      <div class="row loss-title"><h2>Pulse losses</h2><strong id="return5Total"></strong></div>
+      <div id="return5Breakdown" aria-hidden="true"></div>
+      <dl class="losses">
+        <div><dt>Diode drops</dt><dd id="return5Diode"></dd></div>
+        <div><dt>Series resistance</dt><dd id="return5Series"></dd></div>
+        <div><dt>Hold leakage</dt><dd id="return5Leak"></dd></div>
+        <div><dt>C2 reset via R1</dt><dd id="return5Residual"></dd></div>
+        <div id="return5ResetRow"><dt>C1 leakage during reset</dt><dd id="return5ResetLoss"></dd></div>
+      </dl>
+      <p class="hint" id="return5Boundary"></p>
     </aside>
-    <section class="ledger card" aria-label="Cumulative energy ledger">
-      <div><div class="eyebrow">Elapsed</div><strong id="clock">0.0 s</strong></div>
-      <div><div class="eyebrow">Recovered</div><strong id="useful">—</strong></div>
-      <div><div class="eyebrow">Battery change</div><strong id="battery">—</strong></div>
-      <div><div class="eyebrow">Deficit to date</div><strong id="cumulativeDeficit">—</strong><div class="hint" id="splitLoss"></div></div>
-      <div class="ledger-state"><div class="eyebrow">Power path</div><strong id="startup">—</strong></div>
-      <div class="session"><button type="button" id="dumpProfiles" disabled>Export JSON</button><button type="button" id="playPause" disabled aria-pressed="false">Pause</button></div>
-    </section>
-    <section class="card" id="expansionStudy" aria-labelledby="expansionTitle">
-      <div class="row field-header">
+
+    <details class="card wiring" id="wiring">
+      <summary>Wiring and measurement <span class="hint">12 parts · 7 nets · 22 pins</span></summary>
+      <div class="hardware">
         <div>
-          <div class="eyebrow">2 mm source <i>/</i> Separate from live run</div>
-          <h2 id="expansionTitle">Plasma expansion study</h2>
-        </div>
-        <div class="field-probe">
-          <label for="expansionCase">Pulse and gravity</label>
-          <select id="expansionCase" disabled></select>
-        </div>
-        <div class="field-window" role="group" aria-label="Expansion sweep quantity">
-          <button type="button" id="expansionRadiusMode" aria-pressed="true">Radius</button>
-          <button type="button" id="expansionEnergyMode" aria-pressed="false">Cavity energy</button>
-        </div>
-        <a href="/assets/expansion.json" id="expansionData" target="_blank" rel="noopener">Study data · JSON ↗</a>
-      </div>
-      <div class="field-note hint" id="expansionLoading" role="status">Loading precomputed expansion curves…</div>
-      <div id="expansionResults" hidden>
-        <div class="field-body">
-          <div class="field-view">
-            <div class="row expansion-control">
-              <label for="expansionEnergy">Planned plasma input <output id="expansionSource" for="expansionEnergy"></output></label>
-              <div class="field-jumps">
-                <button type="button" id="expansionReset">Reset study</button>
-                <button type="button" id="expansionLimit" title="Set the 224-cell drive to 24 W at 8 Hz per cell">24 W limit</button>
-                <button type="button" id="expansionCapillary">Shaped · Bo ≈ 1</button>
-              </div>
-            </div>
-            <input type="range" id="expansionEnergy" min="0" step="1" value="0" aria-describedby="expansionHint">
-            <div class="row field-key">
-              <span id="expansionQuantity">Radius vs. plasma input · log scales</span>
-              <div class="expansion-key"><span>● Short</span><span>● Shaped</span><span>× Stopped</span><span id="expansionBoLine">┄ Earth Bo = 1</span></div>
-            </div>
-            <canvas id="expansionChart" aria-label="Radius versus source energy on logarithmic axes. Crosses show the last simulated radius where integration halted before peak."></canvas>
-            <div class="hint" id="expansionHint">Drag across the sweep to select a solved input. Crosses mark the last value before a stop.</div>
-            <div class="row field-key expansion-trace-key">
-              <span>Radius over time · selected shot</span>
-              <span id="expansionSeed"></span>
-            </div>
-            <canvas id="expansionTrace" aria-label="First expansion from the initial radius to the selected peak or model limit"></canvas>
-          </div>
-          <div class="field-values expansion-values">
-            <div class="row">
-              <span id="expansionEnd" class="eyebrow">Radius</span>
-              <span id="expansionStatus"></span>
-            </div>
-            <strong id="expansionRadius"></strong>
-            <div class="hint" id="expansionVolume"></div>
-            <dl>
-              <div><dt>Injection window</dt><dd id="expansionWindow"></dd></div>
-              <div><dt>Heat injected</dt><dd id="expansionHeat"></dd></div>
-              <div><dt>Cavity potential gain</dt><dd id="expansionStored"></dd></div>
-              <div><dt>Max wall Mach</dt><dd id="expansionMach"></dd></div>
-              <div><dt>Drive · 224 cells at 8 Hz</dt><dd id="expansionPower"></dd></div>
-              <div><dt>Drive · 96 cells at 8 Hz</dt><dd id="expansionPower96"></dd></div>
-            </dl>
-            <p class="hint" id="expansionFlags"></p>
-            <div class="eyebrow">Gravity at this radius</div>
-            <dl>
-              <div><dt>Bond number · Bo</dt><dd id="expansionBond"></dd></div>
-              <div><dt>Hydrostatic ratio · ζ</dt><dd id="expansionZeta"></dd></div>
-              <div><dt>Center rise</dt><dd id="expansionRise"></dd></div>
-            </dl>
-            <div id="expansionRegime" class="hint"></div>
-            <div id="expansionCompare"></div>
-          </div>
-        </div>
-        <div class="field-note hint expansion-note">
-          <span>This thermal model assumes a spherical bubble in unbounded water. Plasma ignition, deformation and collapse are outside this study.</span>
-          <span>Both drive estimates use the same shot at the 2 mm source. They include wave inputs and 10% driver overhead. Feed and controls are excluded.</span>
-          <span>Cavity potential includes pressure, surface and cold gas energy. Hot gas is excluded. The study adds no electrical recovery to the live ledger.</span>
-        </div>
-      </div>
-      <section id="rack96" aria-labelledby="rackTitle">
-        <div class="rack-summary">
-          <div>
-            <div class="eyebrow">KiCad <i>/</i> Larger chamber</div>
-            <h3 id="rackTitle">96-cell expansion rack</h3>
-            <div class="hint">12 × 8 pods at 80 mm pitch · Three banks of 4 × 8</div>
-            <div class="hint" id="rackGeometry"></div>
-          </div>
-          <div id="rackPoint">
-            <div class="eyebrow" id="rackTarget">Loading chamber trials…</div>
-            <dl>
-              <div><dt>Plasma input</dt><dd id="rackSource">—</dd></div>
-              <div><dt>Pulse window</dt><dd id="rackPulse">—</dd></div>
-              <div><dt>Drive at 8 Hz</dt><dd id="rackPower">—</dd></div>
-              <div><dt>Recovery ceiling</dt><dd class="warning" id="rackCeiling">—</dd></div>
-            </dl>
-            <div class="hint">Drive excludes controls and feed losses. No recovery enters the live ledger.</div>
-          </div>
-          <nav aria-label="Expansion hardware">
-            <a href="/wiring?design=96#ref=CELL1" id="expansionWiring" target="_blank" rel="noopener">96-cell wiring ↗</a>
-            <a href="/docs/Expansion96.svg" target="_blank" rel="noopener">Rack diagram ↗</a>
-            <a href="/docs/BubbleForge96.pdf" target="_blank" rel="noopener">Schematic ↗</a>
-            <a href="/docs/BubbleForge96-3D.png" target="_blank" rel="noopener">3D board ↗</a>
-            <a href="/docs/Expansion96-Assembly.png" target="_blank" rel="noopener">Assembly ↗</a>
-            <a href="/hardware/expansion96/power.json" target="_blank" rel="noopener">Power · JSON ↗</a>
-            <a href="/hardware/expansion96/schedule.csv" download>Timing · CSV</a>
-            <a href="/hardware/expansion96/harness.csv" download>Harness · CSV</a>
+          <h2>KiCad pin map</h2>
+          <dl id="return5Nets"></dl>
+          <nav class="row downloads" aria-label="Hardware downloads">
+            <a href="/hardware/return5/BOM.csv" download="Return5-BOM.csv">Bill of materials ↓</a>
+            <a href="/hardware/return5/connections.csv" download="Return5-connections.csv">All 22 pins ↓</a>
           </nav>
         </div>
-        <details id="chamberTrials" hidden>
-          <summary>Compare six pulse windows at the same peak radius</summary>
-          <p class="hint">Select a window to inspect its first peak. The rack uses the minimum-input trial. The ceiling assumes perfect capture of everything left after drive overhead, incomplete heating, cooling and viscosity. Recovery would need to exceed 50% to beat loss.</p>
-          <table aria-label="Drive power at 8 Hz per cell in the larger chamber">
-            <thead><tr><th>Window<br>µs</th><th>Input<br>mJ</th><th>Max wall<br>Mach</th><th>96 cells<br>W</th><th>224 cells<br>W</th></tr></thead>
-            <tbody></tbody>
-          </table>
-          <div class="row hint">
-            <span id="trialReading" role="status"></span>
-            <a href="/research/expansion_targets.json" target="_blank" rel="noopener">Trial data · JSON ↗</a>
-          </div>
-        </details>
-      </section>
-    </section>
-    <section class="card" id="acousticField" aria-labelledby="fieldTitle" hidden>
-      <div class="row field-header">
         <div>
-          <div class="eyebrow">Cell 01 <i>/</i> One pulse</div>
-          <h2 id="fieldTitle">Emitted acoustic field</h2>
-        </div>
-        <div class="field-probe">
-          <label for="fieldRadius">Probe radius</label>
-          <select id="fieldRadius"></select>
-        </div>
-        <div class="field-window" role="group" aria-label="Waveform time window">
-          <button type="button" id="fieldZoom" aria-pressed="true">First 80 µs</button>
-          <button type="button" id="fieldFull" aria-pressed="false">Full event</button>
+          <h2>Switch sequence</h2>
+          <p>J1 precharges C1 to 5 V. Disconnect both J1 leads before transfer. Measure TP1 (tank) and TP2 (load) relative to TP3 (ground). The load voltage can exceed 5 V.</p>
+          <p>J2 uses a break-before-make selector. Close pins 1–2 to send via D1, open to hold, then close 2–3 to reclaim via D2. Each throw stays closed until current reaches zero. Open J2 before shorting J3 to discharge C2 through R1. Remove the shunt before sending again.</p>
+          <p>Pin 1 on each diode is the cathode (K). The reference assumes 8 µF effective capacitance for the nominal 10 µF tank. Contact bounce, switching times and bias need bench validation.</p>
         </div>
       </div>
-      <div class="field-body">
-        <div class="field-view">
-          <div class="row field-key">
-            <span>Pressure by radius · mm</span>
-            <span class="field-scale"><span id="fieldMin"></span><span class="field-strip"></span><span id="fieldMax"></span></span>
-          </div>
-          <div class="field-chart">
-            <canvas id="fieldMap" aria-label="Pressure map and aligned traces for acoustic pressure and signed radial flux. Choose a radius and arrival time to inspect a sample."></canvas>
-            <div id="fieldCursor" aria-hidden="true"><span></span><span></span><span></span></div>
-          </div>
-          <div class="field-scrub">
-            <label for="fieldTime">Arrival time <span id="fieldAt"></span></label>
-            <input type="range" id="fieldTime" min="0" max="80" step="0.01" value="0" aria-describedby="fieldHint">
-            <button type="button" id="fieldFollow" aria-pressed="true">Follow event</button>
-          </div>
-          <div id="fieldHint" class="hint">Drag the chart to hold a sample. The map snaps to the closest probe. The simulation keeps its own clock.</div>
-        </div>
-        <div class="field-values">
-          <div class="row">
-            <span class="eyebrow">Probe reading</span>
-            <span id="fieldStatus" class="tag">Following event</span>
-          </div>
-          <dl>
-            <div><dt>Pressure</dt><dd id="fieldPressure">—</dd></div>
-            <div><dt>Signed local flux</dt><dd id="fieldFlux">—</dd></div>
-            <div><dt>Radial velocity</dt><dd id="fieldVelocity">—</dd></div>
-            <div><dt>Energy density</dt><dd id="fieldDensity">—</dd></div>
-          </dl>
-          <p class="hint">Positive flux flows outward. Negative flux means the water carries energy inward at this instant.</p>
-          <div class="eyebrow">Whole event</div>
-          <dl>
-            <div><dt>Travel time</dt><dd id="fieldDelay">—</dd></div>
-            <div><dt>Peak |pressure|</dt><dd id="fieldPeak">—</dd></div>
-            <div><dt>Peak |flux|</dt><dd id="fieldPeakFlux">—</dd></div>
-            <div><dt>Radiated energy</dt><dd id="fieldEnergy">—</dd></div>
-          </dl>
-          <div class="field-jumps">
-            <button type="button" id="fieldPeakTime">Peak pressure</button>
-            <button type="button" id="fieldInward">Peak inward flux</button>
-          </div>
-        </div>
-      </div>
-      <div id="fieldSpectrum" hidden>
-        <span class="eyebrow">Radiated spectrum</span>
-        <span>Dominant frequency <strong id="fieldFreq">—</strong></span>
-        <span>95% of energy below <strong id="fieldF95">—</strong></span>
-        <span>Compactness at 95% <strong id="fieldKa95">—</strong></span>
-      </div>
-      <div class="field-note hint">
-        <span id="fieldModel"></span>
-        <span>The map uses a square-root color scale. The receiver accounts for attenuation separately. This view adds no energy to the ledger.</span>
-      </div>
-    </section>
+    </details>
   </main>
-  <footer>Simulation only · Unmeasured coupling and component losses · Upstream DC supply excluded</footer>
+  <footer class="row">
+    <span>Isolated circuit simulation · Hardware unverified · Precharge and selector actuation costs excluded</span>
+  </footer>
 </div>
 </body>
 </html>

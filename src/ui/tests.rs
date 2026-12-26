@@ -67,17 +67,6 @@ fn transport_and_controls() {
     assert_eq!(panel.sim.op().distribution.bus_w, 24);
     assert!(panel.sim.op().deficit_w < 1e-3);
     let before_study = panel.sim.json();
-    click(&mut panel, "Return 5");
-    assert!(panel.page == Page::Return5);
-    locate(&mut panel, "72.73 %");
-    click(&mut panel, "Reclaim peak");
-    click(&mut panel, "Higher diode drop");
-    locate(&mut panel, "0.600 V");
-    click(&mut panel, "Higher resistance");
-    locate(&mut panel, "1.500 Ω");
-    click(&mut panel, "Loss dominates");
-    locate(&mut panel, "3.000 Ω");
-    assert_eq!(panel.sim.json(), before_study);
     click(&mut panel, "Expansion");
     assert!(panel.page == Page::Expansion);
     locate(&mut panel, "First peak");
@@ -172,9 +161,9 @@ fn previews() {
     std::fs::create_dir_all(&dest).unwrap();
     for (page, file, w, h) in [
         (Page::Cell, "Simulator", 1280, 880),
-        (Page::Cell, "Screenshot", 1492, 766),
+        (Page::Cell, "Screenshot", 1466, 782),
         (Page::Cell, "MainTrain", 1100, 655),
-        (Page::Cell, "MainRack", 1100, 655),
+        (Page::Cell, "Return5Wiring", 1280, 880),
         (Page::Expansion, "Expansion", 1280, 880),
         (Page::Expansion, "ExpansionCapillary", 1280, 880),
         (Page::Expansion, "ExpansionCompact", 1100, 655),
@@ -184,8 +173,8 @@ fn previews() {
         (Page::Field, "FieldCompact", 1100, 655),
         (Page::Energy, "Energy", 1280, 880),
         (Page::Feed, "Feed", 1280, 880),
-        (Page::Return5, "Return5", 1280, 880),
-        (Page::Return5, "Return5Compact", 1100, 655),
+        (Page::Cell, "Return5", 1280, 880),
+        (Page::Cell, "Return5Compact", 1100, 655),
         (Page::Wiring, "Wiring", 1280, 880),
         (Page::Wiring, "Wiring96", 1280, 880),
         (Page::Cell, "Compact", 1100, 655),
@@ -193,11 +182,25 @@ fn previews() {
         let ctx = Context::default();
         let mut panel = test_panel(&ctx);
         panel.page = page;
-        panel.mode = match file {
-            "MainTrain" => dashboard::Mode::Train,
-            "MainRack" => dashboard::Mode::Rack,
-            _ => dashboard::Mode::Single,
-        };
+        let mut board = dashboard::App::new(&ctx);
+        let primary = matches!(
+            file,
+            "Simulator"
+                | "Screenshot"
+                | "MainTrain"
+                | "Return5"
+                | "Return5Compact"
+                | "Return5Wiring"
+        );
+        board.wiring = file == "Return5Wiring";
+        if matches!(file, "MainTrain" | "Return5") {
+            board.sim.select(true, 0).unwrap();
+            board.sim.set_shot(5).unwrap();
+        }
+        return5::seek(
+            &mut board.sim,
+            if file == "Simulator" { 0.49 } else { 2.49 },
+        );
         panel.show_design = file.starts_with("Expansion96");
         panel.inspect_expansion = file == "Wiring96";
         if file == "ExpansionCapillary" {
@@ -209,7 +212,12 @@ fn previews() {
         let mut shapes = Vec::new();
         for _ in 0..3 {
             panel.last_frame = Instant::now() + Duration::from_secs(30);
-            let result = frame(&ctx, &mut panel, vec2(w as f32, h as f32), vec![]);
+            let size = vec2(w as f32, h as f32);
+            let result = if primary {
+                sim_frame(&ctx, &mut board, size, vec![])
+            } else {
+                frame(&ctx, &mut panel, size, vec![])
+            };
             shapes = result.shapes;
             for (id, delta) in result.textures_delta.set {
                 let image = match delta.image {
@@ -286,16 +294,29 @@ fn previews() {
     }
 }
 
+fn sim_frame(
+    ctx: &Context,
+    app: &mut dashboard::App,
+    size: Vec2,
+    events: Vec<Event>,
+) -> FullOutput {
+    ctx.run(
+        RawInput {
+            screen_rect: Some(Rect::from_min_size(Pos2::ZERO, size)),
+            events,
+            ..Default::default()
+        },
+        |ctx| app.show(ctx),
+    )
+}
+
 #[test]
-fn dashboard_controls_share_studies_but_leave_live_storage_alone() {
-    for size in [Vec2::from(MIN_SIZE), vec2(1492., 766.), Vec2::from(SIZE)] {
+fn primary_controls_and_ledger_follow_one_finite_tank() {
+    for size in [Vec2::from(MIN_SIZE), vec2(1466., 782.), Vec2::from(SIZE)] {
         let ctx = Context::default();
-        let mut panel = test_panel(&ctx);
-        panel.running = false;
-        panel.sim.advance(566.20);
-        let original = panel.sim.json();
-        let pump = |p: &mut Panel, events| frame(&ctx, p, size, events);
-        let locate = |p: &mut Panel, title: &str| {
+        let mut panel = dashboard::App::new(&ctx);
+        let pump = |app: &mut dashboard::App, events| sim_frame(&ctx, app, size, events);
+        let locate = |p: &mut dashboard::App, title: &str| {
             pump(p, vec![])
                 .shapes
                 .iter()
@@ -312,7 +333,7 @@ fn dashboard_controls_share_studies_but_leave_live_storage_alone() {
                 })
                 .unwrap_or_else(|| panic!("Missing {title} at {size:?}"))
         };
-        let click = |p: &mut Panel, title: &str| {
+        let click = |p: &mut dashboard::App, title: &str| {
             let pos = locate(p, title);
             pump(p, vec![Event::PointerMoved(pos)]);
             for pressed in [true, false] {
@@ -328,66 +349,98 @@ fn dashboard_controls_share_studies_but_leave_live_storage_alone() {
             }
         };
         pump(&mut panel, vec![]);
+        let start = pump(&mut panel, vec![]);
+        for shape in &start.shapes {
+            if let Shape::Text(t) = &shape.shape {
+                assert!(
+                    ![
+                        "Cell model",
+                        "Deficit to date",
+                        "DC INPUT",
+                        "Low loss",
+                        "Array archive"
+                    ]
+                    .contains(&t.galley.text())
+                );
+            }
+        }
         for item in [
-            "ISOLATED 5 V",
+            "Return 5",
             "72.73 %",
             "35.43 µJ",
             "25.77 µJ",
             "9.66 µJ",
             "90.34 µJ",
-            "Details",
-            "Probe pins",
+            "Copy JSON",
+            "Transfer scope",
+            "Run",
         ] {
             locate(&mut panel, item);
         }
+        click(&mut panel, "Run");
+        click(&mut panel, "Pause");
+        assert!(!panel.running);
+        click(&mut panel, "Reset");
+        assert_eq!(panel.sim.time_s(), 0.);
+        click(&mut panel, "Step");
+        assert!(panel.sim.time_s() > 0.);
+        click(&mut panel, "Reclaim peak");
+        assert!(panel.sim.sample()[3] < 0.);
+        click(&mut panel, "Hold");
+        assert_eq!(panel.sim.phase(), "Hold");
         click(&mut panel, "Reference");
         pump(&mut panel, vec![]);
         click(&mut panel, "Loss dominates");
         locate(&mut panel, "34.55 %");
-        click(&mut panel, "Details");
-        assert!(panel.page == Page::Return5);
         locate(&mut panel, "3.000 Ω");
-        click(&mut panel, "Cell model");
         click(&mut panel, "Pulse train");
         locate(&mut panel, "1 / 19");
-        click(&mut panel, "Next");
+        click(&mut panel, "Step");
         locate(&mut panel, "2 / 19");
-        click(&mut panel, "Play train");
-        locate(&mut panel, "Stop train");
-        click(&mut panel, "Stop train");
+        assert!(panel.sim.sample()[1] < 5.);
+        click(&mut panel, "Run");
+        click(&mut panel, "Pause");
         for _ in 2..19 {
-            click(&mut panel, "Next");
+            click(&mut panel, "Step");
         }
         locate(&mut panel, "19 / 19");
         locate(&mut panel, "-0.93 nJ");
+        click(&mut panel, "Step");
+        assert!(panel.sim.finished());
+        locate(&mut panel, "Replay");
+        click(&mut panel, "Wiring");
+        locate(&mut panel, "Return 5 wiring");
+        locate(&mut panel, "D1.1 K");
+        click(&mut panel, "Back to simulation");
+        assert!(panel.sim.finished());
         click(&mut panel, "Hold  50.00 µs");
         pump(&mut panel, vec![]);
-        click(&mut panel, "Hold  2.000 s");
+        click(&mut panel, "Hold  2.0000 s");
         locate(&mut panel, "1 / 8");
-        click(&mut panel, "Details");
-        locate(&mut panel, "Repeated pulses after one precharge");
-        click(&mut panel, "Cell model");
-        click(&mut panel, "Expansion 96");
-        for item in [
-            "39.97 %",
-            "18.244 W",
-            "7.292 W",
-            "10.952 W",
-            "MAX RETURN",
-            "MIN LOSS",
-        ] {
-            locate(&mut panel, item);
-        }
-        click(&mut panel, "8.024 µs");
-        pump(&mut panel, vec![]);
-        click(&mut panel, "69.077 µs");
-        locate(&mut panel, "21.60 %");
-        click(&mut panel, "Details");
-        assert!(panel.page == Page::Expansion && panel.show_design);
-        locate(&mut panel, "Alternate pulse  ·  wiring unchanged");
-        click(&mut panel, "Cell model");
         click(&mut panel, "Single pulse");
-        locate(&mut panel, "34.55 %");
-        assert_eq!(panel.sim.json(), original);
+        locate(&mut panel, "72.73 %");
+    }
+}
+
+#[test]
+fn scope_maps_each_phase_and_stops_after_last_pulse() {
+    let mut sim = crate::return5::Study::default();
+    for train in [false, true] {
+        for i in 0..sim.case_count(train) {
+            sim.select(train, i).unwrap();
+            for shot in 1..=sim.shot_count() {
+                sim.set_shot(shot).unwrap();
+                for p in [0.01, 0.52, 1., 1.5, 2., 2.98, 3.] {
+                    return5::seek(&mut sim, p);
+                    assert!((return5::position(&sim) - p).abs() < 1e-9);
+                }
+            }
+            sim.reset();
+            return5::advance_replay(&mut sim, 1000.);
+            assert!(sim.finished());
+            let energy = sim.summary().remaining_j;
+            return5::advance_replay(&mut sim, 100.);
+            assert_eq!(sim.summary().remaining_j, energy);
+        }
     }
 }
