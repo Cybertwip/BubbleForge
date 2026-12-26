@@ -57,7 +57,7 @@ fn main() -> Result<()> {
     );
     let seconds = run.context("Supply --run SECONDS for a batch simulation")?;
     ensure!(
-        seconds.is_finite() && seconds >= 0. && seconds <= f64::MAX / 100.,
+        (0.0..=f64::MAX / 100.).contains(&seconds),
         "Invalid duration"
     );
     let mut sim = Sim::new()?;

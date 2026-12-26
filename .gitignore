@@ -5,3 +5,6 @@ __pycache__/
 /build/
 *.kicad_prl
 ~*.lck
+/dist/*.app/
+/dist/*.exe
+/dist/BubbleForge-Linux/

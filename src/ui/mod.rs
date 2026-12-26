@@ -299,6 +299,7 @@ impl Panel {
 
     fn storage(&mut self, ui: &mut Ui, state: &Snapshot) {
         card(ui, |ui| {
+            ui.spacing_mut().item_spacing.y = 11.;
             heading(ui, "Storage", "C1    /    BT1");
             reading(ui, "Elapsed", format!("{:.2} s", state.elapsed_s), INK);
             reading(ui, "Buffer", format!("{:.3} V", state.buffer_v), BLUE);
@@ -347,7 +348,7 @@ impl Panel {
                 ui.label(RichText::new("Chamber").size(20.).strong());
                 label(ui, &format!("BANK {:02}", (self.cell - 1) / 32 + 1));
                 ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                    if ui.small_button("Probe pins").clicked() {
+                    if ui.button("Probe pins").clicked() {
                         self.probe("CELL");
                     }
                     ui.add(DragValue::new(&mut self.cell).range(1..=224).prefix("CELL"));

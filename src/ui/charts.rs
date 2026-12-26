@@ -246,7 +246,7 @@ pub(super) fn scope(ui: &mut Ui, op: &Profile, span: f64, cursor: f64) -> Option
         ui.allocate_exact_size(vec2(ui.available_width(), 221.), Sense::click_and_drag());
     let p = ui.painter_at(area);
     p.rect_filled(area, 9, BACK);
-    let graph = Rect::from_min_max(area.min + vec2(60., 16.), area.max - vec2(24., 26.));
+    let graph = Rect::from_min_max(area.min + vec2(54., 12.), area.max - vec2(98., 28.));
     let x = |t: f64| graph.left() + (t / span) as f32 * graph.width();
     let hit = response
         .interact_pointer_pos()
@@ -254,134 +254,104 @@ pub(super) fn scope(ui: &mut Ui, op: &Profile, span: f64, cursor: f64) -> Option
         .map(|pos| ((pos.x - graph.left()) / graph.width()).clamp(0., 1.) as f64 * span);
     response.on_hover_cursor(CursorIcon::Crosshair);
     let cursor = hit.unwrap_or(cursor);
-    let sample = sample(op, cursor);
-    let mut low = 0.0_f64;
-    let mut high = 1.0_f64;
-    for s in &op.samples {
-        low = low.min(s.pressure_pa).min(s.plasma_pa);
-        high = high.max(s.pressure_pa).max(s.plasma_pa);
-    }
-    let top = Rect::from_min_max(graph.min, pos2(graph.right(), graph.center().y - 9.));
-    let bottom = Rect::from_min_max(pos2(graph.left(), graph.center().y + 9.), graph.max);
-    let tmax = (op.max_um / 10.).ceil() * 10.;
-    let tmin = (op.min_um / 10.).floor() * 10.;
-    let r_y = |r: f64| top.bottom() - ((r - tmin) / (tmax - tmin)) as f32 * top.height();
-    let p_y = |pa: f64| bottom.bottom() - ((pa - low) / (high - low)) as f32 * bottom.height();
+    let current = sample(op, cursor);
     for i in 0..=5 {
         let time = i as f64 * span / 5.;
         let xx = x(time);
         p.vline(xx, graph.y_range(), Stroke::new(0.8_f32, LINE));
         text(
             &p,
-            pos2(xx, graph.bottom() + 13.),
+            pos2(xx, graph.bottom() + 15.),
             Align2::CENTER_CENTER,
             format!("{time:.0}"),
             GRAY,
             11.,
         );
     }
-    for (y, v) in [
-        (top.top(), format!("{tmax:.0}")),
-        (top.bottom(), format!("{tmin:.0}")),
-        (bottom.top(), format!("{:.0}", high * 0.001)),
-        (bottom.bottom(), format!("{:.0}", low * 0.001)),
-    ] {
-        p.hline(graph.x_range(), y, Stroke::new(0.8_f32, LINE));
-        text(
-            &p,
-            pos2(graph.left() - 9., y),
-            Align2::RIGHT_CENTER,
-            v,
-            GRAY,
-            11.,
-        );
-    }
     text(
         &p,
-        pos2(graph.left() - 9., top.center().y),
-        Align2::RIGHT_CENTER,
-        "µm",
-        BLUE,
-        12.,
-    );
-    text(
-        &p,
-        pos2(graph.left() - 9., bottom.center().y),
-        Align2::RIGHT_CENTER,
-        "kPa",
-        PEACH,
-        12.,
-    );
-    text(
-        &p,
-        pos2(graph.left() - 9., graph.bottom() + 13.),
+        pos2(graph.left() - 10., graph.bottom() + 15.),
         Align2::RIGHT_CENTER,
         "µs",
         GRAY,
         12.,
     );
-    for y in [r_y(op.radius_um), p_y(0.)] {
-        let row = [pos2(graph.left(), y), pos2(graph.right(), y)];
-        p.extend(Shape::dashed_line(
-            &row,
-            Stroke::new(1_f32, GRAY.gamma_multiply(0.5)),
-            4.,
-            5.,
-        ));
-    }
-    let data = p.with_clip_rect(p.clip_rect().intersect(graph.expand(1.)));
+
+    // A shared pressure scale would hide the weaker incident wave under
+    // the thermal peak. Each trace has its own labelled vertical range.
     let count = (op.samples.partition_point(|s| s.time_us < span) + 1).min(op.samples.len());
-    for (i, (y, value, color)) in [
-        (
-            r_y(sample.radius_um),
-            format!("{:.1} µm", sample.radius_um),
-            BLUE,
-        ),
-        (
-            p_y(sample.pressure_pa),
-            format!("{:.1} kPa", sample.pressure_pa * 0.001),
-            PEACH,
-        ),
-        (
-            p_y(sample.plasma_pa),
-            format!("{:.1} kPa", sample.plasma_pa * 0.001),
-            MINT,
-        ),
+    let height = (graph.height() - 34.) / 3.;
+    for (i, (color, unit, baseline)) in [
+        (BLUE, "µm", op.radius_um),
+        (PEACH, "kPa", 0.),
+        (MINT, "kPa", 0.),
     ]
     .into_iter()
     .enumerate()
     {
+        let value = |s: &Sample| match i {
+            0 => s.radius_um,
+            1 => s.pressure_pa * 0.001,
+            _ => s.plasma_pa * 0.001,
+        };
+        let step = if i == 1 { 5. } else { 10. };
+        let (low, high) = op
+            .samples
+            .iter()
+            .map(value)
+            .fold((baseline, baseline), |(lo, hi), v| (lo.min(v), hi.max(v)));
+        let min = (low / step).floor() * step;
+        let max = ((high / step).ceil() * step).max(min + step);
+        let top = graph.top() + i as f32 * (height + 17.);
+        let y = |v: f64| top + height * ((max - v) / (max - min)) as f32;
+        for v in [min, max] {
+            p.hline(graph.x_range(), y(v), Stroke::new(0.8_f32, LINE));
+            text(
+                &p,
+                pos2(graph.left() - 9., y(v)),
+                Align2::RIGHT_CENTER,
+                format!("{v:.0}"),
+                GRAY,
+                11.,
+            );
+        }
+        text(
+            &p,
+            pos2(graph.left() - 9., top + height / 2.),
+            Align2::RIGHT_CENTER,
+            unit,
+            color,
+            12.,
+        );
+        if baseline > min && baseline < max {
+            let row = [
+                pos2(graph.left(), y(baseline)),
+                pos2(graph.right(), y(baseline)),
+            ];
+            p.extend(Shape::dashed_line(
+                &row,
+                Stroke::new(1_f32, GRAY.gamma_multiply(0.5)),
+                4.,
+                5.,
+            ));
+        }
+        let data = p.with_clip_rect(p.clip_rect().intersect(graph.expand(1.)));
         let points = op.samples[..count]
             .iter()
-            .map(|s| {
-                pos2(
-                    x(s.time_us),
-                    match i {
-                        0 => r_y(s.radius_um),
-                        1 => p_y(s.pressure_pa),
-                        _ => p_y(s.plasma_pa),
-                    },
-                )
-            })
+            .map(|s| pos2(x(s.time_us), y(value(s))))
             .collect();
         data.add(Shape::line(points, Stroke::new(1.9_f32, color)));
-        p.circle_filled(pos2(x(cursor), y), 3.4, color);
-        let px = if cursor < span * 0.6 {
-            graph.right() - 8.
-        } else {
-            graph.left() + 104.
-        };
-        let py = if i == 0 {
-            top.top() + 13.
-        } else {
-            bottom.top() + 13. + (i - 1) as f32 * 17.
-        };
-        p.rect_filled(
-            Rect::from_min_size(pos2(px - 91., py - 8.), vec2(95., 16.)),
-            3,
-            BACK.gamma_multiply(0.88),
+        let reading = value(&current);
+        p.circle_filled(pos2(x(cursor), y(reading)), 3.4, color);
+        let reading = if reading.abs() < 0.05 { 0. } else { reading };
+        text(
+            &p,
+            pos2(area.right() - 11., top + height / 2.),
+            Align2::RIGHT_CENTER,
+            format!("{reading:.1} {unit}"),
+            color,
+            12.,
         );
-        text(&p, pos2(px, py), Align2::RIGHT_CENTER, value, color, 12.);
     }
     p.vline(x(cursor), graph.y_range(), Stroke::new(1_f32, GOLD));
     hit
@@ -421,6 +391,9 @@ fn bar(ui: &mut Ui, name: &str, value: f64, max: f64, color: Color32) {
 }
 
 pub(super) fn ledger(ui: &mut Ui, op: &Profile, state: &Snapshot) {
+    ui.spacing_mut().interact_size.y = 23.;
+    ui.spacing_mut().item_spacing = vec2(44., 6.);
+
     card(ui, |ui| {
         heading(ui, "Power balance", "DC TERMINALS    /    STEADY STATE");
         ui.columns(2, |columns| {
