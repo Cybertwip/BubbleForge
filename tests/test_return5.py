@@ -1,6 +1,6 @@
 import csv
 import json
-from math import isclose
+from math import exp, isclose
 from pathlib import Path
 import re
 import shutil
@@ -13,6 +13,62 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class ReturnTest(unittest.TestCase):
+    def test_continuous_switch_against_numeric_charge_transfer(self):
+        loops = report()['loops']
+        self.assertEqual([s['ideal'] for s in loops], [True, False, False])
+        for run, half_life in zip(loops, (None, 197, 21)):
+            with self.subTest(model=run['name']):
+                c = run['cycle']
+                tank, load = c['tank_f'], c['load_f']
+                self.assertEqual(c['diode_v'], 0.)
+                self.assertEqual(run['reset_s'], .010)
+
+                # Integrate dq/dt = i and L di/dt = V1 - V2 - Ri with RK4
+                # for a unit initial voltage difference. The switch is linear,
+                # so the same transferred charge per volt works both ways.
+                def rate(q, i):
+                    return (1 - q/tank - q/load - c['resistance_ohm']*i)/c['inductance_h']
+
+                steps = 2048
+                h = c['half_s']/steps
+                q = i = heat = 0.
+                for _ in range(steps):
+                    k1 = rate(q, i)
+                    i2 = i + h*k1/2
+                    k2 = rate(q + h*i/2, i2)
+                    i3 = i + h*k2/2
+                    k3 = rate(q + h*i2/2, i3)
+                    i4 = i + h*k3
+                    k4 = rate(q + h*i3, i4)
+                    q += h*(i + 2*i2 + 2*i3 + i4)/6
+                    heat += h*c['resistance_ohm']*(i*i + 2*i2*i2 + 2*i3*i3 + i4*i4)/6
+                    i += h*(k1 + 2*k2 + 2*k3 + k4)/6
+                self.assertAlmostEqual(i, 0., delta=1e-11)
+
+                conductance = 0. if run['ideal'] else 1/c['leakage_ohm']
+                v = 5.
+                first_half = None
+                for shot in range(1, 1001):
+                    trough = v - v*q/tank
+                    a = trough*exp(-c['hold_s']*conductance/tank)
+                    b = v*q/load*exp(-c['hold_s']*conductance/load)
+                    back = q*(b-a)
+                    final = a + back/tank
+                    residual = b - back/load
+                    # C2 is cleared through R1. Only C1 survives the reset.
+                    next_v = final*exp(-run['reset_s']*conductance/tank)
+                    if shot == 1:
+                        self.assertAlmostEqual(heat*(v*v + (b-a)**2), c['conduction_j'], 14)
+                        self.assertAlmostEqual(load*residual**2/2, c['reset_j'], 14)
+                        self.assertAlmostEqual(tank*(v*v-trough**2)/2, c['sent_j'], 14)
+                        self.assertAlmostEqual((next_v**2-trough**2)/(v*v-trough**2), run['fraction'], 10)
+                    v = next_v
+                    self.assertTrue(isclose((v/5.)**2, run['retention']**shot, rel_tol=1e-9))
+                    if first_half is None and (v/5.)**2 <= .5:
+                        first_half = shot
+                self.assertEqual(first_half, half_life)
+                self.assertAlmostEqual(run['retention']**1_000_000_000, 1. if run['ideal'] else 0., 14)
+
     def test_asset_closure_and_sign(self):
         data = report()
         self.assertEqual(data, json.loads((ROOT/'assets/return5.json').read_text()))

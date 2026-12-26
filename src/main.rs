@@ -11,7 +11,7 @@ use std::{env, fs};
 const HELP: &str = "Bubble Forge SIM
   bubbleforge                                      Open Return 5
   bubbleforge --array                              Open the 224-cell array
-  bubbleforge --run SECONDS [--case 0..10 | --train 0..3] [--json FILE]
+  bubbleforge --run SECONDS [--loop 0..2 | --case 0..10 | --train 0..3] [--json FILE]
                                                    Run Return 5 from one 5 V precharge
   bubbleforge --run SECONDS --array [--rate 8|256] [--load 72|24|4] [--optimize|--baseline] [--json FILE]
                                                    Run the array from cold start
@@ -19,9 +19,10 @@ const HELP: &str = "Bubble Forge SIM
   bubbleforge --return5 FILE                       Export isolated 5 V transfer trials
   bubbleforge --check                              Check embedded studies and wiring
 
-Return 5 defaults to a single reference pulse. Case indices 0–4 select component
-conditions and 5–10 select hold delays. Train indices 0–3 select holds of 50 µs,
-250 ms, 1 s and 2 s. Elapsed time stops at completion without replenishing C1.
+Return 5 defaults to --loop 0, the ideal lossless limit. Loops 1 and 2 model
+50 mΩ and 550 mΩ synchronous paths with leakage. Continuous loops never recharge C1.
+Finite single cases 0–4 select component conditions and 5–10 select hold delays.
+Train indices 0–3 select holds of 50 µs, 250 ms, 1 s and 2 s.
 Array controls also select --array. The array defaults to Low loss, 8 Hz and 24 W.
 Without --json, the batch report is printed to stdout.";
 
@@ -29,7 +30,8 @@ fn check() -> Result<()> {
     let study = Study::default();
     study.verify()?;
     println!(
-        "Return 5 checked. {} single cases and {} pulses across {} finite trains.",
+        "Return 5 checked. {} continuous loops, {} single cases and {} pulses across {} finite trains.",
+        study.loop_count(),
         study.case_count(false),
         study.train_event_count(),
         study.case_count(true)
@@ -91,9 +93,10 @@ fn main() -> Result<()> {
                 println!("{HELP}");
                 return Ok(());
             }
-            "--case" | "--train" => {
-                ensure!(study_case.is_none(), "Select one --case or --train");
-                study_case = Some((arg == "--train", next()?.parse::<usize>()?));
+            "--case" | "--train" | "--loop" => {
+                ensure!(study_case.is_none(), "Select one --loop, --case or --train");
+                let index = next()?.parse::<usize>()?;
+                study_case = Some((arg, index));
             }
             "--array" => array = true,
             "--load" => {
@@ -125,7 +128,7 @@ fn main() -> Result<()> {
     let report = if array {
         ensure!(
             study_case.is_none(),
-            "Return 5 case and train options conflict with array controls"
+            "Return 5 options conflict with array controls"
         );
         ensure!(
             matches!(rate, 8 | 256),
@@ -147,9 +150,17 @@ fn main() -> Result<()> {
         sim.json()
     } else {
         let mut study = Study::default();
-        if let Some((train, index)) = study_case {
-            study.select(train, index)?;
+        if let Some((mode, index)) = study_case {
+            if mode == "--loop" {
+                study.select_loop(index)?;
+            } else {
+                study.select(mode == "--train", index)?;
+            }
         }
+        ensure!(
+            !study.is_loop() || seconds / study.duration_s() < usize::MAX as f64,
+            "Duration exceeds the pulse counter range"
+        );
         study.advance(seconds);
         study.json()
     };

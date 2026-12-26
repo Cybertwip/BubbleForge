@@ -18,7 +18,7 @@ BUILD = ROOT / "build"
 ASSETS = ROOT / "assets"
 TARGET = ROOT / os.environ.get("CARGO_TARGET_DIR", "target")
 TITLE = "Bubble Forge SIM"
-VERSION = "0.36.0"
+VERSION = "0.37.0"
 
 
 def put(src, dest):
@@ -83,7 +83,7 @@ def mac():
         CFBundleIconFile="BubbleForge.icns",
         CFBundlePackageType="APPL",
         CFBundleShortVersionString=VERSION,
-        CFBundleVersion="36",
+        CFBundleVersion="37",
         NSHighResolutionCapable=True,
     )
     (contents / "Info.plist").write_bytes(plistlib.dumps(plist))

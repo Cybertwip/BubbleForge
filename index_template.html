@@ -15,47 +15,36 @@
   <header class="topbar">
     <div class="brand">
       <img class="mark" src="/assets/bubbleforge.svg" width="46" height="46" alt="">
-      <div><div class="eyebrow">Bubble Forge SIM <i>/</i> v0.36.0</div><h1>Return 5</h1></div>
+      <div><div class="eyebrow">Bubble Forge SIM <i>/</i> v0.37.0</div><h1>Return 5</h1></div>
     </div>
-    <div class="health ready"><span class="health-dot"></span><span id="return5State">Loading</span></div>
-    <nav class="links" aria-label="Design files">
-      <a href="#wiring" id="return5Wiring">Wiring · 22 pins</a>
-      <a href="/docs/Return5.pdf" target="_blank" rel="noopener">Schematic ↗</a>
-      <a href="/docs/Return5-3D.png" target="_blank" rel="noopener">3D board ↗</a>
-      <button type="button" id="return5Export" disabled>Export JSON ↓</button>
-    </nav>
+    <div class="field-window" role="group" aria-label="Simulation mode">
+      <button type="button" id="return5Continuous" aria-pressed="true">Continuous</button>
+      <button type="button" id="return5Single" aria-pressed="false">Single pulse</button>
+      <button type="button" id="return5Sequence" aria-pressed="false">Pulse train</button>
+    </div>
+    <div class="health"><span class="health-dot"></span><span id="return5State">Loading</span></div>
+    <div class="session">
+      <select id="return5Speed" aria-label="Replay speed" title="Replay speed">
+        <option value="0.5">0.5×</option><option value="1" selected>1×</option>
+        <option value="2">2×</option><option value="8">8×</option>
+      </select>
+      <button type="button" id="return5Play" aria-pressed="false">Run</button>
+      <button type="button" id="return5Step">Step</button>
+      <button type="button" id="return5Reset" title="Return to the start of this simulation">Reset</button>
+      <button type="button" id="return5Replay" title="Replay only this pulse from the beginning">Replay</button>
+    </div>
   </header>
   <p id="return5Status" role="status">Loading the capacitor transfers…</p>
   <main id="return5Study" class="layout" hidden>
-    <section class="card setup" aria-label="Simulation controls">
-      <div class="row toolbar">
-        <div class="field-window" role="group" aria-label="Simulation mode">
-          <button type="button" id="return5Single" aria-pressed="true">Single pulse</button>
-          <button type="button" id="return5Sequence" aria-pressed="false">Pulse train</button>
-        </div>
-        <div class="choice">
-          <label for="return5Case" class="hint" id="return5CaseLabel">Test case</label>
-          <select id="return5Case" aria-label="Test case"></select>
-          <label for="return5Train" class="hint" id="return5TrainLabel" hidden>Hold time</label>
-          <select id="return5Train" aria-label="Hold time" hidden></select>
-        </div>
-        <div class="session">
-          <button type="button" id="return5Play" aria-pressed="false">Run</button>
-          <button type="button" id="return5Step">Step</button>
-          <button type="button" id="return5Reset" title="Return to the start of this simulation">Reset</button>
-          <button type="button" id="return5Replay" title="Replay only this pulse from the beginning">Replay</button>
-        </div>
-      </div>
-      <div class="row sequence" id="return5TrainControls" hidden>
+      <div class="row sequence card" id="return5TrainControls" hidden>
         <label for="return5Shot">Pulse <output id="return5ShotText" for="return5Shot"></output></label>
         <input type="range" id="return5Shot" min="1" max="1" step="1" value="1">
         <span class="hint" id="return5Stop"></span>
       </div>
-    </section>
 
     <section class="card summary" aria-label="Selected pulse results">
-      <div class="result">
-        <div><span>Net return / sent</span><strong id="return5Fraction"></strong></div>
+      <div class="result" title="Net C1 return divided by energy sent, including reset losses">
+        <div><span>Recovery</span><strong id="return5Fraction"></strong></div>
         <div class="scale">
           <div><span id="return5Bar"></span></div>
           <span id="return5Comparison"></span>
@@ -63,7 +52,7 @@
       </div>
       <dl>
         <div><dt>Sent from C1</dt><dd id="return5Sent"></dd></div>
-        <div><dt>Net to C1</dt><dd id="return5Returned"></dd></div>
+        <div><dt>Recovered</dt><dd id="return5Returned"></dd></div>
         <div><dt>Pulse loss</dt><dd id="return5Loss"></dd></div>
         <div><dt>C1 after pulse</dt><dd id="return5End"></dd></div>
       </dl>
@@ -71,46 +60,64 @@
 
     <section class="card traces" aria-label="Transfer replay">
       <div class="scene" id="return5Circuit">
-        <div class="row">
-          <div class="eyebrow">J2 <i>/</i> <span id="return5Phase"></span></div>
-          <span id="return5Path"></span>
-          <span class="hint unplugged">J1 disconnected</span>
+        <div class="row scene-top">
+          <h2>Charge transfer</h2>
+          <div class="phase"><span id="return5Phase"></span><span id="return5Path"></span></div>
+          <span class="pulse-count">Pulse <output id="return5Pulse">1</output></span>
         </div>
         <div class="circuit">
           <div class="capacitor tank">
             <span id="return5C1"></span>
             <strong id="return5Tank"></strong>
-            <div class="level" title="Share of initial energy"><div id="return5TankBar"></div></div>
+            <svg class="dial" viewBox="0 0 160 160" aria-hidden="true">
+              <circle class="ticks" cx="80" cy="80" r="74" pathLength="100"/>
+              <circle class="rim" cx="80" cy="80" r="67" pathLength="100"/>
+              <circle class="arc" cx="80" cy="80" r="67" pathLength="100" id="return5TankBar"/>
+            </svg>
+            <output id="return5TankShare" title="Percentage of initial energy"></output>
           </div>
           <div class="network">
-            <svg viewBox="0 0 510 106" role="img" aria-label="C1 connects through the common inductor and selector. D1 conducts toward C2, D2 toward C1.">
+            <svg viewBox="0 0 510 106" role="img" aria-label="Charge passes between C1 and C2 through the inductor and selected path.">
               <g class="wire">
                 <path id="coil" d="M0 53H55a12 12 0 1 1 24 0a12 12 0 1 1 24 0a12 12 0 1 1 24 0a12 12 0 1 1 24 0H206"/>
+                <path id="switch" class="timed" d="M206 53H305L360 53H510"/>
+                <g class="diodes">
                 <path id="send" d="M255 23H343 M365 23H456V53H510"/>
                 <path id="reclaim" d="M255 83H343 M365 83H456V53H510"/>
                 <path id="d1" d="M344 13L364 23 344 33Z M364 13V33"/>
                 <path id="d2" d="M364 73L344 83 364 93Z M344 73V93"/>
                 <path id="contact" d="M206 53L255 23"/>
+                </g>
               </g>
-              <g class="contacts"><circle cx="206" cy="53" r="4"/><circle cx="255" cy="23" r="4"/><circle cx="255" cy="83" r="4"/><circle cx="456" cy="53" r="4"/></g>
+              <g class="contacts timed"><circle cx="305" cy="53" r="5"/><circle cx="360" cy="53" r="5"/></g>
+              <g class="contacts diodes"><circle cx="206" cy="53" r="4"/><circle cx="255" cy="23" r="4"/><circle cx="255" cy="83" r="4"/><circle cx="456" cy="53" r="4"/></g>
               <path class="flow" id="return5Motion" d=""/>
               <g class="labels">
                 <text x="103" y="20" id="return5L1"></text>
                 <text x="103" y="86" id="return5Current"></text>
+                <text class="timed" x="332" y="20">Timed switch</text>
+                <text class="timed" x="332" y="86" id="return5Contact"></text>
+                <g class="diodes">
                 <text x="219" y="94">J2</text>
                 <text x="354" y="47" class="send">D1 · SEND</text>
                 <text x="354" y="66" class="reclaim">D2 · RECLAIM</text>
+                </g>
               </g>
             </svg>
           </div>
           <div class="capacitor load">
             <span id="return5C2"></span>
             <strong id="return5Load"></strong>
-            <div class="level" title="Share of initial energy"><div id="return5LoadBar"></div></div>
+            <svg class="dial" viewBox="0 0 160 160" aria-hidden="true">
+              <circle class="ticks" cx="80" cy="80" r="74" pathLength="100"/>
+              <circle class="rim" cx="80" cy="80" r="67" pathLength="100"/>
+              <circle class="arc" cx="80" cy="80" r="67" pathLength="100" id="return5LoadBar"/>
+            </svg>
+            <output id="return5LoadShare" title="Percentage of initial energy"></output>
           </div>
         </div>
         <div class="row hint conditions">
-          <span id="return5Conditions"></span><span>TP1 &amp; TP2 relative to TP3</span>
+          <span id="return5Conditions"></span><span>J1 disconnected</span>
         </div>
       </div>
       <div class="scope">
@@ -131,30 +138,52 @@
     </section>
 
     <aside class="card storage" aria-label="Energy ledger">
+      <div class="parameters">
+        <div class="choice">
+          <label for="return5Loop" id="return5LoopLabel">Loop model</label>
+          <select id="return5Loop"></select>
+          <label for="return5Case" class="hint" id="return5CaseLabel" hidden>Test case</label>
+          <select id="return5Case" aria-label="Test case" hidden></select>
+          <label for="return5Train" class="hint" id="return5TrainLabel" hidden>Hold time</label>
+          <select id="return5Train" aria-label="Hold time" hidden></select>
+        </div>
+        <p class="hint" id="return5Boundary"></p>
+      </div>
       <div class="row"><h2>Stored now</h2><span class="tag" id="return5Period"></span></div>
       <div class="row remaining"><strong id="return5Remaining"></strong><span class="hint">of 5 V precharge</span></div>
       <div class="level" title="Share of initial energy"><div id="return5StoreBar"></div></div>
       <dl>
-        <div><dt>Initial charge</dt><dd id="return5Start"></dd></div>
+        <div><dt>Precharge</dt><dd id="return5Start"></dd></div>
         <div><dt>C1 tank</dt><dd id="return5TankJ"></dd></div>
         <div><dt>C2 load</dt><dd id="return5LoadJ"></dd></div>
         <div><dt>L1 magnetic field</dt><dd id="return5FieldJ"></dd></div>
         <div><dt>Cumulative loss</dt><dd id="return5Cumulative"></dd></div>
       </dl>
+      <div class="comparison" id="return5Models">
+        <h2>Recovery by model</h2>
+      </div>
       <div class="row loss-title"><h2>Pulse losses</h2><strong id="return5Total"></strong></div>
       <div id="return5Breakdown" aria-hidden="true"></div>
       <dl class="losses">
         <div><dt>Diode drops</dt><dd id="return5Diode"></dd></div>
         <div><dt>Series resistance</dt><dd id="return5Series"></dd></div>
         <div><dt>Hold leakage</dt><dd id="return5Leak"></dd></div>
-        <div><dt>C2 reset via R1</dt><dd id="return5Residual"></dd></div>
-        <div id="return5ResetRow"><dt>C1 leakage during reset</dt><dd id="return5ResetLoss"></dd></div>
+        <div><dt>C2 reset</dt><dd id="return5Residual"></dd></div>
+        <div id="return5ResetRow"><dt>Reset leakage</dt><dd id="return5ResetLoss"></dd></div>
       </dl>
-      <p class="hint" id="return5Boundary"></p>
     </aside>
 
+    <div class="resources">
+      <span class="hint">Rev A · Diode circuit</span>
+      <nav class="links" aria-label="Design files">
+      <a href="#wiring" id="return5Wiring">Wiring</a>
+      <a href="/docs/Return5.pdf" target="_blank" rel="noopener">Schematic ↗</a>
+      <a href="/docs/Return5-3D.png" target="_blank" rel="noopener">3D board ↗</a>
+      <button type="button" id="return5Export" disabled>Export JSON ↓</button>
+      </nav>
+    </div>
     <details class="card wiring" id="wiring">
-      <summary>Wiring and measurement <span class="hint">12 parts · 7 nets · 22 pins</span></summary>
+      <summary>Rev A wiring <span class="hint">12 parts · 7 nets · 22 pins</span></summary>
       <div class="hardware">
         <div>
           <h2>KiCad pin map</h2>
@@ -174,7 +203,7 @@
     </details>
   </main>
   <footer class="row">
-    <span>Isolated circuit simulation · Hardware unverified · Precharge and selector actuation costs excluded</span>
+    <span>Simulation only · Precharge and switching costs excluded · Rev A hardware applies to Single pulse and Pulse train</span>
   </footer>
 </div>
 </body>

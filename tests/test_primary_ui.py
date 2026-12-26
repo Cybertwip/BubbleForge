@@ -13,7 +13,7 @@ class PrimaryDashboard(unittest.TestCase):
         self.assertEqual(Path(handler.translate_path('/array?rate=8')), ROOT/'assets/array.html')
         page = (ROOT/'index.html').read_text()
         self.assertEqual(page, (ROOT/'index_template.html').read_text())
-        for control in ('Single', 'Sequence', 'Case', 'Train', 'Play', 'Step', 'Reset',
+        for control in ('Continuous', 'Loop', 'Speed', 'Pulse', 'Single', 'Sequence', 'Case', 'Train', 'Play', 'Step', 'Reset',
                         'Chart', 'Cumulative', 'Fraction', 'Export', 'Wiring'):
             self.assertEqual(page.count(f'id="return5{control}"'), 1)
         self.assertIn('/assets/return5.js', page)

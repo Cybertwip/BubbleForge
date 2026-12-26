@@ -5,6 +5,7 @@ mod expansion;
 mod expansion96;
 mod field_view;
 mod knob;
+mod loop_view;
 mod return5;
 #[cfg(test)]
 mod tests;

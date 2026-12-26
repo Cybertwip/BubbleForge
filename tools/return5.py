@@ -1,7 +1,7 @@
-"""Charge exchange between two finite capacitors on the Return 5 test board.
+"""Return 5 charge exchange between two finite capacitors.
 
-No source or ideal voltage clamp is present during a transfer. The selector
-connects just one diode at a time and the current stops at its first zero.
+The Rev A selector uses one diode per half-cycle. The theoretical continuous
+model opens a bidirectional switch at the first current zero. Both isolate J1.
 """
 import json
 from math import atan2, cos, exp, isclose, isfinite, pi, sin, sqrt
@@ -12,7 +12,9 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def cycle(name='Reference', resistance=.55, diode=.40, tank=8e-6, load=1e-6,
           inductance=100e-6, hold=50e-6, leakage=10e6, start=5.):
-    if not all(isfinite(n) and n > 0 for n in (tank, load, inductance, start, leakage)) or not all(
+    if leakage is not None and (not isfinite(leakage) or leakage <= 0):
+        raise ValueError('Expected a positive leakage resistance or an open circuit')
+    if not all(isfinite(n) and n > 0 for n in (tank, load, inductance, start)) or not all(
             isfinite(n) and n >= 0 for n in (diode, resistance, hold)):
         raise ValueError('Invalid circuit')
     series = tank*load/(tank+load)
@@ -45,9 +47,11 @@ def cycle(name='Reference', resistance=.55, diode=.40, tank=8e-6, load=1e-6,
         return v1-q/tank, v2+q/load
 
     trough, charged = transfer(start, 0., 1, 0.)
-    v1 = trough*exp(-hold/(tank*leakage))
-    v2 = charged*exp(-hold/(load*leakage))
-    hold_loss = energy(tank,trough)+energy(load,charged)-energy(tank,v1)-energy(load,v2)
+    v1, v2, hold_loss = trough, charged, 0.
+    if leakage is not None:
+        v1 = trough*exp(-hold/(tank*leakage))
+        v2 = charged*exp(-hold/(load*leakage))
+        hold_loss = energy(tank,trough)+energy(load,charged)-energy(tank,v1)-energy(load,v2)
     final, residual = transfer(v1, v2, -1, half+hold)
     initial = energy(tank, start)
     sent = initial-energy(tank, trough)
@@ -66,6 +70,28 @@ def cycle(name='Reference', resistance=.55, diode=.40, tank=8e-6, load=1e-6,
                 reset_j=reset, reset_tau_s=1000*load, trace=trace)
 
 
+def loop(name, resistance, leakage=10e6):
+    """Zero-current bidirectional switch, with an optional open leakage path.
+
+    At zero fixed drop the equations are linear in initial voltage. Clearing
+    C2 each time leaves a scalar recurrence for C1 energy. Compute its factor
+    with a full transfer and the same reset interval as the finite trains.
+    """
+    pulse = cycle(name=name, resistance=resistance, diode=0., leakage=leakage)
+    reset = .010
+    after = pulse['final_j']
+    if leakage is not None:
+        after *= exp(-2*reset/(pulse['tank_f']*leakage))
+    lost = pulse['initial_j'] - after
+    retention = after/pulse['initial_j']
+    fraction = (pulse['sent_j'] - lost)/pulse['sent_j']
+    ideal = resistance == 0 and leakage is None
+    if not 0 < retention <= 1 or (retention == 1) != ideal:
+        raise ArithmeticError('Invalid tank retention')
+    return dict(name=name, cycle=pulse, reset_s=reset, retention=retention,
+                fraction=fraction, ideal=ideal)
+
+
 def report():
     cases = [cycle(), cycle('Higher diode drop', diode=.6),
              cycle('Higher resistance', resistance=1.5),
@@ -78,6 +104,9 @@ def report():
         # Keep the native scope tied to the same selected delay as the dashboard.
         delays.append(row)
     return dict(cases=cases, delay_sweep=delays, hardware_validated=False,
+                loops=[loop('Ideal limit', 0., None), loop('Low loss', .05),
+                       loop('Standard R', .55)],
+                loop_boundary='Timed bidirectional switch in place of the diode selector. One precharge, no replenishment. Each cycle includes C1 leakage during reset. A null leakage_ohm indicates an open circuit in the ideal limit. Gate, controller and load work excluded.',
                 boundary='Precharged C1, disconnected J1. Net C1 gain from end of send through reclaim. C2 reset loss included. External precharge and selector actuation excluded. No plasma or acoustic input.',
                 limits='Fixed diode drop, linear C and L, lumped series resistance, parallel leakage only during hold. Verify switching, bounce, bias, temperature and leakage on a prototype.')
 

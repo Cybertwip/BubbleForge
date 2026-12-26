@@ -1,6 +1,6 @@
 //! The default desktop app owns one Return 5 simulation. Playback uses
 //! separate time scales for the LC transients and the slow leakage intervals.
-use super::{Panel, load_logo, reading, return5::*, theme::*};
+use super::{Panel, knob, load_logo, loop_view::retention_plot, reading, return5::*, theme::*};
 use crate::return5::Study;
 use eframe::egui::*;
 use std::time::{Duration, Instant};
@@ -39,7 +39,7 @@ impl App {
             logo: load_logo(ctx),
             board: None,
             wiring: false,
-            running: false,
+            running: true,
             last_frame: Instant::now(),
             speed: 1.,
             copied: None,
@@ -55,7 +55,7 @@ impl App {
 
     fn step(&mut self) {
         self.running = false;
-        if self.sim.is_train() {
+        if self.sim.is_loop() || self.sim.is_train() {
             if self.sim.shot() < self.sim.shot_count() {
                 self.sim.set_shot(self.sim.shot() + 1).unwrap();
             } else {
@@ -69,7 +69,7 @@ impl App {
 
     fn header(&mut self, ui: &mut Ui) {
         ui.horizontal(|ui| {
-            let compact = ui.available_width() < 1160.;
+            let compact = ui.available_width() < 1220.;
             if compact {
                 ui.spacing_mut().item_spacing.x = 6.;
                 ui.spacing_mut().button_padding.x = 8.;
@@ -82,12 +82,25 @@ impl App {
             );
             ui.label(RichText::new("Return 5").color(MINT).size(20.));
             ui.add_space(if compact { 6. } else { 18. });
+            if ui
+                .selectable_label(!self.wiring && self.sim.is_loop(), "Continuous")
+                .clicked()
+            {
+                if !self.sim.is_loop() {
+                    self.sim.select_loop(0).unwrap();
+                    self.running = true;
+                }
+                self.wiring = false;
+            }
             for (train, title) in [(false, "Single pulse"), (true, "Pulse train")] {
                 if ui
-                    .selectable_label(!self.wiring && self.sim.is_train() == train, title)
+                    .selectable_label(
+                        !self.wiring && !self.sim.is_loop() && self.sim.is_train() == train,
+                        title,
+                    )
                     .clicked()
                 {
-                    if self.sim.is_train() != train {
+                    if self.sim.is_loop() || self.sim.is_train() != train {
                         self.sim.select(train, 0).unwrap();
                         self.running = false;
                     }
@@ -115,7 +128,9 @@ impl App {
                 }
                 if ui
                     .add_enabled(!self.sim.finished(), button("Step", LINE, 65.))
-                    .on_hover_text(if self.sim.is_train() {
+                    .on_hover_text(if self.sim.is_loop() {
+                        "Pause at the start of the next pulse"
+                    } else if self.sim.is_train() {
                         "Next pulse, or finish the last reset"
                     } else {
                         "Advance one twentieth of the displayed scope"
@@ -152,7 +167,9 @@ impl App {
     fn metrics(&self, ui: &mut Ui) {
         let sim = &self.sim;
         let s = sim.summary();
-        let count = if sim.is_train() {
+        let count = if sim.is_loop() {
+            ("PULSE", sim.shot().to_string(), INK)
+        } else if sim.is_train() {
             (
                 "PULSE",
                 format!("{} / {}", sim.shot(), sim.shot_count()),
@@ -172,17 +189,39 @@ impl App {
                     if s.returned_j > 0. { MINT } else { PEACH },
                 ),
                 (
-                    "RETURN / SENT",
-                    format!("{:.2} %", 100. * s.fraction),
-                    if s.fraction > 0.5 { MINT } else { PEACH },
+                    if sim.is_loop() {
+                        "RECOVERY  /  100% GOAL"
+                    } else {
+                        "RETURN / SENT"
+                    },
+                    if s.sent_j < 1e-12 {
+                        "Idle".into()
+                    } else {
+                        format!("{:.2} %", 100. * s.fraction)
+                    },
+                    if s.sent_j < 1e-12 {
+                        GRAY
+                    } else if s.fraction > 0.5 {
+                        MINT
+                    } else {
+                        PEACH
+                    },
                 ),
-                ("PULSE LOSS", energy(s.loss_j), PEACH),
+                (
+                    "PULSE LOSS",
+                    energy(s.loss_j),
+                    if sim.is_ideal() { INK } else { PEACH },
+                ),
                 ("C1 AFTER PULSE", energy(s.remaining_j), BLUE),
             ],
         );
     }
 
     fn settings(&mut self, ui: &mut Ui) {
+        if self.sim.is_loop() {
+            self.loop_controls(ui);
+            return;
+        }
         let train = self.sim.is_train();
         compact_card(ui, |ui| {
             heading(
@@ -251,9 +290,81 @@ impl App {
         });
     }
 
+    fn loop_controls(&mut self, ui: &mut Ui) {
+        compact_card(ui, |ui| {
+            ui.spacing_mut().item_spacing.y = 3.;
+            heading(
+                ui,
+                "Closed loop",
+                if self.sim.is_ideal() {
+                    "IDEAL MODEL"
+                } else {
+                    "SWITCH MODEL"
+                },
+            );
+            let mut index = self.sim.case_index();
+            ComboBox::from_id_salt("loop-type")
+                .width(ui.available_width())
+                .selected_text(self.sim.loop_name(index))
+                .show_ui(ui, |ui| {
+                    for i in 0..self.sim.loop_count() {
+                        ui.selectable_value(&mut index, i, self.sim.loop_name(i));
+                    }
+                });
+            if index != self.sim.case_index() {
+                self.sim.select_loop(index).unwrap();
+                self.copied = None;
+            }
+            ui.columns(2, |cols| {
+                knob::show(
+                    &mut cols[0],
+                    "PLAYBACK",
+                    &mut self.speed,
+                    0.25..=16.,
+                    " ×",
+                    MINT,
+                );
+                let mut percent = position(&self.sim) * 25.;
+                let before = percent;
+                knob::show(
+                    &mut cols[1],
+                    "PULSE CURSOR",
+                    &mut percent,
+                    0.0..=100.,
+                    " %",
+                    BLUE,
+                );
+                if percent != before {
+                    seek(&mut self.sim, percent / 25.);
+                    self.running = false;
+                }
+            });
+            ui.horizontal(|ui| {
+                label(
+                    ui,
+                    &format!("R   {:.0} mΩ", self.sim.cycle().resistance_ohm * 1e3),
+                );
+                ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                    label(
+                        ui,
+                        if self.sim.is_ideal() {
+                            "LEAKAGE   OFF"
+                        } else {
+                            "LEAKAGE   10 MΩ"
+                        },
+                    );
+                });
+            });
+        });
+    }
+
     fn storage(&mut self, ui: &mut Ui) {
         compact_card(ui, |ui| {
             let sim = &self.sim;
+            if sim.is_loop() && ui.ctx().screen_rect().height() < 820. {
+                ui.spacing_mut().interact_size.y = 21.;
+                ui.spacing_mut().item_spacing.y = 3.;
+            }
             let c = sim.cycle();
             let s = sim.summary();
             let [_, v1, v2, i] = sim.sample();
@@ -262,7 +373,11 @@ impl App {
                 c.load_f * v2 * v2 / 2.,
                 c.inductance_h * i * i / 2.,
             ];
-            let stored = tank + load + coil;
+            let stored = if sim.is_ideal() {
+                s.initial_j
+            } else {
+                tank + load + coil
+            };
             heading(ui, "Stored energy", "AT CURSOR");
             reading(ui, "Precharge", energy(s.initial_j), INK);
             reading(ui, "C1 tank", energy(tank), BLUE);
@@ -276,9 +391,9 @@ impl App {
             );
             reading(
                 ui,
-                "Loss to cursor",
+                "Cumulative loss",
                 energy((s.initial_j - stored).max(0.)),
-                PEACH,
+                if sim.is_ideal() { INK } else { PEACH },
             );
             ui.horizontal(|ui| {
                 let copied = self.copied.is_some_and(|t| t.elapsed().as_secs_f32() < 1.4);
@@ -316,17 +431,23 @@ impl App {
                 ScrollArea::vertical().id_salt(self.wiring).auto_shrink([false,false]).show(ui,|ui|{
                     ui.add_space(2.);
                     if self.wiring {
+                        if self.sim.is_loop(){
+                            ui.colored_label(GOLD,"Rev A uses J2 and two diodes. The continuous study substitutes a timed bidirectional switch.");
+                        }
                         wiring(ui,&mut self.board);
                         return;
                     }
                     let room=(h-655.-if h>=800. {18.} else {0.}).clamp(0.,380.);
+                    let show_detail = |ui:&mut Ui,study:&Study| {
+                        if study.is_loop() { retention_plot(ui,study); } else { losses(ui,study); }
+                    };
                     ui.horizontal_top(|ui|{
                         ui.vertical(|ui|{
                             ui.set_width(302.);
                             self.settings(ui);
                             self.storage(ui);
                             if room>=94. {
-                                compact_card(ui,|ui|losses(ui,&self.sim));
+                                compact_card(ui,|ui|show_detail(ui,&self.sim));
                             }
                         });
                         ui.vertical(|ui|{
@@ -337,8 +458,12 @@ impl App {
                             });
                         });
                     });
-                    if room<94. {compact_card(ui,|ui|losses(ui,&self.sim));}
-                    ui.colored_label(GRAY,"One 5 V precharge. J1 stays disconnected. The pulse totals include clearing C2. External charging and selector work are excluded.");
+                    if room<94. {compact_card(ui,|ui|show_detail(ui,&self.sim));}
+                    ui.colored_label(GRAY, if self.sim.is_loop(){
+                        "Theoretical switch model. One 5 V precharge, no added power. Controller and switch drive energy excluded."
+                    } else {
+                        "Rev A diode circuit. One 5 V precharge. Pulse totals include clearing C2. External charging and selector work are excluded."
+                    });
                 });
             });
     }

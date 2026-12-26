@@ -1,4 +1,4 @@
-"""BubbleForge v0.36.0 Return 5 simulator and array archive.
+"""BubbleForge v0.37.0 Return 5 simulator and array archive.
 
 Return 5 uses solved waveforms. Array sessions start only on explicit
 requests from the archive. Binds localhost only.
@@ -131,5 +131,5 @@ if __name__=='__main__':
     parser=argparse.ArgumentParser()
     parser.add_argument('--port',type=int,default=8765)
     port=parser.parse_args().port
-    print(f'BubbleForge v0.36.0 | http://127.0.0.1:{port}',flush=True)
+    print(f'BubbleForge v0.37.0 | http://127.0.0.1:{port}',flush=True)
     ThreadingHTTPServer(('127.0.0.1',port),Handler).serve_forever()

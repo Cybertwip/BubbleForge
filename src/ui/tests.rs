@@ -163,6 +163,8 @@ fn previews() {
         (Page::Cell, "Simulator", 1280, 880),
         (Page::Cell, "Screenshot", 1466, 782),
         (Page::Cell, "MainTrain", 1100, 655),
+        (Page::Cell, "LowLoss", 1466, 782),
+        (Page::Cell, "RevA", 1280, 880),
         (Page::Cell, "Return5Wiring", 1280, 880),
         (Page::Expansion, "Expansion", 1280, 880),
         (Page::Expansion, "ExpansionCapillary", 1280, 880),
@@ -187,13 +189,25 @@ fn previews() {
             file,
             "Simulator"
                 | "Screenshot"
+                | "LowLoss"
+                | "RevA"
                 | "MainTrain"
                 | "Return5"
                 | "Return5Compact"
                 | "Return5Wiring"
         );
         board.wiring = file == "Return5Wiring";
+        if matches!(file, "RevA" | "Return5Wiring") {
+            board.running = false;
+            board.sim.select(false, 0).unwrap();
+        } else if file == "LowLoss" {
+            board.sim.select_loop(1).unwrap();
+            board.sim.set_shot(49).unwrap();
+        } else if board.sim.is_loop() {
+            board.sim.set_shot(129).unwrap();
+        }
         if matches!(file, "MainTrain" | "Return5") {
+            board.running = false;
             board.sim.select(true, 0).unwrap();
             board.sim.set_shot(5).unwrap();
         }
@@ -212,6 +226,7 @@ fn previews() {
         let mut shapes = Vec::new();
         for _ in 0..3 {
             panel.last_frame = Instant::now() + Duration::from_secs(30);
+            board.last_frame = panel.last_frame;
             let size = vec2(w as f32, h as f32);
             let result = if primary {
                 sim_frame(&ctx, &mut board, size, vec![])
@@ -364,6 +379,29 @@ fn primary_controls_and_ledger_follow_one_finite_tank() {
                 );
             }
         }
+        for title in [
+            "Continuous",
+            "Ideal limit",
+            "100.00 %",
+            "PLAYBACK",
+            "PULSE CURSOR",
+            "Pause",
+            "Transfer scope",
+            "Copy JSON",
+        ] {
+            locate(&mut panel, title);
+        }
+        assert!(panel.running && panel.sim.is_ideal());
+        click(&mut panel, "Pause");
+        click(&mut panel, "Step");
+        assert_eq!(panel.sim.shot(), 2);
+        click(&mut panel, "Ideal limit");
+        pump(&mut panel, vec![]);
+        click(&mut panel, "Low loss");
+        locate(&mut panel, "99.11 %");
+        click(&mut panel, "Step");
+        assert!(panel.sim.sample()[1] < 5.);
+        click(&mut panel, "Single pulse");
         for item in [
             "Return 5",
             "72.73 %",
@@ -441,6 +479,34 @@ fn scope_maps_each_phase_and_stops_after_last_pulse() {
             let energy = sim.summary().remaining_j;
             return5::advance_replay(&mut sim, 100.);
             assert_eq!(sim.summary().remaining_j, energy);
+        }
+    }
+}
+
+#[test]
+fn continuous_replay_takes_large_steps_without_restarting() {
+    let ctx = Context::default();
+    let mut app = dashboard::App::new(&ctx);
+    for mode in 0..app.sim.loop_count() {
+        app.sim.select_loop(mode).unwrap();
+        return5::advance_replay(&mut app.sim, 1.92 * 1_000_000. + 0.24);
+        assert_eq!(app.sim.shot(), 1_000_001);
+        assert!((return5::position(&app.sim) - 0.5).abs() < 1e-7);
+        assert_eq!(app.sim.summary().sent_j == 0., mode != 0);
+        for _ in 0..3 {
+            app.last_frame = Instant::now() - Duration::from_millis(12);
+            let frame = sim_frame(&ctx, &mut app, Vec2::from(SIZE), vec![]);
+            assert!(app.running && !app.sim.finished());
+            let labels: Vec<_> = frame
+                .shapes
+                .iter()
+                .filter_map(|shape| match &shape.shape {
+                    Shape::Text(t) => Some(t.galley.text()),
+                    _ => None,
+                })
+                .collect();
+            assert!(labels.contains(&if mode == 0 { "100.00 %" } else { "Idle" }));
+            assert!(!labels.iter().any(|s| s.contains("NaN")));
         }
     }
 }

@@ -1,5 +1,5 @@
-//! Passive Return 5 transfers. The embedded Python results are end-of-cycle
-//! references. The live cursor evaluates the circuit at physical elapsed time.
+//! Return 5 transfers from one finite precharge. Continuous synchronous loops
+//! use a linear recurrence. Fixed-drop diode cases need individual solutions.
 use anyhow::{Result, ensure};
 use serde::{Deserialize, Serialize};
 use serde_json::json;
@@ -8,7 +8,7 @@ use std::sync::LazyLock;
 /// Pulse-local time (s), C1 and C2 voltages (V), signed L1 current (A).
 pub type Sample = [f64; 4];
 
-#[derive(Deserialize, Serialize)]
+#[derive(Clone, Deserialize, Serialize)]
 pub struct Cycle {
     pub name: String,
     pub resistance_ohm: f64,
@@ -17,7 +17,7 @@ pub struct Cycle {
     pub load_f: f64,
     pub inductance_h: f64,
     pub hold_s: f64,
-    pub leakage_ohm: f64,
+    pub leakage_ohm: Option<f64>,
     pub half_s: f64,
     pub initial_j: f64,
     pub final_j: f64,
@@ -62,7 +62,20 @@ struct Sequence {
     events: Vec<Event>,
 }
 
+#[derive(Deserialize)]
+struct Loop {
+    name: String,
+    ideal: bool,
+    cycle: Cycle,
+    reset_s: f64,
+    /// Fraction of starting C1 energy still in C1 after the entire cycle.
+    retention: f64,
+    /// Net return divided by energy sent, including reset leakage.
+    fraction: f64,
+}
+
 struct Library {
+    loops: Vec<Loop>,
     singles: Vec<Cycle>,
     trains: Vec<Sequence>,
 }
@@ -70,6 +83,7 @@ struct Library {
 static LIBRARY: LazyLock<Library> = LazyLock::new(|| {
     #[derive(Deserialize)]
     struct Singles {
+        loops: Vec<Loop>,
         cases: Vec<Cycle>,
         delay_sweep: Vec<Cycle>,
     }
@@ -78,6 +92,7 @@ static LIBRARY: LazyLock<Library> = LazyLock::new(|| {
         cases: Vec<Sequence>,
     }
     let Singles {
+        loops,
         mut cases,
         delay_sweep,
     } = serde_json::from_str(include_str!("../assets/return5.json")).expect("Return 5 cases");
@@ -92,6 +107,7 @@ static LIBRARY: LazyLock<Library> = LazyLock::new(|| {
     let trains: Trains = serde_json::from_str(include_str!("../research/return5_sequence.json"))
         .expect("Return 5 finite-reservoir pulses");
     Library {
+        loops,
         singles: cases,
         trains: trains.cases,
     }
@@ -113,6 +129,39 @@ pub struct Summary {
 impl Cycle {
     fn end_s(&self) -> f64 {
         self.half_s + self.hold_s + self.half_s
+    }
+
+    // The ideal limit omits the leakage branch entirely.
+    fn leakage_factor(&self, t: f64, capacitance: f64) -> f64 {
+        self.leakage_ohm
+            .map_or(1., |r| (-t / (capacitance * r)).exp())
+    }
+
+    // Only export needs a full scaled copy. Interactive samples use a single
+    // amplitude multiplication, keeping memory fixed as the pulse count grows.
+    fn scaled(&self, amplitude: f64) -> Self {
+        let mut c = self.clone();
+        for joules in [
+            &mut c.initial_j,
+            &mut c.final_j,
+            &mut c.sent_j,
+            &mut c.returned_j,
+            &mut c.loss_j,
+            &mut c.conduction_j,
+            &mut c.diode_j,
+            &mut c.hold_loss_j,
+            &mut c.reset_j,
+        ] {
+            *joules *= amplitude * amplitude;
+        }
+        c.peak_a *= amplitude;
+        c.tank_final_v *= amplitude;
+        for point in &mut c.trace {
+            for value in &mut point[1..] {
+                *value *= amplitude;
+            }
+        }
+        c
     }
 
     // Charge exchange for one diode-selected direction until first current
@@ -141,8 +190,8 @@ impl Cycle {
             return [t, v1, v2, i];
         }
         let held = (t - self.half_s).min(self.hold_s);
-        let v1 = v1 * (-held / (self.tank_f * self.leakage_ohm)).exp();
-        let v2 = v2 * (-held / (self.load_f * self.leakage_ohm)).exp();
+        let v1 = v1 * self.leakage_factor(held, self.tank_f);
+        let v2 = v2 * self.leakage_factor(held, self.load_f);
         let reclaim = self.half_s + self.hold_s;
         if t <= reclaim {
             return [t, v1, v2, 0.];
@@ -157,17 +206,68 @@ impl Cycle {
     }
 }
 
-/// Independent study cursor. Selecting a case or resetting starts a new run
-/// with one precharge. Playback never wraps or reconnects the supply.
+#[derive(Clone, Copy, Default, PartialEq)]
+enum Mode {
+    #[default]
+    Loop,
+    Single,
+    Train,
+}
+
+/// Selecting a case or resetting starts a new run with one precharge.
+/// Advancing never reconnects the supply.
 #[derive(Default, Clone)]
 pub struct Study {
-    train: bool,
+    mode: Mode,
     index: usize,
     pulse: usize,
     time: f64,
 }
 
 impl Study {
+    pub fn loop_count(&self) -> usize {
+        LIBRARY.loops.len()
+    }
+
+    pub fn loop_name(&self, index: usize) -> &'static str {
+        &LIBRARY.loops[index].name
+    }
+
+    pub fn select_loop(&mut self, index: usize) -> Result<()> {
+        ensure!(
+            index < self.loop_count(),
+            "Expected loop index 0..={}",
+            self.loop_count() - 1
+        );
+        self.mode = Mode::Loop;
+        self.index = index;
+        self.reset();
+        Ok(())
+    }
+
+    pub fn is_loop(&self) -> bool {
+        self.mode == Mode::Loop
+    }
+
+    fn continuous(&self) -> Option<&'static Loop> {
+        self.is_loop().then(|| &LIBRARY.loops[self.index])
+    }
+
+    pub fn is_ideal(&self) -> bool {
+        self.continuous().is_some_and(|run| run.ideal)
+    }
+
+    pub fn retention(&self) -> Option<f64> {
+        self.continuous().map(|run| run.retention)
+    }
+
+    /// With no fixed diode drop and an empty C2 at each start, every
+    /// voltage and current is proportional to the new starting C1 voltage.
+    pub fn amplitude(&self) -> f64 {
+        self.retention()
+            .map_or(1., |r| r.powf(self.pulse as f64 / 2.))
+    }
+
     pub fn case_count(&self, train: bool) -> usize {
         if train {
             LIBRARY.trains.len()
@@ -193,7 +293,7 @@ impl Study {
             if train { "train" } else { "case" },
             count - 1
         );
-        self.train = train;
+        self.mode = if train { Mode::Train } else { Mode::Single };
         self.index = case_index;
         self.reset();
         Ok(())
@@ -205,13 +305,16 @@ impl Study {
     }
 
     fn sequence(&self) -> Option<&'static Sequence> {
-        self.train.then(|| &LIBRARY.trains[self.index])
+        self.is_train().then(|| &LIBRARY.trains[self.index])
     }
 
+    /// A loop uses the initial pulse as a template. Use sample() and
+    /// summary() for readings at the selected pulse.
     pub fn cycle(&self) -> &'static Cycle {
-        match self.sequence() {
-            Some(run) => &run.events[self.pulse].cycle,
-            None => &LIBRARY.singles[self.index],
+        match self.mode {
+            Mode::Loop => &LIBRARY.loops[self.index].cycle,
+            Mode::Train => &LIBRARY.trains[self.index].events[self.pulse].cycle,
+            Mode::Single => &LIBRARY.singles[self.index],
         }
     }
 
@@ -219,13 +322,17 @@ impl Study {
         self.index
     }
     pub fn is_train(&self) -> bool {
-        self.train
+        self.mode == Mode::Train
     }
     pub fn shot(&self) -> usize {
         self.pulse + 1
     }
     pub fn shot_count(&self) -> usize {
-        self.sequence().map_or(1, |s| s.events.len())
+        match self.mode {
+            Mode::Loop => usize::MAX,
+            Mode::Single => 1,
+            Mode::Train => LIBRARY.trains[self.index].events.len(),
+        }
     }
     pub fn first_missed_target(&self) -> Option<usize> {
         self.sequence()?.first_missed_target
@@ -243,7 +350,11 @@ impl Study {
     }
 
     pub fn reset_s(&self) -> f64 {
-        self.sequence().map_or(0., |s| s.reset_s)
+        match self.mode {
+            Mode::Loop => LIBRARY.loops[self.index].reset_s,
+            Mode::Train => LIBRARY.trains[self.index].reset_s,
+            Mode::Single => 0.,
+        }
     }
 
     pub fn time_s(&self) -> f64 {
@@ -255,7 +366,11 @@ impl Study {
 
     // The component and timing parameters remain fixed within each train.
     pub fn total_duration_s(&self) -> f64 {
-        self.shot_count() as f64 * self.duration_s()
+        if self.is_loop() {
+            f64::INFINITY
+        } else {
+            self.shot_count() as f64 * self.duration_s()
+        }
     }
     pub fn elapsed_s(&self) -> f64 {
         self.pulse as f64 * self.duration_s() + self.time
@@ -273,6 +388,23 @@ impl Study {
         }
         let duration = self.duration_s();
         let mut t = self.time + seconds;
+        if self.is_loop() {
+            // Split an arbitrarily long interval without replaying each pulse.
+            // Preserve exact boundaries when seconds was formed as N * period.
+            let ratio = t / duration;
+            let nearest = ratio.round();
+            let whole = if nearest * duration == t {
+                nearest
+            } else {
+                ratio.floor()
+            };
+            self.pulse = self
+                .pulse
+                .saturating_add(whole as usize)
+                .min(usize::MAX - 1);
+            self.time = (t - whole * duration).clamp(0., duration);
+            return;
+        }
         if self.elapsed_s() + seconds >= self.total_duration_s() {
             self.pulse = self.shot_count() - 1;
             self.time = duration;
@@ -286,7 +418,7 @@ impl Study {
     }
 
     pub fn finished(&self) -> bool {
-        self.shot() == self.shot_count() && self.time >= self.duration_s()
+        !self.is_loop() && self.shot() == self.shot_count() && self.time >= self.duration_s()
     }
 
     pub fn phase(&self) -> &'static str {
@@ -306,21 +438,23 @@ impl Study {
 
     pub fn sample(&self) -> Sample {
         let c = self.cycle();
+        let scale = self.amplitude();
         if self.time < c.end_s() {
-            return c.until_reclaim(self.time);
+            let [t, tank, load, current] = c.until_reclaim(self.time);
+            return [t, scale * tank, scale * load, scale * current];
         }
         // A single shot books all residual load energy as dissipated at the
         // end of reclaim. A train models C1 leakage and C2's RC decay for
         // the additional reset interval and discards the tiny remainder.
         let dt = (self.time - c.end_s()).min(self.reset_s());
         let [_, v1, v2, _] = c.until_reclaim(c.end_s());
-        let tank = v1 * (-dt / (c.tank_f * c.leakage_ohm)).exp();
+        let tank = v1 * c.leakage_factor(dt, c.tank_f);
         let load = if self.time >= self.duration_s() {
             0.
         } else {
             v2 * (-dt / c.reset_tau_s).exp()
         };
-        [self.time, tank, load, 0.]
+        [self.time, scale * tank, scale * load, 0.]
     }
 
     pub fn summary(&self) -> Summary {
@@ -332,6 +466,24 @@ impl Study {
         let mut cursor = self.clone();
         cursor.set_shot(shot).expect("shot within selected case");
         let c = cursor.cycle();
+        if let Some(run) = cursor.continuous() {
+            let scale = cursor.amplitude().powi(2);
+            let start = c.initial_j * scale;
+            let sent = c.sent_j * scale;
+            let loss = start * (1. - run.retention);
+            let left = start * run.retention;
+            return Summary {
+                sent_j: sent,
+                returned_j: sent - loss,
+                loss_j: loss,
+                // Transfer efficiency is independent of voltage for this
+                // linear model, even below floating-point energy resolution.
+                fraction: run.fraction,
+                remaining_j: left,
+                initial_j: c.initial_j,
+                cumulative_loss_j: c.initial_j - left,
+            };
+        }
         let (initial, returned, loss, left, fraction) = if let Some(run) = self.sequence() {
             let e = &run.events[shot - 1];
             (
@@ -356,7 +508,7 @@ impl Study {
     }
 
     pub fn json(&self) -> String {
-        let c = self.cycle();
+        let c = self.cycle().scaled(self.amplitude());
         let event = self.sequence().map(|run| &run.events[self.pulse]);
         let settled = self.summary();
         let [t, v1, v2, i] = self.sample();
@@ -371,22 +523,39 @@ impl Study {
         };
         let load = 0.5 * c.load_f * v2.powi(2);
         let inductor = 0.5 * c.inductance_h * i.powi(2);
-        let remaining = tank + load + inductor;
+        let remaining = if self.is_ideal() {
+            // The sum of three rounded, independently sampled field energies
+            // can differ from the conserved energy by a few ULPs.
+            settled.initial_j
+        } else {
+            tank + load + inductor
+        };
+        let mode = match self.mode {
+            Mode::Loop => "loop",
+            Mode::Train => "train",
+            Mode::Single => "single",
+        };
         serde_json::to_string_pretty(&json!({
             "version":env!("CARGO_PKG_VERSION"), "model":"return5",
-            "mode":if self.train {"train"} else {"single"},
-            "case_index":self.index, "pulse":self.shot(), "pulse_count":self.shot_count(),
+            "mode":mode, "target_fraction":1.,
+            "loop":self.continuous().map(|run| json!({
+                "name":run.name,"ideal":run.ideal,"retention":run.retention
+            })),
+            "case_index":self.index, "pulse":self.shot(),
+            "pulse_count":(!self.is_loop()).then(|| self.shot_count()),
             "cycle":c, "event":event, "settled_pulse":settled,
             "initial_j":settled.initial_j, "remaining_j":remaining,
             "cumulative_loss_j":(settled.initial_j - remaining).max(0.),
             "external_replenishment_j":0., "hardware_validated":false,
             "cursor":{
                 "time_s":t, "elapsed_s":self.elapsed_s(), "duration_s":self.duration_s(),
-                "total_duration_s":self.total_duration_s(), "phase":self.phase(), "finished":self.finished(),
+                "total_duration_s":(!self.is_loop()).then(|| self.total_duration_s()),
+                "phase":self.phase(), "finished":self.finished(),
                 "tank_v":v1, "load_v":v2, "current_a":i,
                 "tank_j":tank, "load_j":load, "inductor_j":inductor
             }
-        })).expect("finite Return 5 state")
+        }))
+        .expect("finite Return 5 state")
     }
 }
 
@@ -429,7 +598,7 @@ impl Cycle {
         ensure!(
             (time - self.end_s()).abs() < 1e-14
                 && self.sent_j > 0.
-                && self.loss_j > 0.
+                && self.loss_j >= 0.
                 && (self.returned_j / self.sent_j - self.fraction).abs() < 1e-12
                 && (self.tank_final_v - tank).abs() < 1e-12,
             "Invalid transfer boundary"
@@ -458,7 +627,46 @@ impl Study {
         use anyhow::Context;
         let mut cursor = self.clone();
         for (i, c) in LIBRARY.singles.iter().enumerate() {
+            ensure!(
+                c.loss_j > 0. && c.leakage_ohm.is_some_and(|r| r > 0.),
+                "Unexpected lossless single pulse"
+            );
             c.verify().with_context(|| format!("Return 5 case {i}"))?;
+        }
+        for (i, run) in LIBRARY.loops.iter().enumerate() {
+            cursor.select_loop(i)?;
+            let c = cursor.cycle();
+            c.verify().with_context(|| format!("Return 5 loop {i}"))?;
+            ensure!(
+                c.diode_v == 0.
+                    && c.trace[0][2] == 0.
+                    && run.reset_s > 0.
+                    && run.retention > 0.
+                    && run.retention <= 1.
+                    && run.fraction > 0.
+                    && run.fraction <= 1.
+                    && run.ideal == (c.resistance_ohm == 0. && c.leakage_ohm.is_none())
+                    && run.ideal == (run.retention == 1.)
+                    && run.ideal == (run.fraction == 1.),
+                "Invalid synchronous loop assumptions"
+            );
+            cursor.seek_s(cursor.duration_s());
+            let [_, tank, load, amps] = cursor.sample();
+            let remaining = 0.5 * c.tank_f * tank.powi(2);
+            let leakage_j = c.final_j - remaining;
+            ensure!(
+                amps == 0.
+                    && load == 0.
+                    && (remaining - c.initial_j * run.retention).abs() < ENERGY_EPS
+                    && (c.returned_j - leakage_j - c.sent_j * run.fraction).abs() < ENERGY_EPS
+                    && (c.loss_j + leakage_j - cursor.summary().loss_j).abs() < ENERGY_EPS,
+                "Invalid loop retention or recovery"
+            );
+            cursor.set_shot(2)?;
+            ensure!(
+                (cursor.sample()[1] - tank).abs() < 1e-12,
+                "Tank discontinuity"
+            );
         }
         for (i, run) in LIBRARY.trains.iter().enumerate() {
             cursor.select(true, i)?;
@@ -554,8 +762,88 @@ mod tests {
     }
 
     #[test]
+    fn ideal_loop_conserves_field_energy_without_resetting_the_clock() -> Result<()> {
+        let mut s = Study::default();
+        assert!(s.is_loop() && s.is_ideal() && !s.is_train());
+        assert_eq!(s.loop_count(), 3);
+        assert!(s.select_loop(3).is_err());
+        let c = s.cycle();
+        let duration = s.duration_s();
+        s.advance(duration * 1_000_000_000.);
+        assert_eq!(s.shot(), 1_000_000_001);
+        assert_eq!(s.sample(), [0., 5., 0., 0.]);
+        for t in [
+            c.half_s / 2.,
+            c.half_s,
+            c.hold_s + 1.5 * c.half_s,
+            c.end_s(),
+            duration,
+        ] {
+            s.seek_s(t);
+            let [_, v1, v2, i] = s.sample();
+            let stored = 0.5 * (c.tank_f * v1 * v1 + c.load_f * v2 * v2 + c.inductance_h * i * i);
+            assert!((c.initial_j - stored).abs() < ENERGY_EPS);
+            assert_eq!(s.summary().loss_j, 0.);
+            assert_eq!(s.summary().fraction, 1.);
+            assert!(!s.finished());
+        }
+        s.advance(c.half_s / 2.);
+        assert_eq!(s.shot(), 1_000_000_002);
+        let report = snapshot(&s);
+        assert_eq!(report["mode"], "loop");
+        assert_eq!(report["loop"]["ideal"], true);
+        assert!(report["pulse_count"].is_null() && report["cursor"]["total_duration_s"].is_null());
+        assert_eq!(report["cursor"]["finished"], false);
+        assert_eq!(report["cumulative_loss_j"], 0.);
+        assert_eq!(report["external_replenishment_j"], 0.);
+        assert_eq!(report["remaining_j"], report["initial_j"]);
+        Ok(())
+    }
+
+    #[test]
+    fn lossy_loop_exports_scaled_samples_and_drains_without_replenishment() -> Result<()> {
+        let mut s = Study::default();
+        for index in 1..s.loop_count() {
+            s.select_loop(index)?;
+            assert!(!s.is_ideal());
+            let c = s.cycle();
+            let first = s.summary();
+            assert!(first.fraction < 1. && first.returned_j > first.loss_j);
+            s.advance(s.duration_s() * 99.);
+            let last = s.summary();
+            assert_eq!(s.shot(), 100);
+            assert!(last.sent_j < first.sent_j);
+            let scale = s.amplitude();
+            assert!((last.loss_j - first.loss_j * scale * scale).abs() < ENERGY_EPS);
+            assert!((last.sent_j - last.returned_j - last.loss_j).abs() < ENERGY_EPS);
+            let [t, _, _, _] = c.trace[52];
+            s.seek_s(t);
+            let live = snapshot(&s);
+            assert!(
+                (live["cycle"]["trace"][52][3].as_f64().unwrap() - s.sample()[3]).abs() < 1e-12
+            );
+            assert!((live["cycle"]["sent_j"].as_f64().unwrap() - last.sent_j).abs() < ENERGY_EPS);
+            assert_eq!(live["pulse"], 100);
+            s.seek_s(s.duration_s());
+            let end = s.sample()[1];
+            s.set_shot(101)?;
+            assert!((s.sample()[1] - end).abs() < 1e-12);
+            s.advance(1e8);
+            assert!(!s.finished());
+            assert_eq!(s.amplitude(), 0.);
+            assert_eq!(s.sample()[1], 0.);
+            let depleted = snapshot(&s);
+            assert_eq!(depleted["cumulative_loss_j"], depleted["initial_j"]);
+            assert_eq!(depleted["remaining_j"], 0.);
+            assert_eq!(depleted["external_replenishment_j"], 0.);
+        }
+        Ok(())
+    }
+
+    #[test]
     fn single_uses_only_precharge_and_never_loops() {
         let mut s = Study::default();
+        s.select(false, 0).unwrap();
         assert_eq!(s.sample(), [0., 5., 0., 0.]);
         assert_eq!(snapshot(&s)["cumulative_loss_j"], 0.);
         s.advance(10e-6);

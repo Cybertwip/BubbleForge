@@ -34,7 +34,11 @@ fn boundaries(sim: &Study) -> [f64; 5] {
 }
 
 fn width(sim: &Study) -> usize {
-    if sim.is_train() { 4 } else { 3 }
+    if sim.is_train() || sim.is_loop() {
+        4
+    } else {
+        3
+    }
 }
 
 pub(super) fn position(sim: &Study) -> f64 {
@@ -61,7 +65,12 @@ pub(super) fn seek(sim: &mut Study, p: f64) {
 // Playback seconds are deliberately independent of physical seconds.
 pub(super) fn advance_replay(sim: &mut Study, dt: f64) {
     let phases = width(sim) as f64;
-    let p = position(sim) + dt / if sim.is_train() { 0.48 } else { 1.6 };
+    let p = position(sim)
+        + dt / if sim.is_train() || sim.is_loop() {
+            0.48
+        } else {
+            1.6
+        };
     let advance = (p / phases).floor() as usize;
     if advance > sim.shot_count() - sim.shot() {
         sim.set_shot(sim.shot_count()).unwrap();
@@ -110,6 +119,10 @@ pub(super) fn losses(ui: &mut Ui, sim: &Study) {
 }
 
 pub(super) fn circuit(ui: &mut Ui, sim: &Study, room: f32) {
+    if sim.is_loop() {
+        super::loop_view::transfer(ui, sim, room);
+        return;
+    }
     let c = sim.cycle();
     let [_, v1, v2, a] = sim.sample();
     let phase = sim.phase();
@@ -325,7 +338,14 @@ pub(super) fn scope(ui: &mut Ui, sim: &mut Study, room: f32) -> bool {
         });
     });
     let (area, response) = ui.allocate_exact_size(
-        vec2(ui.available_width(), 158. + room * 0.57),
+        vec2(
+            ui.available_width(),
+            if sim.is_loop() {
+                141. + room * 0.53
+            } else {
+                158. + room * 0.57
+            },
+        ),
         Sense::click_and_drag(),
     );
     let p = ui.painter_at(area);
