@@ -141,7 +141,7 @@
         <div class="field-view">
           <div class="row field-key">
             <span>Pressure by radius · mm</span>
-            <span class="field-scale">Negative <span></span> Positive</span>
+            <span class="field-scale"><span id="fieldMin"></span><span class="field-strip"></span><span id="fieldMax"></span></span>
           </div>
           <div class="field-chart">
             <canvas id="fieldMap" aria-label="Pressure map and aligned traces for acoustic pressure and signed radial flux. Choose a radius and arrival time to inspect a sample."></canvas>
@@ -178,6 +178,12 @@
             <button type="button" id="fieldInward">Peak inward flux</button>
           </div>
         </div>
+      </div>
+      <div id="fieldSpectrum" hidden>
+        <span class="eyebrow">Radiated spectrum</span>
+        <span>Dominant frequency <strong id="fieldFreq">—</strong></span>
+        <span>95% of energy below <strong id="fieldF95">—</strong></span>
+        <span>Compactness at 95% <strong id="fieldKa95">—</strong></span>
       </div>
       <div class="field-note hint">
         <span id="fieldModel"></span>

@@ -1,7 +1,7 @@
 #![cfg_attr(all(windows, not(test)), windows_subsystem = "windows")]
 
 use anyhow::{Context, Result, bail, ensure};
-use bubbleforge::{sim::Sim, wiring::Wiring};
+use bubbleforge::{sim::{Sim, DEFAULT_BUS_W}, wiring::Wiring};
 use std::{env, fs};
 
 const HELP: &str = "Bubble Forge SIM
@@ -9,7 +9,7 @@ const HELP: &str = "Bubble Forge SIM
   bubbleforge --check                              Check all embedded profiles and wiring
   bubbleforge --run SECONDS [--rate 8|256] [--load 72|24|4] [--optimize|--baseline] [--json FILE]
                                                    Simulate an interval starting cold
-The default is Low loss at 72 W total bus power. --optimize selects high return. --baseline uses the original 1.65 µJ setting.
+The default is Low loss at 8 Hz and 24 W total bus power. --optimize selects high return. --baseline uses the original 1.65 µJ setting.
 Without --json, the batch report is printed to stdout.";
 
 fn main() -> Result<()> {
@@ -22,7 +22,7 @@ fn main() -> Result<()> {
     }
     let mut run = None;
     let mut rate = 8u32;
-    let mut load = 72u32;
+    let mut load = DEFAULT_BUS_W;
     let mut optimize = false;
     let mut baseline = false;
     let mut json_file = None;

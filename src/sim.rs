@@ -1,8 +1,11 @@
 //! Solved periodic events feed a continuous, independently integrated storage model.
 //! Regenerate assets/profiles.json with tools/export_sim.py when physics changes.
+use crate::field::AcousticField;
 use anyhow::{Result, ensure};
 use serde::{Deserialize, Serialize};
 use serde_json::json;
+
+pub const DEFAULT_BUS_W: u32 = 24;
 
 #[derive(Deserialize, Serialize)]
 pub struct Sample {
@@ -100,6 +103,7 @@ pub struct Profile {
     pub width_us: f64,
     pub wall_impedance: f64,
     pub startup_s: f64,
+    pub acoustic_field: AcousticField,
     pub samples: Vec<Sample>,
     #[serde(skip_serializing)]
     checkpoints: Vec<Reference>,
@@ -168,6 +172,9 @@ impl Model {
             );
         }
         for p in &self.profiles {
+            p.acoustic_field.validate()?;
+            ensure!(p.shell_w <= self.cells as f64 * f64::from(p.rate_hz) * p.acoustic_field.radiation_j,
+                    "Recovered shell power exceeds radiated power");
             let feed = &p.distribution;
             ensure!(
                 feed.pairs == 8
@@ -259,12 +266,15 @@ impl Sim {
     pub fn new() -> Result<Self> {
         let model: Model = serde_json::from_str(include_str!("../assets/profiles.json"))?;
         model.validate()?;
-        Ok(Self {
+        let mut sim = Self {
             model,
             selected: 0,
             ledger: Ledger::default(),
             history: vec![(0., 0)],
-        })
+        };
+        sim.set_load(DEFAULT_BUS_W)?;
+        sim.set_rate(8);
+        Ok(sim)
     }
     pub fn profiles(&self) -> &[Profile] {
         &self.model.profiles
@@ -478,6 +488,21 @@ mod tests {
     use super::*;
 
     #[test]
+    fn cold_default_and_retarded_field() {
+        let mut sim = Sim::new().unwrap();
+        let p = sim.op();
+        assert!(p.low_loss && p.rate_hz == 8 && p.distribution.bus_w == 24);
+        let f = &p.acoustic_field;
+        let shell = &f.probes[2];
+        assert_eq!(shell.at(0.99 * shell.delay_s)[1], 0.);
+        assert!((shell.peak_pa - 751.33).abs() < 0.1);
+        for sample in &shell.samples {
+            assert!((f.pressure(f.shell_m, sample[0])-sample[1]).abs() < 0.001 * shell.peak_pa);
+        }
+        sim.advance(361.65);
+        assert!((sim.snapshot().deficit_j-0.304436935).abs()<1e-7);
+    }
+    #[test]
     fn python_parity() {
         Sim::new().unwrap().verify().unwrap();
     }
@@ -485,6 +510,7 @@ mod tests {
     fn lower_drive_reduces_real_loss_at_the_same_throughput() {
         for rate in [8, 256] {
             let mut s = Sim::new().unwrap();
+            s.set_load(72).unwrap();
             s.set_rate(rate);
             assert!(s.op().low_loss);
             s.advance(640.81);
@@ -511,6 +537,7 @@ mod tests {
     #[test]
     fn shared_resistance_study_preserves_ledger() {
         let mut sim = Sim::new().unwrap();
+        sim.set_load(72).unwrap();
         sim.advance(361.65);
         let before = sim.snapshot();
         let f = &sim.op().distribution;

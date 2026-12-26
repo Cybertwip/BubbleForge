@@ -1,0 +1,223 @@
+{
+  "scope": "Linear outgoing field from one spherical source in unbounded homogeneous water. No incident field or reflections.",
+  "method": [
+    "With psi = -r phi, advance psi_tt = c² psi_rr from rest by centered second differences. Set psi(0,t) = q(t) = R²U.",
+    "Differentiate phi numerically to obtain p = -rho phi_t and u = phi_r. Sample at one quarter of the shell radius and at the shell.",
+    "The outer grid is longer than the numerical domain of dependence. The physical wavefront is at r/c. The discrete stencil can have a small dispersive precursor at CFL below one.",
+    "Compare the same two transit times of emission using relative L2 waveform errors and signed 4 pi r² integral(p u dt). Partial-window flux can include reversible near-field energy.",
+    "The manufactured source is 1e-9 sin^6(pi t/T) m³/s for 0 < t < T, zero elsewhere, with T = half a shell transit. Compare to the closed-form outgoing solution and its exact integrated energy.",
+    "The 8 Hz source uses a cubic spline of adaptive R²U knots alone, coalescing step boundaries within 32 floating-point increments. Compare to the production retarded field. Separately integrate 4 pi rho/c times the squared spline derivative over the full event by exact polynomial integration on each interval."
+  ],
+  "limits": "Shared bubble trajectory. Tests propagation and quadrature only. No independent validation of bubble dynamics, shocks, hardware, receiver efficiency or energy gain.",
+  "courant": 0.96,
+  "manufactured": [
+    {
+      "cells_to_shell": 192,
+      "dr_m": 6.2671875e-05,
+      "dt_s": 4.0652027027027026e-08,
+      "probes": [
+        {
+          "radius_m": 0.00300825,
+          "flight_s": 2.0326013513513515e-06,
+          "peak_abs_pressure_Pa": 396.9994134415334,
+          "pressure_rel_l2": 0.0019509298520668226,
+          "velocity_rel_l2": 0.0018003752468739595,
+          "energy_density_rel_l2": 0.0034203054373521543,
+          "prearrival_peak_fraction": 1.3960740175227995e-08,
+          "integrated_flux_J": 1.5147154583810495e-11,
+          "reference_flux_J": 1.5188611318851056e-11,
+          "flux_relative_error": 0.0027294618428419515
+        },
+        {
+          "radius_m": 0.012033,
+          "flight_s": 8.130405405405406e-06,
+          "peak_abs_pressure_Pa": 99.28039142602242,
+          "pressure_rel_l2": 0.002243850934335169,
+          "velocity_rel_l2": 0.0022625173913915385,
+          "energy_density_rel_l2": 0.004157072294859047,
+          "prearrival_peak_fraction": 4.087502466293997e-07,
+          "integrated_flux_J": 1.5140991023633758e-11,
+          "reference_flux_J": 1.5188611318851056e-11,
+          "flux_relative_error": 0.0031352632717775997
+        }
+      ]
+    },
+    {
+      "cells_to_shell": 384,
+      "dr_m": 3.13359375e-05,
+      "dt_s": 2.0326013513513513e-08,
+      "probes": [
+        {
+          "radius_m": 0.00300825,
+          "flight_s": 2.0326013513513515e-06,
+          "peak_abs_pressure_Pa": 397.8998639037165,
+          "pressure_rel_l2": 0.0004880746060520858,
+          "velocity_rel_l2": 0.0004503655752390179,
+          "energy_density_rel_l2": 0.0008562122077902134,
+          "prearrival_peak_fraction": 2.6392837780709473e-09,
+          "integrated_flux_J": 1.5178232878960613e-11,
+          "reference_flux_J": 1.5188611318851056e-11,
+          "flux_relative_error": 0.0006833040672759028
+        },
+        {
+          "radius_m": 0.012033,
+          "flight_s": 8.130405405405406e-06,
+          "peak_abs_pressure_Pa": 99.48408144141413,
+          "pressure_rel_l2": 0.0005611961475153818,
+          "velocity_rel_l2": 0.0005658861228605901,
+          "energy_density_rel_l2": 0.0010405752630780357,
+          "prearrival_peak_fraction": 5.6192180195974554e-08,
+          "integrated_flux_J": 1.5176688858797162e-11,
+          "reference_flux_J": 1.5188611318851056e-11,
+          "flux_relative_error": 0.0007849605078179556
+        }
+      ]
+    },
+    {
+      "cells_to_shell": 768,
+      "dr_m": 1.566796875e-05,
+      "dt_s": 1.0163006756756756e-08,
+      "probes": [
+        {
+          "radius_m": 0.00300825,
+          "flight_s": 2.0326013513513515e-06,
+          "peak_abs_pressure_Pa": 398.03708763998594,
+          "pressure_rel_l2": 0.00012204005096284835,
+          "velocity_rel_l2": 0.00011260839086209046,
+          "energy_density_rel_l2": 0.00021412412755943545,
+          "prearrival_peak_fraction": 4.051572605190408e-10,
+          "integrated_flux_J": 1.5186015816796967e-11,
+          "reference_flux_J": 1.5188611318851056e-11,
+          "flux_relative_error": 0.00017088475039628293
+        },
+        {
+          "radius_m": 0.012033,
+          "flight_s": 8.130405405405406e-06,
+          "peak_abs_pressure_Pa": 99.51155303478505,
+          "pressure_rel_l2": 0.00014031365750386685,
+          "velocity_rel_l2": 0.00014148760697411914,
+          "energy_density_rel_l2": 0.00026022563712834693,
+          "prearrival_peak_fraction": 7.1246293224492536e-09,
+          "integrated_flux_J": 1.518562961578891e-11,
+          "reference_flux_J": 1.5188611318851056e-11,
+          "flux_relative_error": 0.0001963117627775679
+        }
+      ]
+    }
+  ],
+  "event": {
+    "medium": {
+      "rho": 998.0,
+      "c": 1480.0,
+      "shell_m": 0.012033
+    },
+    "source_duration_s": 0.00042,
+    "source_knots": 2417,
+    "input_J": 1.4e-07,
+    "rate_hz": 8,
+    "full_event_radiated_J": 5.1605933539221274e-09,
+    "ode_radiated_J": 5.160608352427816e-09,
+    "full_event_relative_error": 2.9063444975108155e-06,
+    "source_window_s": 1.6260810810810812e-05,
+    "grids": [
+      {
+        "cells_to_shell": 192,
+        "dr_m": 6.2671875e-05,
+        "dt_s": 4.0652027027027026e-08,
+        "probes": [
+          {
+            "radius_m": 0.00300825,
+            "flight_s": 2.0326013513513515e-06,
+            "peak_abs_pressure_Pa": 3004.4343360650437,
+            "pressure_rel_l2": 0.0008411299565136475,
+            "velocity_rel_l2": 0.0006516132570453656,
+            "energy_density_rel_l2": 0.001006843654037128,
+            "prearrival_peak_fraction": 6.407595347479888e-05,
+            "integrated_flux_J": 2.5667906906903115e-09,
+            "reference_flux_J": 2.566918940031457e-09,
+            "flux_relative_error": 4.996236505394602e-05
+          },
+          {
+            "radius_m": 0.012033,
+            "flight_s": 8.130405405405406e-06,
+            "peak_abs_pressure_Pa": 751.1276292785553,
+            "pressure_rel_l2": 0.0014047895315358612,
+            "velocity_rel_l2": 0.00134506115445931,
+            "energy_density_rel_l2": 0.0019316323822547948,
+            "prearrival_peak_fraction": 0.00016076071226617115,
+            "integrated_flux_J": 2.4405286700993888e-09,
+            "reference_flux_J": 2.441681807371198e-09,
+            "flux_relative_error": 0.00047227172202701784
+          }
+        ]
+      },
+      {
+        "cells_to_shell": 384,
+        "dr_m": 3.13359375e-05,
+        "dt_s": 2.0326013513513513e-08,
+        "probes": [
+          {
+            "radius_m": 0.00300825,
+            "flight_s": 2.0326013513513515e-06,
+            "peak_abs_pressure_Pa": 3005.2447325155185,
+            "pressure_rel_l2": 0.00022028947204561733,
+            "velocity_rel_l2": 0.00016957054998076112,
+            "energy_density_rel_l2": 0.00025955903131919694,
+            "prearrival_peak_fraction": 5.838416646561041e-05,
+            "integrated_flux_J": 2.5669074669495356e-09,
+            "reference_flux_J": 2.566939687975638e-09,
+            "flux_relative_error": 1.2552311319691256e-05
+          },
+          {
+            "radius_m": 0.012033,
+            "flight_s": 8.130405405405406e-06,
+            "peak_abs_pressure_Pa": 751.3131235268984,
+            "pressure_rel_l2": 0.00041888307795260086,
+            "velocity_rel_l2": 0.0004014785286493707,
+            "energy_density_rel_l2": 0.000533780007873125,
+            "prearrival_peak_fraction": 0.0001181672083433977,
+            "integrated_flux_J": 2.441404490096601e-09,
+            "reference_flux_J": 2.4416929116252647e-09,
+            "flux_relative_error": 0.00011812358847040905
+          }
+        ]
+      },
+      {
+        "cells_to_shell": 768,
+        "dr_m": 1.566796875e-05,
+        "dt_s": 1.0163006756756756e-08,
+        "probes": [
+          {
+            "radius_m": 0.00300825,
+            "flight_s": 2.0326013513513515e-06,
+            "peak_abs_pressure_Pa": 3005.4627522763203,
+            "pressure_rel_l2": 6.358478528563222e-05,
+            "velocity_rel_l2": 4.787862613258978e-05,
+            "energy_density_rel_l2": 8.40502739409553e-05,
+            "prearrival_peak_fraction": 5.6463034143613865e-05,
+            "integrated_flux_J": 2.566937054120228e-09,
+            "reference_flux_J": 2.5669451699628053e-09,
+            "flux_relative_error": 3.161673522322772e-06
+          },
+          {
+            "radius_m": 0.012033,
+            "flight_s": 8.130405405405406e-06,
+            "peak_abs_pressure_Pa": 751.3663360314978,
+            "pressure_rel_l2": 0.00012046327448126889,
+            "velocity_rel_l2": 0.00011551000119365121,
+            "energy_density_rel_l2": 0.00015701417364054985,
+            "prearrival_peak_fraction": 9.647599340101955e-05,
+            "integrated_flux_J": 2.4416238615014022e-09,
+            "reference_flux_J": 2.4416958216459752e-09,
+            "flux_relative_error": 2.9471379659584684e-05
+          }
+        ]
+      }
+    ]
+  },
+  "sources": {
+    "MIT 2.682, acoustic velocity potential": "https://ocw.mit.edu/courses/2-682-acoustical-oceanography-spring-2012/842efb3f10cb24ec5ac67c17b2f5cd4f_MIT2_682S12_lec02.pdf",
+    "Syracuse MAE 600, spherical waves and particle velocity": "https://ecs.syr.edu/faculty/zigunov/teaching/MAE600_Acoustics/files/04%20-%20Spherical%20Waves%20and%20Sources.pdf#page=18",
+    "Langtangen, finite difference methods for wave motion": "https://hplgit.github.io/INF5620/doc/notes/wave-sphinx/main_wave.html"
+  }
+}

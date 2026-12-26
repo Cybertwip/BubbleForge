@@ -37,13 +37,13 @@ def propagate(q, rho, c, dr, probes, courant=COURANT):
     # The last node is beyond the numerical wavefront for this entire run.
     # Only update the expanding stencil, including one cell of zero padding.
     prev, now, nxt = np.zeros((3, len(q) + 1))
-    trace = np.empty((len(q)-1, len(probes), 3))
+    trace = np.zeros((len(q), len(probes), 3))
     stencil = probes[:, None] + np.array([-1, 0, 1])
-    for n in range(len(q) - 1):
-        trace[n] = now[stencil]
-        nxt[0] = q[n + 1]
-        nxt[1:n+2] = (courant**2 * (now[:n+1] + now[2:n+3])
-                      + 2*(1 - courant**2) * now[1:n+2] - prev[1:n+2])
+    for n in range(1, len(q)):
+        nxt[0] = q[n]
+        nxt[1:n+1] = (courant**2 * (now[:n] + now[2:n+2])
+                      + 2*(1 - courant**2) * now[1:n+1] - prev[1:n+1])
+        trace[n] = nxt[stencil]
         prev, now, nxt = now, nxt, prev
 
     # Differentiate the numerical potential itself. This retains radial
@@ -52,7 +52,7 @@ def propagate(q, rho, c, dr, probes, courant=COURANT):
     dt = courant * dr / c
     pressure = -rho * (phi[2:, :, 1] - phi[:-2, :, 1]) / (2*dt)
     velocity = (phi[1:-1, :, 2] - phi[1:-1, :, 0]) / (2*dr)
-    return np.arange(1, len(q)-2) * dt, pressure, velocity
+    return np.arange(1, len(q)-1) * dt, pressure, velocity
 
 
 def compact_pulse(t, duration, amplitude=1e-9):
@@ -73,14 +73,14 @@ def compare(cells, *, rho, c, shell_m, source=None, reference=None):
     dr = shell_m / cells
     dt = COURANT * dr / c
     transit = round(cells / COURANT)
-    time = np.arange(3 * transit + 3) * dt
+    time = np.arange(3 * transit + 2) * dt
     duration = .5 * shell_m / c
     q = compact_pulse(time, duration)[0] if source is None else source(time)
     probes = [cells // 4, cells]
     t, p, u = propagate(q, rho, c, dr, probes)
     results = []
     for k, index in enumerate(probes):
-        radius = index * dr
+        radius = shell_m * (index / cells)
         arrival = round(index / COURANT)
         active = slice(arrival - 1, arrival + 2 * transit)
         sample = t[active]
@@ -88,22 +88,28 @@ def compare(cells, *, rho, c, shell_m, source=None, reference=None):
             value, rate = compact_pulse(sample - radius/c, duration)
             expected_p = rho * rate / radius
             expected_u = value / radius**2 + expected_p / (rho*c)
+            expected_density = .5 * (expected_p**2/(rho*c*c) + rho*expected_u**2)
             # Integral of sin^10(x)*cos^2(x) over [0,pi] is 21*pi/1024.
             expected_j = 4*np.pi*rho/c * 189*np.pi**2 * 1e-18 / (256*duration)
         else:
             exact = reference(radius, sample)
             expected_p = exact['pressure_pa']
             expected_u = exact['velocity_m_s']
+            expected_density = exact['density_j_m3']
             expected_j = 4*np.pi*radius**2 * trapezoid(exact['intensity_w_m2'], sample)
+            if any(np.any(v) for v in reference(radius, t[:arrival-1]).values()):
+                raise ArithmeticError('Retarded field present before the sound front')
 
         peak = np.max(abs(expected_p))
         flux = p[active, k] * u[active, k]
+        density = .5 * (p[active, k]**2/(rho*c*c) + rho*u[active, k]**2)
         observed_j = 4*np.pi*radius**2 * trapezoid(flux, sample)
         results.append(dict(
             radius_m=radius, flight_s=radius/c,
             peak_abs_pressure_Pa=float(np.max(abs(p[active, k]))),
             pressure_rel_l2=relative_error(p[active, k], expected_p),
             velocity_rel_l2=relative_error(u[active, k], expected_u),
+            energy_density_rel_l2=relative_error(density, expected_density),
             prearrival_peak_fraction=float(np.max(abs(p[:arrival-1, k])) / peak),
             integrated_flux_J=float(observed_j), reference_flux_J=float(expected_j),
             flux_relative_error=float(abs(observed_j / expected_j - 1))))
@@ -119,11 +125,11 @@ def check_event():
     event = Monopole.from_case(CompressionCase(**op['compression']))
     medium = dict(rho=event.rho, c=event.c, shell_m=event.shell_m)
 
-    # Coalesce step boundaries equal to within a few machine increments.
     # Differencing q only one ulp apart amplifies the rounding of R²U.
     t = event.time_s
-    keep = np.r_[np.diff(t) > 32 * np.spacing(t[1:]), True]
-    spline = CubicSpline(t[keep], event.q[keep], extrapolate=False)
+    if np.any(np.diff(t) <= 32 * np.spacing(t[1:])):
+        raise ValueError('Ill-conditioned source knots at an integration boundary')
+    spline = CubicSpline(t, event.q, extrapolate=False)
     # On each interval with x=(t-t_i)/h, dq/dt = a*x² + b*x + d.
     # Integrate its square analytically, independently of the ODE ledger.
     h = np.diff(spline.x)

@@ -122,10 +122,12 @@ input {width:100%;margin:15px 0 10px;accent-color:#61e7be;cursor:pointer}
 .field-view {background:#101924;padding:17px 22px}
 .field-key {flex-wrap:wrap}
 .field-scale {font-size:11px;gap:7px}
-.field-scale span {width:86px;height:6px;border-radius:4px;background:linear-gradient(90deg,#5cb7ff,#182534,#ff987e)}
+.field-strip {width:76px;height:6px;border-radius:4px;background:linear-gradient(90deg,#5cb7ff,#182534,#ff987e)}
 .field-chart {position:relative;margin-top:6px}
 #fieldMap {width:100%;height:340px;display:block;cursor:crosshair;touch-action:pan-y}
-#fieldCursor {position:absolute;pointer-events:none;background:#ffdf8eaa;width:1px}
+#fieldCursor {position:absolute;pointer-events:none;width:1px;background:linear-gradient(
+  #ffdf8eaa var(--heat),transparent 0 calc(var(--heat) + 31px),
+  #ffdf8eaa 0 var(--pressure),transparent 0 calc(var(--pressure) + 31px),#ffdf8eaa 0)}
 #fieldCursor span {position:absolute;left:0;transform:translate(-50%,-50%);width:8px;height:8px;border:1px solid #101924;border-radius:50%;background:#ffdf8e}
 #fieldCursor span:nth-child(2) {background:var(--blue)}
 #fieldCursor span:nth-child(3) {background:var(--lilac)}
@@ -145,6 +147,8 @@ input {width:100%;margin:15px 0 10px;accent-color:#61e7be;cursor:pointer}
 .field-jumps {display:flex;gap:7px}
 .field-jumps button {flex:1;padding-inline:6px}
 .field-note {display:flex;gap:6px 20px;flex-wrap:wrap;padding:12px 22px}
+#fieldSpectrum:not([hidden]) {display:flex;align-items:center;gap:10px 24px;flex-wrap:wrap;padding:14px 22px;border-bottom:1px solid var(--line);color:var(--dim);font-size:12px}
+#fieldSpectrum strong {font:600 13px var(--digits);color:var(--mint);margin-left:6px;white-space:nowrap}
 #fieldModel {color:#d7e3ec}
 footer {padding:13px 3px 16px;font-size:11px}
 @media(max-width:1080px) {

@@ -280,6 +280,214 @@ function trace() {
   const x=X(eventMicros());
   g.beginPath();g.moveTo(x,2);g.lineTo(x,bottom);g.strokeStyle='#ffdf8e';g.stroke();
 }
+
+// Probe profiles travel only with the initial or replacement operating point.
+// The field is a view of the solved pulse and has no connection to the ledger.
+const acousticView=(()=>{
+  const map=$('fieldMap'), g=map.getContext('2d'), cursor=$('fieldCursor');
+  const slider=$('fieldTime'), select=$('fieldRadius');
+  let field, probe, plot, full=false, following=true, dragging=false;
+  let at=0, duration=80, lastTime=-1;
+  const pressureColor='#87c1ff', fluxColor='#c3aaff';
+  const mm=r=>Number((r*1000).toFixed(3));
+  const value=(v,unit)=> (v!==0&&Math.abs(v)<.001?v.toExponential(2):Number(v.toPrecision(4)))+' '+unit;
+  const tick=v=>Math.abs(v)>=10000 ? v.toExponential(1) : Number(v.toPrecision(3));
+  const lastTimeUs=p=>p.samples[p.samples.length-1][0]*1e6;
+  function choose(p) {
+    probe=p;
+    select.value=String(p.radius_m);
+    duration=full?lastTimeUs(p):80;
+    slider.max=String(duration);
+    at=Math.min(duration,at);
+    $('fieldDelay').textContent=fmt(p.delay_s*1e6,3)+' µs';
+    $('fieldPeak').textContent=value(p.peak_pa,'Pa');
+    $('fieldPeakFlux').textContent=value(p.peak_intensity_w_m2,'W/m²');
+    $('fieldInward').disabled=!p.samples.some(row=>row[3]<0);
+    plot=null;
+  }
+  function load(data) {
+    field=data;
+    const active=field.probes.find(p=>String(p.radius_m)===select.value);
+    select.replaceChildren();
+    for(const p of field.probes) {
+      const label=(p.radius_m===field.shell_m?'Shell · ':'')+mm(p.radius_m)+' mm';
+      select.add(new Option(label,String(p.radius_m)));
+    }
+    choose(active||field.probes[field.probes.length-1]);
+    $('fieldModel').textContent='Linear monopole in lossless water · '+field.c+' m/s · '+field.rho+' kg/m³';
+    $('fieldEnergy').textContent=energy(field.radiation_j);
+    const scale=tick(field.probes[0].peak_pa/1000);
+    $('fieldMin').textContent='−'+scale;
+    $('fieldMax').textContent='+'+scale+' kPa';
+    $('fieldSpectrum').hidden=!field.spectrum;
+    if(field.spectrum) {
+      $('fieldFreq').textContent=value(field.spectrum.peak_hz/1000,'kHz');
+      $('fieldF95').textContent=value(field.spectrum.f95_hz/1000,'kHz');
+      $('fieldKa95').textContent='ka = '+fmt(field.spectrum.ka95,3);
+    }
+    $('acousticField').hidden=$('fieldLink').hidden=false;
+  }
+  function sample(t) {
+    const rows=probe.samples;
+    if(t<probe.delay_s)return [t,0,0,0,0];
+    let lo=0,hi=rows.length-1;
+    while(lo+1<hi) {
+      const mid=(lo+hi)>>1;
+      if(rows[mid][0]<=t)lo=mid;
+      else hi=mid;
+    }
+    const a=rows[lo],b=rows[hi],u=(t-a[0])/(b[0]-a[0]);
+    return a.map((v,i)=>v+(b[i]-v)*u);
+  }
+  // Reuse the inner probe's pressure at equal retarded time. In the
+  // lossless monopole model p(r,t) = r0/r * p(r0,t-(r-r0)/c).
+  function paintPressure(x,y,width,height,minR,maxR,dpr) {
+    const ref=field.probes[0], rows=ref.samples, end=rows.length-1;
+    const w=Math.round(width*dpr),h=Math.round(height*dpr);
+    const image=g.createImageData(w,h), pixels=image.data;
+    for(let j=0;j<h;j++) {
+      const radius=maxR-(maxR-minR)*j/(h-1);
+      const dt=(radius-minR)/field.c;
+      let k=1;
+      for(let i=0;i<w;i++) {
+        const t=duration*1e-6*i/(w-1)-dt;
+        if(t>rows[end][0])break;
+        while(k<end&&rows[k][0]<t)k++;
+        let p=0;
+        if(t>=ref.delay_s) {
+          const a=rows[k-1],b=rows[k];
+          p=(a[1]+(b[1]-a[1])*(t-a[0])/(b[0]-a[0]))*minR/radius;
+        }
+        const z=Math.sqrt(Math.abs(p)/(ref.peak_pa||1)),offset=4*(j*w+i);
+        pixels[offset]=24+z*(p<0?68:231);
+        pixels[offset+1]=37+z*(p<0?146:115);
+        pixels[offset+2]=52+z*(p<0?203:74);
+        pixels[offset+3]=255;
+      }
+    }
+    g.putImageData(image,Math.round(x*dpr),Math.round(y*dpr));
+  }
+  // Only the cursor moves between user actions. Rebuild the map and
+  // traces on a new profile, probe, window or canvas size.
+  function drawPlot() {
+    const {w,h}=fit(map),dpr=Math.min(2,devicePixelRatio||1);
+    const left=54, right=w-22, top=10, bottom=h-24, heat=Math.round(h*.32);
+    const minR=field.probes[0].radius_m,maxR=field.shell_m;
+    const X=t=>left+(right-left)*t/duration;
+    const Y=r=>top+heat*(maxR-r)/(maxR-minR);
+    const timeSteps=w<440?4:8;
+    const rowHeight=(bottom-top-heat)/2;
+    g.clearRect(0,0,w,h);
+    paintPressure(left,top,right-left,heat,minR,maxR,dpr);
+    g.font='11px ui-monospace,monospace';
+    g.textAlign='right';
+    for(const p of field.probes) {
+      const y=Y(p.radius_m);
+      g.fillStyle=p===probe?'#ffdf8e':'#a1b4c7';
+      g.fillText(mm(p.radius_m),left-6,y+4);
+      if(p===probe) {
+        g.setLineDash([4,4]);g.strokeStyle='#ffdf8eaa';
+        g.beginPath();g.moveTo(left,y);g.lineTo(right,y);g.stroke();g.setLineDash([]);
+      }
+    }
+    for(let i=0;i<=timeSteps;i++) {
+      const t=duration*i/timeSteps,x=X(t);
+      g.fillStyle='#a1b4c7';g.textAlign='center';
+      g.fillText(fmt(t,full&&i?1:0),x,h-5);
+      g.strokeStyle='#97c5ff26';
+      g.beginPath();g.moveTo(x,top);g.lineTo(x,top+heat);g.stroke();
+    }
+    function waveform(row,index,label,peak,color) {
+      const base=top+heat+row*rowHeight, y0=base+32, y1=base+rowHeight;
+      const Y=v=>(y0+y1)/2-(y1-y0)*.5*v/(peak||1);
+      g.textAlign='left';g.fillStyle=color;g.fillText(label,left,base+22);
+      g.textAlign='right';g.fillStyle='#a1b4c7';
+      for(const v of [-peak,0,peak]) {
+        const y=Y(v);
+        g.fillText(tick(v),left-6,y+4);
+        g.strokeStyle=v===0?'#52667d':'#304051';
+        g.beginPath();g.moveTo(left,y);g.lineTo(right,y);g.stroke();
+      }
+      g.save();g.beginPath();g.rect(left,y0-1,right-left,y1-y0+2);g.clip();
+      g.beginPath();g.moveTo(left,Y(0));g.lineTo(X(probe.delay_s*1e6),Y(0));
+      for(const point of probe.samples) {
+        g.lineTo(X(point[0]*1e6),Y(point[index]));
+        if(point[0]*1e6>=duration)break;
+      }
+      g.strokeStyle=color;g.lineWidth=1.8;g.stroke();g.restore();
+      return Y;
+    }
+    const pressureY=waveform(0,1,'Pressure · Pa',probe.peak_pa,pressureColor);
+    const fluxY=waveform(1,3,'Signed local flux · W/m²',probe.peak_intensity_w_m2,fluxColor);
+    cursor.style.top=top+'px';cursor.style.height=bottom-top+'px';
+    cursor.style.setProperty('--heat',heat+'px');
+    cursor.style.setProperty('--pressure',heat+rowHeight+'px');
+    plot={w,h,dpr,left,right,top,heat,X,Y,pressureY,fluxY};
+    lastTime=-1;
+  }
+  function updateCursor() {
+    if(!field||map.clientWidth<80||map.clientHeight<100)return;
+    if(!plot||plot.w!==map.clientWidth||plot.h!==map.clientHeight||
+       plot.dpr!==Math.min(2,devicePixelRatio||1))drawPlot();
+    if(following)at=eventMicros();
+    if(lastTime===at)return;
+    lastTime=at;
+    const [,p,u,flux,density]=sample(at*1e-6);
+    cursor.style.left=plot.X(at)+'px';
+    const heights=[plot.Y(probe.radius_m),plot.pressureY(p),plot.fluxY(flux)];
+    for(let i=0;i<3;i++)cursor.children[i].style.top=heights[i]-plot.top+'px';
+    $('fieldPressure').textContent=value(p,'Pa');
+    $('fieldFlux').textContent=value(flux,'W/m²');
+    $('fieldVelocity').textContent=value(u*1000,'mm/s');
+    $('fieldDensity').textContent=value(density*1000,'mJ/m³');
+    $('fieldAt').textContent=fmt(at,2)+' µs';
+    slider.value=at;
+  }
+  function follow(enabled,time=at) {
+    following=enabled;
+    at=time;
+    $('fieldFollow').setAttribute('aria-pressed',String(enabled));
+    $('fieldStatus').textContent=enabled?'Following event':'Sample held';
+    updateCursor();
+  }
+  function setWindow(showAll) {
+    full=showAll;
+    $('fieldFull').setAttribute('aria-pressed',String(full));
+    $('fieldZoom').setAttribute('aria-pressed',String(!full));
+    choose(probe);
+  }
+  function inspectPeak(rank) {
+    const peak=probe.samples.reduce((best,row)=>rank(row)>rank(best)?row:best);
+    const t=peak[0]*1e6;
+    if(t>duration)setWindow(true);
+    follow(false,t);
+  }
+  function scrub(event) {
+    const rect=map.getBoundingClientRect(),y=event.clientY-rect.top;
+    if(y>=plot.top&&y<=plot.top+plot.heat) {
+      const distance=p=>Math.abs(y-plot.Y(p.radius_m));
+      const closest=field.probes.reduce((a,b)=>distance(a)<=distance(b)?a:b);
+      if(closest!==probe){choose(closest);drawPlot();}
+    }
+    const fraction=(event.clientX-rect.left-plot.left)/(plot.right-plot.left);
+    follow(false,Math.min(1,Math.max(0,fraction))*duration);
+  }
+  select.addEventListener('change',()=>choose(field.probes[select.selectedIndex]));
+  $('fieldZoom').addEventListener('click',()=>setWindow(false));
+  $('fieldFull').addEventListener('click',()=>setWindow(true));
+  $('fieldFollow').addEventListener('click',()=>follow(!following));
+  $('fieldPeakTime').addEventListener('click',()=>inspectPeak(row=>Math.abs(row[1])));
+  $('fieldInward').addEventListener('click',()=>inspectPeak(row=>-row[3]));
+  slider.addEventListener('input',()=>follow(false,Number(slider.value)));
+  map.addEventListener('pointerdown',event=>{
+    if(!plot)return;
+    dragging=true;map.setPointerCapture(event.pointerId);scrub(event);
+  });
+  map.addEventListener('pointermove',event=>{if(dragging&&plot)scrub(event);});
+  map.addEventListener('lostpointercapture',()=>{dragging=false;});
+  return {load,updateCursor};
+})();
+
 function render(t) {
   if(lastFrameMs!==null&&state?.running)visualClockMs+=Math.min(100,Math.max(0,t-lastFrameMs))*state.speed;
   lastFrameMs=t;box=fit(canvas);const {w,h}=box;
@@ -293,6 +501,7 @@ function render(t) {
   const ordered=[...nodes].sort((a,b)=>proj(a.pos).z-proj(b.pos).z);
   hit=ordered.map(n=>n.id==='CELL1'?drawBubble(proj(n.pos),t):module(n,proj(n.pos)));
   trace();
+  acousticView.updateCursor();
   requestAnimationFrame(render);
 }
 // Local sensitivity study only. Mirror Feeder.solve's high-voltage root
@@ -370,7 +579,11 @@ $('resetFeed').addEventListener('click',()=>{
 });
 function update(s) {
   if(!s?.model_valid)throw Error('Invalid computed model');
-  if(state && (s.revision<state.revision || s.simulation_time_s<state.simulation_time_s))return;
+  if(state && s.revision<state.revision)return;
+  // A smaller tick response can arrive before the optimizer's detailed
+  // profile at the same revision. Keep its field without rewinding the run.
+  if(s.acoustic_field)acousticView.load(s.acoustic_field);
+  if(state && s.simulation_time_s<state.simulation_time_s)return;
   state=s;
   $('radius').textContent=fmt(s.bubble.min_radius_um,1)+' – '+fmt(s.bubble.max_radius_um,1)+' µm';
   $('depth').textContent=fmt(s.compression_depth_pct)+'% contraction';
