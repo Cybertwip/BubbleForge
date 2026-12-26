@@ -1,4 +1,4 @@
-Return 5 | precharged and isolated. J1 open. SI units.
+Bubble Forge | precharged and isolated. J1 open. SI units.
 * C1 10 uF nameplate, 8 uF effective here. L1 and contact losses lumped in RS.
 C1 tank 0 8u ic=5
 C2 load 0 1u ic=0

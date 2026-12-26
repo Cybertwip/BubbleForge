@@ -1,6 +1,6 @@
 (() => {
 'use strict';
-const $ = id => document.getElementById('return5' + id);
+const $ = id => document.getElementById('bubbleforge' + id);
 const set = (id, value) => { $(id).textContent = value; };
 const ring = (id,portion) => {
   $(id+'Bar').setAttribute('stroke-dasharray',100*clamp(portion)+' 100');
@@ -26,7 +26,7 @@ let half, resume, end, total, phases, samples, plot, position, cursor, animation
 let sendPeak, reclaimPeak, maxV, maxI, switchWindows;
 const caseIndex = () => mode==='board' ? 0 : Number($(mode==='loop' ? 'Loop' : mode==='train' ? 'Train' : 'Case').value);
 
-// Evaluate the same damped half-cycle as tools/return5.py between trace
+// Evaluate the same damped half-cycle as tools/comparisons.py between trace
 // samples. A depleted pulse may never forward-bias the return diode.
 function transfer(v1, v2, direction, t) {
   const {tank_f:c1, load_f:c2, inductance_h:l, diode_v:vf, resistance_ohm:r} = cycle;
@@ -54,7 +54,7 @@ function boardSample(t) {
   if (f===1) return [...b.slice(1),control[hi]];
   const lerp=(x,y)=>x+(y-x)*f;
   let v1=lerp(a[1],b[1]), v2=lerp(a[2],b[2]), i=lerp(a[3],b[3]);
-  // As in src/return5.rs, interpolate both charge and stored energy.
+  // As in src/recovery.rs, interpolate both charge and stored energy.
   // Interpolating voltages and current alone creates a spurious dip
   // in field energy between samples of a resonant transfer.
   const {tank_f:c1, load_f:c2, inductance_h:l}=cycle;
@@ -337,7 +337,7 @@ function updateURL() {
   } else if (caseIndex()>=components && new URLSearchParams(location.search).has('delay')) {
     url.searchParams.set('delay',caseIndex()-components);
   } else url.searchParams.set('case',caseIndex());
-  if (['#return5Sequence','#return5Delays'].includes(url.hash)) url.hash='';
+  if (['#bubbleforgeSequence','#bubbleforgeDelays'].includes(url.hash)) url.hash='';
   if (url.href!==location.href) history.replaceState(null,'',url);
 }
 
@@ -449,7 +449,7 @@ function jump(x) { pause(); seek(x); }
 function exportJSON() {
   const clean=train ? {...event} : null;
   if (clean) delete clean.cycle;
-  const data={version:'0.38.0',model:'return5',mode,target_fraction:1,
+  const data={version:'0.38.1',model:'bubbleforge',mode,target_fraction:1,
     board:board ? {ctrl_f:run.ctrl_f,cutoff_v:run.cutoff_v,reset_s:run.reset_s,next_control_v:run.next_control_v,
       stop_reason:run.stop_reason,control_v:event.control_v,control_loss_j:event.control_loss_j,
       clamp_j:event.clamp_j,switching_j:event.switching_j,conduction_s:event.conduction_s} : null,
@@ -459,7 +459,7 @@ function exportJSON() {
     external_replenishment_j:0,hardware_validated:false,cursor};
   const a=document.createElement('a');
   a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
-  a.download='Return5-'+data.mode+'-'+data.case_index+'-'+shot+'.json';
+  a.download='BubbleForge-'+data.mode+'-'+data.case_index+'-'+shot+'.json';
   a.click();
   setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 }
@@ -490,7 +490,7 @@ async function pins() {
 }
 
 async function init() {
-  const [study,sequences,revB]=await Promise.all(['/assets/return5.json','/research/return5_sequence.json','/assets/return5b.json']
+  const [study,sequences,revB]=await Promise.all(['/assets/comparisons.json','/research/pulse_sequence.json','/assets/bubbleforge.json']
     .map(async url=>{
       const response=await fetch(url);
       if (!response.ok) throw new Error('Missing transfer data');
@@ -536,8 +536,8 @@ async function init() {
     : selection('case',singles.length));
   $('Train').value=String(selection('train',trains.length));
   $('Loop').value=String(selection('loop',loops.length));
-  const initialMode=params.has('train') || location.hash==='#return5Sequence' ? 'train'
-    : params.has('case') || params.has('delay') || location.hash==='#return5Delays' ? 'single'
+  const initialMode=params.has('train') || location.hash==='#bubbleforgeSequence' ? 'train'
+    : params.has('case') || params.has('delay') || location.hash==='#bubbleforgeDelays' ? 'single'
     : params.has('loop') ? 'loop' : 'board';
   const initialShot=initialMode==='train' ? selection('pulse',trains[+$('Train').value].events.length,1)
     : initialMode==='board' ? selection('pulse',hardware.events.length,1)

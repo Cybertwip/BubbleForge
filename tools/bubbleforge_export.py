@@ -6,29 +6,29 @@ import tempfile
 import zipfile
 
 if __package__:
-    from .return5b_board import CLI, ROOT, validate
-    from .return5b import board_parameters
+    from .bubbleforge_board import CLI, ROOT, validate
+    from .bubbleforge import board_parameters
 else:
-    from return5b_board import CLI, ROOT, validate
-    from return5b import board_parameters
+    from bubbleforge_board import CLI, ROOT, validate
+    from bubbleforge import board_parameters
 
 
 HARDWARE = [
-    'hardware/return5b/'+item for item in (
-        'README.md', 'connections.csv', 'BOM.csv', 'Return5B.kicad_pro',
-        'Return5B.kicad_pcb', 'Return5B.kicad_sch', 'Return5B.kicad_sym', 'sym-lib-table')
+    'hardware/'+item for item in (
+        'README.md', 'connections.csv', 'BOM.csv', 'Bubble Forge.kicad_pro',
+        'Bubble Forge.kicad_pcb', 'Bubble Forge.kicad_sch', 'Bubble Forge.kicad_sym', 'sym-lib-table')
 ]
 SUPPORT = [
-    'docs/Return5B.pdf', 'docs/Return5B-3D.png', 'docs/Simulator.png', 'docs/Return5BWiring.png',
-    'tools/return5b.py', 'tools/return5b_board.py', 'tools/return5_export.py',
-    'assets/return5b.json', 'tests/test_return5b.py', 'circuits/Return5B.cir',
-    'research/return5b_corners.csv', 'tools/render_hardware.sh'
+    'docs/BubbleForge.pdf', 'docs/BubbleForge-3D.png', 'docs/Simulator.png', 'docs/BubbleForgeWiring.png',
+    'tools/bubbleforge.py', 'tools/bubbleforge_board.py', 'tools/bubbleforge_export.py',
+    'assets/bubbleforge.json', 'tests/test_bubbleforge.py', 'circuits/BubbleForge.cir',
+    'research/bubbleforge_corners.csv', 'tools/render_hardware.sh'
 ]
 
 
 def export():
-    name = 'Return5B'
-    hw = ROOT/'hardware'/'return5b'
+    name = 'BubbleForge'
+    hw = ROOT/'hardware'
     dist = ROOT/'dist'
     dist.mkdir(exist_ok=True)
     target = dist/f'{name}-Prototype.zip'
@@ -36,10 +36,10 @@ def export():
         temp = Path(directory)
         def run(action, output, *options):
             kind = action.split()[0]
-            source = hw/f'{name}.kicad_{kind}'
+            source = hw/f'Bubble Forge.kicad_{kind}'
             subprocess.run([CLI,*action.split(),*options,'-o',str(temp/output)+('/' if not output else ''),source],check=True)
 
-        components = validate(hw/f'{name}.kicad_sch', hw/f'{name}.kicad_pcb', temp)
+        components = validate(hw/'Bubble Forge.kicad_sch', hw/'Bubble Forge.kicad_pcb', temp)
         board_parameters(hw)
         run('pcb export gerbers','','--no-protel-ext','--layers',
             'F.Cu,B.Cu,F.Mask,B.Mask,F.Paste,F.Silkscreen,B.Silkscreen,Edge.Cuts')
@@ -62,8 +62,8 @@ def export():
             for item in HARDWARE + SUPPORT:
                 z.write(ROOT/item, item)
             z.writestr('READ-ME-FIRST.txt',
-                       'Return 5, revision B. Unbuilt switched recovery prototype.\n'
-                       'Read hardware/return5b/README.md before reviewing the layout.\n'
+                       'Bubble Forge, revision B. Unbuilt switched recovery prototype.\n'
+                       'Read hardware/README.md before reviewing the layout.\n'
                        'J1 and J2 use separate precharges. Never bond FRET to GND.\n'
                        'Simulation only. Timing, device stress and cutoff need bench validation.\n'
                        'No connection to the plasma apparatus.\n')

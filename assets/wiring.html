@@ -12,23 +12,22 @@
 <body>
   <header>
     <img class="mark" src="/assets/bubbleforge.svg" width="46" height="46" alt="">
-    <div><div class="label">Bubble Forge · v0.38.0</div><h1>Wiring explorer</h1></div>
+    <div><div class="label">Bubble Forge · v0.38.1</div><h1>Wiring explorer</h1></div>
     <span id="totals"></span>
-    <a href="/docs/BubbleForge.pdf" class="file" data-doc=".pdf">Schematic ↗</a>
     <a class="button" id="simulator" href="/array">← Array archive</a>
   </header>
 
   <div class="design-bar">
-    <nav aria-label="KiCad project" id="designs">
+    <nav aria-label="Array study" id="designs">
       <a href="/wiring#ref=CELL1" data-design="224">224 cells · Reference</a>
       <a href="/wiring?design=96#ref=CELL1" data-design="96">96 cells · Expansion</a>
     </nav>
     <span id="designInfo" class="hint"></span>
     <a href="/docs/Expansion96.svg" id="rackDiagram" hidden>Rack diagram ↗</a>
-    <a href="/return5" class="hint">Return 5 simulator →</a>
+    <a href="/" class="hint">Bubble Forge simulator →</a>
   </div>
 
-  <p id="status" role="status">Reading the KiCad pin map…</p>
+  <p id="status" role="status">Reading the archived pin map…</p>
   <main hidden>
     <aside>
       <form role="search">
@@ -76,12 +75,11 @@
 
   <footer>
     <nav aria-label="Design files">
-      <a href="/docs/BubbleForge.pdf" data-doc=".pdf">Unified schematic ↗</a>
-      <a href="/hardware/BOM.csv" data-map="BOM.csv" download>BOM ↓</a>
-      <a href="/hardware/connections.csv" data-map="connections.csv" download>Pin map ↓</a>
-      <a href="/hardware/tiles.csv" data-map="tiles.csv" download>Tile map ↓</a>
+      <a href="/research/arrays/224/BOM.csv" data-map="BOM.csv" download>BOM ↓</a>
+      <a href="/research/arrays/224/connections.csv" data-map="connections.csv" download>Pin map ↓</a>
+      <a href="/research/arrays/224/tiles.csv" data-map="tiles.csv" download>Tile map ↓</a>
     </nav>
-    Archived schematic. Mechanical links represent coupling between modules. The array PCB layout has been retired.
+    Archived simulation data. Mechanical links represent coupling between modules.
   </footer>
 </body>
 </html>

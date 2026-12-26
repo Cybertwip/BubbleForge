@@ -3,9 +3,9 @@ from math import exp, isclose
 import json
 
 if __package__:
-    from .return5 import ROOT, cycle
+    from .comparisons import ROOT, cycle
 else:
-    from return5 import ROOT, cycle
+    from comparisons import ROOT, cycle
 
 
 def sequence(hold, reset=.01, limit=32):
@@ -49,6 +49,6 @@ def report():
 if __name__=='__main__':
     results=report()
     (ROOT/'research').mkdir(exist_ok=True)
-    (ROOT/'research/return5_sequence.json').write_text(json.dumps(results, separators=(",", ":"), allow_nan=False)+'\n')
+    (ROOT/'research/pulse_sequence.json').write_text(json.dumps(results, separators=(",", ":"), allow_nan=False)+'\n')
     for c in results['cases']:
         print(c['hold_s'], 'first miss', c['first_missed_target'], 'end', len(c['events']), c['final_j']*1e6)

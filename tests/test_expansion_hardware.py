@@ -9,7 +9,7 @@ from collections import defaultdict
 from tools.expansion_hardware import design
 from tools.expansion_rack import pod_center
 
-HW = Path(__file__).resolve().parents[1]/'hardware'/'expansion96'
+HW = Path(__file__).resolve().parents[1]/'research'/'arrays'/'96'
 
 
 def read(name):

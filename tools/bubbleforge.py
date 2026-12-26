@@ -1,7 +1,7 @@
-"""Finite, unpowered Return 5 Rev B run. SI units throughout.
+"""Finite, unpowered Bubble Forge Rev B run. SI units throughout.
 
 The state is defined at the first enabled edge, after precharging and
-oscillator startup. No source terms after that instant. See hardware/return5b/README.md
+oscillator startup. No source terms after that instant. See hardware/README.md
 for device limits, approximations and the end-of-validity criterion.
 """
 import csv
@@ -13,7 +13,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def board_parameters(directory=ROOT / "hardware" / "return5b"):
+def board_parameters(directory=ROOT / "hardware"):
     """Bind the solver to the routed design. Reject unsupported topologies."""
     with (directory / "connections.csv").open(newline="") as f:
         pins = list(csv.DictReader(f))
@@ -233,7 +233,7 @@ def simulate(p=Circuit()):
             break
         event, state = pulse(p, state)
         events.append(event)
-    return dict(model="Return 5 Rev B", hardware_validated=False, parameters=asdict(p),
+    return dict(model="Bubble Forge Rev B", hardware_validated=False, parameters=asdict(p),
                 initial_j=energy(p.tank_f + p.ctrl_f, p.precharge_v),
                 external_replenishment_j=0., ctrl_f=p.ctrl_f, cutoff_v=p.cutoff_v,
                 reset_s=p.half_s, next_control_v=predicted,
@@ -256,9 +256,9 @@ def sweep(p):
 if __name__ == "__main__":
     board = board_parameters()
     doc = simulate(board)
-    target = ROOT / "assets" / "return5b.json"
+    target = ROOT / "assets" / "bubbleforge.json"
     target.write_text(json.dumps(doc, allow_nan=False, separators=(',', ':')) + "\n")
-    corners = ROOT / "research" / "return5b_corners.csv"
+    corners = ROOT / "research" / "bubbleforge_corners.csv"
     corners.parent.mkdir(parents=True, exist_ok=True)
     with corners.open("w", newline="") as f:
         writer = csv.writer(f, lineterminator="\n")

@@ -501,7 +501,7 @@ async function studyJSON(path) {
 // These trials solve a fixed first peak in the larger rack. Changing the
 // reference sweep above cannot alter the selected hardware design point.
 async function rackStudy() {
-  const [data,power]=await Promise.all(['/research/expansion_targets.json','/hardware/expansion96/power.json'].map(studyJSON));
+  const [data,power]=await Promise.all(['/research/expansion_targets.json','/research/arrays/96/power.json'].map(studyJSON));
   const bound=t=>power.receiver_bounds.find(b=>b.scale_m_s===t.scale_m_s);
   const ceiling=t=>fmt(100*bound(t).receiver_fraction_max,2)+'%';
   const selected=data.trials.find(t=>t.scale_m_s===data.selected_scale_m_s);

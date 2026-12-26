@@ -1,4 +1,4 @@
-"""Return 5 charge exchange between two finite capacitors.
+"""Bubble Forge charge exchange between two finite capacitors.
 
 The Rev A selector uses one diode per half-cycle. The theoretical continuous
 model opens a bidirectional switch at the first current zero. Both isolate J1.
@@ -113,7 +113,7 @@ def report():
 
 if __name__ == '__main__':
     data = report()
-    (ROOT/'assets/return5.json').write_text(json.dumps(data, separators=(',', ':'), allow_nan=False)+'\n')
+    (ROOT/'assets/comparisons.json').write_text(json.dumps(data, separators=(',', ':'), allow_nan=False)+'\n')
     for row in data['cases']:
         print(row['name'], 'sent %.3f, returned %.3f, lost %.3f uJ. %.2f%%' %
               (row['sent_j']*1e6, row['returned_j']*1e6, row['loss_j']*1e6, row['fraction']*100))

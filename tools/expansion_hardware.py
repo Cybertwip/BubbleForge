@@ -58,7 +58,7 @@ def design():
                            receiver_ceiling_j=ceiling, receiver_fraction_max=ceiling/cost,
                            loss_floor_j=cost-ceiling, clears_half=2*ceiling>cost))
     selected, = [b for b in bounds if b['scale_m_s']==report['selected_scale_m_s']]
-    return dict(project='BubbleForge96', banks=BANKS, cells_per_bank=LANES, cells=CELLS,
+    return dict(project='Expansion 96', banks=BANKS, cells_per_bank=LANES, cells=CELLS,
                 driver_overhead=sweep['driver_overhead'], bus_w=BUS_W, input_v=42.72,
                 source_mm=report['source_distance_m']*1e3, shell_mm=report['shell_radius_m']*1e3,
                 peak_mm=peak['radius_m']*1e3, seed_um=seed['radius_m']*1e6,

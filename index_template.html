@@ -4,78 +4,78 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0e151e">
-<title>Return 5 · Bubble Forge SIM</title>
+<title>Bubble Forge SIM</title>
 <link rel="icon" href="/assets/bubbleforge.svg">
 <link rel="stylesheet" href="/assets/simulator.css">
-<link rel="stylesheet" href="/assets/return5.css">
-<script src="/assets/return5.js" defer></script>
+<link rel="stylesheet" href="/assets/bubbleforge.css">
+<script src="/assets/bubbleforge.js" defer></script>
 </head>
 <body>
 <div class="shell">
   <header class="topbar">
     <div class="brand">
       <img class="mark" src="/assets/bubbleforge.svg" width="46" height="46" alt="">
-      <div><div class="eyebrow">Bubble Forge SIM <i>/</i> v0.38.0</div><h1>Return 5</h1></div>
+      <div><div class="eyebrow">Circuit simulator <i>/</i> v0.38.1</div><h1>Bubble Forge</h1></div>
     </div>
     <div class="field-window" role="group" aria-label="Simulation mode">
-      <button type="button" id="return5Continuous" aria-pressed="true">Rev B</button>
-      <button type="button" id="return5Theory" aria-pressed="false">Theory</button>
-      <button type="button" id="return5Single" aria-pressed="false">Single pulse</button>
-      <button type="button" id="return5Sequence" aria-pressed="false">Pulse train</button>
+      <button type="button" id="bubbleforgeContinuous" aria-pressed="true">Rev B</button>
+      <button type="button" id="bubbleforgeTheory" aria-pressed="false">Theory</button>
+      <button type="button" id="bubbleforgeSingle" aria-pressed="false">Single pulse</button>
+      <button type="button" id="bubbleforgeSequence" aria-pressed="false">Pulse train</button>
     </div>
-    <div class="health"><span class="health-dot"></span><span id="return5State">Loading</span></div>
+    <div class="health"><span class="health-dot"></span><span id="bubbleforgeState">Loading</span></div>
     <div class="session">
-      <select id="return5Speed" aria-label="Replay speed" title="Replay speed">
+      <select id="bubbleforgeSpeed" aria-label="Replay speed" title="Replay speed">
         <option value="0.5">0.5×</option><option value="1" selected>1×</option>
         <option value="2">2×</option><option value="8">8×</option>
       </select>
-      <button type="button" id="return5Play" aria-pressed="false">Run</button>
-      <button type="button" id="return5Step">Step</button>
-      <button type="button" id="return5Reset" title="Return to the start of this simulation">Reset</button>
-      <button type="button" id="return5Replay" title="Replay only this pulse from the beginning">Replay</button>
+      <button type="button" id="bubbleforgePlay" aria-pressed="false">Run</button>
+      <button type="button" id="bubbleforgeStep">Step</button>
+      <button type="button" id="bubbleforgeReset" title="Return to the start of this simulation">Reset</button>
+      <button type="button" id="bubbleforgeReplay" title="Replay only this pulse from the beginning">Replay</button>
     </div>
   </header>
-  <p id="return5Status" role="status">Loading the capacitor transfers…</p>
-  <main id="return5Study" class="layout" hidden>
-      <div class="row sequence card" id="return5TrainControls" hidden>
-        <label for="return5Shot">Pulse <output id="return5ShotText" for="return5Shot"></output></label>
-        <input type="range" id="return5Shot" min="1" max="1" step="1" value="1">
-        <span class="hint" id="return5Stop"></span>
+  <p id="bubbleforgeStatus" role="status">Loading the capacitor transfers…</p>
+  <main id="bubbleforgeStudy" class="layout" hidden>
+      <div class="row sequence card" id="bubbleforgeTrainControls" hidden>
+        <label for="bubbleforgeShot">Pulse <output id="bubbleforgeShotText" for="bubbleforgeShot"></output></label>
+        <input type="range" id="bubbleforgeShot" min="1" max="1" step="1" value="1">
+        <span class="hint" id="bubbleforgeStop"></span>
       </div>
 
     <section class="card summary" aria-label="Selected pulse results">
       <div class="result" title="Net energy returned to C1 divided by energy sent from C1. The Rev B pulse loss also includes the controller.">
-        <div><span>C1 recovery</span><strong id="return5Fraction"></strong></div>
+        <div><span>C1 recovery</span><strong id="bubbleforgeFraction"></strong></div>
         <div class="scale">
-          <div><span id="return5Bar"></span></div>
-          <span id="return5Comparison"></span>
+          <div><span id="bubbleforgeBar"></span></div>
+          <span id="bubbleforgeComparison"></span>
         </div>
       </div>
       <dl>
-        <div><dt>Sent from C1</dt><dd id="return5Sent"></dd></div>
-        <div><dt>Recovered</dt><dd id="return5Returned"></dd></div>
-        <div><dt>Pulse loss</dt><dd id="return5Loss"></dd></div>
-        <div><dt id="return5EndLabel">Total after pulse</dt><dd id="return5End"></dd></div>
+        <div><dt>Sent from C1</dt><dd id="bubbleforgeSent"></dd></div>
+        <div><dt>Recovered</dt><dd id="bubbleforgeReturned"></dd></div>
+        <div><dt>Pulse loss</dt><dd id="bubbleforgeLoss"></dd></div>
+        <div><dt id="bubbleforgeEndLabel">Total after pulse</dt><dd id="bubbleforgeEnd"></dd></div>
       </dl>
     </section>
 
     <section class="card traces" aria-label="Transfer replay">
-      <div class="scene" id="return5Circuit">
+      <div class="scene" id="bubbleforgeCircuit">
         <div class="row scene-top">
-          <h2 id="return5SceneTitle">Charge transfer</h2>
-          <div class="phase"><span id="return5Phase"></span><span id="return5Path"></span></div>
-          <span class="pulse-count">Pulse <output id="return5Pulse">1</output></span>
+          <h2 id="bubbleforgeSceneTitle">Charge transfer</h2>
+          <div class="phase"><span id="bubbleforgePhase"></span><span id="bubbleforgePath"></span></div>
+          <span class="pulse-count">Pulse <output id="bubbleforgePulse">1</output></span>
         </div>
         <div class="circuit">
           <div class="capacitor tank">
-            <span id="return5C1"></span>
-            <strong id="return5Tank"></strong>
+            <span id="bubbleforgeC1"></span>
+            <strong id="bubbleforgeTank"></strong>
             <svg class="dial" viewBox="0 0 160 160" aria-hidden="true">
               <circle class="ticks" cx="80" cy="80" r="74" pathLength="100"/>
               <circle class="rim" cx="80" cy="80" r="67" pathLength="100"/>
-              <circle class="arc" cx="80" cy="80" r="67" pathLength="100" id="return5TankBar"/>
+              <circle class="arc" cx="80" cy="80" r="67" pathLength="100" id="bubbleforgeTankBar"/>
             </svg>
-            <output id="return5TankShare" title="Percentage of initial energy"></output>
+            <output id="bubbleforgeTankShare" title="Percentage of initial energy"></output>
           </div>
           <div class="network">
             <svg viewBox="0 0 510 106" role="img" aria-label="Charge passes between C1 and C2 through the inductor and selected path.">
@@ -92,12 +92,12 @@
               </g>
               <g class="contacts timed"><circle cx="305" cy="53" r="5"/><circle cx="360" cy="53" r="5"/></g>
               <g class="contacts diodes"><circle cx="206" cy="53" r="4"/><circle cx="255" cy="23" r="4"/><circle cx="255" cy="83" r="4"/><circle cx="456" cy="53" r="4"/></g>
-              <path class="flow" id="return5Motion" d=""/>
+              <path class="flow" id="bubbleforgeMotion" d=""/>
               <g class="labels">
-                <text x="103" y="20" id="return5L1"></text>
-                <text x="103" y="86" id="return5Current"></text>
-                <text class="timed" x="332" y="20" id="return5Switch">Q1 + Q2</text>
-                <text class="timed" x="332" y="86" id="return5Contact"></text>
+                <text x="103" y="20" id="bubbleforgeL1"></text>
+                <text x="103" y="86" id="bubbleforgeCurrent"></text>
+                <text class="timed" x="332" y="20" id="bubbleforgeSwitch">Q1 + Q2</text>
+                <text class="timed" x="332" y="86" id="bubbleforgeContact"></text>
                 <g class="diodes">
                 <text x="354" y="47" class="send">SEND</text>
                 <text x="354" y="66" class="reclaim">RECLAIM</text>
@@ -106,32 +106,32 @@
             </svg>
           </div>
           <div class="capacitor load">
-            <span id="return5C2"></span>
-            <strong id="return5Load"></strong>
+            <span id="bubbleforgeC2"></span>
+            <strong id="bubbleforgeLoad"></strong>
             <svg class="dial" viewBox="0 0 160 160" aria-hidden="true">
               <circle class="ticks" cx="80" cy="80" r="74" pathLength="100"/>
               <circle class="rim" cx="80" cy="80" r="67" pathLength="100"/>
-              <circle class="arc" cx="80" cy="80" r="67" pathLength="100" id="return5LoadBar"/>
+              <circle class="arc" cx="80" cy="80" r="67" pathLength="100" id="bubbleforgeLoadBar"/>
             </svg>
-            <output id="return5LoadShare" title="Percentage of initial energy"></output>
+            <output id="bubbleforgeLoadShare" title="Percentage of initial energy"></output>
           </div>
         </div>
         <div class="row hint conditions">
-          <span id="return5Conditions"></span><span id="return5Disconnected">J1 + J2 disconnected</span>
+          <span id="bubbleforgeConditions"></span><span id="bubbleforgeDisconnected">J1 + J2 disconnected</span>
         </div>
       </div>
       <div class="scope">
         <div class="row key">
           <h2>Pulse scope</h2>
           <div><span class="tank">● C1 tank</span><span class="load">● C2 load</span><span class="inductor">● L1 current</span></div>
-          <output for="return5Time" id="return5Reading"></output>
+          <output for="bubbleforgeTime" id="bubbleforgeReading"></output>
         </div>
-        <canvas id="return5Chart" aria-label="Tank and load voltages above signed L1 current. Drag the cursor to inspect a time."></canvas>
-        <input type="range" id="return5Time" min="0" max="10000" step="1" value="0" aria-label="Inspect pulse time">
+        <canvas id="bubbleforgeChart" aria-label="Tank and load voltages above signed L1 current. Drag the cursor to inspect a time."></canvas>
+        <input type="range" id="bubbleforgeTime" min="0" max="10000" step="1" value="0" aria-label="Inspect pulse time">
         <div class="row jump">
-          <button type="button" id="return5Send">Send peak</button>
-          <button type="button" id="return5Hold">Hold</button>
-          <button type="button" id="return5Reclaim">Reclaim peak</button>
+          <button type="button" id="bubbleforgeSend">Send peak</button>
+          <button type="button" id="bubbleforgeHold">Hold</button>
+          <button type="button" id="bubbleforgeReclaim">Reclaim peak</button>
           <span class="hint">Drag to inspect · Time scaled by phase</span>
         </div>
       </div>
@@ -139,69 +139,69 @@
 
     <aside class="card storage" aria-label="Energy ledger">
       <div class="parameters">
-        <div id="return5Driver">
-          <div class="row"><h2>Gate drive</h2><output id="return5ControlV"></output></div>
-          <div class="level" title="Control voltage above cutoff"><div id="return5ControlBar"></div></div>
+        <div id="bubbleforgeDriver">
+          <div class="row"><h2>Gate drive</h2><output id="bubbleforgeControlV"></output></div>
+          <div class="level" title="Control voltage above cutoff"><div id="bubbleforgeControlBar"></div></div>
         </div>
         <div class="choice">
-          <label for="return5Loop" id="return5LoopLabel">Loop model</label>
-          <select id="return5Loop"></select>
-          <label for="return5Case" class="hint" id="return5CaseLabel" hidden>Test case</label>
-          <select id="return5Case" aria-label="Test case" hidden></select>
-          <label for="return5Train" class="hint" id="return5TrainLabel" hidden>Hold time</label>
-          <select id="return5Train" aria-label="Hold time" hidden></select>
+          <label for="bubbleforgeLoop" id="bubbleforgeLoopLabel">Loop model</label>
+          <select id="bubbleforgeLoop"></select>
+          <label for="bubbleforgeCase" class="hint" id="bubbleforgeCaseLabel" hidden>Test case</label>
+          <select id="bubbleforgeCase" aria-label="Test case" hidden></select>
+          <label for="bubbleforgeTrain" class="hint" id="bubbleforgeTrainLabel" hidden>Hold time</label>
+          <select id="bubbleforgeTrain" aria-label="Hold time" hidden></select>
         </div>
-        <p class="hint" id="return5Boundary"></p>
+        <p class="hint" id="bubbleforgeBoundary"></p>
       </div>
-      <div class="row"><h2>Stored now</h2><span class="tag" id="return5Period"></span></div>
-      <div class="row remaining"><strong id="return5Remaining"></strong><span class="hint">of 5 V precharge</span></div>
-      <div class="level" title="Share of initial energy"><div id="return5StoreBar"></div></div>
+      <div class="row"><h2>Stored now</h2><span class="tag" id="bubbleforgePeriod"></span></div>
+      <div class="row remaining"><strong id="bubbleforgeRemaining"></strong><span class="hint">of 5 V precharge</span></div>
+      <div class="level" title="Share of initial energy"><div id="bubbleforgeStoreBar"></div></div>
       <dl>
-        <div><dt>Precharge</dt><dd id="return5Start"></dd></div>
-        <div><dt>C1 tank</dt><dd id="return5TankJ"></dd></div>
-        <div><dt>C2 load</dt><dd id="return5LoadJ"></dd></div>
-        <div><dt>L1 magnetic field</dt><dd id="return5FieldJ"></dd></div>
-        <div><dt>C3–C5 control</dt><dd id="return5ControlJ"></dd></div>
-        <div><dt>Cumulative loss</dt><dd id="return5Cumulative"></dd></div>
+        <div><dt>Precharge</dt><dd id="bubbleforgeStart"></dd></div>
+        <div><dt>C1 tank</dt><dd id="bubbleforgeTankJ"></dd></div>
+        <div><dt>C2 load</dt><dd id="bubbleforgeLoadJ"></dd></div>
+        <div><dt>L1 magnetic field</dt><dd id="bubbleforgeFieldJ"></dd></div>
+        <div><dt>C3–C5 control</dt><dd id="bubbleforgeControlJ"></dd></div>
+        <div><dt>Cumulative loss</dt><dd id="bubbleforgeCumulative"></dd></div>
       </dl>
-      <div class="comparison" id="return5Models">
+      <div class="comparison" id="bubbleforgeModels">
         <h2>Recovery by model</h2>
       </div>
-      <div class="row loss-title"><h2>Pulse losses</h2><strong id="return5Total"></strong></div>
-      <div id="return5Breakdown" aria-hidden="true"></div>
+      <div class="row loss-title"><h2>Pulse losses</h2><strong id="bubbleforgeTotal"></strong></div>
+      <div id="bubbleforgeBreakdown" aria-hidden="true"></div>
       <dl class="losses">
-        <div><dt>Diode drops</dt><dd id="return5Diode"></dd></div>
-        <div><dt>Series resistance</dt><dd id="return5Series"></dd></div>
-        <div><dt id="return5LeakLabel">Hold leakage</dt><dd id="return5Leak"></dd></div>
-        <div><dt>D1 clamp</dt><dd id="return5Clamp"></dd></div>
-        <div><dt>Switching</dt><dd id="return5Switching"></dd></div>
-        <div><dt>Gate drive + control</dt><dd id="return5ControlLoss"></dd></div>
-        <div><dt>C2 reset</dt><dd id="return5Residual"></dd></div>
-        <div id="return5ResetRow"><dt>Reset leakage</dt><dd id="return5ResetLoss"></dd></div>
+        <div><dt>Diode drops</dt><dd id="bubbleforgeDiode"></dd></div>
+        <div><dt>Series resistance</dt><dd id="bubbleforgeSeries"></dd></div>
+        <div><dt id="bubbleforgeLeakLabel">Hold leakage</dt><dd id="bubbleforgeLeak"></dd></div>
+        <div><dt>D1 clamp</dt><dd id="bubbleforgeClamp"></dd></div>
+        <div><dt>Switching</dt><dd id="bubbleforgeSwitching"></dd></div>
+        <div><dt>Gate drive + control</dt><dd id="bubbleforgeControlLoss"></dd></div>
+        <div><dt>C2 reset</dt><dd id="bubbleforgeResidual"></dd></div>
+        <div id="bubbleforgeResetRow"><dt>Reset leakage</dt><dd id="bubbleforgeResetLoss"></dd></div>
       </dl>
     </aside>
 
     <div class="resources">
-      <span id="return5Design" class="hint">Rev B · MOSFET pair</span>
+      <span id="bubbleforgeDesign" class="hint">Rev B · MOSFET pair</span>
       <nav class="links" aria-label="Rev B design files">
-      <a href="#wiring" id="return5Wiring">Rev B wiring</a>
-      <a id="return5Drawing" href="/docs/Return5B.pdf" target="_blank" rel="noopener">Schematic ↗</a>
-      <a id="return5Render" href="/docs/Return5B-3D.png" target="_blank" rel="noopener">3D board ↗</a>
-      <button type="button" id="return5Export" disabled>Export JSON ↓</button>
+      <a href="#wiring" id="bubbleforgeWiring">Rev B wiring</a>
+      <a id="bubbleforgeDrawing" href="/docs/BubbleForge.pdf" target="_blank" rel="noopener">Schematic ↗</a>
+      <a id="bubbleforgeRender" href="/docs/BubbleForge-3D.png" target="_blank" rel="noopener">3D board ↗</a>
+      <button type="button" id="bubbleforgeExport" disabled>Export JSON ↓</button>
       </nav>
     </div>
     <details class="card wiring" id="wiring">
-      <summary><b id="return5Revision">Rev B wiring</b> <span class="hint" id="return5PinCount"></span></summary>
+      <summary><b id="bubbleforgeRevision">Rev B wiring</b> <span class="hint" id="bubbleforgePinCount"></span></summary>
       <div class="hardware">
         <div>
           <h2>KiCad pin map</h2>
-          <dl id="return5Nets"></dl>
+          <dl id="bubbleforgeNets"></dl>
           <nav class="row downloads" aria-label="Hardware downloads">
-            <a id="return5Bom" href="/hardware/return5b/BOM.csv" download="Return5B-BOM.csv">Bill of materials ↓</a>
-            <a id="return5Pins" href="/hardware/return5b/connections.csv" download="Return5B-connections.csv">Pin map ↓</a>
+            <a id="bubbleforgeBom" href="/hardware/BOM.csv" download="BubbleForge-BOM.csv">Bill of materials ↓</a>
+            <a id="bubbleforgePins" href="/hardware/connections.csv" download="BubbleForge-connections.csv">Pin map ↓</a>
           </nav>
         </div>
-        <div id="return5BoardNotes">
+        <div id="bubbleforgeBoardNotes">
           <h2>Timed switch</h2>
           <p>J1 precharges C1. A separate floating 5 V precharge on J2 supplies the controller through C3–C5. Both sources are disconnected during the simulation. J3 inhibits U1 while fitted.</p>
           <p>U1 drives Q1 and Q2 together. Each transfer alternates with an open interval. D1 clamps residual inductor current and C2 carries its charge into the next pulse. The trace ends at the last full pulse above the U2 threshold.</p>
@@ -211,7 +211,7 @@
     </details>
   </main>
   <footer class="row">
-    <span id="return5Disclaimer">Simulation only · Both precharged stores included · Charging losses outside the board excluded</span>
+    <span id="bubbleforgeDisclaimer">Simulation only · Both precharged stores included · Charging losses outside the board excluded</span>
   </footer>
 </div>
 </body>

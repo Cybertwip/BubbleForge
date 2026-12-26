@@ -1,6 +1,6 @@
-"""BubbleForge v0.38.0 Return 5 simulator and array archive.
+"""Bubble Forge v0.38.1 simulator and array archive.
 
-Return 5 uses solved waveforms. Array sessions start only on explicit
+Bubble Forge uses solved waveforms. Array sessions start only on explicit
 requests from the archive. Binds localhost only.
 """
 from http.server import ThreadingHTTPServer,SimpleHTTPRequestHandler
@@ -12,13 +12,15 @@ ROOT=Path(__file__).resolve().parent
 # Expose the individual project maps and the chamber study, keeping local
 # KiCad projects outside the static document routes.
 STUDY_FILES = {
-    f'/hardware/{project}/{name}': ROOT / 'hardware' / project / name
-    for project, files in [('expansion96', ('connections.csv', 'tiles.csv', 'BOM.csv', 'power.json', 'harness.csv', 'schedule.csv')),
-                           ('return5b', ('connections.csv', 'BOM.csv'))]
+    f'/{directory}/{name}': ROOT / directory / name
+    for directory, files in [
+        ('hardware', ('connections.csv', 'BOM.csv')),
+        ('research', ('expansion_targets.json', 'pulse_sequence.json')),
+        ('research/arrays/224', ('connections.csv', 'tiles.csv', 'BOM.csv', 'feeders.csv', 'parts.csv')),
+        ('research/arrays/96', ('connections.csv', 'tiles.csv', 'BOM.csv', 'power.json', 'harness.csv', 'schedule.csv')),
+    ]
     for name in files
 }
-STUDY_FILES['/research/expansion_targets.json'] = ROOT / 'research' / 'expansion_targets.json'
-STUDY_FILES['/research/return5_sequence.json'] = ROOT / 'research' / 'return5_sequence.json'
 SESSIONS={}
 GUARD=threading.Lock()
 SEARCH=threading.Lock()
@@ -27,7 +29,7 @@ class Handler(SimpleHTTPRequestHandler):
         super().__init__(*args,directory=str(ROOT),**kwargs)
     def translate_path(self,path):
         page = urllib.parse.urlsplit(path).path.rstrip('/')
-        if page in ('', '/return5', '/assets/return5.html'):
+        if page in ('', '/bubbleforge', '/assets/bubbleforge.html'):
             return str(ROOT / 'index.html')
         if page in ('/wiring', '/array'):
             return str(ROOT / 'assets' / (page[1:] + '.html'))
@@ -37,11 +39,11 @@ class Handler(SimpleHTTPRequestHandler):
         # checkout. Only serve the web UI and its design artifacts.
         target = Path(self.translate_path(self.path)).resolve()
         route = urllib.parse.unquote(urllib.parse.urlsplit(self.path).path)
-        if route.startswith(('/hardware/expansion96/', '/hardware/return5b/', '/research/')):
+        if route.startswith(('/hardware/', '/research/')):
             allowed = STUDY_FILES.get(route) == target
         else:
             allowed = (target in (ROOT, ROOT / 'index.html') or
-                       target.parent in (ROOT / 'assets', ROOT / 'hardware', ROOT / 'docs'))
+                       target.parent in (ROOT / 'assets', ROOT / 'docs'))
         if not allowed or (target != ROOT and not target.is_file()):
             self.send_error(404)
             return None
@@ -60,7 +62,7 @@ class Handler(SimpleHTTPRequestHandler):
         ):
             return self.send_json({'error':'Unsupported simulation endpoint'},404)
         try:
-            # The Return 5 dashboard runs entirely from the static waveforms.
+            # The Bubble Forge dashboard runs entirely from the static waveforms.
             # Only archived array requests need the numerical Python stack.
             from live_runtime import LiveSession
             from expando import (DEFAULT_BUS_W, STUDY_RATES_HZ, at_bus_load, design_expando_operating_point, high_return_point,
@@ -131,5 +133,5 @@ if __name__=='__main__':
     parser=argparse.ArgumentParser()
     parser.add_argument('--port',type=int,default=8765)
     port=parser.parse_args().port
-    print(f'BubbleForge v0.38.0 | http://127.0.0.1:{port}',flush=True)
+    print(f'Bubble Forge v0.38.1 | http://127.0.0.1:{port}',flush=True)
     ThreadingHTTPServer(('127.0.0.1',port),Handler).serve_forever()

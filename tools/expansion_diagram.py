@@ -5,7 +5,7 @@ from html import escape
 import json
 
 ROOT = Path(__file__).resolve().parents[1]
-HW = ROOT/'hardware/expansion96'
+HW = ROOT/'research/arrays/96'
 D = json.loads((HW/'power.json').read_text())
 s = ['''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 1060" width="1400" height="1060" role="img" aria-labelledby="title desc">
 <title id="title">Expansion 96 · power and chamber map</title>
@@ -95,6 +95,6 @@ label(1335,865,f'{drive:.3f} W total drive',17,'amber','end')
 label(65,910,f"At {1/D['slot_s']:.0f} slots/s the 24 W bus leaves {D['remainder_before_controls_w']:.3f} W before controls and other loads.",20)
 label(65,950,'The ceiling excludes driver overhead, input that does not become heat, cooling and viscous dissipation.',18,'muted')
 label(65,980,'It includes all remaining cavity work and emitted energy once. Electrical output remains unmeasured.',18,'muted')
-label(42,1045,'SOURCE    /    hardware/expansion96     ·     chambers.csv     ·     schedule.csv     ·     power.json',15,'num muted')
+label(42,1045,'SOURCE    /    research/arrays/96     ·     chambers.csv     ·     schedule.csv     ·     power.json',15,'num muted')
 s.append('</svg>')
 (ROOT/'docs/Expansion96.svg').write_text('\n'.join(s)+'\n')

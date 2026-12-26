@@ -1,812 +1,812 @@
-Reference,Value,Footprint
-AUX1,10 mW limit,BubbleForge:Auxiliary
-BR1,Dual rectifier,BubbleForge:Rectifier
-BR2,Dual rectifier,BubbleForge:Rectifier
-BR3,Dual rectifier,BubbleForge:Rectifier
-BR4,Dual rectifier,BubbleForge:Rectifier
-BR5,Dual rectifier,BubbleForge:Rectifier
-BR6,Dual rectifier,BubbleForge:Rectifier
-BR7,Dual rectifier,BubbleForge:Rectifier
-BR8,Dual rectifier,BubbleForge:Rectifier
-BR9,Dual rectifier,BubbleForge:Rectifier
-BR10,Dual rectifier,BubbleForge:Rectifier
-BR11,Dual rectifier,BubbleForge:Rectifier
-BR12,Dual rectifier,BubbleForge:Rectifier
-BR13,Dual rectifier,BubbleForge:Rectifier
-BR14,Dual rectifier,BubbleForge:Rectifier
-BR15,Dual rectifier,BubbleForge:Rectifier
-BR16,Dual rectifier,BubbleForge:Rectifier
-BR17,Dual rectifier,BubbleForge:Rectifier
-BR18,Dual rectifier,BubbleForge:Rectifier
-BR19,Dual rectifier,BubbleForge:Rectifier
-BR20,Dual rectifier,BubbleForge:Rectifier
-BR21,Dual rectifier,BubbleForge:Rectifier
-BR22,Dual rectifier,BubbleForge:Rectifier
-BR23,Dual rectifier,BubbleForge:Rectifier
-BR24,Dual rectifier,BubbleForge:Rectifier
-BR25,Dual rectifier,BubbleForge:Rectifier
-BR26,Dual rectifier,BubbleForge:Rectifier
-BR27,Dual rectifier,BubbleForge:Rectifier
-BR28,Dual rectifier,BubbleForge:Rectifier
-BR29,Dual rectifier,BubbleForge:Rectifier
-BR30,Dual rectifier,BubbleForge:Rectifier
-BR31,Dual rectifier,BubbleForge:Rectifier
-BR32,Dual rectifier,BubbleForge:Rectifier
-BR33,Dual rectifier,BubbleForge:Rectifier
-BR34,Dual rectifier,BubbleForge:Rectifier
-BR35,Dual rectifier,BubbleForge:Rectifier
-BR36,Dual rectifier,BubbleForge:Rectifier
-BR37,Dual rectifier,BubbleForge:Rectifier
-BR38,Dual rectifier,BubbleForge:Rectifier
-BR39,Dual rectifier,BubbleForge:Rectifier
-BR40,Dual rectifier,BubbleForge:Rectifier
-BR41,Dual rectifier,BubbleForge:Rectifier
-BR42,Dual rectifier,BubbleForge:Rectifier
-BR43,Dual rectifier,BubbleForge:Rectifier
-BR44,Dual rectifier,BubbleForge:Rectifier
-BR45,Dual rectifier,BubbleForge:Rectifier
-BR46,Dual rectifier,BubbleForge:Rectifier
-BR47,Dual rectifier,BubbleForge:Rectifier
-BR48,Dual rectifier,BubbleForge:Rectifier
-BR49,Dual rectifier,BubbleForge:Rectifier
-BR50,Dual rectifier,BubbleForge:Rectifier
-BR51,Dual rectifier,BubbleForge:Rectifier
-BR52,Dual rectifier,BubbleForge:Rectifier
-BR53,Dual rectifier,BubbleForge:Rectifier
-BR54,Dual rectifier,BubbleForge:Rectifier
-BR55,Dual rectifier,BubbleForge:Rectifier
-BR56,Dual rectifier,BubbleForge:Rectifier
-BR57,Dual rectifier,BubbleForge:Rectifier
-BR58,Dual rectifier,BubbleForge:Rectifier
-BR59,Dual rectifier,BubbleForge:Rectifier
-BR60,Dual rectifier,BubbleForge:Rectifier
-BR61,Dual rectifier,BubbleForge:Rectifier
-BR62,Dual rectifier,BubbleForge:Rectifier
-BR63,Dual rectifier,BubbleForge:Rectifier
-BR64,Dual rectifier,BubbleForge:Rectifier
-BR65,Dual rectifier,BubbleForge:Rectifier
-BR66,Dual rectifier,BubbleForge:Rectifier
-BR67,Dual rectifier,BubbleForge:Rectifier
-BR68,Dual rectifier,BubbleForge:Rectifier
-BR69,Dual rectifier,BubbleForge:Rectifier
-BR70,Dual rectifier,BubbleForge:Rectifier
-BR71,Dual rectifier,BubbleForge:Rectifier
-BR72,Dual rectifier,BubbleForge:Rectifier
-BR73,Dual rectifier,BubbleForge:Rectifier
-BR74,Dual rectifier,BubbleForge:Rectifier
-BR75,Dual rectifier,BubbleForge:Rectifier
-BR76,Dual rectifier,BubbleForge:Rectifier
-BR77,Dual rectifier,BubbleForge:Rectifier
-BR78,Dual rectifier,BubbleForge:Rectifier
-BR79,Dual rectifier,BubbleForge:Rectifier
-BR80,Dual rectifier,BubbleForge:Rectifier
-BR81,Dual rectifier,BubbleForge:Rectifier
-BR82,Dual rectifier,BubbleForge:Rectifier
-BR83,Dual rectifier,BubbleForge:Rectifier
-BR84,Dual rectifier,BubbleForge:Rectifier
-BR85,Dual rectifier,BubbleForge:Rectifier
-BR86,Dual rectifier,BubbleForge:Rectifier
-BR87,Dual rectifier,BubbleForge:Rectifier
-BR88,Dual rectifier,BubbleForge:Rectifier
-BR89,Dual rectifier,BubbleForge:Rectifier
-BR90,Dual rectifier,BubbleForge:Rectifier
-BR91,Dual rectifier,BubbleForge:Rectifier
-BR92,Dual rectifier,BubbleForge:Rectifier
-BR93,Dual rectifier,BubbleForge:Rectifier
-BR94,Dual rectifier,BubbleForge:Rectifier
-BR95,Dual rectifier,BubbleForge:Rectifier
-BR96,Dual rectifier,BubbleForge:Rectifier
-BT1,20 mAh / 3.7 V,BubbleForge:Storage
-C1,10 uF,BubbleForge:Buffer
-CELL1,Source 30 mm,BubbleForge:Chamber
-CELL2,Source 30 mm,BubbleForge:Chamber
-CELL3,Source 30 mm,BubbleForge:Chamber
-CELL4,Source 30 mm,BubbleForge:Chamber
-CELL5,Source 30 mm,BubbleForge:Chamber
-CELL6,Source 30 mm,BubbleForge:Chamber
-CELL7,Source 30 mm,BubbleForge:Chamber
-CELL8,Source 30 mm,BubbleForge:Chamber
-CELL9,Source 30 mm,BubbleForge:Chamber
-CELL10,Source 30 mm,BubbleForge:Chamber
-CELL11,Source 30 mm,BubbleForge:Chamber
-CELL12,Source 30 mm,BubbleForge:Chamber
-CELL13,Source 30 mm,BubbleForge:Chamber
-CELL14,Source 30 mm,BubbleForge:Chamber
-CELL15,Source 30 mm,BubbleForge:Chamber
-CELL16,Source 30 mm,BubbleForge:Chamber
-CELL17,Source 30 mm,BubbleForge:Chamber
-CELL18,Source 30 mm,BubbleForge:Chamber
-CELL19,Source 30 mm,BubbleForge:Chamber
-CELL20,Source 30 mm,BubbleForge:Chamber
-CELL21,Source 30 mm,BubbleForge:Chamber
-CELL22,Source 30 mm,BubbleForge:Chamber
-CELL23,Source 30 mm,BubbleForge:Chamber
-CELL24,Source 30 mm,BubbleForge:Chamber
-CELL25,Source 30 mm,BubbleForge:Chamber
-CELL26,Source 30 mm,BubbleForge:Chamber
-CELL27,Source 30 mm,BubbleForge:Chamber
-CELL28,Source 30 mm,BubbleForge:Chamber
-CELL29,Source 30 mm,BubbleForge:Chamber
-CELL30,Source 30 mm,BubbleForge:Chamber
-CELL31,Source 30 mm,BubbleForge:Chamber
-CELL32,Source 30 mm,BubbleForge:Chamber
-CELL33,Source 30 mm,BubbleForge:Chamber
-CELL34,Source 30 mm,BubbleForge:Chamber
-CELL35,Source 30 mm,BubbleForge:Chamber
-CELL36,Source 30 mm,BubbleForge:Chamber
-CELL37,Source 30 mm,BubbleForge:Chamber
-CELL38,Source 30 mm,BubbleForge:Chamber
-CELL39,Source 30 mm,BubbleForge:Chamber
-CELL40,Source 30 mm,BubbleForge:Chamber
-CELL41,Source 30 mm,BubbleForge:Chamber
-CELL42,Source 30 mm,BubbleForge:Chamber
-CELL43,Source 30 mm,BubbleForge:Chamber
-CELL44,Source 30 mm,BubbleForge:Chamber
-CELL45,Source 30 mm,BubbleForge:Chamber
-CELL46,Source 30 mm,BubbleForge:Chamber
-CELL47,Source 30 mm,BubbleForge:Chamber
-CELL48,Source 30 mm,BubbleForge:Chamber
-CELL49,Source 30 mm,BubbleForge:Chamber
-CELL50,Source 30 mm,BubbleForge:Chamber
-CELL51,Source 30 mm,BubbleForge:Chamber
-CELL52,Source 30 mm,BubbleForge:Chamber
-CELL53,Source 30 mm,BubbleForge:Chamber
-CELL54,Source 30 mm,BubbleForge:Chamber
-CELL55,Source 30 mm,BubbleForge:Chamber
-CELL56,Source 30 mm,BubbleForge:Chamber
-CELL57,Source 30 mm,BubbleForge:Chamber
-CELL58,Source 30 mm,BubbleForge:Chamber
-CELL59,Source 30 mm,BubbleForge:Chamber
-CELL60,Source 30 mm,BubbleForge:Chamber
-CELL61,Source 30 mm,BubbleForge:Chamber
-CELL62,Source 30 mm,BubbleForge:Chamber
-CELL63,Source 30 mm,BubbleForge:Chamber
-CELL64,Source 30 mm,BubbleForge:Chamber
-CELL65,Source 30 mm,BubbleForge:Chamber
-CELL66,Source 30 mm,BubbleForge:Chamber
-CELL67,Source 30 mm,BubbleForge:Chamber
-CELL68,Source 30 mm,BubbleForge:Chamber
-CELL69,Source 30 mm,BubbleForge:Chamber
-CELL70,Source 30 mm,BubbleForge:Chamber
-CELL71,Source 30 mm,BubbleForge:Chamber
-CELL72,Source 30 mm,BubbleForge:Chamber
-CELL73,Source 30 mm,BubbleForge:Chamber
-CELL74,Source 30 mm,BubbleForge:Chamber
-CELL75,Source 30 mm,BubbleForge:Chamber
-CELL76,Source 30 mm,BubbleForge:Chamber
-CELL77,Source 30 mm,BubbleForge:Chamber
-CELL78,Source 30 mm,BubbleForge:Chamber
-CELL79,Source 30 mm,BubbleForge:Chamber
-CELL80,Source 30 mm,BubbleForge:Chamber
-CELL81,Source 30 mm,BubbleForge:Chamber
-CELL82,Source 30 mm,BubbleForge:Chamber
-CELL83,Source 30 mm,BubbleForge:Chamber
-CELL84,Source 30 mm,BubbleForge:Chamber
-CELL85,Source 30 mm,BubbleForge:Chamber
-CELL86,Source 30 mm,BubbleForge:Chamber
-CELL87,Source 30 mm,BubbleForge:Chamber
-CELL88,Source 30 mm,BubbleForge:Chamber
-CELL89,Source 30 mm,BubbleForge:Chamber
-CELL90,Source 30 mm,BubbleForge:Chamber
-CELL91,Source 30 mm,BubbleForge:Chamber
-CELL92,Source 30 mm,BubbleForge:Chamber
-CELL93,Source 30 mm,BubbleForge:Chamber
-CELL94,Source 30 mm,BubbleForge:Chamber
-CELL95,Source 30 mm,BubbleForge:Chamber
-CELL96,Source 30 mm,BubbleForge:Chamber
-CHG1,Charge + inhibit,BubbleForge:Precharge
-CHG2,Charge + inhibit,BubbleForge:Precharge
-CHG3,Charge + inhibit,BubbleForge:Precharge
-CHG4,Charge + inhibit,BubbleForge:Precharge
-CHG5,Charge + inhibit,BubbleForge:Precharge
-CHG6,Charge + inhibit,BubbleForge:Precharge
-CHG7,Charge + inhibit,BubbleForge:Precharge
-CHG8,Charge + inhibit,BubbleForge:Precharge
-CHG9,Charge + inhibit,BubbleForge:Precharge
-CHG10,Charge + inhibit,BubbleForge:Precharge
-CHG11,Charge + inhibit,BubbleForge:Precharge
-CHG12,Charge + inhibit,BubbleForge:Precharge
-CHG13,Charge + inhibit,BubbleForge:Precharge
-CHG14,Charge + inhibit,BubbleForge:Precharge
-CHG15,Charge + inhibit,BubbleForge:Precharge
-CHG16,Charge + inhibit,BubbleForge:Precharge
-CHG17,Charge + inhibit,BubbleForge:Precharge
-CHG18,Charge + inhibit,BubbleForge:Precharge
-CHG19,Charge + inhibit,BubbleForge:Precharge
-CHG20,Charge + inhibit,BubbleForge:Precharge
-CHG21,Charge + inhibit,BubbleForge:Precharge
-CHG22,Charge + inhibit,BubbleForge:Precharge
-CHG23,Charge + inhibit,BubbleForge:Precharge
-CHG24,Charge + inhibit,BubbleForge:Precharge
-CHG25,Charge + inhibit,BubbleForge:Precharge
-CHG26,Charge + inhibit,BubbleForge:Precharge
-CHG27,Charge + inhibit,BubbleForge:Precharge
-CHG28,Charge + inhibit,BubbleForge:Precharge
-CHG29,Charge + inhibit,BubbleForge:Precharge
-CHG30,Charge + inhibit,BubbleForge:Precharge
-CHG31,Charge + inhibit,BubbleForge:Precharge
-CHG32,Charge + inhibit,BubbleForge:Precharge
-CHG33,Charge + inhibit,BubbleForge:Precharge
-CHG34,Charge + inhibit,BubbleForge:Precharge
-CHG35,Charge + inhibit,BubbleForge:Precharge
-CHG36,Charge + inhibit,BubbleForge:Precharge
-CHG37,Charge + inhibit,BubbleForge:Precharge
-CHG38,Charge + inhibit,BubbleForge:Precharge
-CHG39,Charge + inhibit,BubbleForge:Precharge
-CHG40,Charge + inhibit,BubbleForge:Precharge
-CHG41,Charge + inhibit,BubbleForge:Precharge
-CHG42,Charge + inhibit,BubbleForge:Precharge
-CHG43,Charge + inhibit,BubbleForge:Precharge
-CHG44,Charge + inhibit,BubbleForge:Precharge
-CHG45,Charge + inhibit,BubbleForge:Precharge
-CHG46,Charge + inhibit,BubbleForge:Precharge
-CHG47,Charge + inhibit,BubbleForge:Precharge
-CHG48,Charge + inhibit,BubbleForge:Precharge
-CHG49,Charge + inhibit,BubbleForge:Precharge
-CHG50,Charge + inhibit,BubbleForge:Precharge
-CHG51,Charge + inhibit,BubbleForge:Precharge
-CHG52,Charge + inhibit,BubbleForge:Precharge
-CHG53,Charge + inhibit,BubbleForge:Precharge
-CHG54,Charge + inhibit,BubbleForge:Precharge
-CHG55,Charge + inhibit,BubbleForge:Precharge
-CHG56,Charge + inhibit,BubbleForge:Precharge
-CHG57,Charge + inhibit,BubbleForge:Precharge
-CHG58,Charge + inhibit,BubbleForge:Precharge
-CHG59,Charge + inhibit,BubbleForge:Precharge
-CHG60,Charge + inhibit,BubbleForge:Precharge
-CHG61,Charge + inhibit,BubbleForge:Precharge
-CHG62,Charge + inhibit,BubbleForge:Precharge
-CHG63,Charge + inhibit,BubbleForge:Precharge
-CHG64,Charge + inhibit,BubbleForge:Precharge
-CHG65,Charge + inhibit,BubbleForge:Precharge
-CHG66,Charge + inhibit,BubbleForge:Precharge
-CHG67,Charge + inhibit,BubbleForge:Precharge
-CHG68,Charge + inhibit,BubbleForge:Precharge
-CHG69,Charge + inhibit,BubbleForge:Precharge
-CHG70,Charge + inhibit,BubbleForge:Precharge
-CHG71,Charge + inhibit,BubbleForge:Precharge
-CHG72,Charge + inhibit,BubbleForge:Precharge
-CHG73,Charge + inhibit,BubbleForge:Precharge
-CHG74,Charge + inhibit,BubbleForge:Precharge
-CHG75,Charge + inhibit,BubbleForge:Precharge
-CHG76,Charge + inhibit,BubbleForge:Precharge
-CHG77,Charge + inhibit,BubbleForge:Precharge
-CHG78,Charge + inhibit,BubbleForge:Precharge
-CHG79,Charge + inhibit,BubbleForge:Precharge
-CHG80,Charge + inhibit,BubbleForge:Precharge
-CHG81,Charge + inhibit,BubbleForge:Precharge
-CHG82,Charge + inhibit,BubbleForge:Precharge
-CHG83,Charge + inhibit,BubbleForge:Precharge
-CHG84,Charge + inhibit,BubbleForge:Precharge
-CHG85,Charge + inhibit,BubbleForge:Precharge
-CHG86,Charge + inhibit,BubbleForge:Precharge
-CHG87,Charge + inhibit,BubbleForge:Precharge
-CHG88,Charge + inhibit,BubbleForge:Precharge
-CHG89,Charge + inhibit,BubbleForge:Precharge
-CHG90,Charge + inhibit,BubbleForge:Precharge
-CHG91,Charge + inhibit,BubbleForge:Precharge
-CHG92,Charge + inhibit,BubbleForge:Precharge
-CHG93,Charge + inhibit,BubbleForge:Precharge
-CHG94,Charge + inhibit,BubbleForge:Precharge
-CHG95,Charge + inhibit,BubbleForge:Precharge
-CHG96,Charge + inhibit,BubbleForge:Precharge
-CIN1,4.7 uF,BubbleForge:InputCap
-CMP1,Comparator,BubbleForge:Comparator
-CMP2,Comparator,BubbleForge:Comparator
-CMP3,Comparator,BubbleForge:Comparator
-COL1,32-way sum,BubbleForge:Collector
-COL2,32-way sum,BubbleForge:Collector
-COL3,32-way sum,BubbleForge:Collector
-COUT1,4.7 uF,BubbleForge:OutputCap
-CP1,220 uF study,BubbleForge:PulseStore
-CP2,220 uF study,BubbleForge:PulseStore
-CP3,220 uF study,BubbleForge:PulseStore
-CP4,220 uF study,BubbleForge:PulseStore
-CP5,220 uF study,BubbleForge:PulseStore
-CP6,220 uF study,BubbleForge:PulseStore
-CP7,220 uF study,BubbleForge:PulseStore
-CP8,220 uF study,BubbleForge:PulseStore
-CP9,220 uF study,BubbleForge:PulseStore
-CP10,220 uF study,BubbleForge:PulseStore
-CP11,220 uF study,BubbleForge:PulseStore
-CP12,220 uF study,BubbleForge:PulseStore
-CP13,220 uF study,BubbleForge:PulseStore
-CP14,220 uF study,BubbleForge:PulseStore
-CP15,220 uF study,BubbleForge:PulseStore
-CP16,220 uF study,BubbleForge:PulseStore
-CP17,220 uF study,BubbleForge:PulseStore
-CP18,220 uF study,BubbleForge:PulseStore
-CP19,220 uF study,BubbleForge:PulseStore
-CP20,220 uF study,BubbleForge:PulseStore
-CP21,220 uF study,BubbleForge:PulseStore
-CP22,220 uF study,BubbleForge:PulseStore
-CP23,220 uF study,BubbleForge:PulseStore
-CP24,220 uF study,BubbleForge:PulseStore
-CP25,220 uF study,BubbleForge:PulseStore
-CP26,220 uF study,BubbleForge:PulseStore
-CP27,220 uF study,BubbleForge:PulseStore
-CP28,220 uF study,BubbleForge:PulseStore
-CP29,220 uF study,BubbleForge:PulseStore
-CP30,220 uF study,BubbleForge:PulseStore
-CP31,220 uF study,BubbleForge:PulseStore
-CP32,220 uF study,BubbleForge:PulseStore
-CP33,220 uF study,BubbleForge:PulseStore
-CP34,220 uF study,BubbleForge:PulseStore
-CP35,220 uF study,BubbleForge:PulseStore
-CP36,220 uF study,BubbleForge:PulseStore
-CP37,220 uF study,BubbleForge:PulseStore
-CP38,220 uF study,BubbleForge:PulseStore
-CP39,220 uF study,BubbleForge:PulseStore
-CP40,220 uF study,BubbleForge:PulseStore
-CP41,220 uF study,BubbleForge:PulseStore
-CP42,220 uF study,BubbleForge:PulseStore
-CP43,220 uF study,BubbleForge:PulseStore
-CP44,220 uF study,BubbleForge:PulseStore
-CP45,220 uF study,BubbleForge:PulseStore
-CP46,220 uF study,BubbleForge:PulseStore
-CP47,220 uF study,BubbleForge:PulseStore
-CP48,220 uF study,BubbleForge:PulseStore
-CP49,220 uF study,BubbleForge:PulseStore
-CP50,220 uF study,BubbleForge:PulseStore
-CP51,220 uF study,BubbleForge:PulseStore
-CP52,220 uF study,BubbleForge:PulseStore
-CP53,220 uF study,BubbleForge:PulseStore
-CP54,220 uF study,BubbleForge:PulseStore
-CP55,220 uF study,BubbleForge:PulseStore
-CP56,220 uF study,BubbleForge:PulseStore
-CP57,220 uF study,BubbleForge:PulseStore
-CP58,220 uF study,BubbleForge:PulseStore
-CP59,220 uF study,BubbleForge:PulseStore
-CP60,220 uF study,BubbleForge:PulseStore
-CP61,220 uF study,BubbleForge:PulseStore
-CP62,220 uF study,BubbleForge:PulseStore
-CP63,220 uF study,BubbleForge:PulseStore
-CP64,220 uF study,BubbleForge:PulseStore
-CP65,220 uF study,BubbleForge:PulseStore
-CP66,220 uF study,BubbleForge:PulseStore
-CP67,220 uF study,BubbleForge:PulseStore
-CP68,220 uF study,BubbleForge:PulseStore
-CP69,220 uF study,BubbleForge:PulseStore
-CP70,220 uF study,BubbleForge:PulseStore
-CP71,220 uF study,BubbleForge:PulseStore
-CP72,220 uF study,BubbleForge:PulseStore
-CP73,220 uF study,BubbleForge:PulseStore
-CP74,220 uF study,BubbleForge:PulseStore
-CP75,220 uF study,BubbleForge:PulseStore
-CP76,220 uF study,BubbleForge:PulseStore
-CP77,220 uF study,BubbleForge:PulseStore
-CP78,220 uF study,BubbleForge:PulseStore
-CP79,220 uF study,BubbleForge:PulseStore
-CP80,220 uF study,BubbleForge:PulseStore
-CP81,220 uF study,BubbleForge:PulseStore
-CP82,220 uF study,BubbleForge:PulseStore
-CP83,220 uF study,BubbleForge:PulseStore
-CP84,220 uF study,BubbleForge:PulseStore
-CP85,220 uF study,BubbleForge:PulseStore
-CP86,220 uF study,BubbleForge:PulseStore
-CP87,220 uF study,BubbleForge:PulseStore
-CP88,220 uF study,BubbleForge:PulseStore
-CP89,220 uF study,BubbleForge:PulseStore
-CP90,220 uF study,BubbleForge:PulseStore
-CP91,220 uF study,BubbleForge:PulseStore
-CP92,220 uF study,BubbleForge:PulseStore
-CP93,220 uF study,BubbleForge:PulseStore
-CP94,220 uF study,BubbleForge:PulseStore
-CP95,220 uF study,BubbleForge:PulseStore
-CP96,220 uF study,BubbleForge:PulseStore
-DRV1,8.024 us shaped,BubbleForge:Driver
-DRV2,8.024 us shaped,BubbleForge:Driver
-DRV3,8.024 us shaped,BubbleForge:Driver
-DRV4,8.024 us shaped,BubbleForge:Driver
-DRV5,8.024 us shaped,BubbleForge:Driver
-DRV6,8.024 us shaped,BubbleForge:Driver
-DRV7,8.024 us shaped,BubbleForge:Driver
-DRV8,8.024 us shaped,BubbleForge:Driver
-DRV9,8.024 us shaped,BubbleForge:Driver
-DRV10,8.024 us shaped,BubbleForge:Driver
-DRV11,8.024 us shaped,BubbleForge:Driver
-DRV12,8.024 us shaped,BubbleForge:Driver
-DRV13,8.024 us shaped,BubbleForge:Driver
-DRV14,8.024 us shaped,BubbleForge:Driver
-DRV15,8.024 us shaped,BubbleForge:Driver
-DRV16,8.024 us shaped,BubbleForge:Driver
-DRV17,8.024 us shaped,BubbleForge:Driver
-DRV18,8.024 us shaped,BubbleForge:Driver
-DRV19,8.024 us shaped,BubbleForge:Driver
-DRV20,8.024 us shaped,BubbleForge:Driver
-DRV21,8.024 us shaped,BubbleForge:Driver
-DRV22,8.024 us shaped,BubbleForge:Driver
-DRV23,8.024 us shaped,BubbleForge:Driver
-DRV24,8.024 us shaped,BubbleForge:Driver
-DRV25,8.024 us shaped,BubbleForge:Driver
-DRV26,8.024 us shaped,BubbleForge:Driver
-DRV27,8.024 us shaped,BubbleForge:Driver
-DRV28,8.024 us shaped,BubbleForge:Driver
-DRV29,8.024 us shaped,BubbleForge:Driver
-DRV30,8.024 us shaped,BubbleForge:Driver
-DRV31,8.024 us shaped,BubbleForge:Driver
-DRV32,8.024 us shaped,BubbleForge:Driver
-DRV33,8.024 us shaped,BubbleForge:Driver
-DRV34,8.024 us shaped,BubbleForge:Driver
-DRV35,8.024 us shaped,BubbleForge:Driver
-DRV36,8.024 us shaped,BubbleForge:Driver
-DRV37,8.024 us shaped,BubbleForge:Driver
-DRV38,8.024 us shaped,BubbleForge:Driver
-DRV39,8.024 us shaped,BubbleForge:Driver
-DRV40,8.024 us shaped,BubbleForge:Driver
-DRV41,8.024 us shaped,BubbleForge:Driver
-DRV42,8.024 us shaped,BubbleForge:Driver
-DRV43,8.024 us shaped,BubbleForge:Driver
-DRV44,8.024 us shaped,BubbleForge:Driver
-DRV45,8.024 us shaped,BubbleForge:Driver
-DRV46,8.024 us shaped,BubbleForge:Driver
-DRV47,8.024 us shaped,BubbleForge:Driver
-DRV48,8.024 us shaped,BubbleForge:Driver
-DRV49,8.024 us shaped,BubbleForge:Driver
-DRV50,8.024 us shaped,BubbleForge:Driver
-DRV51,8.024 us shaped,BubbleForge:Driver
-DRV52,8.024 us shaped,BubbleForge:Driver
-DRV53,8.024 us shaped,BubbleForge:Driver
-DRV54,8.024 us shaped,BubbleForge:Driver
-DRV55,8.024 us shaped,BubbleForge:Driver
-DRV56,8.024 us shaped,BubbleForge:Driver
-DRV57,8.024 us shaped,BubbleForge:Driver
-DRV58,8.024 us shaped,BubbleForge:Driver
-DRV59,8.024 us shaped,BubbleForge:Driver
-DRV60,8.024 us shaped,BubbleForge:Driver
-DRV61,8.024 us shaped,BubbleForge:Driver
-DRV62,8.024 us shaped,BubbleForge:Driver
-DRV63,8.024 us shaped,BubbleForge:Driver
-DRV64,8.024 us shaped,BubbleForge:Driver
-DRV65,8.024 us shaped,BubbleForge:Driver
-DRV66,8.024 us shaped,BubbleForge:Driver
-DRV67,8.024 us shaped,BubbleForge:Driver
-DRV68,8.024 us shaped,BubbleForge:Driver
-DRV69,8.024 us shaped,BubbleForge:Driver
-DRV70,8.024 us shaped,BubbleForge:Driver
-DRV71,8.024 us shaped,BubbleForge:Driver
-DRV72,8.024 us shaped,BubbleForge:Driver
-DRV73,8.024 us shaped,BubbleForge:Driver
-DRV74,8.024 us shaped,BubbleForge:Driver
-DRV75,8.024 us shaped,BubbleForge:Driver
-DRV76,8.024 us shaped,BubbleForge:Driver
-DRV77,8.024 us shaped,BubbleForge:Driver
-DRV78,8.024 us shaped,BubbleForge:Driver
-DRV79,8.024 us shaped,BubbleForge:Driver
-DRV80,8.024 us shaped,BubbleForge:Driver
-DRV81,8.024 us shaped,BubbleForge:Driver
-DRV82,8.024 us shaped,BubbleForge:Driver
-DRV83,8.024 us shaped,BubbleForge:Driver
-DRV84,8.024 us shaped,BubbleForge:Driver
-DRV85,8.024 us shaped,BubbleForge:Driver
-DRV86,8.024 us shaped,BubbleForge:Driver
-DRV87,8.024 us shaped,BubbleForge:Driver
-DRV88,8.024 us shaped,BubbleForge:Driver
-DRV89,8.024 us shaped,BubbleForge:Driver
-DRV90,8.024 us shaped,BubbleForge:Driver
-DRV91,8.024 us shaped,BubbleForge:Driver
-DRV92,8.024 us shaped,BubbleForge:Driver
-DRV93,8.024 us shaped,BubbleForge:Driver
-DRV94,8.024 us shaped,BubbleForge:Driver
-DRV95,8.024 us shaped,BubbleForge:Driver
-DRV96,8.024 us shaped,BubbleForge:Driver
-F1,Fuse,BubbleForge:Fuse
-FAN1,Source star,BubbleForge:SourceStar
-HALL1,Hall interlock,BubbleForge:Hall
-HALL2,Hall interlock,BubbleForge:Hall
-HALL3,Hall interlock,BubbleForge:Hall
-HUB1,Load star,BubbleForge:LoadStar
-J1,42.72 V DC,BubbleForge:Feed
-JH1,Pod interface,BubbleForge:Feedthrough
-JH2,Pod interface,BubbleForge:Feedthrough
-JH3,Pod interface,BubbleForge:Feedthrough
-JH4,Pod interface,BubbleForge:Feedthrough
-JH5,Pod interface,BubbleForge:Feedthrough
-JH6,Pod interface,BubbleForge:Feedthrough
-JH7,Pod interface,BubbleForge:Feedthrough
-JH8,Pod interface,BubbleForge:Feedthrough
-JH9,Pod interface,BubbleForge:Feedthrough
-JH10,Pod interface,BubbleForge:Feedthrough
-JH11,Pod interface,BubbleForge:Feedthrough
-JH12,Pod interface,BubbleForge:Feedthrough
-JH13,Pod interface,BubbleForge:Feedthrough
-JH14,Pod interface,BubbleForge:Feedthrough
-JH15,Pod interface,BubbleForge:Feedthrough
-JH16,Pod interface,BubbleForge:Feedthrough
-JH17,Pod interface,BubbleForge:Feedthrough
-JH18,Pod interface,BubbleForge:Feedthrough
-JH19,Pod interface,BubbleForge:Feedthrough
-JH20,Pod interface,BubbleForge:Feedthrough
-JH21,Pod interface,BubbleForge:Feedthrough
-JH22,Pod interface,BubbleForge:Feedthrough
-JH23,Pod interface,BubbleForge:Feedthrough
-JH24,Pod interface,BubbleForge:Feedthrough
-JH25,Pod interface,BubbleForge:Feedthrough
-JH26,Pod interface,BubbleForge:Feedthrough
-JH27,Pod interface,BubbleForge:Feedthrough
-JH28,Pod interface,BubbleForge:Feedthrough
-JH29,Pod interface,BubbleForge:Feedthrough
-JH30,Pod interface,BubbleForge:Feedthrough
-JH31,Pod interface,BubbleForge:Feedthrough
-JH32,Pod interface,BubbleForge:Feedthrough
-JH33,Pod interface,BubbleForge:Feedthrough
-JH34,Pod interface,BubbleForge:Feedthrough
-JH35,Pod interface,BubbleForge:Feedthrough
-JH36,Pod interface,BubbleForge:Feedthrough
-JH37,Pod interface,BubbleForge:Feedthrough
-JH38,Pod interface,BubbleForge:Feedthrough
-JH39,Pod interface,BubbleForge:Feedthrough
-JH40,Pod interface,BubbleForge:Feedthrough
-JH41,Pod interface,BubbleForge:Feedthrough
-JH42,Pod interface,BubbleForge:Feedthrough
-JH43,Pod interface,BubbleForge:Feedthrough
-JH44,Pod interface,BubbleForge:Feedthrough
-JH45,Pod interface,BubbleForge:Feedthrough
-JH46,Pod interface,BubbleForge:Feedthrough
-JH47,Pod interface,BubbleForge:Feedthrough
-JH48,Pod interface,BubbleForge:Feedthrough
-JH49,Pod interface,BubbleForge:Feedthrough
-JH50,Pod interface,BubbleForge:Feedthrough
-JH51,Pod interface,BubbleForge:Feedthrough
-JH52,Pod interface,BubbleForge:Feedthrough
-JH53,Pod interface,BubbleForge:Feedthrough
-JH54,Pod interface,BubbleForge:Feedthrough
-JH55,Pod interface,BubbleForge:Feedthrough
-JH56,Pod interface,BubbleForge:Feedthrough
-JH57,Pod interface,BubbleForge:Feedthrough
-JH58,Pod interface,BubbleForge:Feedthrough
-JH59,Pod interface,BubbleForge:Feedthrough
-JH60,Pod interface,BubbleForge:Feedthrough
-JH61,Pod interface,BubbleForge:Feedthrough
-JH62,Pod interface,BubbleForge:Feedthrough
-JH63,Pod interface,BubbleForge:Feedthrough
-JH64,Pod interface,BubbleForge:Feedthrough
-JH65,Pod interface,BubbleForge:Feedthrough
-JH66,Pod interface,BubbleForge:Feedthrough
-JH67,Pod interface,BubbleForge:Feedthrough
-JH68,Pod interface,BubbleForge:Feedthrough
-JH69,Pod interface,BubbleForge:Feedthrough
-JH70,Pod interface,BubbleForge:Feedthrough
-JH71,Pod interface,BubbleForge:Feedthrough
-JH72,Pod interface,BubbleForge:Feedthrough
-JH73,Pod interface,BubbleForge:Feedthrough
-JH74,Pod interface,BubbleForge:Feedthrough
-JH75,Pod interface,BubbleForge:Feedthrough
-JH76,Pod interface,BubbleForge:Feedthrough
-JH77,Pod interface,BubbleForge:Feedthrough
-JH78,Pod interface,BubbleForge:Feedthrough
-JH79,Pod interface,BubbleForge:Feedthrough
-JH80,Pod interface,BubbleForge:Feedthrough
-JH81,Pod interface,BubbleForge:Feedthrough
-JH82,Pod interface,BubbleForge:Feedthrough
-JH83,Pod interface,BubbleForge:Feedthrough
-JH84,Pod interface,BubbleForge:Feedthrough
-JH85,Pod interface,BubbleForge:Feedthrough
-JH86,Pod interface,BubbleForge:Feedthrough
-JH87,Pod interface,BubbleForge:Feedthrough
-JH88,Pod interface,BubbleForge:Feedthrough
-JH89,Pod interface,BubbleForge:Feedthrough
-JH90,Pod interface,BubbleForge:Feedthrough
-JH91,Pod interface,BubbleForge:Feedthrough
-JH92,Pod interface,BubbleForge:Feedthrough
-JH93,Pod interface,BubbleForge:Feedthrough
-JH94,Pod interface,BubbleForge:Feedthrough
-JH95,Pod interface,BubbleForge:Feedthrough
-JH96,Pod interface,BubbleForge:Feedthrough
-L1,22 uH study,BubbleForge:BoostCoil
-LIM1,7 W budget,BubbleForge:BankGate
-LIM2,7 W budget,BubbleForge:BankGate
-LIM3,7 W budget,BubbleForge:BankGate
-LOAD1,Residual load,BubbleForge:MainLoad
-MCU1,Supervisor,BubbleForge:Supervisor
-MCU2,Supervisor,BubbleForge:Supervisor
-MCU3,Supervisor,BubbleForge:Supervisor
-MON1,TPS37 study,BubbleForge:Distribution
-OR1,Reverse blocking,BubbleForge:Combiner
-PATH1,2.1 V threshold,BubbleForge:Charger
-PM1,Shared PMIC,BubbleForge:Harvester
-PR1,3.7 V buffer,BubbleForge:Preregulator
-PR2,3.7 V buffer,BubbleForge:Preregulator
-PR3,3.7 V buffer,BubbleForge:Preregulator
-R1,1 M ohm,BubbleForge:SenseLoad
-R2,50 M ohm,BubbleForge:Leakage
-REG1,3.3 V logic,BubbleForge:Regulator
-REG2,3.3 V logic,BubbleForge:Regulator
-REG3,3.3 V logic,BubbleForge:Regulator
-RX1,R 33.033 mm,BubbleForge:Shell
-RX2,R 33.033 mm,BubbleForge:Shell
-RX3,R 33.033 mm,BubbleForge:Shell
-RX4,R 33.033 mm,BubbleForge:Shell
-RX5,R 33.033 mm,BubbleForge:Shell
-RX6,R 33.033 mm,BubbleForge:Shell
-RX7,R 33.033 mm,BubbleForge:Shell
-RX8,R 33.033 mm,BubbleForge:Shell
-RX9,R 33.033 mm,BubbleForge:Shell
-RX10,R 33.033 mm,BubbleForge:Shell
-RX11,R 33.033 mm,BubbleForge:Shell
-RX12,R 33.033 mm,BubbleForge:Shell
-RX13,R 33.033 mm,BubbleForge:Shell
-RX14,R 33.033 mm,BubbleForge:Shell
-RX15,R 33.033 mm,BubbleForge:Shell
-RX16,R 33.033 mm,BubbleForge:Shell
-RX17,R 33.033 mm,BubbleForge:Shell
-RX18,R 33.033 mm,BubbleForge:Shell
-RX19,R 33.033 mm,BubbleForge:Shell
-RX20,R 33.033 mm,BubbleForge:Shell
-RX21,R 33.033 mm,BubbleForge:Shell
-RX22,R 33.033 mm,BubbleForge:Shell
-RX23,R 33.033 mm,BubbleForge:Shell
-RX24,R 33.033 mm,BubbleForge:Shell
-RX25,R 33.033 mm,BubbleForge:Shell
-RX26,R 33.033 mm,BubbleForge:Shell
-RX27,R 33.033 mm,BubbleForge:Shell
-RX28,R 33.033 mm,BubbleForge:Shell
-RX29,R 33.033 mm,BubbleForge:Shell
-RX30,R 33.033 mm,BubbleForge:Shell
-RX31,R 33.033 mm,BubbleForge:Shell
-RX32,R 33.033 mm,BubbleForge:Shell
-RX33,R 33.033 mm,BubbleForge:Shell
-RX34,R 33.033 mm,BubbleForge:Shell
-RX35,R 33.033 mm,BubbleForge:Shell
-RX36,R 33.033 mm,BubbleForge:Shell
-RX37,R 33.033 mm,BubbleForge:Shell
-RX38,R 33.033 mm,BubbleForge:Shell
-RX39,R 33.033 mm,BubbleForge:Shell
-RX40,R 33.033 mm,BubbleForge:Shell
-RX41,R 33.033 mm,BubbleForge:Shell
-RX42,R 33.033 mm,BubbleForge:Shell
-RX43,R 33.033 mm,BubbleForge:Shell
-RX44,R 33.033 mm,BubbleForge:Shell
-RX45,R 33.033 mm,BubbleForge:Shell
-RX46,R 33.033 mm,BubbleForge:Shell
-RX47,R 33.033 mm,BubbleForge:Shell
-RX48,R 33.033 mm,BubbleForge:Shell
-RX49,R 33.033 mm,BubbleForge:Shell
-RX50,R 33.033 mm,BubbleForge:Shell
-RX51,R 33.033 mm,BubbleForge:Shell
-RX52,R 33.033 mm,BubbleForge:Shell
-RX53,R 33.033 mm,BubbleForge:Shell
-RX54,R 33.033 mm,BubbleForge:Shell
-RX55,R 33.033 mm,BubbleForge:Shell
-RX56,R 33.033 mm,BubbleForge:Shell
-RX57,R 33.033 mm,BubbleForge:Shell
-RX58,R 33.033 mm,BubbleForge:Shell
-RX59,R 33.033 mm,BubbleForge:Shell
-RX60,R 33.033 mm,BubbleForge:Shell
-RX61,R 33.033 mm,BubbleForge:Shell
-RX62,R 33.033 mm,BubbleForge:Shell
-RX63,R 33.033 mm,BubbleForge:Shell
-RX64,R 33.033 mm,BubbleForge:Shell
-RX65,R 33.033 mm,BubbleForge:Shell
-RX66,R 33.033 mm,BubbleForge:Shell
-RX67,R 33.033 mm,BubbleForge:Shell
-RX68,R 33.033 mm,BubbleForge:Shell
-RX69,R 33.033 mm,BubbleForge:Shell
-RX70,R 33.033 mm,BubbleForge:Shell
-RX71,R 33.033 mm,BubbleForge:Shell
-RX72,R 33.033 mm,BubbleForge:Shell
-RX73,R 33.033 mm,BubbleForge:Shell
-RX74,R 33.033 mm,BubbleForge:Shell
-RX75,R 33.033 mm,BubbleForge:Shell
-RX76,R 33.033 mm,BubbleForge:Shell
-RX77,R 33.033 mm,BubbleForge:Shell
-RX78,R 33.033 mm,BubbleForge:Shell
-RX79,R 33.033 mm,BubbleForge:Shell
-RX80,R 33.033 mm,BubbleForge:Shell
-RX81,R 33.033 mm,BubbleForge:Shell
-RX82,R 33.033 mm,BubbleForge:Shell
-RX83,R 33.033 mm,BubbleForge:Shell
-RX84,R 33.033 mm,BubbleForge:Shell
-RX85,R 33.033 mm,BubbleForge:Shell
-RX86,R 33.033 mm,BubbleForge:Shell
-RX87,R 33.033 mm,BubbleForge:Shell
-RX88,R 33.033 mm,BubbleForge:Shell
-RX89,R 33.033 mm,BubbleForge:Shell
-RX90,R 33.033 mm,BubbleForge:Shell
-RX91,R 33.033 mm,BubbleForge:Shell
-RX92,R 33.033 mm,BubbleForge:Shell
-RX93,R 33.033 mm,BubbleForge:Shell
-RX94,R 33.033 mm,BubbleForge:Shell
-RX95,R 33.033 mm,BubbleForge:Shell
-RX96,R 33.033 mm,BubbleForge:Shell
-SEQ1,Phase 1 / 3,BubbleForge:Sequencer
-SEQ2,Phase 2 / 3,BubbleForge:Sequencer
-SEQ3,Phase 3 / 3,BubbleForge:Sequencer
-SYNC1,768 slots/s,BubbleForge:FrameClock
-TVS1,Transient clamp,BubbleForge:Clamp
-WALL1,Wall pickup,BubbleForge:Wall
-WALL2,Wall pickup,BubbleForge:Wall
-WALL3,Wall pickup,BubbleForge:Wall
-WALL4,Wall pickup,BubbleForge:Wall
-WALL5,Wall pickup,BubbleForge:Wall
-WALL6,Wall pickup,BubbleForge:Wall
-WALL7,Wall pickup,BubbleForge:Wall
-WALL8,Wall pickup,BubbleForge:Wall
-WALL9,Wall pickup,BubbleForge:Wall
-WALL10,Wall pickup,BubbleForge:Wall
-WALL11,Wall pickup,BubbleForge:Wall
-WALL12,Wall pickup,BubbleForge:Wall
-WALL13,Wall pickup,BubbleForge:Wall
-WALL14,Wall pickup,BubbleForge:Wall
-WALL15,Wall pickup,BubbleForge:Wall
-WALL16,Wall pickup,BubbleForge:Wall
-WALL17,Wall pickup,BubbleForge:Wall
-WALL18,Wall pickup,BubbleForge:Wall
-WALL19,Wall pickup,BubbleForge:Wall
-WALL20,Wall pickup,BubbleForge:Wall
-WALL21,Wall pickup,BubbleForge:Wall
-WALL22,Wall pickup,BubbleForge:Wall
-WALL23,Wall pickup,BubbleForge:Wall
-WALL24,Wall pickup,BubbleForge:Wall
-WALL25,Wall pickup,BubbleForge:Wall
-WALL26,Wall pickup,BubbleForge:Wall
-WALL27,Wall pickup,BubbleForge:Wall
-WALL28,Wall pickup,BubbleForge:Wall
-WALL29,Wall pickup,BubbleForge:Wall
-WALL30,Wall pickup,BubbleForge:Wall
-WALL31,Wall pickup,BubbleForge:Wall
-WALL32,Wall pickup,BubbleForge:Wall
-WALL33,Wall pickup,BubbleForge:Wall
-WALL34,Wall pickup,BubbleForge:Wall
-WALL35,Wall pickup,BubbleForge:Wall
-WALL36,Wall pickup,BubbleForge:Wall
-WALL37,Wall pickup,BubbleForge:Wall
-WALL38,Wall pickup,BubbleForge:Wall
-WALL39,Wall pickup,BubbleForge:Wall
-WALL40,Wall pickup,BubbleForge:Wall
-WALL41,Wall pickup,BubbleForge:Wall
-WALL42,Wall pickup,BubbleForge:Wall
-WALL43,Wall pickup,BubbleForge:Wall
-WALL44,Wall pickup,BubbleForge:Wall
-WALL45,Wall pickup,BubbleForge:Wall
-WALL46,Wall pickup,BubbleForge:Wall
-WALL47,Wall pickup,BubbleForge:Wall
-WALL48,Wall pickup,BubbleForge:Wall
-WALL49,Wall pickup,BubbleForge:Wall
-WALL50,Wall pickup,BubbleForge:Wall
-WALL51,Wall pickup,BubbleForge:Wall
-WALL52,Wall pickup,BubbleForge:Wall
-WALL53,Wall pickup,BubbleForge:Wall
-WALL54,Wall pickup,BubbleForge:Wall
-WALL55,Wall pickup,BubbleForge:Wall
-WALL56,Wall pickup,BubbleForge:Wall
-WALL57,Wall pickup,BubbleForge:Wall
-WALL58,Wall pickup,BubbleForge:Wall
-WALL59,Wall pickup,BubbleForge:Wall
-WALL60,Wall pickup,BubbleForge:Wall
-WALL61,Wall pickup,BubbleForge:Wall
-WALL62,Wall pickup,BubbleForge:Wall
-WALL63,Wall pickup,BubbleForge:Wall
-WALL64,Wall pickup,BubbleForge:Wall
-WALL65,Wall pickup,BubbleForge:Wall
-WALL66,Wall pickup,BubbleForge:Wall
-WALL67,Wall pickup,BubbleForge:Wall
-WALL68,Wall pickup,BubbleForge:Wall
-WALL69,Wall pickup,BubbleForge:Wall
-WALL70,Wall pickup,BubbleForge:Wall
-WALL71,Wall pickup,BubbleForge:Wall
-WALL72,Wall pickup,BubbleForge:Wall
-WALL73,Wall pickup,BubbleForge:Wall
-WALL74,Wall pickup,BubbleForge:Wall
-WALL75,Wall pickup,BubbleForge:Wall
-WALL76,Wall pickup,BubbleForge:Wall
-WALL77,Wall pickup,BubbleForge:Wall
-WALL78,Wall pickup,BubbleForge:Wall
-WALL79,Wall pickup,BubbleForge:Wall
-WALL80,Wall pickup,BubbleForge:Wall
-WALL81,Wall pickup,BubbleForge:Wall
-WALL82,Wall pickup,BubbleForge:Wall
-WALL83,Wall pickup,BubbleForge:Wall
-WALL84,Wall pickup,BubbleForge:Wall
-WALL85,Wall pickup,BubbleForge:Wall
-WALL86,Wall pickup,BubbleForge:Wall
-WALL87,Wall pickup,BubbleForge:Wall
-WALL88,Wall pickup,BubbleForge:Wall
-WALL89,Wall pickup,BubbleForge:Wall
-WALL90,Wall pickup,BubbleForge:Wall
-WALL91,Wall pickup,BubbleForge:Wall
-WALL92,Wall pickup,BubbleForge:Wall
-WALL93,Wall pickup,BubbleForge:Wall
-WALL94,Wall pickup,BubbleForge:Wall
-WALL95,Wall pickup,BubbleForge:Wall
-WALL96,Wall pickup,BubbleForge:Wall
+Reference,Value,Model
+AUX1,10 mW limit,Auxiliary
+BR1,Dual rectifier,Rectifier
+BR2,Dual rectifier,Rectifier
+BR3,Dual rectifier,Rectifier
+BR4,Dual rectifier,Rectifier
+BR5,Dual rectifier,Rectifier
+BR6,Dual rectifier,Rectifier
+BR7,Dual rectifier,Rectifier
+BR8,Dual rectifier,Rectifier
+BR9,Dual rectifier,Rectifier
+BR10,Dual rectifier,Rectifier
+BR11,Dual rectifier,Rectifier
+BR12,Dual rectifier,Rectifier
+BR13,Dual rectifier,Rectifier
+BR14,Dual rectifier,Rectifier
+BR15,Dual rectifier,Rectifier
+BR16,Dual rectifier,Rectifier
+BR17,Dual rectifier,Rectifier
+BR18,Dual rectifier,Rectifier
+BR19,Dual rectifier,Rectifier
+BR20,Dual rectifier,Rectifier
+BR21,Dual rectifier,Rectifier
+BR22,Dual rectifier,Rectifier
+BR23,Dual rectifier,Rectifier
+BR24,Dual rectifier,Rectifier
+BR25,Dual rectifier,Rectifier
+BR26,Dual rectifier,Rectifier
+BR27,Dual rectifier,Rectifier
+BR28,Dual rectifier,Rectifier
+BR29,Dual rectifier,Rectifier
+BR30,Dual rectifier,Rectifier
+BR31,Dual rectifier,Rectifier
+BR32,Dual rectifier,Rectifier
+BR33,Dual rectifier,Rectifier
+BR34,Dual rectifier,Rectifier
+BR35,Dual rectifier,Rectifier
+BR36,Dual rectifier,Rectifier
+BR37,Dual rectifier,Rectifier
+BR38,Dual rectifier,Rectifier
+BR39,Dual rectifier,Rectifier
+BR40,Dual rectifier,Rectifier
+BR41,Dual rectifier,Rectifier
+BR42,Dual rectifier,Rectifier
+BR43,Dual rectifier,Rectifier
+BR44,Dual rectifier,Rectifier
+BR45,Dual rectifier,Rectifier
+BR46,Dual rectifier,Rectifier
+BR47,Dual rectifier,Rectifier
+BR48,Dual rectifier,Rectifier
+BR49,Dual rectifier,Rectifier
+BR50,Dual rectifier,Rectifier
+BR51,Dual rectifier,Rectifier
+BR52,Dual rectifier,Rectifier
+BR53,Dual rectifier,Rectifier
+BR54,Dual rectifier,Rectifier
+BR55,Dual rectifier,Rectifier
+BR56,Dual rectifier,Rectifier
+BR57,Dual rectifier,Rectifier
+BR58,Dual rectifier,Rectifier
+BR59,Dual rectifier,Rectifier
+BR60,Dual rectifier,Rectifier
+BR61,Dual rectifier,Rectifier
+BR62,Dual rectifier,Rectifier
+BR63,Dual rectifier,Rectifier
+BR64,Dual rectifier,Rectifier
+BR65,Dual rectifier,Rectifier
+BR66,Dual rectifier,Rectifier
+BR67,Dual rectifier,Rectifier
+BR68,Dual rectifier,Rectifier
+BR69,Dual rectifier,Rectifier
+BR70,Dual rectifier,Rectifier
+BR71,Dual rectifier,Rectifier
+BR72,Dual rectifier,Rectifier
+BR73,Dual rectifier,Rectifier
+BR74,Dual rectifier,Rectifier
+BR75,Dual rectifier,Rectifier
+BR76,Dual rectifier,Rectifier
+BR77,Dual rectifier,Rectifier
+BR78,Dual rectifier,Rectifier
+BR79,Dual rectifier,Rectifier
+BR80,Dual rectifier,Rectifier
+BR81,Dual rectifier,Rectifier
+BR82,Dual rectifier,Rectifier
+BR83,Dual rectifier,Rectifier
+BR84,Dual rectifier,Rectifier
+BR85,Dual rectifier,Rectifier
+BR86,Dual rectifier,Rectifier
+BR87,Dual rectifier,Rectifier
+BR88,Dual rectifier,Rectifier
+BR89,Dual rectifier,Rectifier
+BR90,Dual rectifier,Rectifier
+BR91,Dual rectifier,Rectifier
+BR92,Dual rectifier,Rectifier
+BR93,Dual rectifier,Rectifier
+BR94,Dual rectifier,Rectifier
+BR95,Dual rectifier,Rectifier
+BR96,Dual rectifier,Rectifier
+BT1,20 mAh / 3.7 V,Storage
+C1,10 uF,Buffer
+CELL1,Source 30 mm,Chamber
+CELL2,Source 30 mm,Chamber
+CELL3,Source 30 mm,Chamber
+CELL4,Source 30 mm,Chamber
+CELL5,Source 30 mm,Chamber
+CELL6,Source 30 mm,Chamber
+CELL7,Source 30 mm,Chamber
+CELL8,Source 30 mm,Chamber
+CELL9,Source 30 mm,Chamber
+CELL10,Source 30 mm,Chamber
+CELL11,Source 30 mm,Chamber
+CELL12,Source 30 mm,Chamber
+CELL13,Source 30 mm,Chamber
+CELL14,Source 30 mm,Chamber
+CELL15,Source 30 mm,Chamber
+CELL16,Source 30 mm,Chamber
+CELL17,Source 30 mm,Chamber
+CELL18,Source 30 mm,Chamber
+CELL19,Source 30 mm,Chamber
+CELL20,Source 30 mm,Chamber
+CELL21,Source 30 mm,Chamber
+CELL22,Source 30 mm,Chamber
+CELL23,Source 30 mm,Chamber
+CELL24,Source 30 mm,Chamber
+CELL25,Source 30 mm,Chamber
+CELL26,Source 30 mm,Chamber
+CELL27,Source 30 mm,Chamber
+CELL28,Source 30 mm,Chamber
+CELL29,Source 30 mm,Chamber
+CELL30,Source 30 mm,Chamber
+CELL31,Source 30 mm,Chamber
+CELL32,Source 30 mm,Chamber
+CELL33,Source 30 mm,Chamber
+CELL34,Source 30 mm,Chamber
+CELL35,Source 30 mm,Chamber
+CELL36,Source 30 mm,Chamber
+CELL37,Source 30 mm,Chamber
+CELL38,Source 30 mm,Chamber
+CELL39,Source 30 mm,Chamber
+CELL40,Source 30 mm,Chamber
+CELL41,Source 30 mm,Chamber
+CELL42,Source 30 mm,Chamber
+CELL43,Source 30 mm,Chamber
+CELL44,Source 30 mm,Chamber
+CELL45,Source 30 mm,Chamber
+CELL46,Source 30 mm,Chamber
+CELL47,Source 30 mm,Chamber
+CELL48,Source 30 mm,Chamber
+CELL49,Source 30 mm,Chamber
+CELL50,Source 30 mm,Chamber
+CELL51,Source 30 mm,Chamber
+CELL52,Source 30 mm,Chamber
+CELL53,Source 30 mm,Chamber
+CELL54,Source 30 mm,Chamber
+CELL55,Source 30 mm,Chamber
+CELL56,Source 30 mm,Chamber
+CELL57,Source 30 mm,Chamber
+CELL58,Source 30 mm,Chamber
+CELL59,Source 30 mm,Chamber
+CELL60,Source 30 mm,Chamber
+CELL61,Source 30 mm,Chamber
+CELL62,Source 30 mm,Chamber
+CELL63,Source 30 mm,Chamber
+CELL64,Source 30 mm,Chamber
+CELL65,Source 30 mm,Chamber
+CELL66,Source 30 mm,Chamber
+CELL67,Source 30 mm,Chamber
+CELL68,Source 30 mm,Chamber
+CELL69,Source 30 mm,Chamber
+CELL70,Source 30 mm,Chamber
+CELL71,Source 30 mm,Chamber
+CELL72,Source 30 mm,Chamber
+CELL73,Source 30 mm,Chamber
+CELL74,Source 30 mm,Chamber
+CELL75,Source 30 mm,Chamber
+CELL76,Source 30 mm,Chamber
+CELL77,Source 30 mm,Chamber
+CELL78,Source 30 mm,Chamber
+CELL79,Source 30 mm,Chamber
+CELL80,Source 30 mm,Chamber
+CELL81,Source 30 mm,Chamber
+CELL82,Source 30 mm,Chamber
+CELL83,Source 30 mm,Chamber
+CELL84,Source 30 mm,Chamber
+CELL85,Source 30 mm,Chamber
+CELL86,Source 30 mm,Chamber
+CELL87,Source 30 mm,Chamber
+CELL88,Source 30 mm,Chamber
+CELL89,Source 30 mm,Chamber
+CELL90,Source 30 mm,Chamber
+CELL91,Source 30 mm,Chamber
+CELL92,Source 30 mm,Chamber
+CELL93,Source 30 mm,Chamber
+CELL94,Source 30 mm,Chamber
+CELL95,Source 30 mm,Chamber
+CELL96,Source 30 mm,Chamber
+CHG1,Charge + inhibit,Precharge
+CHG2,Charge + inhibit,Precharge
+CHG3,Charge + inhibit,Precharge
+CHG4,Charge + inhibit,Precharge
+CHG5,Charge + inhibit,Precharge
+CHG6,Charge + inhibit,Precharge
+CHG7,Charge + inhibit,Precharge
+CHG8,Charge + inhibit,Precharge
+CHG9,Charge + inhibit,Precharge
+CHG10,Charge + inhibit,Precharge
+CHG11,Charge + inhibit,Precharge
+CHG12,Charge + inhibit,Precharge
+CHG13,Charge + inhibit,Precharge
+CHG14,Charge + inhibit,Precharge
+CHG15,Charge + inhibit,Precharge
+CHG16,Charge + inhibit,Precharge
+CHG17,Charge + inhibit,Precharge
+CHG18,Charge + inhibit,Precharge
+CHG19,Charge + inhibit,Precharge
+CHG20,Charge + inhibit,Precharge
+CHG21,Charge + inhibit,Precharge
+CHG22,Charge + inhibit,Precharge
+CHG23,Charge + inhibit,Precharge
+CHG24,Charge + inhibit,Precharge
+CHG25,Charge + inhibit,Precharge
+CHG26,Charge + inhibit,Precharge
+CHG27,Charge + inhibit,Precharge
+CHG28,Charge + inhibit,Precharge
+CHG29,Charge + inhibit,Precharge
+CHG30,Charge + inhibit,Precharge
+CHG31,Charge + inhibit,Precharge
+CHG32,Charge + inhibit,Precharge
+CHG33,Charge + inhibit,Precharge
+CHG34,Charge + inhibit,Precharge
+CHG35,Charge + inhibit,Precharge
+CHG36,Charge + inhibit,Precharge
+CHG37,Charge + inhibit,Precharge
+CHG38,Charge + inhibit,Precharge
+CHG39,Charge + inhibit,Precharge
+CHG40,Charge + inhibit,Precharge
+CHG41,Charge + inhibit,Precharge
+CHG42,Charge + inhibit,Precharge
+CHG43,Charge + inhibit,Precharge
+CHG44,Charge + inhibit,Precharge
+CHG45,Charge + inhibit,Precharge
+CHG46,Charge + inhibit,Precharge
+CHG47,Charge + inhibit,Precharge
+CHG48,Charge + inhibit,Precharge
+CHG49,Charge + inhibit,Precharge
+CHG50,Charge + inhibit,Precharge
+CHG51,Charge + inhibit,Precharge
+CHG52,Charge + inhibit,Precharge
+CHG53,Charge + inhibit,Precharge
+CHG54,Charge + inhibit,Precharge
+CHG55,Charge + inhibit,Precharge
+CHG56,Charge + inhibit,Precharge
+CHG57,Charge + inhibit,Precharge
+CHG58,Charge + inhibit,Precharge
+CHG59,Charge + inhibit,Precharge
+CHG60,Charge + inhibit,Precharge
+CHG61,Charge + inhibit,Precharge
+CHG62,Charge + inhibit,Precharge
+CHG63,Charge + inhibit,Precharge
+CHG64,Charge + inhibit,Precharge
+CHG65,Charge + inhibit,Precharge
+CHG66,Charge + inhibit,Precharge
+CHG67,Charge + inhibit,Precharge
+CHG68,Charge + inhibit,Precharge
+CHG69,Charge + inhibit,Precharge
+CHG70,Charge + inhibit,Precharge
+CHG71,Charge + inhibit,Precharge
+CHG72,Charge + inhibit,Precharge
+CHG73,Charge + inhibit,Precharge
+CHG74,Charge + inhibit,Precharge
+CHG75,Charge + inhibit,Precharge
+CHG76,Charge + inhibit,Precharge
+CHG77,Charge + inhibit,Precharge
+CHG78,Charge + inhibit,Precharge
+CHG79,Charge + inhibit,Precharge
+CHG80,Charge + inhibit,Precharge
+CHG81,Charge + inhibit,Precharge
+CHG82,Charge + inhibit,Precharge
+CHG83,Charge + inhibit,Precharge
+CHG84,Charge + inhibit,Precharge
+CHG85,Charge + inhibit,Precharge
+CHG86,Charge + inhibit,Precharge
+CHG87,Charge + inhibit,Precharge
+CHG88,Charge + inhibit,Precharge
+CHG89,Charge + inhibit,Precharge
+CHG90,Charge + inhibit,Precharge
+CHG91,Charge + inhibit,Precharge
+CHG92,Charge + inhibit,Precharge
+CHG93,Charge + inhibit,Precharge
+CHG94,Charge + inhibit,Precharge
+CHG95,Charge + inhibit,Precharge
+CHG96,Charge + inhibit,Precharge
+CIN1,4.7 uF,InputCap
+CMP1,Comparator,Comparator
+CMP2,Comparator,Comparator
+CMP3,Comparator,Comparator
+COL1,32-way sum,Collector
+COL2,32-way sum,Collector
+COL3,32-way sum,Collector
+COUT1,4.7 uF,OutputCap
+CP1,220 uF study,PulseStore
+CP2,220 uF study,PulseStore
+CP3,220 uF study,PulseStore
+CP4,220 uF study,PulseStore
+CP5,220 uF study,PulseStore
+CP6,220 uF study,PulseStore
+CP7,220 uF study,PulseStore
+CP8,220 uF study,PulseStore
+CP9,220 uF study,PulseStore
+CP10,220 uF study,PulseStore
+CP11,220 uF study,PulseStore
+CP12,220 uF study,PulseStore
+CP13,220 uF study,PulseStore
+CP14,220 uF study,PulseStore
+CP15,220 uF study,PulseStore
+CP16,220 uF study,PulseStore
+CP17,220 uF study,PulseStore
+CP18,220 uF study,PulseStore
+CP19,220 uF study,PulseStore
+CP20,220 uF study,PulseStore
+CP21,220 uF study,PulseStore
+CP22,220 uF study,PulseStore
+CP23,220 uF study,PulseStore
+CP24,220 uF study,PulseStore
+CP25,220 uF study,PulseStore
+CP26,220 uF study,PulseStore
+CP27,220 uF study,PulseStore
+CP28,220 uF study,PulseStore
+CP29,220 uF study,PulseStore
+CP30,220 uF study,PulseStore
+CP31,220 uF study,PulseStore
+CP32,220 uF study,PulseStore
+CP33,220 uF study,PulseStore
+CP34,220 uF study,PulseStore
+CP35,220 uF study,PulseStore
+CP36,220 uF study,PulseStore
+CP37,220 uF study,PulseStore
+CP38,220 uF study,PulseStore
+CP39,220 uF study,PulseStore
+CP40,220 uF study,PulseStore
+CP41,220 uF study,PulseStore
+CP42,220 uF study,PulseStore
+CP43,220 uF study,PulseStore
+CP44,220 uF study,PulseStore
+CP45,220 uF study,PulseStore
+CP46,220 uF study,PulseStore
+CP47,220 uF study,PulseStore
+CP48,220 uF study,PulseStore
+CP49,220 uF study,PulseStore
+CP50,220 uF study,PulseStore
+CP51,220 uF study,PulseStore
+CP52,220 uF study,PulseStore
+CP53,220 uF study,PulseStore
+CP54,220 uF study,PulseStore
+CP55,220 uF study,PulseStore
+CP56,220 uF study,PulseStore
+CP57,220 uF study,PulseStore
+CP58,220 uF study,PulseStore
+CP59,220 uF study,PulseStore
+CP60,220 uF study,PulseStore
+CP61,220 uF study,PulseStore
+CP62,220 uF study,PulseStore
+CP63,220 uF study,PulseStore
+CP64,220 uF study,PulseStore
+CP65,220 uF study,PulseStore
+CP66,220 uF study,PulseStore
+CP67,220 uF study,PulseStore
+CP68,220 uF study,PulseStore
+CP69,220 uF study,PulseStore
+CP70,220 uF study,PulseStore
+CP71,220 uF study,PulseStore
+CP72,220 uF study,PulseStore
+CP73,220 uF study,PulseStore
+CP74,220 uF study,PulseStore
+CP75,220 uF study,PulseStore
+CP76,220 uF study,PulseStore
+CP77,220 uF study,PulseStore
+CP78,220 uF study,PulseStore
+CP79,220 uF study,PulseStore
+CP80,220 uF study,PulseStore
+CP81,220 uF study,PulseStore
+CP82,220 uF study,PulseStore
+CP83,220 uF study,PulseStore
+CP84,220 uF study,PulseStore
+CP85,220 uF study,PulseStore
+CP86,220 uF study,PulseStore
+CP87,220 uF study,PulseStore
+CP88,220 uF study,PulseStore
+CP89,220 uF study,PulseStore
+CP90,220 uF study,PulseStore
+CP91,220 uF study,PulseStore
+CP92,220 uF study,PulseStore
+CP93,220 uF study,PulseStore
+CP94,220 uF study,PulseStore
+CP95,220 uF study,PulseStore
+CP96,220 uF study,PulseStore
+DRV1,8.024 us shaped,Driver
+DRV2,8.024 us shaped,Driver
+DRV3,8.024 us shaped,Driver
+DRV4,8.024 us shaped,Driver
+DRV5,8.024 us shaped,Driver
+DRV6,8.024 us shaped,Driver
+DRV7,8.024 us shaped,Driver
+DRV8,8.024 us shaped,Driver
+DRV9,8.024 us shaped,Driver
+DRV10,8.024 us shaped,Driver
+DRV11,8.024 us shaped,Driver
+DRV12,8.024 us shaped,Driver
+DRV13,8.024 us shaped,Driver
+DRV14,8.024 us shaped,Driver
+DRV15,8.024 us shaped,Driver
+DRV16,8.024 us shaped,Driver
+DRV17,8.024 us shaped,Driver
+DRV18,8.024 us shaped,Driver
+DRV19,8.024 us shaped,Driver
+DRV20,8.024 us shaped,Driver
+DRV21,8.024 us shaped,Driver
+DRV22,8.024 us shaped,Driver
+DRV23,8.024 us shaped,Driver
+DRV24,8.024 us shaped,Driver
+DRV25,8.024 us shaped,Driver
+DRV26,8.024 us shaped,Driver
+DRV27,8.024 us shaped,Driver
+DRV28,8.024 us shaped,Driver
+DRV29,8.024 us shaped,Driver
+DRV30,8.024 us shaped,Driver
+DRV31,8.024 us shaped,Driver
+DRV32,8.024 us shaped,Driver
+DRV33,8.024 us shaped,Driver
+DRV34,8.024 us shaped,Driver
+DRV35,8.024 us shaped,Driver
+DRV36,8.024 us shaped,Driver
+DRV37,8.024 us shaped,Driver
+DRV38,8.024 us shaped,Driver
+DRV39,8.024 us shaped,Driver
+DRV40,8.024 us shaped,Driver
+DRV41,8.024 us shaped,Driver
+DRV42,8.024 us shaped,Driver
+DRV43,8.024 us shaped,Driver
+DRV44,8.024 us shaped,Driver
+DRV45,8.024 us shaped,Driver
+DRV46,8.024 us shaped,Driver
+DRV47,8.024 us shaped,Driver
+DRV48,8.024 us shaped,Driver
+DRV49,8.024 us shaped,Driver
+DRV50,8.024 us shaped,Driver
+DRV51,8.024 us shaped,Driver
+DRV52,8.024 us shaped,Driver
+DRV53,8.024 us shaped,Driver
+DRV54,8.024 us shaped,Driver
+DRV55,8.024 us shaped,Driver
+DRV56,8.024 us shaped,Driver
+DRV57,8.024 us shaped,Driver
+DRV58,8.024 us shaped,Driver
+DRV59,8.024 us shaped,Driver
+DRV60,8.024 us shaped,Driver
+DRV61,8.024 us shaped,Driver
+DRV62,8.024 us shaped,Driver
+DRV63,8.024 us shaped,Driver
+DRV64,8.024 us shaped,Driver
+DRV65,8.024 us shaped,Driver
+DRV66,8.024 us shaped,Driver
+DRV67,8.024 us shaped,Driver
+DRV68,8.024 us shaped,Driver
+DRV69,8.024 us shaped,Driver
+DRV70,8.024 us shaped,Driver
+DRV71,8.024 us shaped,Driver
+DRV72,8.024 us shaped,Driver
+DRV73,8.024 us shaped,Driver
+DRV74,8.024 us shaped,Driver
+DRV75,8.024 us shaped,Driver
+DRV76,8.024 us shaped,Driver
+DRV77,8.024 us shaped,Driver
+DRV78,8.024 us shaped,Driver
+DRV79,8.024 us shaped,Driver
+DRV80,8.024 us shaped,Driver
+DRV81,8.024 us shaped,Driver
+DRV82,8.024 us shaped,Driver
+DRV83,8.024 us shaped,Driver
+DRV84,8.024 us shaped,Driver
+DRV85,8.024 us shaped,Driver
+DRV86,8.024 us shaped,Driver
+DRV87,8.024 us shaped,Driver
+DRV88,8.024 us shaped,Driver
+DRV89,8.024 us shaped,Driver
+DRV90,8.024 us shaped,Driver
+DRV91,8.024 us shaped,Driver
+DRV92,8.024 us shaped,Driver
+DRV93,8.024 us shaped,Driver
+DRV94,8.024 us shaped,Driver
+DRV95,8.024 us shaped,Driver
+DRV96,8.024 us shaped,Driver
+F1,Fuse,Fuse
+FAN1,Source star,SourceStar
+HALL1,Hall interlock,Hall
+HALL2,Hall interlock,Hall
+HALL3,Hall interlock,Hall
+HUB1,Load star,LoadStar
+J1,42.72 V DC,Feed
+JH1,Pod interface,Feedthrough
+JH2,Pod interface,Feedthrough
+JH3,Pod interface,Feedthrough
+JH4,Pod interface,Feedthrough
+JH5,Pod interface,Feedthrough
+JH6,Pod interface,Feedthrough
+JH7,Pod interface,Feedthrough
+JH8,Pod interface,Feedthrough
+JH9,Pod interface,Feedthrough
+JH10,Pod interface,Feedthrough
+JH11,Pod interface,Feedthrough
+JH12,Pod interface,Feedthrough
+JH13,Pod interface,Feedthrough
+JH14,Pod interface,Feedthrough
+JH15,Pod interface,Feedthrough
+JH16,Pod interface,Feedthrough
+JH17,Pod interface,Feedthrough
+JH18,Pod interface,Feedthrough
+JH19,Pod interface,Feedthrough
+JH20,Pod interface,Feedthrough
+JH21,Pod interface,Feedthrough
+JH22,Pod interface,Feedthrough
+JH23,Pod interface,Feedthrough
+JH24,Pod interface,Feedthrough
+JH25,Pod interface,Feedthrough
+JH26,Pod interface,Feedthrough
+JH27,Pod interface,Feedthrough
+JH28,Pod interface,Feedthrough
+JH29,Pod interface,Feedthrough
+JH30,Pod interface,Feedthrough
+JH31,Pod interface,Feedthrough
+JH32,Pod interface,Feedthrough
+JH33,Pod interface,Feedthrough
+JH34,Pod interface,Feedthrough
+JH35,Pod interface,Feedthrough
+JH36,Pod interface,Feedthrough
+JH37,Pod interface,Feedthrough
+JH38,Pod interface,Feedthrough
+JH39,Pod interface,Feedthrough
+JH40,Pod interface,Feedthrough
+JH41,Pod interface,Feedthrough
+JH42,Pod interface,Feedthrough
+JH43,Pod interface,Feedthrough
+JH44,Pod interface,Feedthrough
+JH45,Pod interface,Feedthrough
+JH46,Pod interface,Feedthrough
+JH47,Pod interface,Feedthrough
+JH48,Pod interface,Feedthrough
+JH49,Pod interface,Feedthrough
+JH50,Pod interface,Feedthrough
+JH51,Pod interface,Feedthrough
+JH52,Pod interface,Feedthrough
+JH53,Pod interface,Feedthrough
+JH54,Pod interface,Feedthrough
+JH55,Pod interface,Feedthrough
+JH56,Pod interface,Feedthrough
+JH57,Pod interface,Feedthrough
+JH58,Pod interface,Feedthrough
+JH59,Pod interface,Feedthrough
+JH60,Pod interface,Feedthrough
+JH61,Pod interface,Feedthrough
+JH62,Pod interface,Feedthrough
+JH63,Pod interface,Feedthrough
+JH64,Pod interface,Feedthrough
+JH65,Pod interface,Feedthrough
+JH66,Pod interface,Feedthrough
+JH67,Pod interface,Feedthrough
+JH68,Pod interface,Feedthrough
+JH69,Pod interface,Feedthrough
+JH70,Pod interface,Feedthrough
+JH71,Pod interface,Feedthrough
+JH72,Pod interface,Feedthrough
+JH73,Pod interface,Feedthrough
+JH74,Pod interface,Feedthrough
+JH75,Pod interface,Feedthrough
+JH76,Pod interface,Feedthrough
+JH77,Pod interface,Feedthrough
+JH78,Pod interface,Feedthrough
+JH79,Pod interface,Feedthrough
+JH80,Pod interface,Feedthrough
+JH81,Pod interface,Feedthrough
+JH82,Pod interface,Feedthrough
+JH83,Pod interface,Feedthrough
+JH84,Pod interface,Feedthrough
+JH85,Pod interface,Feedthrough
+JH86,Pod interface,Feedthrough
+JH87,Pod interface,Feedthrough
+JH88,Pod interface,Feedthrough
+JH89,Pod interface,Feedthrough
+JH90,Pod interface,Feedthrough
+JH91,Pod interface,Feedthrough
+JH92,Pod interface,Feedthrough
+JH93,Pod interface,Feedthrough
+JH94,Pod interface,Feedthrough
+JH95,Pod interface,Feedthrough
+JH96,Pod interface,Feedthrough
+L1,22 uH study,BoostCoil
+LIM1,7 W budget,BankGate
+LIM2,7 W budget,BankGate
+LIM3,7 W budget,BankGate
+LOAD1,Residual load,MainLoad
+MCU1,Supervisor,Supervisor
+MCU2,Supervisor,Supervisor
+MCU3,Supervisor,Supervisor
+MON1,TPS37 study,Distribution
+OR1,Reverse blocking,Combiner
+PATH1,2.1 V threshold,Charger
+PM1,Shared PMIC,Harvester
+PR1,3.7 V buffer,Preregulator
+PR2,3.7 V buffer,Preregulator
+PR3,3.7 V buffer,Preregulator
+R1,1 M ohm,SenseLoad
+R2,50 M ohm,Leakage
+REG1,3.3 V logic,Regulator
+REG2,3.3 V logic,Regulator
+REG3,3.3 V logic,Regulator
+RX1,R 33.033 mm,Shell
+RX2,R 33.033 mm,Shell
+RX3,R 33.033 mm,Shell
+RX4,R 33.033 mm,Shell
+RX5,R 33.033 mm,Shell
+RX6,R 33.033 mm,Shell
+RX7,R 33.033 mm,Shell
+RX8,R 33.033 mm,Shell
+RX9,R 33.033 mm,Shell
+RX10,R 33.033 mm,Shell
+RX11,R 33.033 mm,Shell
+RX12,R 33.033 mm,Shell
+RX13,R 33.033 mm,Shell
+RX14,R 33.033 mm,Shell
+RX15,R 33.033 mm,Shell
+RX16,R 33.033 mm,Shell
+RX17,R 33.033 mm,Shell
+RX18,R 33.033 mm,Shell
+RX19,R 33.033 mm,Shell
+RX20,R 33.033 mm,Shell
+RX21,R 33.033 mm,Shell
+RX22,R 33.033 mm,Shell
+RX23,R 33.033 mm,Shell
+RX24,R 33.033 mm,Shell
+RX25,R 33.033 mm,Shell
+RX26,R 33.033 mm,Shell
+RX27,R 33.033 mm,Shell
+RX28,R 33.033 mm,Shell
+RX29,R 33.033 mm,Shell
+RX30,R 33.033 mm,Shell
+RX31,R 33.033 mm,Shell
+RX32,R 33.033 mm,Shell
+RX33,R 33.033 mm,Shell
+RX34,R 33.033 mm,Shell
+RX35,R 33.033 mm,Shell
+RX36,R 33.033 mm,Shell
+RX37,R 33.033 mm,Shell
+RX38,R 33.033 mm,Shell
+RX39,R 33.033 mm,Shell
+RX40,R 33.033 mm,Shell
+RX41,R 33.033 mm,Shell
+RX42,R 33.033 mm,Shell
+RX43,R 33.033 mm,Shell
+RX44,R 33.033 mm,Shell
+RX45,R 33.033 mm,Shell
+RX46,R 33.033 mm,Shell
+RX47,R 33.033 mm,Shell
+RX48,R 33.033 mm,Shell
+RX49,R 33.033 mm,Shell
+RX50,R 33.033 mm,Shell
+RX51,R 33.033 mm,Shell
+RX52,R 33.033 mm,Shell
+RX53,R 33.033 mm,Shell
+RX54,R 33.033 mm,Shell
+RX55,R 33.033 mm,Shell
+RX56,R 33.033 mm,Shell
+RX57,R 33.033 mm,Shell
+RX58,R 33.033 mm,Shell
+RX59,R 33.033 mm,Shell
+RX60,R 33.033 mm,Shell
+RX61,R 33.033 mm,Shell
+RX62,R 33.033 mm,Shell
+RX63,R 33.033 mm,Shell
+RX64,R 33.033 mm,Shell
+RX65,R 33.033 mm,Shell
+RX66,R 33.033 mm,Shell
+RX67,R 33.033 mm,Shell
+RX68,R 33.033 mm,Shell
+RX69,R 33.033 mm,Shell
+RX70,R 33.033 mm,Shell
+RX71,R 33.033 mm,Shell
+RX72,R 33.033 mm,Shell
+RX73,R 33.033 mm,Shell
+RX74,R 33.033 mm,Shell
+RX75,R 33.033 mm,Shell
+RX76,R 33.033 mm,Shell
+RX77,R 33.033 mm,Shell
+RX78,R 33.033 mm,Shell
+RX79,R 33.033 mm,Shell
+RX80,R 33.033 mm,Shell
+RX81,R 33.033 mm,Shell
+RX82,R 33.033 mm,Shell
+RX83,R 33.033 mm,Shell
+RX84,R 33.033 mm,Shell
+RX85,R 33.033 mm,Shell
+RX86,R 33.033 mm,Shell
+RX87,R 33.033 mm,Shell
+RX88,R 33.033 mm,Shell
+RX89,R 33.033 mm,Shell
+RX90,R 33.033 mm,Shell
+RX91,R 33.033 mm,Shell
+RX92,R 33.033 mm,Shell
+RX93,R 33.033 mm,Shell
+RX94,R 33.033 mm,Shell
+RX95,R 33.033 mm,Shell
+RX96,R 33.033 mm,Shell
+SEQ1,Phase 1 / 3,Sequencer
+SEQ2,Phase 2 / 3,Sequencer
+SEQ3,Phase 3 / 3,Sequencer
+SYNC1,768 slots/s,FrameClock
+TVS1,Transient clamp,Clamp
+WALL1,Wall pickup,Wall
+WALL2,Wall pickup,Wall
+WALL3,Wall pickup,Wall
+WALL4,Wall pickup,Wall
+WALL5,Wall pickup,Wall
+WALL6,Wall pickup,Wall
+WALL7,Wall pickup,Wall
+WALL8,Wall pickup,Wall
+WALL9,Wall pickup,Wall
+WALL10,Wall pickup,Wall
+WALL11,Wall pickup,Wall
+WALL12,Wall pickup,Wall
+WALL13,Wall pickup,Wall
+WALL14,Wall pickup,Wall
+WALL15,Wall pickup,Wall
+WALL16,Wall pickup,Wall
+WALL17,Wall pickup,Wall
+WALL18,Wall pickup,Wall
+WALL19,Wall pickup,Wall
+WALL20,Wall pickup,Wall
+WALL21,Wall pickup,Wall
+WALL22,Wall pickup,Wall
+WALL23,Wall pickup,Wall
+WALL24,Wall pickup,Wall
+WALL25,Wall pickup,Wall
+WALL26,Wall pickup,Wall
+WALL27,Wall pickup,Wall
+WALL28,Wall pickup,Wall
+WALL29,Wall pickup,Wall
+WALL30,Wall pickup,Wall
+WALL31,Wall pickup,Wall
+WALL32,Wall pickup,Wall
+WALL33,Wall pickup,Wall
+WALL34,Wall pickup,Wall
+WALL35,Wall pickup,Wall
+WALL36,Wall pickup,Wall
+WALL37,Wall pickup,Wall
+WALL38,Wall pickup,Wall
+WALL39,Wall pickup,Wall
+WALL40,Wall pickup,Wall
+WALL41,Wall pickup,Wall
+WALL42,Wall pickup,Wall
+WALL43,Wall pickup,Wall
+WALL44,Wall pickup,Wall
+WALL45,Wall pickup,Wall
+WALL46,Wall pickup,Wall
+WALL47,Wall pickup,Wall
+WALL48,Wall pickup,Wall
+WALL49,Wall pickup,Wall
+WALL50,Wall pickup,Wall
+WALL51,Wall pickup,Wall
+WALL52,Wall pickup,Wall
+WALL53,Wall pickup,Wall
+WALL54,Wall pickup,Wall
+WALL55,Wall pickup,Wall
+WALL56,Wall pickup,Wall
+WALL57,Wall pickup,Wall
+WALL58,Wall pickup,Wall
+WALL59,Wall pickup,Wall
+WALL60,Wall pickup,Wall
+WALL61,Wall pickup,Wall
+WALL62,Wall pickup,Wall
+WALL63,Wall pickup,Wall
+WALL64,Wall pickup,Wall
+WALL65,Wall pickup,Wall
+WALL66,Wall pickup,Wall
+WALL67,Wall pickup,Wall
+WALL68,Wall pickup,Wall
+WALL69,Wall pickup,Wall
+WALL70,Wall pickup,Wall
+WALL71,Wall pickup,Wall
+WALL72,Wall pickup,Wall
+WALL73,Wall pickup,Wall
+WALL74,Wall pickup,Wall
+WALL75,Wall pickup,Wall
+WALL76,Wall pickup,Wall
+WALL77,Wall pickup,Wall
+WALL78,Wall pickup,Wall
+WALL79,Wall pickup,Wall
+WALL80,Wall pickup,Wall
+WALL81,Wall pickup,Wall
+WALL82,Wall pickup,Wall
+WALL83,Wall pickup,Wall
+WALL84,Wall pickup,Wall
+WALL85,Wall pickup,Wall
+WALL86,Wall pickup,Wall
+WALL87,Wall pickup,Wall
+WALL88,Wall pickup,Wall
+WALL89,Wall pickup,Wall
+WALL90,Wall pickup,Wall
+WALL91,Wall pickup,Wall
+WALL92,Wall pickup,Wall
+WALL93,Wall pickup,Wall
+WALL94,Wall pickup,Wall
+WALL95,Wall pickup,Wall
+WALL96,Wall pickup,Wall

@@ -1,4 +1,4 @@
-Return 5 Rev B - independent switched-circuit check of the first complete pulse
+Bubble Forge Rev B - independent switched-circuit check of the first complete pulse
 * J1, J2 and J3 open. Initial conditions at first clock edge.
 * Stand-in switch/TVS models for nominal timing, no manufacturer subcircuits.
 C1 tank 0 8u IC=5

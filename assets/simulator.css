@@ -24,7 +24,7 @@ button:disabled {opacity:.55;cursor:wait}
 a {color:var(--blue);font-size:13px;font-weight:600;text-decoration:none;white-space:nowrap}
 a:hover {color:white}
 .links {margin-left:auto;gap:9px}
-#return5Link {color:var(--mint)}
+#bubbleforgeLink {color:var(--mint)}
 .health {color:var(--dim);font-size:12px;gap:8px}
 .health-dot {width:7px;height:7px;border-radius:50%;background:var(--dim)}
 .ready .health-dot {background:var(--mint)}

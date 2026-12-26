@@ -3,16 +3,14 @@
 const $ = selector => document.querySelector(selector);
 const design = new URLSearchParams(location.search).get('design') === '96' ? 96 : 224;
 const expansion = design === 96;
-const folder = expansion ? '/hardware/expansion96/' : '/hardware/';
-const documentBase = expansion ? '/docs/BubbleForge96' : '/docs/BubbleForge';
+const folder = `/research/arrays/${design}/`;
 document.title = design + ' cells · Wiring explorer · Bubble Forge';
 $('#designs [data-design="' + design + '"]').setAttribute('aria-current', 'page');
 $('#rackDiagram').hidden = !expansion;
 if (expansion) $('#simulator').href = '/array#expansionStudy';
-for (const link of document.querySelectorAll('[data-doc]')) link.href = documentBase + link.dataset.doc;
 for (const link of document.querySelectorAll('[data-map]')) {
   link.href = folder + link.dataset.map;
-  link.download = 'BubbleForge-' + design + '-' + link.dataset.map;
+  link.download = 'Array-' + design + '-' + link.dataset.map;
 }
 const parts = new Map(), nets = new Map(), tiles = new Map(), shells = new Map();
 const families = new Map(), assumptions = new Map(), searchIndex = [];
@@ -75,7 +73,7 @@ async function load() {
       tiles.set(tile.tile, tile);
       collect(shells, tile.shell, tile);
     }),
-    readMap('BOM.csv', 'Item,Qty,References,Description,Footprint,Ports each,Model assumptions,Sourcing', row => {
+    readMap('BOM.csv', 'Item,Qty,References,Description,Model,Ports each,Model assumptions,Sourcing', row => {
       for (const ref of row.References.split(' ')) assumptions.set(ref, row['Model assumptions']);
     })
   ]);

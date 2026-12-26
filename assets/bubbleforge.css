@@ -9,17 +9,17 @@ h2,.choice label {font-size:17px;line-height:1.3;letter-spacing:-.35px;font-weig
 button:disabled {cursor:default}
 .field-window {border:1px solid #253444;padding:4px}
 .field-window button {font-size:13px;padding:7px 12px;white-space:nowrap}
-#return5Export,.field-window [aria-pressed=true] {color:#8fffdc;background:#1c4847}
-#return5Export:hover,.field-window button:hover {background:#2c6064}
+#bubbleforgeExport,.field-window [aria-pressed=true] {color:#8fffdc;background:#1c4847}
+#bubbleforgeExport:hover,.field-window button:hover {background:#2c6064}
 .health {display:flex;margin-left:auto;min-width:70px;font:600 11px system-ui;letter-spacing:.7px;text-transform:uppercase}
 .health.ready {color:var(--mint)}
 .ready .health-dot {box-shadow:0 0 8px #61e7be66}
 .session {gap:9px}
 .session button {min-width:72px}
-#return5Play {background:var(--mint);color:#0c2529;border-color:transparent;min-width:88px}
-#return5Play:hover {filter:brightness(1.12)}
-#return5Speed,.choice select {font-size:13px;padding:8px 10px;background:#223448;border-radius:7px;border:1px solid var(--line)}
-#return5Speed {color:var(--blue)}
+#bubbleforgePlay {background:var(--mint);color:#0c2529;border-color:transparent;min-width:88px}
+#bubbleforgePlay:hover {filter:brightness(1.12)}
+#bubbleforgeSpeed,.choice select {font-size:13px;padding:8px 10px;background:#223448;border-radius:7px;border:1px solid var(--line)}
+#bubbleforgeSpeed {color:var(--blue)}
 .choice select {max-width:unset;width:56%;min-width:0}
 .choice,.sequence label {display:flex;align-items:center;gap:8px;justify-content:space-between}
 .sequence {padding:9px 18px;font-size:13px}
@@ -29,19 +29,19 @@ button:disabled {cursor:default}
 .summary {display:grid;grid-template-columns:.49fr 1fr;gap:22px;padding:12px 20px;--result:var(--mint)}
 .summary.low {--result:var(--peach)}
 .result {display:flex;align-items:center;gap:clamp(12px,2vw,30px);font-size:12px;color:var(--dim)}
-#return5Fraction {display:block;font-size:clamp(27px,2.2vw,34px);font-weight:650;line-height:1.15;letter-spacing:-1px;color:var(--result);font-variant-numeric:tabular-nums}
+#bubbleforgeFraction {display:block;font-size:clamp(27px,2.2vw,34px);font-weight:650;line-height:1.15;letter-spacing:-1px;color:var(--result);font-variant-numeric:tabular-nums}
 .scale {flex:1;text-align:right;line-height:1.35;text-wrap:balance;font-size:12px}
 .scale>div {border-radius:6px;background:var(--line);height:6px;margin:4px 0 7px}
-#return5Bar {display:block;height:100%;background:var(--result);border-radius:inherit}
+#bubbleforgeBar {display:block;height:100%;background:var(--result);border-radius:inherit}
 .summary dl {display:grid;grid-template-columns:repeat(4,1fr);align-items:center;margin:0}
 .summary dl>div {display:block;padding:1px 0 1px clamp(12px,2vw,30px);border-left:1px solid var(--line)}
 .summary dd {font:550 clamp(14px,1.3vw,19px) var(--digits);margin-top:5px;white-space:nowrap}
-#return5Returned {color:var(--result)}
-#return5Loss,#return5Total,#return5Cumulative {color:var(--peach)}
-.ideal :is(#return5Loss,#return5Total,#return5Cumulative) {color:var(--dim)}
-.tank,#return5End,#return5TankJ {color:var(--blue)}
-.load,#return5LoadJ {color:var(--mint)}
-.inductor,#return5FieldJ {color:var(--gold)}
+#bubbleforgeReturned {color:var(--result)}
+#bubbleforgeLoss,#bubbleforgeTotal,#bubbleforgeCumulative {color:var(--peach)}
+.ideal :is(#bubbleforgeLoss,#bubbleforgeTotal,#bubbleforgeCumulative) {color:var(--dim)}
+.tank,#bubbleforgeEnd,#bubbleforgeTankJ {color:var(--blue)}
+.load,#bubbleforgeLoadJ {color:var(--mint)}
+.inductor,#bubbleforgeFieldJ {color:var(--gold)}
 .traces {display:flex;flex-direction:column;background:var(--inset)}
 .scene {--phase:var(--dim);padding:14px 22px 12px;background:radial-gradient(ellipse at 22% 50%,#1d538435,transparent 43%),radial-gradient(ellipse at 78% 50%,#16736125,transparent 43%),#101c29;position:relative}
 .scene>.row {position:relative;z-index:1}
@@ -52,19 +52,19 @@ button:disabled {cursor:default}
 .scene[data-phase=Reset],.scene[data-phase=Rest] {--phase:var(--lilac)}
 .scene-top {display:grid;grid-template-columns:1fr auto 1fr;gap:10px}
 .phase {display:flex;align-items:center;gap:12px;font:600 12px var(--digits);color:var(--phase)}
-#return5Phase {text-transform:uppercase;letter-spacing:1px;border-radius:6px;background:color-mix(in srgb,var(--phase) 11%,transparent);padding:6px 10px}
+#bubbleforgePhase {text-transform:uppercase;letter-spacing:1px;border-radius:6px;background:color-mix(in srgb,var(--phase) 11%,transparent);padding:6px 10px}
 .pulse-count {justify-self:end;font-size:13px;color:var(--dim)}
-#return5Pulse {color:var(--bright);font:600 15px var(--digits);margin-left:6px}
+#bubbleforgePulse {color:var(--bright);font:600 15px var(--digits);margin-left:6px}
 .circuit {max-width:885px;display:flex;align-items:center;justify-content:center;position:relative;margin:3px auto;text-align:center}
 .network {flex:1;min-width:0}
 .network svg {display:block;width:100%;overflow:visible}
 .wire {fill:none;stroke:#57738b;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}
 .contacts {fill:#b2cadd;stroke:#18293a;stroke-width:1}
 .labels {font-size:13px;text-anchor:middle;fill:#abbdce;font-weight:600}
-#return5L1 {fill:#e7f0f7;font-size:14px}
-#return5Contact,#return5Current {font:600 17px var(--digits)}
-#return5Current {fill:var(--gold)}
-#return5Contact {fill:var(--phase)}
+#bubbleforgeL1 {fill:#e7f0f7;font-size:14px}
+#bubbleforgeContact,#bubbleforgeCurrent {font:600 17px var(--digits)}
+#bubbleforgeCurrent {fill:var(--gold)}
+#bubbleforgeContact {fill:var(--phase)}
 .loop .diodes,.layout:not(.loop) .timed {display:none}
 [data-phase=Send][data-closed=true] :is(#coil,#send,#d1,#contact),[data-phase=Reclaim][data-closed=true] :is(#coil,#reclaim,#d2,#contact),.loop [data-closed=true] :is(#coil,#switch) {stroke:var(--phase);filter:drop-shadow(0 0 4px color-mix(in srgb,var(--phase) 40%,transparent))}
 [data-phase=Send] .send,[data-phase=Reclaim] .reclaim {fill:var(--phase)}
@@ -83,34 +83,34 @@ button:disabled {cursor:default}
 .scope {flex:1;display:flex;flex-direction:column;padding:12px 20px 14px;border-top:1px solid var(--line)}
 .key>div {display:flex;gap:16px;font-size:12px}
 .key output {font:600 14px var(--digits);color:var(--blue)}
-#return5Chart {display:block;width:100%;height:clamp(175px,calc(79vh - 433px),340px);contain:size;touch-action:none;cursor:crosshair;flex:1 0 auto}
-#return5Time {margin:4px 12px 8px 52px;width:calc(100% - 64px)}
+#bubbleforgeChart {display:block;width:100%;height:clamp(175px,calc(79vh - 433px),340px);contain:size;touch-action:none;cursor:crosshair;flex:1 0 auto}
+#bubbleforgeTime {margin:4px 12px 8px 52px;width:calc(100% - 64px)}
 .jump {gap:7px;justify-content:start}
 .jump button {font-size:12px;padding:5px 10px}
 .jump .hint {margin-left:auto}
 .storage {padding:15px 20px;display:flex;flex-direction:column}
 .parameters {padding-bottom:14px;margin-bottom:14px;border-bottom:1px solid var(--line)}
-#return5Boundary {margin:8px 0 0;text-wrap:pretty}
-#return5ControlV {font:600 17px var(--digits)}
-#return5ControlV,#return5ControlBar,#return5ControlJ {color:var(--lilac)}
+#bubbleforgeBoundary {margin:8px 0 0;text-wrap:pretty}
+#bubbleforgeControlV {font:600 17px var(--digits)}
+#bubbleforgeControlV,#bubbleforgeControlBar,#bubbleforgeControlJ {color:var(--lilac)}
 .board .parameters {padding-bottom:10px;margin-bottom:10px}
 .board .storage dl {margin-block:6px}
 .board .storage dl:last-child {margin-bottom:0}
 .board .loss-title {padding-block:9px}
 .remaining {align-items:baseline;margin:3px 0 1px;gap:8px}
 .remaining strong {font-size:31px;line-height:1.25;font-weight:650;color:var(--mint);letter-spacing:-1px}
-#return5Period {text-transform:none;letter-spacing:0;font:550 12px var(--digits)}
-#return5StoreBar {color:var(--mint)}
+#bubbleforgePeriod {text-transform:none;letter-spacing:0;font:550 12px var(--digits)}
+#bubbleforgeStoreBar {color:var(--mint)}
 .storage dl {margin:9px 0}
 .storage dl>div {padding:3px 0}
 .storage dl:last-child {margin-bottom:0}
 .storage dd {font-size:13px}
 .loss-title {padding:12px 0 11px;border-top:1px solid var(--line)}
 .loss-title strong {font:600 15px var(--digits)}
-#return5Breakdown {display:flex;border-radius:5px;overflow:hidden;height:6px;background:var(--line)}
+#bubbleforgeBreakdown {display:flex;border-radius:5px;overflow:hidden;height:6px;background:var(--line)}
 .losses dt::before {content:'';display:inline-block;background:var(--dot);width:7px;height:7px;border-radius:50%;margin-right:8px}
 footer.row {padding:2px 3px 5px;font-size:11px}
-.ideal .loss-title,.ideal #return5Breakdown,.ideal .losses,.layout:not(.ideal) .comparison {display:none}
+.ideal .loss-title,.ideal #bubbleforgeBreakdown,.ideal .losses,.layout:not(.ideal) .comparison {display:none}
 .comparison {border-top:1px solid var(--line);padding-top:13px}
 .comparison h2 {margin-bottom:10px}
 .comparison button {display:grid;gap:6px;grid-template-columns:1fr auto;align-items:center;position:relative;width:100%;border:0;background:none;font-size:13px;font-weight:500;color:var(--dim);padding:5px 0 9px;text-align:left}
@@ -120,7 +120,7 @@ footer.row {padding:2px 3px 5px;font-size:11px}
 .resources {display:flex;align-items:center;gap:14px;padding-inline:4px}
 .links {margin-left:0;flex:1}
 .links a,.links button {font-size:12px;padding:6px 11px}
-#return5Export {margin-left:auto}
+#bubbleforgeExport {margin-left:auto}
 .wiring {scroll-margin-top:16px}
 .wiring:not([open]) {display:none}
 .wiring summary {cursor:pointer;font-size:14px;font-weight:600;padding:12px 20px}
@@ -134,7 +134,7 @@ footer.row {padding:2px 3px 5px;font-size:11px}
 @media(max-height:805px) {
   .storage dl>div {padding:2px 0}
   .train .storage dl>div {padding:1px 0}
-  .train #return5Chart {height:162px}
+  .train #bubbleforgeChart {height:162px}
   .train .capacitor {width:142px}
 }
 @media(max-width:1220px) {
@@ -145,7 +145,7 @@ footer.row {padding:2px 3px 5px;font-size:11px}
   .scene,.scope,.storage,.summary {padding-inline:14px}
   .capacitor {width:140px}
   .capacitor strong {font-size:18px}
-  .labels,#return5L1 {font-size:15px}
+  .labels,#bubbleforgeL1 {font-size:15px}
   .jump .hint {font-size:11px;text-align:right}
   .summary {gap:12px}
   .summary dl>div {padding-left:12px}
@@ -170,14 +170,14 @@ footer.row {padding:2px 3px 5px;font-size:11px}
   .sequence .hint {flex-basis:100%}
   .scene,.scope,.summary {padding:10px 12px}
   .scene-top {grid-template-columns:auto 1fr auto}
-  #return5Path,.jump .hint {display:none}
+  #bubbleforgePath,.jump .hint {display:none}
   .phase {justify-self:center}
   .key>div {gap:9px}
   .capacitor {width:118px;font-size:11px}
   .capacitor output {font-size:10px}
   .capacitor strong {font-size:16px}
-  .labels,#return5L1 {font-size:19px}
-  #return5Current,#return5Contact {font-size:21px}
+  .labels,#bubbleforgeL1 {font-size:19px}
+  #bubbleforgeCurrent,#bubbleforgeContact {font-size:21px}
   .resources {flex-wrap:wrap;gap:7px}
   .resources .hint {display:none}
   .links {gap:6px}
@@ -187,8 +187,8 @@ footer.row {padding:2px 3px 5px;font-size:11px}
 @media(max-width:535px) {
   .layout {gap:9px}
   .field-window button,.session button {padding:6px;font-size:11px}
-  #return5Play {min-width:0}
-  #return5Speed {font-size:12px;padding:5px}
+  #bubbleforgePlay {min-width:0}
+  #bubbleforgeSpeed {font-size:12px;padding:5px}
   .summary dl {grid-template-columns:1fr 1fr;gap:8px}
   .summary dl>div {font-size:12px}
   .summary dl>div:nth-child(odd) {border:0;padding:0}
@@ -200,7 +200,7 @@ footer.row {padding:2px 3px 5px;font-size:11px}
   .conditions {font-size:11px}
   .scene-top h2 {font-size:14px}
   .scene-top {gap:4px}
-  #return5Phase {font-size:10px;padding:5px}
+  #bubbleforgePhase {font-size:10px;padding:5px}
   .key {flex-wrap:wrap;gap:5px}
   .key>div {order:1;width:100%;justify-content:space-between;font-size:11px}
   .jump button {flex:1;font-size:11px;padding:7px 2px}

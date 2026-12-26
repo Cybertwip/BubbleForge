@@ -219,20 +219,22 @@ def save_scad(path, shell, hardware, marker):
     path.write_text('\n'.join(out) + '\n', encoding='utf-8')
 
 
-def emit_rack(root, models):
-    """Generate the external assembly in the supplied project and model folders."""
-    root, models = Path(root), Path(models)
-    models.mkdir(parents=True, exist_ok=True)
+def emit_rack(root, models=None):
+    """Write archive coordinates and cutaway, optionally including VRML geometry."""
+    root = Path(root)
     root.mkdir(parents=True, exist_ok=True)
     sites = receiver_sites()
     shell, hardware, marker = pod_models(sites)
     save_scad(root / 'ExpansionPod.scad', shell, hardware, marker)
-    pod = Model()
-    for model in (shell, hardware, marker):
-        for rgb, shapes in model.groups.items():
-            pod.groups[rgb].extend(shapes)
-    pod.save(models / 'ExpansionPod.wrl')
-    rack_frame().save(models / 'ExpansionFrame.wrl')
+    if models is not None:
+        models = Path(models)
+        models.mkdir(parents=True, exist_ok=True)
+        pod = Model()
+        for model in (shell, hardware, marker):
+            for rgb, shapes in model.groups.items():
+                pod.groups[rgb].extend(shapes)
+        pod.save(models / 'ExpansionPod.wrl')
+        rack_frame().save(models / 'ExpansionFrame.wrl')
 
     with (root / 'chambers.csv').open('w', newline='', encoding='utf-8') as fp, \
             (root / 'receiver_sites.csv').open('w', newline='', encoding='utf-8') as fs:

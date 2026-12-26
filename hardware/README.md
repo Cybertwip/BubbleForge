@@ -1,10 +1,10 @@
-# Return 5 Rev B
+# Bubble Forge Rev B
 
-[KiCad 9 project](Return5B.kicad_pro) · [Schematic](../../docs/Return5B.pdf) · [Board view](../../docs/Return5B-3D.png) · [Wiring](../../docs/Return5BWiring.png) · [56 pins](connections.csv) · [BOM](BOM.csv)
+[KiCad 9 project](Bubble%20Forge.kicad_pro) · [Schematic](../docs/BubbleForge.pdf) · [Board view](../docs/BubbleForge-3D.png) · [Wiring](../docs/BubbleForgeWiring.png) · [56 pins](connections.csv) · [BOM](BOM.csv)
 
-Rev B is the sole PCB for the Return 5 simulator. This is an **unbuilt 5 V resonant charge-transfer prototype** for engineering review. It has no transducer, external load, plasma source or energy input during a run. The two-layer 66 × 55 mm design uses 27 components and 11 nets. The KiCad project needs the adjacent symbol library and `sym-lib-table`.
+Rev B is the sole PCB for the Bubble Forge simulator. This is an **unbuilt 5 V resonant charge-transfer prototype** for engineering review. It has no transducer, external load, plasma source or energy input during a run. The two-layer 66 × 55 mm design uses 27 components and 11 nets. The KiCad project needs the adjacent symbol library and `sym-lib-table`.
 
-![Return 5 Rev B assembly](../../docs/Return5B-3D.png)
+![Bubble Forge Rev B assembly](../docs/BubbleForge-3D.png)
 
 ## Power path
 
@@ -40,7 +40,7 @@ The next complete cycle would bring VCTRL to about 2.915 V, below the 2.93 V nom
 
 ## Model and parts
 
-The [solver](../../tools/return5b.py) checks the pin map and parts against the supported circuit and reads passive values from the BOM. The [waveform file](../../assets/return5b.json) is shared by web, native and CLI playback. With current positive toward C2, the conducting state follows
+The [solver](../tools/bubbleforge.py) checks the pin map and parts against the supported circuit and reads passive values from the BOM. The [waveform file](../assets/bubbleforge.json) is shared by web, native and CLI playback. With current positive toward C2, the conducting state follows
 
 $$
 C_1 \dot V_1=-i-V_1/R_2, \qquad C_2 \dot V_2=i-V_2/R_1, \qquad L\dot i=V_1-V_2-Ri.
@@ -57,23 +57,23 @@ RK4 integrates these equations, path heating and bleed loss with steps up to 100
 | U1 | [LTC6990](https://www.analog.com/media/en/technical-documentation/data-sheets/ltc6990.pdf), Table 1 and pp. 12, 20. R3 and R4 select DIVCODE 3 and divide by 8. R5 of 365 kΩ sets 17.123 kHz with a nominal high time of 29.20 µs. The supply model uses the typical current equation, dynamic gate charge, R7, and divider current. |
 | U2 | [TLV803EB29DBZR](https://www.ti.com/product/TLV803E/part-details/TLV803EB29DBZR) monitors the local control rail. The [datasheet](https://www.ti.com/lit/ds/symlink/tlv803e.pdf) gives typical supervisor supply current and threshold options. The model uses 0.25 µA and a nominal falling threshold of 2.93 V. R8 has negligible DC current with reset released. |
 
-The 29.20 µs command gives approximately 29.66 µs conduction at the initial voltage, close to the nominal 29.62 µs resonant half-period. Two oscillator periods make one complete send, hold, reclaim and rest cycle. This is fixed timing without current-zero feedback. The [sensitivity grid](../../research/return5b_corners.csv) tests L1 at 80, 100 and 120 µH and C2 at 0.9, 1 and 1.1 µF. First-cycle return ranges from **81.13% to 96.33%** with the fitted 365 kΩ setting. It also lists a slower 374 kΩ comparison. These nine combinations omit C1 bias variation, timer error, temperature and many other uncertainties.
+The 29.20 µs command gives approximately 29.66 µs conduction at the initial voltage, close to the nominal 29.62 µs resonant half-period. Two oscillator periods make one complete send, hold, reclaim and rest cycle. This is fixed timing without current-zero feedback. The [sensitivity grid](../research/bubbleforge_corners.csv) tests L1 at 80, 100 and 120 µH and C2 at 0.9, 1 and 1.1 µF. First-cycle return ranges from **81.13% to 96.33%** with the fitted 365 kΩ setting. It also lists a slower 374 kΩ comparison. These nine combinations omit C1 bias variation, timer error, temperature and many other uncertainties.
 
 ## Accounting and verification
 
 C1 sends 38.941 µJ through the end of hold and regains 37.511 µJ through the end of rest, a nominal **96.33%** return. The remaining C2 charge is stored energy. Total loss includes 1.380 µJ of series heating and 0.191 µJ of drive and controller use on the first cycle, plus the bleeders, commutation and clamp. Over the run the controls alone use 9.828 µJ. The independent check is the decrease in total capacitor and inductor energy. Repeated transfers circulate the same charge.
 
-The [ngspice deck](../../circuits/Return5B.cir) uses separate switched channels, explicit driver resistance, a gate capacitor and a pair of avalanche junctions to cross-check the first cycle. It uses the same nominal assumptions and estimates 96.33% return and 1.579 µJ loss. It has no vendor transistor or timer macromodel. Numerical agreement and clean KiCad checks leave device behavior, fit and thermal or electrical margin unverified. The two stock SOT-23 family STEP imports can issue reference warnings. Check the 3D models and land patterns against the actual purchased parts.
+The [ngspice deck](../circuits/BubbleForge.cir) uses separate switched channels, explicit driver resistance, a gate capacitor and a pair of avalanche junctions to cross-check the first cycle. It uses the same nominal assumptions and estimates 96.33% return and 1.579 µJ loss. It has no vendor transistor or timer macromodel. Numerical agreement and clean KiCad checks leave device behavior, fit and thermal or electrical margin unverified. The two stock SOT-23 family STEP imports can issue reference warnings. Check the 3D models and land patterns against the actual purchased parts.
 
 Run from the project root with Python 3.10+, KiCad 9 and standard libraries. The SPICE test runs when ngspice is installed.
 
 ```sh
-python3 -B tools/return5b_board.py --check
-python3 -B tools/return5b.py
-python3 -B -m unittest discover -s tests -p test_return5b.py -v
-ngspice -b circuits/Return5B.cir
-python3 -B tools/return5_export.py
+python3 -B tools/bubbleforge_board.py --check
+python3 -B tools/bubbleforge.py
+python3 -B -m unittest discover -s tests -p test_bubbleforge.py -v
+ngspice -b circuits/BubbleForge.cir
+python3 -B tools/bubbleforge_export.py
 ```
 
-Use `python3 -B tools/return5b_board.py --export` to regenerate the schematic, PCB, libraries, tables, PDF and render from the generator. This overwrites generated design files. Preserve manual edits first. Regenerate the simulation data and rebuild the desktop programs after a design change.
+Use `python3 -B tools/bubbleforge_board.py --export` to regenerate the schematic, PCB, libraries, tables, PDF and render from the generator. This overwrites generated design files. Preserve manual edits first. Regenerate the simulation data and rebuild the desktop programs after a design change.
 

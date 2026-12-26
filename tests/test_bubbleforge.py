@@ -8,10 +8,10 @@ import subprocess
 import tempfile
 import unittest
 
-from tools.return5b import board_parameters, energy, pulse, simulate, sweep
+from tools.bubbleforge import board_parameters, energy, pulse, simulate, sweep
 
 ROOT = Path(__file__).resolve().parents[1]
-HW = ROOT / 'hardware' / 'return5b'
+HW = ROOT / 'hardware'
 
 
 class BoardTests(unittest.TestCase):
@@ -22,7 +22,8 @@ class BoardTests(unittest.TestCase):
         cls.events = cls.doc['events']
 
     def test_asset_matches_board(self):
-        self.assertEqual(self.doc, json.loads((ROOT / 'assets/return5b.json').read_text()))
+        self.assertEqual(self.doc, json.loads((ROOT / 'assets/bubbleforge.json').read_text()))
+        self.assertEqual(self.doc['model'], 'Bubble Forge Rev B')
         self.assertFalse(self.doc['hardware_validated'])
         self.assertEqual(self.doc['external_replenishment_j'], 0.)
         self.assertEqual(self.p.set_ohm, 365000)
@@ -32,6 +33,21 @@ class BoardTests(unittest.TestCase):
         self.assertAlmostEqual(self.doc['initial_j'] * 1e6, 115.)
         self.assertEqual(len(self.events), 79)
         self.assertAlmostEqual(self.events[0]['cycle']['fraction'], .963269, places=6)
+
+    def test_project_files_share_the_same_identity(self):
+        stem = 'Bubble Forge'
+        for kind in ('pro', 'sch', 'pcb', 'sym'):
+            path = HW / f'{stem}.kicad_{kind}'
+            self.assertEqual(list(HW.rglob(f'*.kicad_{kind}')), [path])
+        project = json.loads((HW / f'{stem}.kicad_pro').read_text())
+        self.assertEqual(project['meta']['filename'], f'{stem}.kicad_pro')
+        sheet = (HW / f'{stem}.kicad_sch').read_text()
+        self.assertIn(f'(uuid "{project["sheets"][0][0]}")', sheet)
+        self.assertIn(f'(project "{stem}"', sheet)
+        pcb = (HW / f'{stem}.kicad_pcb').read_text()
+        self.assertIn(f'(sheetfile "{stem}.kicad_sch")', pcb)
+        self.assertIn(f'"{stem.upper()}"', pcb)
+        self.assertIn(f'/{stem}.kicad_sym', (HW / 'sym-lib-table').read_text())
 
     def test_pin_map_and_substitution_guards(self):
         with (HW / 'connections.csv').open(newline='') as f:
@@ -99,7 +115,7 @@ class BoardTests(unittest.TestCase):
                            self.events[0]['cycle']['resistance_ohm'])
 
     def test_inductor_and_capacitance_sweep(self):
-        with (ROOT / 'research/return5b_corners.csv').open(newline='') as f:
+        with (ROOT / 'research/bubbleforge_corners.csv').open(newline='') as f:
             rows = list(csv.reader(f))[1:]
         self.assertEqual(rows, [[str(x) for x in row] for row in sweep(self.p)])
         actual = [float(r[3]) for r in rows if r[2] == '365']
@@ -109,7 +125,7 @@ class BoardTests(unittest.TestCase):
 
     @unittest.skipUnless(shutil.which('ngspice'), 'ngspice unavailable')
     def test_independent_switched_simulation(self):
-        run = subprocess.run(['ngspice', '-b', ROOT / 'circuits/Return5B.cir'],
+        run = subprocess.run(['ngspice', '-b', ROOT / 'circuits/BubbleForge.cir'],
                              capture_output=True, check=True, text=True)
         values = {k: float(v) for k, v in re.findall(r'^(\w+)\s+=\s+([-+e.\d]+)', run.stdout, re.M)}
         first = self.events[0]

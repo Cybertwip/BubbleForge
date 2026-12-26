@@ -18,7 +18,7 @@ BUILD = ROOT / "build"
 ASSETS = ROOT / "assets"
 TARGET = ROOT / os.environ.get("CARGO_TARGET_DIR", "target")
 TITLE = "Bubble Forge SIM"
-VERSION = "0.38.0"
+VERSION = "0.38.1"
 
 
 def put(src, dest):
@@ -83,7 +83,7 @@ def mac():
         CFBundleIconFile="BubbleForge.icns",
         CFBundlePackageType="APPL",
         CFBundleShortVersionString=VERSION,
-        CFBundleVersion="38",
+        CFBundleVersion="39",
         NSHighResolutionCapable=True,
     )
     (contents / "Info.plist").write_bytes(plistlib.dumps(plist))
@@ -130,19 +130,19 @@ def windows():
 
 
 def web():
-    """A local Return 5 server with no numerical or array dependencies."""
+    """A local Bubble Forge server with no numerical or array dependencies."""
     if (ROOT / "index.html").read_bytes() != (ROOT / "index_template.html").read_bytes():
         raise RuntimeError("The web UI needs a refresh with python3 make_ui.py")
     paths = [
         "server.py", "index.html", "assets/bubbleforge.svg", "assets/simulator.css",
-        "assets/return5.css", "assets/return5.js", "assets/return5.json",
-        "research/return5_sequence.json",
-        "assets/return5b.json", "docs/Return5B.pdf", "docs/Return5B-3D.png",
-        "hardware/return5b/connections.csv", "hardware/return5b/BOM.csv",
+        "assets/bubbleforge.css", "assets/bubbleforge.js", "assets/comparisons.json",
+        "research/pulse_sequence.json",
+        "assets/bubbleforge.json", "docs/BubbleForge.pdf", "docs/BubbleForge-3D.png",
+        "hardware/connections.csv", "hardware/BOM.csv",
     ]
     start = BUILD / "web-start.txt"
     start.write_text(
-        f"{TITLE} {VERSION} · Return 5\n\n"
+        f"{TITLE} {VERSION}\n\n"
         "Extract the full folder. In that folder run python3 server.py (Windows: py server.py).\n"
         "Open http://127.0.0.1:8765/ in your browser. Press Ctrl+C to stop the local server.\n"
         "Python 3.10 or newer is sufficient. No other packages are required.\n"
@@ -156,7 +156,7 @@ def web():
 
 def kicad():
     # An allowlist keeps archived array studies and local backups out of releases.
-    from return5_export import HARDWARE, SUPPORT
+    from bubbleforge_export import HARDWARE, SUPPORT
     return zip_files("KiCad", [(ROOT / rel, rel) for rel in HARDWARE + SUPPORT])
 
 
@@ -164,12 +164,12 @@ def main():
     BUILD.mkdir(exist_ok=True)
     DIST.mkdir(exist_ok=True)
     archives = [mac(), windows(), linux(), web(), kicad()]
-    # Export only the active Return 5 board.
-    from return5_export import CLI, export
+    # Export only the active Bubble Forge board.
+    from bubbleforge_export import CLI, export
     if shutil.which(CLI):
         archives.append(export())
     else:
-        print("KiCad CLI unavailable. Skipping optional Return 5 prototype export.")
+        print("KiCad CLI unavailable. Skipping optional Bubble Forge prototype export.")
     with (DIST / "SHA256SUMS").open("w", encoding="ascii", newline="\n") as f:
         for archive in sorted(archives):
             print(f"{archive.name}  {archive.stat().st_size:,} bytes")

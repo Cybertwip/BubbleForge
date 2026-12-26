@@ -1,4 +1,4 @@
-"""Independent checks of the installed array against the live model. No KiCad needed."""
+"""Check the archived 224-cell pin and feeder maps against the array runtime."""
 
 import csv
 import unittest
@@ -9,7 +9,7 @@ from electronics.distribution import FEEDER
 from expando import BUS_LOADS_W, at_bus_load, design_expando_operating_point
 from live_runtime import BAT_CAP_J, CAP_F, CAP_LEAK_OHM, CAP_LOAD_OHM
 
-HW = Path(__file__).resolve().parents[1] / 'hardware'
+HW = Path(__file__).resolve().parents[1] / 'research' / 'arrays' / '224'
 
 
 def records(name):
@@ -28,16 +28,16 @@ class HardwareTests(unittest.TestCase):
             cls.nets[row['net']].append(row)
             cls.parts[row['reference']].append(row)
 
-    def test_all_pins_and_placements_listed_once(self):
-        placements = list(records('parts.csv'))
-        self.assertCountEqual((p['Reference'] for p in placements), list(self.parts))
-        for part in placements:
+    def test_all_pins_and_modules_listed_once(self):
+        modules = list(records('parts.csv'))
+        self.assertCountEqual((p['Reference'] for p in modules), list(self.parts))
+        for part in modules:
             ref = part['Reference']
             pins = self.parts[ref]
             self.assertEqual(sorted(int(p['pin']) for p in pins), list(range(1, len(pins) + 1)), ref)
             for pin in pins:
                 self.assertEqual(
-                    (part['Value'], part['Footprint']), (pin['value'], 'BubbleForge:' + pin['model']), ref
+                    (part['Value'], part['Model']), (pin['value'], pin['model']), ref
                 )
         covered = []
         for group in records('BOM.csv'):
@@ -45,7 +45,7 @@ class HardwareTests(unittest.TestCase):
             self.assertEqual(len(refs), int(group['Qty']))
             for ref in refs:
                 self.assertEqual(len(self.parts[ref]), int(group['Ports each']), ref)
-                self.assertEqual(group['Footprint'], 'BubbleForge:' + self.parts[ref][0]['model'], ref)
+                self.assertEqual(group['Model'], self.parts[ref][0]['model'], ref)
             covered.extend(refs)
         self.assertCountEqual(covered, list(self.parts))
 

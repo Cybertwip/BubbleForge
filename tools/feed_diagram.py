@@ -13,7 +13,7 @@ from tools.energy_diagram import INK, MUTED, PURPLE, RUST, TEAL, diagram_cases, 
 
 
 def read_rows(name):
-    with (ROOT / 'hardware' / name).open(encoding='utf-8', newline='') as stream:
+    with (ROOT / 'research' / 'arrays' / '224' / name).open(encoding='utf-8', newline='') as stream:
         return list(DictReader(stream))
 
 

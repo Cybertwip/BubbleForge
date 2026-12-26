@@ -1,4 +1,4 @@
-"""Calculate a Return 5 cycle from settled tank readings and a C(V) calibration."""
+"""Calculate a Bubble Forge cycle from settled tank readings and a C(V) calibration."""
 import argparse
 import csv
 import json

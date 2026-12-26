@@ -6,7 +6,7 @@ import shutil
 import subprocess
 import unittest
 
-from tools.return5 import cycle, report
+from tools.comparisons import cycle, report
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -70,7 +70,7 @@ class ReturnTest(unittest.TestCase):
 
     def test_asset_closure_and_sign(self):
         data = report()
-        self.assertEqual(data, json.loads((ROOT/'assets/return5.json').read_text()))
+        self.assertEqual(data, json.loads((ROOT/'assets/comparisons.json').read_text()))
         for r in data['cases'] + data['delay_sweep']:
             self.assertAlmostEqual(r['initial_j']-r['final_j'],r['loss_j'],15)
             self.assertAlmostEqual(r['sent_j']-r['returned_j'],r['loss_j'],15)
@@ -100,7 +100,7 @@ class ReturnTest(unittest.TestCase):
 
     @unittest.skipUnless(shutil.which('ngspice'),'ngspice unavailable')
     def test_exponential_diode(self):
-        result = subprocess.run(['ngspice','-b',ROOT/'circuits/Return5.cir'],capture_output=True,
+        result = subprocess.run(['ngspice','-b',ROOT/'circuits/DiodeComparison.cir'],capture_output=True,
                                 check=True,text=True)
         values = {k:float(v) for k,v in re.findall(r'^(\w+)\s+=\s+([-+e.\d]+)',result.stdout,re.M)}
         self.assertGreater(values['returned'],values['loss'])
@@ -109,7 +109,7 @@ class ReturnTest(unittest.TestCase):
         self.assertTrue(isclose(values['fraction'],cycle()['fraction'],abs_tol=.04))
 
     def test_bench_voltage_accounting(self):
-        from tools.return5_measure import assess
+        from tools.diode_measure import assess
         flat = [(0,8),(6,8)]
         r = cycle()
         args = (flat,5.,next(v for t,v,_,i in r['trace'] if t==r['half_s']),r['tank_final_v'])
@@ -125,9 +125,9 @@ class ReturnTest(unittest.TestCase):
                 assess(curve,5.,4.,4.8,.01,0)
 
     def test_no_recharge(self):
-        from tools.return5_sequence import report as sequences
+        from tools.pulse_sequence import report as sequences
         data = sequences()
-        self.assertEqual(data,json.loads((ROOT/'research/return5_sequence.json').read_text()))
+        self.assertEqual(data,json.loads((ROOT/'research/pulse_sequence.json').read_text()))
         self.assertEqual([s['first_missed_target'] for s in data['cases']],[13,10,2,1])
         for run in data['cases']:
             balance = run['initial_j']

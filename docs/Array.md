@@ -1,6 +1,6 @@
 # Array archive
 
-From the repository root, run `cargo run --release --locked -- --array` for the original desktop model. For its web controls, install `python3 -m pip install -r requirements-circuits.txt`, run `python3 server.py` and open [/array](http://127.0.0.1:8765/array). The archive starts at 8 Hz per cell and 24 W total bus power. It has no role in [Return 5](Return5.md).
+From the repository root, run `cargo run --release --locked -- --array` for the original desktop model. For its web controls, install `python3 -m pip install -r requirements-circuits.txt`, run `python3 server.py` and open [/array](http://127.0.0.1:8765/array). The archive starts at 8 Hz per cell and 24 W total bus power. It has no role in [Bubble Forge](../hardware/README.md).
 
 ## Controls
 
@@ -73,7 +73,7 @@ The wall impedance sweep models mechanical loading. An electrical matching netwo
 
 ### What changed in the DC feed
 
-The [default feeder diagram](Feed.svg) follows J1, one common fuse, MON1 and the external harness from FAN1 to HUB1. The [conductor schedule](../hardware/feeders.csv) gives both endpoints of each of the 16 bars. The [desktop study](Feed.png) and the expandable web panel vary shared resistance from 0.5 to 30 mΩ without changing the live simulation. The following component losses use the [72 W reference](Feed-72W.svg).
+The [default feeder diagram](Feed.svg) follows J1, one common fuse, MON1 and the external harness from FAN1 to HUB1. The [conductor schedule](../research/arrays/224/feeders.csv) gives both endpoints of each of the 16 bars. The [desktop study](Feed.png) and the expandable web panel vary shared resistance from 0.5 to 30 mΩ without changing the live simulation. The following component losses use the [72 W reference](Feed-72W.svg).
 
 - **Copper** uses 100 mm long bars of 8 mm² cross section. At 60 °C the model uses 1.7241 × 10⁻⁸ Ω·m at 20 °C and a 0.00393 per °C temperature coefficient from the [NBS copper wire tables](https://nvlpubs.nist.gov/nistpubs/Legacy/circ/nbscircular31e2.pdf#page=52). Eight equal supply paths and eight equal return paths give 62.35 µΩ in total and 0.17711 mW of loss. Equal current sharing is an assumption.
 - **Shared resistance** of 0.5 mΩ for the fuse, contacts and junctions costs 1.42035 mW. The [DC solver](../electronics/distribution.py) accounts for current drawn by the monitor ahead of the parallel sections. Only the copper resistance is divided by eight. The shared allowance is an aggressive, unmeasured design target. At **1 mΩ shared**, total low-loss deficit rises to **3.682 mW** at 72 W. At 10 mΩ it reaches 29.270 mW. A four-terminal resistance measurement of the complete path, including protection and contacts at temperature, is the key missing input.
@@ -90,10 +90,13 @@ The [default feeder diagram](Feed.svg) follows J1, one common fuse, MON1 and the
 
 ## Wiring and physical limits
 
-This section covers the 224-cell reference. See [Expansion 96](Expansion96.md) for its separate wiring, bank limits, chamber locations and timing. The [Return 5 Rev B board](../hardware/return5b/README.md) is a separate circuit.
+This section covers the 224-cell reference. See [Expansion 96](Expansion96.md) for its separate wiring, bank limits, chamber locations and timing. The [Bubble Forge Rev B board](../hardware/README.md) is a separate circuit.
 
-The [archived schematic](../hardware/BubbleForge.kicad_sch) contains **1,187 functional components, 2,086 nets and 5,612 pins**. All seven 32-cell banks share J1 and the protected bus. The [pin map](../hardware/connections.csv), [grouped BOM](../hardware/BOM.csv), [reference list](../hardware/parts.csv) and [32,256 tile connections](../hardware/tiles.csv) describe this installation. Each RX is a 144-channel module. Its internal tiles share the shell terminals. The old buck-converter studies and `circuits/BOM.csv` are historical.
+The archived array model contains **1,187 functional components, 2,086 nets and 5,612 pins**. All seven 32-cell banks share J1 and the protected bus. The [pin map](../research/arrays/224/connections.csv), [grouped BOM](../research/arrays/224/BOM.csv), [reference list](../research/arrays/224/parts.csv) and [32,256 tile connections](../research/arrays/224/tiles.csv) describe this installation. Each RX is a 144-channel module. Its internal tiles share the shell terminals. The old buck-converter studies and `circuits/BOM.csv` are historical.
 
-Follow the 448 mechanical paths using the `M_WALL` and `M_SHELL` nets in the schematic or the [wiring explorer](http://127.0.0.1:8765/wiring). Each net represents coupling between a chamber and a receiver.
+Follow the 448 mechanical paths using the `M_WALL` and `M_SHELL` nets in the [wiring explorer](http://127.0.0.1:8765/wiring). Each net represents coupling between a chamber and a receiver.
 
-**The array PCB layout has been retired.** The symbols describe functional interfaces, including the supervisory and charger functions. The simulated 0.56235 mΩ path requires external distribution. Thermal, transient, isolation, power integrity and transducer performance remain unverified.
+**The array PCB layout has been retired.** The maps describe functional interfaces, including the supervisory and charger functions. The simulated 0.56235 mΩ path requires external distribution. Thermal, transient, isolation, power integrity and transducer performance remain unverified.
+
+
+Use `python3 -B tools/array_maps.py` to regenerate the archived 224-cell pin, part, feeder and tile maps. Run `python3 -B -m unittest discover -s tests -p test_hardware.py -v` to check the maps against the array simulation.
