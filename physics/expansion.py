@@ -16,6 +16,7 @@ from physics.plasma_capture import PlasmaCapture, prepare_capture
 
 EARTH_G = 9.80665
 MACH_LIMIT = .10
+SHAPED_SCALE_M_S = 400.
 SHORT = PlasmaCapture()
 SHORT_WINDOW = SHORT.injection_center_s + 8*SHORT.injection_sigma_s
 
@@ -51,7 +52,7 @@ def _waves(s):
     return incident_drive(s)
 
 
-def pulse(s, source_j, shaped):
+def pulse(s, source_j, shaped, duration_scale_m_s):
     """Scale a unit-integral temporal shape independently of deposit efficiency."""
     thermal = source_j*s.plasma_confinement_fraction*s.plasma_thermalization_fraction
     duration = SHORT_WINDOW
@@ -59,7 +60,7 @@ def pulse(s, source_j, shaped):
         # Holding the characteristic deposition rate per expanding volume
         # comparable across scales avoids an ever-higher initial power spike.
         length = (thermal*3/(4*pi*(s.liquid_pressure_pa-s.vapor_pressure_pa)))**(1/3)
-        duration = max(SHORT_WINDOW, length / 55.)
+        duration = max(SHORT_WINDOW, length / duration_scale_m_s)
         def heat(t):
             x = t/duration
             return 140*thermal*(x*(1-x))**3/duration if 0 < x < 1 else 0.
@@ -73,15 +74,16 @@ def pulse(s, source_j, shaped):
                                   cooling_time_s=s.plasma_cooling_time_s)
 
 
-def first_expansion(s, source_j, *, gravity=EARTH_G, shaped=False, refinement=1):
+def first_expansion(s, source_j, *, gravity=EARTH_G, shaped=False, refinement=1,
+                    duration_scale_m_s=SHAPED_SCALE_M_S):
     """Solve from rest to the first outward-to-inward turning point or Mach screen."""
     if (any(isinstance(x, bool) or not isinstance(x, (int, float)) or not isfinite(x)
-            for x in (source_j, gravity, refinement))
+            for x in (source_j, gravity, refinement, duration_scale_m_s))
             or not 0 <= source_j <= 1 or abs(gravity) > 100 or not 1 <= refinement <= 8
-            or not isinstance(shaped, bool)):
+            or not 10 <= duration_scale_m_s <= 500 or not isinstance(shaped, bool)):
         raise ValueError('Invalid expansion energy, gravity or integration settings')
     drive = _waves(s)
-    width, thermal, plasma = pulse(s, source_j, shaped)
+    width, thermal, plasma = pulse(s, source_j, shaped, duration_scale_m_s)
     rhs = radial_rhs(s, plasma, s.wall_coverage_fraction*s.wall_impedance_pa_s_m,
                      drive, gravity=gravity)
     rho, c = s.liquid_density, s.liquid_sound_speed_m_s
@@ -133,11 +135,14 @@ def first_expansion(s, source_j, *, gravity=EARTH_G, shaped=False, refinement=1)
     injected = float(y[9])
     residual = (injected + wave_work - stored - kinetic - translation - hydrostatic
                 - y[5] - y[6] - y[7] - y[8] - y[10])
+    if peak and (abs(residual) > .01*budget or wave_work > drive.total_wave_budget*(1+1e-6)
+                 or injected > thermal*(1+1e-6)+1e-18):
+        raise ArithmeticError('Inconsistent expansion energy budget')
     if not peak:
         status = 'Mach limit' if sol.t_events[1].size else 'Time limit'
-    elif r+abs(z) >= s.source_distance_m:
+    elif r+abs(z) >= min(s.source_distance_m, s.radius_m+s.receiver_gap_m):
         status = 'Geometry exceeded'
-    elif r > 1.75*r0 or 10*r > s.source_distance_m:
+    elif r > 1.75*r0 or 10*r > min(s.source_distance_m, s.radius_m+s.receiver_gap_m):
         status = 'Beyond live screen'
     else:
         status = 'First peak'
@@ -157,3 +162,15 @@ def first_expansion(s, source_j, *, gravity=EARTH_G, shaped=False, refinement=1)
                 hot_j=float(y[7]), cooling_j=float(y[8]), radial_kinetic_j=kinetic,
                 translation_j=translation, hydrostatic_j=hydrostatic, residual_j=float(residual),
                 **gravity_scales(s, r, gravity))
+
+
+def target_injection(s, target_m, bracket_j, *, duration_scale_m_s=SHAPED_SCALE_M_S):
+    """Solve the inverse problem on a bracket with resolved first peaks."""
+    if not isfinite(target_m) or target_m <= s.radius_m:
+        raise ValueError('Target radius must exceed the seed radius')
+    def error(energy):
+        point = first_expansion(s, energy, shaped=True, duration_scale_m_s=duration_scale_m_s)
+        if not point['peak']:
+            raise ValueError('Injection bracket crosses the speed or time limit')
+        return point['radius_m'] - target_m
+    return brentq(error, *bracket_j, xtol=1e-11, rtol=1e-8)

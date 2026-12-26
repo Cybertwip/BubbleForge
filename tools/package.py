@@ -18,7 +18,7 @@ BUILD = ROOT / "build"
 ASSETS = ROOT / "assets"
 TARGET = ROOT / os.environ.get("CARGO_TARGET_DIR", "target")
 TITLE = "Bubble Forge SIM"
-VERSION = "0.33.0"
+VERSION = "0.34.0"
 
 
 def put(src, dest):
@@ -83,7 +83,7 @@ def mac():
         CFBundleIconFile="BubbleForge.icns",
         CFBundlePackageType="APPL",
         CFBundleShortVersionString=VERSION,
-        CFBundleVersion="33",
+        CFBundleVersion="34",
         NSHighResolutionCapable=True,
     )
     (contents / "Info.plist").write_bytes(plistlib.dumps(plist))
@@ -135,6 +135,11 @@ def kicad():
         "docs/BubbleForge-3D.png",
         *(p.relative_to(ROOT) for prefix in ("Energy", "Feed")
           for p in sorted((ROOT / "docs").glob(prefix + "*.svg"))),
+        "research/expansion_targets.json",
+        "docs/Expansion.png",
+        "docs/ExpansionCapillary.png",
+        "docs/Expansion.md",
+        "assets/expansion.json",
         "docs/Field.png",
         "docs/Acoustics.md",
         "research/field_check.json",

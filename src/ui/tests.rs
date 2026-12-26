@@ -57,6 +57,24 @@ fn transport_and_controls() {
     click(&mut panel, "24 W");
     assert_eq!(panel.sim.op().distribution.bus_w, 24);
     assert!(panel.sim.op().deficit_w < 1e-3);
+    let before_study = panel.sim.json();
+    click(&mut panel, "Expansion");
+    assert!(panel.page == Page::Expansion);
+    locate(&mut panel, "First peak");
+    click(&mut panel, "Near 24 W");
+    locate(&mut panel, "All 24 W used before controls.");
+    locate(&mut panel, "LAST RADIUS");
+    click(&mut panel, "Capillary scale");
+    locate(&mut panel, "Geometry exceeded");
+    locate(&mut panel, "Reaches the 2 mm source position.");
+    click(&mut panel, "0 g");
+    locate(&mut panel, "Shaped pulse · 0 g");
+    click(&mut panel, "Cavity energy");
+    click(&mut panel, "Short pulse");
+    click(&mut panel, "Reference");
+    click(&mut panel, "1 g");
+    locate(&mut panel, "First peak");
+    assert_eq!(panel.sim.json(), before_study);
     click(&mut panel, "Field");
     assert!(panel.page == Page::Field);
     assert_eq!(panel.field_probe, 2);
@@ -115,6 +133,7 @@ fn previews() {
     for (page, file, w, h) in [
         (Page::Cell, "Simulator", 1280, 880),
         (Page::Expansion, "Expansion", 1280, 880),
+        (Page::Expansion, "ExpansionCapillary", 1280, 880),
         (Page::Expansion, "ExpansionCompact", 1100, 655),
         (Page::Field, "Field", 1280, 880),
         (Page::Field, "FieldCompact", 1100, 655),
@@ -126,6 +145,9 @@ fn previews() {
         let ctx = Context::default();
         let mut panel = Panel::new(&ctx, Sim::new().unwrap(), Wiring::load().unwrap());
         panel.page = page;
+        if file == "ExpansionCapillary" {
+            panel.expansion.capillary_scale();
+        }
         panel.sim.advance(48.0);
         panel.cursor_us = if page == Page::Field { 22.643 } else { 7.2 };
         let mut textures = HashMap::<TextureId, ColorImage>::new();

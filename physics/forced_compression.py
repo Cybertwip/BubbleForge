@@ -223,7 +223,7 @@ def simulate_compression(s:CompressionCase=CompressionCase(), *, _comparison_wav
         s.wall_electromechanical_fraction,s.wall_rectifier_efficiency)
     z_wall=wall.effective_impedance
     rho=s.liquid_density;c=s.liquid_sound_speed_m_s;r0=s.radius_m
-    gam=s.gamma; sig=s.surface_tension_n_m; mu=s.viscosity_pa_s
+    gam=s.gamma; sig=s.surface_tension_n_m
     p_inf=s.liquid_pressure_pa;p_v=s.vapor_pressure_pa
     pg0=p_inf-p_v+2*sig/r0
     t_c=13*s.pulse_sigma_s

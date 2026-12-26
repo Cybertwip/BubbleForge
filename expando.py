@@ -10,6 +10,8 @@ from functools import lru_cache
 from math import isfinite, sqrt
 from itertools import product
 
+from physics.expansion import gravity_scales, storage
+from physics.forced_compression import CompressionCase
 from electronics.recovery import bank_startup, event_budget
 from electronics.distribution import FEEDER, PREVIOUS_PATH_OHM, PREVIOUS_MONITOR_W
 
@@ -223,8 +225,9 @@ def scale_operating_point(base, banks, *, microsystem=DEFAULT_MICROSYSTEM, poole
         raise ValueError('Array violates passive source budget')
     op['ideal_pulse_return_net_bound_pct'] = 100 * (op['converter_output_W'] - op['input_W'] - op['controller_bus_W']) / op['input_W']
     radius = base['bubble']['maximum_radius_m']
-    c = base['compression']
-    bond = c['liquid_density'] * 9.80665 * radius**2 / c['surface_tension_n_m']
+    case = CompressionCase(**base['compression'])
+    gravity = gravity_scales(case, radius)
+    bond = gravity['bond']
     shell = base['bubble']['receiver']['shell_radius_m']
     pitch = 2 * shell
     op['bubble_array'] = {
@@ -234,6 +237,8 @@ def scale_operating_point(base, banks, *, microsystem=DEFAULT_MICROSYSTEM, poole
         'total_receiver_tiles': cells * base['bubble']['receiver']['tile_count'], 'cell_pitch_lower_bound_m': pitch,
         'envelope_volume_lower_bound_m3': cells * pitch**3,
         'max_radius_bond_number': bond, 'gravity_negligible_screen': bond < .01,
+        'peak_expansion': dict(**gravity, radius_m=radius, volume_ratio=(radius/case.radius_m)**3,
+                               stored_j=storage(case, radius)),
         'gravity_energy_credit_W': 0., 'acoustic_isolation_assumed': True,
         'source_funded': True, 'hardware_validated': False,
         'auxiliary_load_demand_W': AUXILIARY_LOAD_DEMAND_W,

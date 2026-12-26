@@ -9,6 +9,7 @@ use std::{env, fs};
 
 const HELP: &str = "Bubble Forge SIM
   bubbleforge                                      Open the desktop simulator
+  bubbleforge --expansion FILE                      Export all plasma growth studies as JSON
   bubbleforge --check                              Check all embedded profiles and wiring
   bubbleforge --run SECONDS [--rate 8|256] [--load 72|24|4] [--optimize|--baseline] [--json FILE]
                                                    Simulate an interval starting cold
@@ -35,6 +36,15 @@ fn main() -> Result<()> {
                 .with_context(|| format!("Missing value for {arg}"))
         };
         match arg.as_str() {
+            "--expansion" => {
+                let path = next()?;
+                ensure!(
+                    run.is_none() && args.peek().is_none() && env::args().len() == 3,
+                    "Use --expansion FILE alone"
+                );
+                fs::write(path, include_bytes!("../assets/expansion.json"))?;
+                return Ok(());
+            }
             "--check" => {
                 let wiring = Wiring::load()?;
                 let (parts, nets, pins, tiles) = wiring.counts();

@@ -1,8 +1,8 @@
-# Bubble Forge SIM · 0.33
+# Bubble Forge SIM · 0.34
 
 A 224-cell compression and recovery simulator with a native desktop app, a local web app and one wired KiCad project. Both apps follow the same DC source through the drivers, bubble motion, two passive receivers and finite storage. The web app, desktop app and batch command all start at **8 Hz per cell, 24 W total bus power, Low loss**.
 
-[Desktop preview](docs/Simulator.png) · [Acoustic field](docs/Field.png) · [Equations and checks](docs/Acoustics.md) · [1 mW design study](docs/LossStudy.svg) · [Energy balance](docs/Energy.svg) · [DC distribution](docs/Feed.svg) · [Wiring explorer](docs/Wiring.png) · [Unified schematic](docs/BubbleForge.pdf) · [Board render](docs/BubbleForge-3D.png)
+[Desktop preview](docs/Simulator.png) · [Expansion and gravity](docs/Expansion.md) · [Acoustic field](docs/Field.png) · [Equations and checks](docs/Acoustics.md) · [1 mW design study](docs/LossStudy.svg) · [Energy balance](docs/Energy.svg) · [DC distribution](docs/Feed.svg) · [Wiring explorer](docs/Wiring.png) · [Unified schematic](docs/BubbleForge.pdf) · [Board render](docs/BubbleForge-3D.png)
 
 ## Build the simulators
 
@@ -17,7 +17,7 @@ Run these commands from the repository root. The desktop UI uses Rust and eframe
 
 The web app requires [the Python dependencies](#start-the-web-app). Use `make_ui.py` for the current template. The similarly named `build_ui.py` updates an archived UI. Edit `src/ui/` for desktop changes, or `index_template.html`, `assets/simulator.js` and `assets/simulator.css` for web changes. Rebuilding the apps after a UI-only change can reuse the checked-in profiles.
 
-After changing the physics or energy model, run `python3 -B tools/export_sim.py`, `python3 -B tools/energy_diagram.py`, `python3 -B tools/feed_diagram.py`, `python3 -B tools/loss_study.py` and `python3 -B tools/field_check.py` before compiling the desktop binaries. See [reproduction and platform setup](#reproduce-and-check) for the cross-compiler requirements.
+After changing the physics or energy model, run `python3 -B tools/export_sim.py`, `python3 -B tools/energy_diagram.py`, `python3 -B tools/feed_diagram.py`, `python3 -B tools/loss_study.py`, `python3 -B tools/field_check.py` and `python3 -B tools/expansion_study.py` before compiling the desktop binaries. See [reproduction and platform setup](#reproduce-and-check) for the cross-compiler requirements.
 
 ## Start the desktop app
 
@@ -50,6 +50,18 @@ python3 server.py
 ```
 
 Open [24 W](http://127.0.0.1:8765/), [72 W](http://127.0.0.1:8765/?load=72), [4 W](http://127.0.0.1:8765/?load=4), [256 Hz](http://127.0.0.1:8765/?rate=256) or the [wiring explorer](http://127.0.0.1:8765/wiring). Each simulator tab owns its own timeline. Select a module and open **Pins** to follow its actual net. **Export JSON** saves the energy audit. The web app solves the selected event on demand. The export script runs both full sweeps and checks the selected presets. [Try the previous 8 Hz drive with the new feeder](http://127.0.0.1:8765/?baseline=1) in a separate tab.
+
+## Plasma expansion and gravity
+
+Select **Expansion** on desktop or **Plasma expansion study** in the browser. The slider selects a solved plasma input per cell. Switch between the short and shaped pulses at 1 g and 0 g. The **Cavity energy** plot shows the work stored in the growing cavity. A speed stop displays the last resolved sample. The live ledger remains independent.
+
+![First expansion and the capillary crossover](docs/ExpansionCapillary.png)
+
+The 33 µm seed grows to 57.49 µm at 138 nJ. Doubling the plasma input to 276 nJ grows it to 70.12 µm. The live apparatus has a limited range, so the new study continues the first expansion in unbounded water and flags when the apparatus would interfere.
+
+Use **Capillary scale** on desktop or **Shaped · Bo ≈ 1** on the web to inspect the radius at which gravity and surface tension become comparable. At about 2.71 mm, the predicted upward shift to first peak is only 0.36 µm. The present 2 mm source clearance is too small. Driving 224 such cells at 8 Hz would use about 42.57 W before control and feed losses. See the [larger chamber study and assumptions](docs/Expansion.md), [104 solved cases](assets/expansion.json) and [six duration comparisons](research/expansion_targets.json).
+
+The simulator has a DC input at J1. Its receivers route some energy to storage or the auxiliary load. A feedback connection from storage to the plasma driver is absent. Each shot is charged to its source, and a larger bubble’s stored mechanical energy receives no electrical credit until a modeled receiver extracts it.
 
 ## Acoustic field
 
@@ -131,10 +143,12 @@ python3 -B tools/energy_diagram.py
 python3 -B tools/feed_diagram.py
 python3 -B tools/loss_study.py
 python3 -B tools/field_check.py
+python3 -B tools/expansion_study.py
 python3 -B -m unittest discover -s tests -v
 cargo test --release --locked
 cargo clippy --release --locked --all-targets -- -D warnings
 cargo run --release --locked -- --check
+cargo run --release --locked -- --expansion study.json
 cargo run --release --locked -- --run 361.65 --load 72 --json reference.json
 cargo run --release --locked -- --run 361.65 --json low.json
 cargo run --release --locked -- --run 361.65 --load 4 --json light.json
@@ -152,7 +166,7 @@ To reproduce the three desktop archives and KiCad bundle on an Intel Mac, instal
 rustup target add x86_64-unknown-linux-gnu x86_64-pc-windows-gnu
 mkdir -p build
 BUBBLEFORGE_PREVIEWS=build cargo test --release --locked --target x86_64-apple-darwin
-cp build/Simulator.png build/Field.png build/Energy.png build/Feed.png build/Wiring.png docs/
+cp build/Simulator.png build/Expansion.png build/ExpansionCapillary.png build/Field.png build/Energy.png build/Feed.png build/Wiring.png docs/
 sh tools/build.sh
 python3 tools/package.py
 (cd dist && shasum -a 256 -c SHA256SUMS)

@@ -135,6 +135,10 @@
           <label for="expansionCase">Pulse and gravity</label>
           <select id="expansionCase" disabled></select>
         </div>
+        <div class="field-window" role="group" aria-label="Expansion sweep quantity">
+          <button type="button" id="expansionRadiusMode" aria-pressed="true">Radius</button>
+          <button type="button" id="expansionEnergyMode" aria-pressed="false">Cavity energy</button>
+        </div>
         <a href="/assets/expansion.json" id="expansionData" target="_blank" rel="noopener">Study data · JSON ↗</a>
       </div>
       <div class="field-note hint" id="expansionLoading" role="status">Loading precomputed expansion curves…</div>
@@ -142,20 +146,20 @@
         <div class="field-body">
           <div class="field-view">
             <div class="row expansion-control">
-              <label for="expansionEnergy">Plasma source energy <output id="expansionSource" for="expansionEnergy"></output></label>
+              <label for="expansionEnergy">Planned plasma input <output id="expansionSource" for="expansionEnergy"></output></label>
               <div class="field-jumps">
-                <button type="button" id="expansionReset">Reference</button>
-                <button type="button" id="expansionLimit">Near 24 W</button>
-                <button type="button" id="expansionCapillary">Capillary scale</button>
+                <button type="button" id="expansionReset">Reset study</button>
+                <button type="button" id="expansionLimit">24 W limit</button>
+                <button type="button" id="expansionCapillary">Shaped · Bo ≈ 1</button>
               </div>
             </div>
             <input type="range" id="expansionEnergy" min="0" step="1" value="0" aria-describedby="expansionHint">
             <div class="row field-key">
-              <span>Radius vs. plasma input · log scales</span>
-              <div class="expansion-key"><span>● Peak</span><span>× Stopped</span><span>┄ Earth Bo = 1</span></div>
+              <span id="expansionQuantity">Radius vs. plasma input · log scales</span>
+              <div class="expansion-key"><span>● Short</span><span>● Shaped</span><span>× Stopped</span><span id="expansionBoLine">┄ Earth Bo = 1</span></div>
             </div>
             <canvas id="expansionChart" aria-label="Radius versus source energy on logarithmic axes. Crosses show the last simulated radius where integration halted before peak."></canvas>
-            <div class="hint" id="expansionHint">Drag across the sweep to select a solved input. Crosses mark the last radius reached before a stop.</div>
+            <div class="hint" id="expansionHint">Drag across the sweep to select a solved input. Crosses mark the last value before a stop.</div>
             <div class="row field-key expansion-trace-key">
               <span>Radius over time · selected shot</span>
               <span id="expansionSeed"></span>
@@ -173,14 +177,14 @@
               <div><dt>Injection window</dt><dd id="expansionWindow"></dd></div>
               <div><dt>Heat injected</dt><dd id="expansionHeat"></dd></div>
               <div><dt>Cavity potential gain</dt><dd id="expansionStored"></dd></div>
-              <div><dt>Wall Mach number</dt><dd id="expansionMach"></dd></div>
+              <div><dt>Max wall Mach</dt><dd id="expansionMach"></dd></div>
               <div><dt>Array drive · 8 Hz</dt><dd id="expansionPower"></dd></div>
             </dl>
             <p class="hint" id="expansionFlags"></p>
             <div class="eyebrow">Gravity at this radius</div>
             <dl>
               <div><dt>Bond number · Bo</dt><dd id="expansionBond"></dd></div>
-              <div><dt>Gravity / pressure · ζ</dt><dd id="expansionZeta"></dd></div>
+              <div><dt>Hydrostatic ratio · ζ</dt><dd id="expansionZeta"></dd></div>
               <div><dt>Center rise</dt><dd id="expansionRise"></dd></div>
             </dl>
             <div id="expansionRegime" class="hint"></div>
@@ -188,8 +192,9 @@
           </div>
         </div>
         <div class="field-note hint expansion-note">
-          <span>These cases leave the live ledger unchanged. Drive power assumes 224 cells at 8 Hz, both plasma and wave inputs and 10% driver overhead. Feed and controls are excluded.</span>
-          <span>Cavity potential includes pressure, surface and cold gas energy. Hot gas is excluded. Converting this energy to electricity requires a separate recovery model.</span>
+          <span>This thermal model assumes a spherical bubble in unbounded water. Plasma ignition, deformation and collapse are outside this study.</span>
+          <span>Drive power assumes 224 cells at 8 Hz, plasma and wave inputs and 10% driver overhead. It excludes feed and controls.</span>
+          <span>Cavity potential includes pressure, surface and cold gas energy. Hot gas is excluded. The study adds no electrical recovery to the live ledger.</span>
         </div>
       </div>
     </section>

@@ -281,6 +281,211 @@ function trace() {
   g.beginPath();g.moveTo(x,2);g.lineTo(x,bottom);g.strokeStyle='#ffdf8e';g.stroke();
 }
 
+// Independent first-expansion study. Only precomputed SI data enters this
+// view. Selecting a trial never starts, modifies or credits a live run.
+async function expansionStudy() {
+  const chart=$('expansionChart'),trace=$('expansionTrace');
+  const select=$('expansionCase'), slider=$('expansionEnergy');
+  const response=await fetch('/assets/expansion.json');
+  if(!response.ok)throw Error('HTTP '+response.status);
+  const {initial_m,capillary_m,studies,default_index}=await response.json();
+  const all=studies.flatMap(s=>s.points);
+  const colors=['#87c1ff','#61e7be'],warning='#ffae87';
+  const sig=x=>Number(x.toPrecision(4));
+  const ratio=x=>x&&(Math.abs(x)<.001||Math.abs(x)>9999)?x.toExponential(2):String(sig(x));
+  function si(x,unit,digits=4) {
+    if(x===0)return '0 '+unit;
+    const n=Math.max(-5,Math.min(2,Math.floor(Math.log10(Math.abs(x))/3+1e-10)));
+    return Number((x/10**(3*n)).toPrecision(digits))+' '+['f','p','n','µ','m','','k','M'][n+5]+unit;
+  }
+  let energyMode=false,dragging=false,xAt;
+  const study=()=>studies[select.selectedIndex];
+  const current=()=>study().points[Number(slider.value)];
+  for(const [i,s] of studies.entries())select.add(new Option(s.name,String(i)));
+  function line(g,x,y,x2,y2,color) {
+    g.strokeStyle=color;g.beginPath();g.moveTo(x,y);g.lineTo(x2,y2);g.stroke();
+  }
+  function marker(g,x,y,peak,color) {
+    if(peak) {
+      g.beginPath();g.arc(x,y,3,0,2*Math.PI);g.fillStyle=color;g.fill();
+    } else {
+      line(g,x-3,y-3,x+3,y+3,warning);
+      line(g,x-3,y+3,x+3,y-3,warning);
+    }
+  }
+  function sweep() {
+    const g=chart.getContext('2d'),{w,h}=fit(chart);
+    if(w<100)return;
+    const left=66,right=w-26,top=12,bottom=h-26;
+    const amount=p=>energyMode?p.stored_j:p.radius_m;
+    const xs=all.map(p=>Math.log10(p.source_j));
+    const ys=all.map(p=>Math.log10(amount(p)));
+    if(!energyMode)ys.push(Math.log10(capillary_m));
+    const x0=Math.min(...xs)-.05,x1=Math.max(...xs)+.05;
+    const y0=Math.min(...ys)-.1,y1=Math.max(...ys)+.1;
+    const X=x=>left+(Math.log10(x)-x0)*(right-left)/(x1-x0);
+    const Y=y=>bottom-(Math.log10(y)-y0)*(bottom-top)/(y1-y0);
+    xAt=p=>X(p.source_j);
+    g.clearRect(0,0,w,h);
+    g.font='11px ui-monospace,monospace';g.fillStyle='#a1b4c7';
+    g.textAlign='right';
+    const spacing=Math.max(1,Math.ceil((y1-y0)*22/(bottom-top)));
+    for(let n=Math.floor(y0);n<=y1;n+=spacing) {
+      for(const k of ((bottom-top)/(y1-y0)>58?[1,3]:[1])) {
+        const v=k*10**n,y=Y(v);
+        if(y<top||y>bottom)continue;
+        line(g,left,y,right,y,'#304051');
+        g.fillText(si(v,energyMode?'J':'m'),left-8,y+4);
+      }
+    }
+    g.textAlign='center';
+    const step=Math.max(1,Math.ceil((x1-x0)*56/(right-left)));
+    for(let n=Math.ceil(x0);n<=x1;n+=step) {
+      const v=10**n,x=X(v);
+      line(g,x,top,x,bottom,'#273748');g.fillText(si(v,'J'),x,h-5);
+    }
+    if(!energyMode) {
+      g.setLineDash([5,5]);line(g,left,Y(capillary_m),right,Y(capillary_m),'#ffdf8eb3');g.setLineDash([]);
+    }
+    const active=current(), x=xAt(active), y=Y(amount(active));
+    line(g,x,top,x,bottom,'#c3aaff99');
+    // Both pulse shapes use the same gravity and source grid. Never
+    // connect a censored endpoint to the curve of solved maxima.
+    for(const i of [select.selectedIndex^1,select.selectedIndex]) {
+      const color=colors[i%2];
+      g.save();g.globalAlpha=i===select.selectedIndex?1:.62;
+      g.lineWidth=1.8;
+      let prev;
+      for(const p of studies[i].points) {
+        const px=xAt(p),py=Y(amount(p));
+        if(prev?.peak&&p.peak)line(g,xAt(prev),Y(amount(prev)),px,py,color);
+        marker(g,px,py,p.peak,color);
+        prev=p;
+      }
+      g.restore();
+    }
+    g.beginPath();g.arc(x,y,7,0,2*Math.PI);g.strokeStyle='#e7d8ff';g.lineWidth=2;g.stroke();g.lineWidth=1;
+  }
+  function drawTrajectory() {
+    const g=trace.getContext('2d'),{w,h}=fit(trace),p=current();
+    if(w<100)return;
+    const left=66,right=w-31,top=13,bottom=h-24;
+    const X=t=>left+(right-left)*t/p.time_s;
+    const Y=r=>bottom-(bottom-top)*r/p.radius_m;
+    const color=colors[select.selectedIndex%2];
+    g.clearRect(0,0,w,h);g.font='11px ui-monospace,monospace';
+    g.fillStyle='#a1b4c7';g.textAlign='right';
+    for(const r of [0,p.radius_m/2,p.radius_m]) {
+      line(g,left,Y(r),right,Y(r),'#304051');
+      g.fillText(si(r,'m'),left-8,Y(r)+4);
+    }
+    g.textAlign='center';
+    const count=w<460?2:4;
+    for(let i=0;i<=count;i++) {
+      const time=p.time_s*i/count;
+      g.fillText(si(time,'s'),X(time),h-5);
+    }
+    g.setLineDash([4,4]);line(g,left,Y(initial_m),right,Y(initial_m),'#a1b4c7aa');g.setLineDash([]);
+    g.beginPath();
+    for(const [t,r] of p.trace)g.lineTo(X(t),Y(r));
+    g.strokeStyle=color;g.lineWidth=2;g.stroke();
+    g.lineTo(right,bottom);g.lineTo(left,bottom);g.closePath();
+    const shade=g.createLinearGradient(0,top,0,bottom);
+    shade.addColorStop(0,color+'40');shade.addColorStop(1,color+'05');
+    g.fillStyle=shade;g.fill();
+    marker(g,right,top,p.peak,color);g.lineWidth=1;
+  }
+  function draw() {sweep();drawTrajectory();}
+  function show(index) {
+    slider.value=index;
+    const p=current(), source=si(p.source_j,'J',5);
+    const beyond=p.radius_m+Math.abs(p.rise_m)>=.002, atLimit=p.array_w>=24;
+    slider.setAttribute('aria-valuetext',source);
+    $('expansionSource').textContent=source;
+    $('expansionStatus').textContent=p.status;
+    $('expansionStatus').classList.toggle('warning',p.status!=='First peak');
+    $('expansionEnd').textContent=p.peak?'Peak radius':'Radius at stop';
+    $('expansionRadius').textContent=si(p.radius_m,'m');
+    $('expansionRadius').classList.toggle('warning',!p.peak);
+    $('expansionVolume').textContent=sig(p.volume_ratio).toLocaleString('en-US')+'× initial volume after '+si(p.time_s,'s');
+    $('expansionWindow').textContent=si(p.pulse_s,'s');
+    $('expansionHeat').textContent=si(p.heat_j,'J');
+    $('expansionStored').textContent=si(p.stored_j,'J');
+    $('expansionMach').textContent=fmt(p.mach,4);
+    $('expansionPower').textContent=si(p.array_w,'W');
+    $('expansionPower').classList.toggle('warning',atLimit);
+    $('expansionFlags').textContent=[
+      !p.peak?'Stopped before peak.':'',
+      p.array_w>24?'Drive alone exceeds 24 W.':atLimit?'Drive uses all 24 W before controls.':'Drive is below 24 W.',
+      beyond?'The cavity reaches the 2 mm source position.':''
+    ].filter(Boolean).join(' ');
+    $('expansionFlags').classList.toggle('warning',atLimit||beyond||!p.peak);
+    $('expansionBond').textContent=ratio(p.bond);
+    $('expansionZeta').textContent=ratio(p.zeta);
+    $('expansionRise').textContent=si(p.rise_m,'m');
+    const regime=!study().gravity_m_s2?'Gravity is off.':sig(p.bond)>=1?
+      'Gravity reaches the surface tension scale and can affect shape.':'Surface tension outweighs gravity at this radius.';
+    $('expansionRegime').textContent=regime+' ζ compares the pressure change over one radius with ambient minus vapor pressure.';
+    // Compare only equal source energies and completed turning points.
+    const i=select.selectedIndex%2;
+    const earth=studies[i].points[index],zero=studies[i+2].points[index];
+    const change=Math.abs(earth.radius_m/zero.radius_m-1);
+    $('expansionCompare').textContent=!earth.peak||!zero.peak?
+      'A peak comparison needs both runs to reach a turning point.':change<1e-6?
+      'Peak radii at 1 g and 0 g agree within 0.0001%.':
+      'Peak radius differs by '+sig(change*100)+'% between 1 g and 0 g.';
+    draw();
+  }
+  function setMode(energy) {
+    energyMode=energy;
+    $('expansionRadiusMode').setAttribute('aria-pressed',String(!energy));
+    $('expansionEnergyMode').setAttribute('aria-pressed',String(energy));
+    $('expansionBoLine').hidden=energy;
+    const quantity=energy?'Cavity potential gain':'Radius';
+    $('expansionQuantity').textContent=quantity+' vs. plasma input · log scales';
+    chart.setAttribute('aria-label',quantity+' versus source energy on logarithmic axes. Crosses show where integration halted before peak.');
+  }
+  function reset() {
+    select.selectedIndex=0;
+    setMode(false);show(default_index);
+  }
+  function nearest(distance) {
+    const points=study().points;
+    show(points.reduce((best,p,i)=>distance(p)<distance(points[best])?i:best,0));
+  }
+  function pick(event) {
+    const x=event.clientX-chart.getBoundingClientRect().left;
+    nearest(p=>Math.abs(xAt(p)-x));
+  }
+  slider.max=String(studies[0].points.length-1);
+  select.disabled=false;
+  $('expansionSeed').textContent='Dashed seed radius · '+si(initial_m,'m');
+  $('expansionBoLine').textContent='┄ Earth Bo = 1 · '+si(capillary_m,'m');
+  $('expansionCapillary').title='Select the shaped pulse at 1 g closest to the capillary length';
+  $('expansionLoading').hidden=true;
+  $('expansionResults').hidden=false;
+  reset();
+  slider.addEventListener('input',()=>show(Number(slider.value)));
+  select.addEventListener('change',()=>show(Number(slider.value)));
+  $('expansionReset').addEventListener('click',reset);
+  $('expansionRadiusMode').addEventListener('click',()=>{setMode(false);sweep();});
+  $('expansionEnergyMode').addEventListener('click',()=>{setMode(true);sweep();});
+  $('expansionLimit').addEventListener('click',()=>nearest(p=>Math.abs(p.array_w-24)));
+  $('expansionCapillary').addEventListener('click',()=>{
+    select.selectedIndex=1;
+    nearest(p=>p.peak?Math.abs(p.bond-1):Infinity);
+  });
+  chart.addEventListener('pointerdown',event=>{dragging=true;chart.setPointerCapture(event.pointerId);pick(event);});
+  chart.addEventListener('pointermove',event=>{if(dragging)pick(event);});
+  chart.addEventListener('lostpointercapture',()=>{dragging=false;});
+  new ResizeObserver(draw).observe(chart);
+}
+expansionStudy().catch(()=>{
+  $('expansionResults').hidden=true;
+  $('expansionLoading').hidden=false;
+  $('expansionLoading').textContent='Expansion data unavailable. The live simulator runs independently.';
+});
+
 // Probe profiles travel only with the initial or replacement operating point.
 // The field is a view of the solved pulse and has no connection to the ledger.
 const acousticView=(()=>{
